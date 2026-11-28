@@ -7,7 +7,6 @@ import { describe, expect, it } from 'vite-plus/test';
 import { ApiError } from '@/lib/api/errors';
 
 import { Button } from './button';
-import { Card } from './card';
 import { Section } from './section';
 import { Masthead } from './masthead';
 import { MastheadPrimary, PageEmptyOfferProvider } from './masthead-actions';
@@ -160,11 +159,11 @@ describe('StateBlock empty states', () => {
     expect(variant('Run audit')).toBe('primary');
   });
 
-  it("keeps the page's level inside a Card that renders no title of its own", () => {
+  it("keeps the page's level inside a section that renders no title of its own", () => {
     render(
-      <Card>
+      <section>
         <StateBlock kind="empty" heading="No sources yet" />
-      </Card>,
+      </section>,
     );
     expect(screen.getByRole('heading', { level: 2, name: 'No sources yet' })).toBeInTheDocument();
   });
