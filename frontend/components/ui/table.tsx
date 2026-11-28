@@ -53,7 +53,7 @@ export function Table({
       {...region}
       ref={wrapperRef}
       className={cn(
-        'table-frame bg-panel relative w-full max-w-full min-w-0 overflow-auto [[data-public-surface]_&]:rounded-card',
+        'table-frame bg-panel relative w-full max-w-full min-w-0 overflow-auto site:rounded-card',
         wrapperClassName,
       )}
     >
@@ -127,11 +127,9 @@ export function TableRow({
       className={cn(
         'h-row transition-colors duration-fast',
         pressable && 'cursor-pointer',
-        pressable &&
-          !highlight &&
-          '[[data-public-surface]_&]:not-aria-selected:hover:overlay-hover',
-        '[[data-public-surface]_&]:aria-selected:overlay-selected',
-        highlight && '[[data-public-surface]_&]:bg-accent-wash',
+        pressable && !highlight && 'site:not-aria-selected:hover:overlay-hover',
+        'site:aria-selected:overlay-selected',
+        highlight && 'site:bg-accent-wash',
         well && 'bg-well hover:bg-well',
         dimmed && 'opacity-disabled',
         className,

@@ -62,7 +62,7 @@ The lint enforces this and fails CI (`vp lint`; config in
   `text-<role>/<n>`, `z-<n>`, `opacity-<n>`, `duration-<n>`, `delay-<n>`),
   `colour-literal` (a hex or colour function in any string),
   `monochrome-colour` (`white`/`black`), `surface-variant` (a
-  `[[data-public-surface]_&]:` variant outside `components/ui`),
+  `site:` or `[[data-public-surface]_&]:` variant outside `components/ui`),
   `arbitrary-breakpoint` (a `min-[…]:`, `max-[…]:` or `@[…]:` variant; use a
   named breakpoint or container size), `static-class` (a `className` template
   literal with expressions: a variant is a lookup map of whole class names or

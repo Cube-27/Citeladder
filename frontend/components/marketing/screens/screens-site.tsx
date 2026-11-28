@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/marketing/primitives/badge';
 import { EngineMark } from '@/components/ui/engine-mark';
 import { ICONS, Info, type IconGlyph } from '@/lib/icons';
 

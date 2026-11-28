@@ -1,4 +1,4 @@
-import type { BadgeTone } from '@/components/ui/badge';
+import type { BadgeTone } from '@/components/marketing/primitives/badge';
 import type { DeltaPolicy } from '@/components/ui/delta';
 import type { EngineKey } from '@/components/ui/engine-mark';
 

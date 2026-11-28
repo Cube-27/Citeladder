@@ -1,10 +1,10 @@
-import { Badge } from '@/components/ui/badge';
-import { Card } from '@/components/ui/card';
+import { Badge } from '@/components/marketing/primitives/badge';
+import { Card } from '@/components/marketing/screens/card';
 import { chartPercent } from '@/components/ui/chart';
 import { Citation } from '@/components/ui/citation';
 import { EngineMark } from '@/components/ui/engine-mark';
 import { Meter } from '@/components/ui/meter';
-import { Rungs } from '@/components/ui/rungs';
+import { Rungs } from '@/components/marketing/screens/rungs';
 import { Sparkline } from '@/components/ui/sparkline';
 import { Highlight } from '@/components/ui/highlight';
 

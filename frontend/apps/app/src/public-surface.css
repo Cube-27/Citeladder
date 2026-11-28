@@ -1,3 +1,5 @@
+@custom-variant site ([data-public-surface] &);
+
 :root {
   --ramp-white-a0: oklch(100% 0 0 / 0%);
   --ramp-white-a7: oklch(100% 0 0 / 7%);
@@ -64,6 +66,45 @@
   --ramp-amber-94_4: oklch(94.4% 0.04 58);
   --ramp-amber-96_5: oklch(96.5% 0.022 55);
   --ramp-blue-91_2: #d3e3fd;
+}
+
+:root[data-theme='dark'] {
+  --color-image-edge: var(--ramp-white-a10);
+  color-scheme: dark;
+  --color-ground: var(--ramp-neutral-14_5);
+  --color-panel: var(--ramp-neutral-19_6);
+  --color-well: var(--ramp-neutral-23_5);
+  --color-rule: var(--ramp-neutral-28_5);
+  --color-rule-strong: var(--ramp-neutral-34_8);
+  --color-control-line: var(--ramp-neutral-56);
+  --text-color-ink: var(--ramp-neutral-96_7);
+  --text-color-ink-2: var(--ramp-neutral-72_5);
+  --text-color-on-ink: var(--ramp-neutral-17_8);
+  --color-face-from: color-mix(in oklch, var(--color-ground), var(--ramp-white) 4%);
+  --color-face-to: var(--color-ground);
+  --color-button-edge: var(--ramp-stone-31_8);
+  --color-primary-from: var(--ramp-orange-54_5-h38);
+  --color-primary-to: var(--ramp-orange-48_5-h38);
+  --color-primary-edge: var(--ramp-orange-40_5-h38);
+  --color-accent: var(--ramp-orange-70_3-h39);
+  --text-color-accent-text: var(--ramp-orange-77);
+  --color-accent-wash: var(--ramp-orange-26_2);
+  --color-positive: var(--ramp-teal-78_6);
+  --color-positive-wash: var(--ramp-teal-27_6);
+  --color-negative: var(--ramp-red-72_8);
+  --color-negative-wash: var(--ramp-red-24_8);
+  --color-warning: var(--ramp-amber-82);
+  --color-warning-wash: var(--ramp-amber-29_7);
+  --color-info: var(--ramp-blue-75_5);
+  --color-info-wash: var(--ramp-blue-26);
+  --color-data-other: var(--ramp-neutral-41);
+  --color-scrim: var(--ramp-black-a64);
+  --color-chart-grid: var(--ramp-neutral-26_9);
+  --shadow-button:
+    inset 0 1px 0 var(--ramp-white-a5), 0 1px 1px var(--ramp-black-a50),
+    0 2px 6px -1px var(--ramp-black-a30);
+  --shadow-pop: 0 0 0 1px var(--ramp-white-a10), 0 16px 40px var(--ramp-black-a60);
+  --shadow-sheet: 0 1px 2px var(--ramp-black-a40), 0 16px 40px -8px var(--ramp-black-a60);
 }
 
 :root[data-public-surface]:not([data-theme='dark']) {
@@ -189,4 +230,70 @@
   --color-site-band-scrim: var(--ramp-neutral-9-a50);
   --text-color-site-band-ink-2: var(--ramp-neutral-88);
   --color-site-band-line: var(--ramp-white-a45);
+}
+
+[data-public-surface] {
+  .face {
+    --face-from: var(--color-face-from);
+    --face-to: var(--color-face-to);
+    background:
+      linear-gradient(var(--face-tint, transparent), var(--face-tint, transparent)),
+      linear-gradient(var(--face-from), var(--face-to)) var(--face-bg, var(--face-to));
+    box-shadow: var(--face-lit, 0 0 transparent), var(--shadow-button);
+  }
+  .face-primary {
+    --face-from: var(--color-primary-from);
+    --face-to: var(--color-primary-to);
+    --face-lit: inset 0 1px 0 var(--ramp-white-a16);
+    --face-hover: var(--ramp-white-a5);
+    --face-press: var(--ramp-black-a8);
+    border-color: var(--color-primary-to);
+    color: var(--text-color-on-primary);
+  }
+  .face-danger {
+    --face-to: var(--color-face-from);
+  }
+  .face-filled {
+    --face-from: var(--ramp-white-a6);
+    --face-to: transparent;
+    --face-bg: var(--color-negative);
+  }
+  @media (hover: hover) {
+    .face:hover {
+      --face-tint: var(--face-hover, var(--color-state-hover));
+    }
+  }
+  .face:is(:active, [aria-pressed='true'], [data-state='open']) {
+    --face-tint: var(--face-press, var(--color-state-pressed));
+    box-shadow: none;
+  }
+  .face:is(:disabled, [aria-disabled='true']):not([aria-busy='true']) {
+    --face-tint: transparent;
+    --face-from: var(--face-to);
+    box-shadow: none;
+  }
+}
+
+[data-public-surface] :is([data-button-variant], .focus-ring):active {
+  translate: none;
+}
+
+html[data-public-surface]:not([data-marketing-surface]),
+html[data-public-surface]:not([data-marketing-surface]) body {
+  background: var(--color-site-page);
+}
+
+:where([data-public-surface]) input.focus-input:is(:autofill, :-webkit-autofill):focus-visible {
+  box-shadow:
+    0 0 0 var(--rule-width) var(--field-focus-edge, var(--color-focus)),
+    0 0 0 var(--spacing) var(--color-rule),
+    inset 0 0 0 100vmax var(--color-panel);
+}
+
+[data-public-surface] [id] {
+  scroll-margin-top: calc(var(--marketing-nav-offset) + calc(var(--spacing) * 6));
+}
+
+.safe-top {
+  padding-top: env(safe-area-inset-top, 0px);
 }

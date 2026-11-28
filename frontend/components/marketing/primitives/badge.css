@@ -1,0 +1,75 @@
+:where(.cl-badge) {
+  display: inline-flex;
+  min-height: calc(var(--spacing) * 5.5);
+  max-width: 100%;
+  flex-shrink: 0;
+  align-items: center;
+  gap: calc(var(--spacing) * 0.5);
+  border-radius: var(--radius-mark);
+  padding-inline: calc(var(--spacing) * 2);
+  vertical-align: middle;
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+  letter-spacing: var(--text-caption--letter-spacing);
+  font-weight: var(--text-caption--font-weight);
+  white-space: nowrap;
+}
+
+:where(.cl-badge[data-badge-tone='neutral']) {
+  background-color: var(--color-well);
+  color: var(--text-color-ink-2);
+}
+
+:where(.cl-badge[data-badge-tone='accent']) {
+  background-color: var(--color-accent-wash);
+  color: var(--text-color-accent-text);
+}
+
+:where(.cl-badge[data-badge-tone='positive']) {
+  background-color: var(--color-positive-wash);
+  color: var(--color-positive);
+}
+
+:where(.cl-badge[data-badge-tone='negative']) {
+  background-color: var(--color-negative-wash);
+  color: var(--color-negative);
+}
+
+:where(.cl-badge[data-badge-tone='warning']) {
+  background-color: var(--color-warning-wash);
+  color: var(--color-warning);
+}
+
+:where(.cl-badge[data-badge-tone='info']) {
+  background-color: var(--color-info-wash);
+  color: var(--color-info);
+}
+
+:where(.cl-badge[data-badge-tone='ink']) {
+  background-color: var(--color-mark-ink);
+  color: var(--text-color-on-ink);
+}
+
+:where(.cl-badge[data-badge-tone='selected']) {
+  background-color: var(--color-state-selected);
+  color: var(--text-color-ink);
+}
+
+:where(.cl-badge[data-badge-look='method']) {
+  min-width: calc(var(--spacing) * 14);
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: var(--text-eyebrow);
+  line-height: var(--text-eyebrow--line-height);
+  letter-spacing: var(--text-eyebrow--letter-spacing);
+  font-weight: var(--text-eyebrow--font-weight);
+}
+
+:where(.cl-badge-dot) {
+  width: calc(var(--spacing) * 1.5);
+  height: calc(var(--spacing) * 1.5);
+  flex-shrink: 0;
+  border-radius: var(--radius-full);
+  background-color: currentcolor;
+}

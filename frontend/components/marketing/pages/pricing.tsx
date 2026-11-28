@@ -1,4 +1,4 @@
-import { Callout } from '@/components/ui/callout';
+import { Callout } from '@/components/marketing/primitives/callout';
 import { TextLink } from '@/components/ui/text-link';
 import { PUBLIC_TRIAL } from '@/lib/config/public-trial';
 import { countWord, countWordCapitalized, projectCount } from '@/lib/marketing-content/count-words';

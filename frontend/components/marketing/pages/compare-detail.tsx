@@ -1,4 +1,4 @@
-import { Callout } from '@/components/ui/callout';
+import { Callout } from '@/components/marketing/primitives/callout';
 import { TextLink } from '@/components/ui/text-link';
 import { formatSiteDate } from '@/lib/marketing-content/site-date';
 import {

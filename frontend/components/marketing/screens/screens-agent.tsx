@@ -1,4 +1,4 @@
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/marketing/primitives/badge';
 import { Citation } from '@/components/ui/citation';
 import { pluralCount } from '@/lib/format';
 

@@ -1,4 +1,5 @@
 @import '../../apps/app/src/app.css';
+@import '../../apps/app/src/public-surface.css';
 @import '../../components/ui/data-table.css';
 @import '../../components/ui/section.css';
 @import '../../components/ui/table.css';

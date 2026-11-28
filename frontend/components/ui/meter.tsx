@@ -22,7 +22,7 @@ function percentOf(value: number | null, max: number) {
 }
 
 const TRACK_SHAPE = {
-  meter: 'rounded-mark app:h-2 h-1.5 w-full [[data-public-surface]_&]:bg-rule',
+  meter: 'rounded-mark app:h-2 h-1.5 w-full site:bg-rule',
   cell: 'rounded-mark h-2 w-30',
   bar: 'rounded-mark h-2',
   score: 'rounded-mark h-2 min-w-24',
@@ -83,7 +83,7 @@ export function MeterTrack({
 
 function MeterLabelRow({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1 [[data-public-surface]_&]:flex-nowrap">
+    <div className="site:flex-nowrap flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
       {children}
     </div>
   );
@@ -108,10 +108,7 @@ export function Meter({
   return (
     <div className="flex min-w-0 flex-col gap-2">
       <MeterLabelRow>
-        <span
-          id={labelId}
-          className="text-body text-ink [[data-public-surface]_&]:min-w-0 [[data-public-surface]_&]:break-words"
-        >
+        <span id={labelId} className="text-body text-ink site:min-w-0 site:break-words">
           {label}
         </span>
         <span className="text-body text-ink-2 whitespace-nowrap tabular-nums">

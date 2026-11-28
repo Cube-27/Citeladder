@@ -1,5 +1,5 @@
 import type { BlogBlock, BlogSource } from '@/lib/marketing-content/blog';
-import { Callout, type CalloutTone } from '@/components/ui/callout';
+import { Callout, type CalloutTone } from '@/components/marketing/primitives/callout';
 import { Tag } from '@/components/ui/tag';
 
 import { headingId, withOccurrenceKeys } from './heading-id';

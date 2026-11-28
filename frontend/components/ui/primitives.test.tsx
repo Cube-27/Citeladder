@@ -10,7 +10,6 @@ import { Input } from './input';
 import { Kbd } from './kbd';
 import { ProgressMeter } from '@/components/ui/progress-meter';
 import { BusyRung } from '@/components/ui/rung-meter';
-import { Rungs } from './rungs';
 import { Skeleton } from './skeleton';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from './table';
 import { TrendChart } from './trend-chart';
@@ -159,15 +158,6 @@ describe('Kbd', () => {
   it('renders a combination as one key cap per key', () => {
     render(<Kbd keys={['⌘', 'K']} />);
     expect([...document.querySelectorAll('kbd')].map((key) => key.textContent)).toEqual(['⌘', 'K']);
-  });
-});
-
-describe('Rungs', () => {
-  it('always carries the citation level as words', () => {
-    const { rerender } = render(<Rungs level={2} />);
-    expect(screen.getByText('Cited')).toHaveClass('sr-only');
-    rerender(<Rungs level={3} showLabel />);
-    expect(screen.getByText('Top source')).not.toHaveClass('sr-only');
   });
 });
 
