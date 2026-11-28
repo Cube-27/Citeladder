@@ -24,7 +24,7 @@ const ICON_FLAGS = [
   ['revealOnHover', 'opacity-0 group-focus-within:opacity-100 group-hover:opacity-100'],
   ['turnOnOpen', 'group-open:rotate-90'],
   ['handle', 'cursor-grab'],
-  ['appOnly', '[[data-public-surface]_&]:hidden'],
+  ['appOnly', 'site:hidden'],
 ] as const;
 
 type IconFlags = Partial<Record<(typeof ICON_FLAGS)[number][0], boolean>>;

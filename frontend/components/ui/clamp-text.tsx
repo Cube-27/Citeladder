@@ -124,8 +124,7 @@ export function ClampText({
           numeric && 'tabular-nums',
           tone && TEXT_TONE_CLASS[tone],
           box && BOX[box],
-          wrapOnPublic &&
-            '[[data-public-surface]_&]:overflow-visible [[data-public-surface]_&]:whitespace-normal [[data-public-surface]_&]:wrap-anywhere',
+          wrapOnPublic && 'site:overflow-visible site:whitespace-normal site:wrap-anywhere',
         )}
       >
         {children}

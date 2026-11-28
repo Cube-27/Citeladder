@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { Button, type ButtonVariant } from '@/components/ui/button';
-import { Card, CardHeader } from '@/components/ui/card';
+import { Card, CardHeader } from '@/components/marketing/screens/card';
 import { Delta } from '@/components/ui/delta';
 import { EngineMark, type EngineKey } from '@/components/ui/engine-mark';
 import { Icon } from '@/components/ui/icon';
@@ -13,7 +13,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { TabTrackFace } from '@/components/ui/tabs';
+import { TabTrackFace } from '@/components/marketing/screens/tab-track-face';
 import type { IconGlyph } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
@@ -44,7 +44,7 @@ export function ScreenTabs({
   items,
   selected,
 }: Readonly<{ items: readonly Readonly<{ label: string; count?: number }>[]; selected: string }>) {
-  return <TabTrackFace data-screen-tabs items={items} selected={selected} />;
+  return <TabTrackFace items={items} selected={selected} />;
 }
 
 export function ScreenEngineMarks({ on }: Readonly<{ on: readonly EngineKey[] }>) {

@@ -228,8 +228,10 @@ drawn sidebar is visible. In review: a `max-width` media query or
 imports (button, input, select, textarea, tag, table, tabs, facts) re-points
 a role token in the app's `:root:not([data-public-surface])` blocks, or adds a
 role the website binds to its own value. Inside the primitive, the `app:`
-variant may scope a class; a screen never forks a look with
-`[[data-public-surface]_&]:`.
+variant may scope a class, and `site:` a website-only class: `site` is
+declared only in `public-surface.css`, so the app sheet never emits it. A
+website-only component lives under `components/marketing`, not
+`components/ui`. A screen never forks a look with a surface variant.
 **Why:** The HeroUI move (2026-11) restyled shared controls; the review
 caught the website's tables losing their corner radius and its textareas
 their motion timing, after earlier rounds where a shared-component edit

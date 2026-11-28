@@ -180,7 +180,10 @@ export function isMonochrome(token) {
 }
 
 export function isSurfaceVariant(token) {
-  return /\[\[data-public-surface\b[^\]]*\]/.test(token) && token.includes(']:');
+  return (
+    (/\[\[data-public-surface\b[^\]]*\]/.test(token) && token.includes(']:')) ||
+    /(?:^|:)site:/.test(token)
+  );
 }
 
 const HEX = /(?:^|[^\w&#]|_)#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})(?![\w-])/i;

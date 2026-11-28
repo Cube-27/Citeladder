@@ -1,43 +1,6 @@
-:root[data-theme='dark'] {
+:root[data-theme='dark']:not([data-public-surface]) {
   --color-image-edge: var(--ramp-white-a10);
   color-scheme: dark;
-  --color-ground: var(--ramp-neutral-14_5);
-  --color-panel: var(--ramp-neutral-19_6);
-  --color-well: var(--ramp-neutral-23_5);
-  --color-rule: var(--ramp-neutral-28_5);
-  --color-rule-strong: var(--ramp-neutral-34_8);
-  --color-control-line: var(--ramp-neutral-56);
-  --text-color-ink: var(--ramp-neutral-96_7);
-  --text-color-ink-2: var(--ramp-neutral-72_5);
-  --text-color-on-ink: var(--ramp-neutral-17_8);
-  --color-face-from: color-mix(in oklch, var(--color-ground), var(--ramp-white) 4%);
-  --color-face-to: var(--color-ground);
-  --color-button-edge: var(--ramp-stone-31_8);
-  --color-primary-from: var(--ramp-orange-54_5-h38);
-  --color-primary-to: var(--ramp-orange-48_5-h38);
-  --color-primary-edge: var(--ramp-orange-40_5-h38);
-  --color-accent: var(--ramp-orange-70_3-h39);
-  --text-color-accent-text: var(--ramp-orange-77);
-  --color-accent-wash: var(--ramp-orange-26_2);
-  --color-positive: var(--ramp-teal-78_6);
-  --color-positive-wash: var(--ramp-teal-27_6);
-  --color-negative: var(--ramp-red-72_8);
-  --color-negative-wash: var(--ramp-red-24_8);
-  --color-warning: var(--ramp-amber-82);
-  --color-warning-wash: var(--ramp-amber-29_7);
-  --color-info: var(--ramp-blue-75_5);
-  --color-info-wash: var(--ramp-blue-26);
-  --color-data-other: var(--ramp-neutral-41);
-  --color-scrim: var(--ramp-black-a64);
-  --color-chart-grid: var(--ramp-neutral-26_9);
-  --shadow-button:
-    inset 0 1px 0 var(--ramp-white-a5), 0 1px 1px var(--ramp-black-a50),
-    0 2px 6px -1px var(--ramp-black-a30);
-  --shadow-pop: 0 0 0 1px var(--ramp-white-a10), 0 16px 40px var(--ramp-black-a60);
-  --shadow-sheet: 0 1px 2px var(--ramp-black-a40), 0 16px 40px -8px var(--ramp-black-a60);
-}
-
-:root[data-theme='dark']:not([data-public-surface]) {
   --color-ground: var(--ramp-grey-19_1);
   --color-panel: var(--ramp-grey-21_8);
   --color-raised-2: var(--ramp-grey-24_4);
@@ -190,12 +153,8 @@
   --spacing-tray-head-bottom: 11px;
   --spacing-tray-head-start: 8px;
   --spacing-tray-head-end: 6px;
-  --spacing-badge: 24px;
   --radius-tray: 14px;
   --radius-tray-inner: calc(var(--radius-tray) - var(--spacing-tray-frame));
-  --radius-badge: 7px;
-  --badge-tint: 12%;
-  --badge-edge: 16%;
 }
 
 @media (min-width: 768px) {

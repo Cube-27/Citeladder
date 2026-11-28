@@ -1,6 +1,6 @@
 import { Children, type ReactElement, type ReactNode } from 'react';
 
-import { Badge } from '@/components/ui/badge';
+import { Badge } from '@/components/marketing/primitives/badge';
 import { Check, Minus } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 

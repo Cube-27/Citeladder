@@ -1,5 +1,5 @@
 ---
-import { Badge, type BadgeTone } from '@/components/ui/badge';
+import { Badge, type BadgeTone } from '@/components/marketing/primitives/badge';
 
 interface Props {
   method: string;
@@ -14,6 +14,6 @@ const TONES: Partial<Record<string, BadgeTone>> = {
 };
 ---
 
-<Badge tone={TONES[method] ?? 'neutral'} className="min-w-14 justify-center font-mono text-eyebrow">
+<Badge tone={TONES[method] ?? 'neutral'} look="method">
   {method}
 </Badge>

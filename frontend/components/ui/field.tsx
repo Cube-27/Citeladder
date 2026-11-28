@@ -59,15 +59,8 @@ export function Field({
       </FieldRow>
     );
   return (
-    <div
-      data-form-field=""
-      className={cn('flex min-w-0 flex-col gap-1 [[data-public-surface]_&]:gap-2', className)}
-    >
-      <label
-        id={fieldLabelId(id)}
-        htmlFor={id}
-        className="text-label text-ink [[data-public-surface]_&]:font-plain"
-      >
+    <div data-form-field="" className={cn('flex min-w-0 flex-col gap-1 site:gap-2', className)}>
+      <label id={fieldLabelId(id)} htmlFor={id} className="text-label text-ink site:font-plain">
         {name}
       </label>
       {control}

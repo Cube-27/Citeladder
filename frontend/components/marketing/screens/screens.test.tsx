@@ -2,6 +2,7 @@ import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vite-plus/test';
 
 import { ProductFrame } from './product-frame';
+import { Rungs } from './rungs';
 import { fourRows } from './screen-vignette';
 import { ScreenActions, ScreenContentOptimization } from './screens-agent';
 import { ScreenDemand, ScreenReferrals } from './screens-search';
@@ -111,5 +112,14 @@ describe('screens', () => {
     expect(() => fourRows(['a', 'bb', 'ccc'], toRow)).toThrow(
       'A vignette list needs four rows; it has 3.',
     );
+  });
+});
+
+describe('Rungs', () => {
+  it('always carries the citation level as words', () => {
+    const { rerender } = render(<Rungs level={2} />);
+    expect(screen.getByText('Cited')).toHaveClass('sr-only');
+    rerender(<Rungs level={3} showLabel />);
+    expect(screen.getByText('Top source')).not.toHaveClass('sr-only');
   });
 });

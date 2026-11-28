@@ -4,7 +4,6 @@ import {
   useEffect,
   useRef,
   useState,
-  type ComponentPropsWithoutRef,
   type KeyboardEvent,
   type ReactNode,
 } from 'react';
@@ -81,42 +80,6 @@ const STRIP_ROW = {
   page: 'min-h-page-tabs',
   section: PILL_TRACK,
 } as const;
-
-const TAB_TRACK =
-  'inline-flex min-h-control-md max-w-full shrink-0 items-center gap-0.5 overflow-x-auto rounded-control p-tray-inset scrollbar-none [&::-webkit-scrollbar]:hidden';
-
-const TAB_FACE =
-  'focus-ring inline-flex shrink-0 items-center self-stretch justify-center gap-1.5 rounded-tray-item border border-transparent px-3 text-label whitespace-nowrap transition-tint duration-fast focus-visible:outline-offset-1 disabled:cursor-not-allowed disabled:opacity-disabled';
-
-const TAB_FACE_STATE = {
-  selected: 'bg-panel text-ink font-emphasis',
-  idle: 'text-ink-2 not-disabled:hover:text-ink font-plain',
-} as const;
-
-export function TabTrackFace({
-  items,
-  selected,
-  ...props
-}: Readonly<
-  Omit<ComponentPropsWithoutRef<'span'>, 'className' | 'style' | 'children'> & {
-    items: readonly Readonly<{ label: string; count?: number }>[];
-    selected: string;
-  }
->) {
-  return (
-    <span {...props} className={TAB_TRACK}>
-      {items.map((item) => (
-        <span
-          key={item.label}
-          className={cn(TAB_FACE, TAB_FACE_STATE[item.label === selected ? 'selected' : 'idle'])}
-        >
-          {item.label}
-          {item.count === undefined ? null : <ControlCount count={item.count} />}
-        </span>
-      ))}
-    </span>
-  );
-}
 
 export function ControlCount({ count, upTo }: Readonly<{ count: number; upTo?: number }>) {
   const text = ` (${formatCount(count)})`;
