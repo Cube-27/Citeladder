@@ -104,7 +104,7 @@ function UrlsRow({ source }: Readonly<{ source: Source }>) {
             <TableRow key={page.url}>
               <TableCell wrap="normal">
                 <TextLink variant="external" href={page.url} text="inherit" underline="hover">
-                  {page.title ?? page.url}
+                  {page.title?.trim() || page.url}
                 </TextLink>
               </TableCell>
               <TableCell>
