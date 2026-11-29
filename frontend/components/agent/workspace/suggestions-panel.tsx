@@ -154,7 +154,7 @@ function Actions({
     <Inline wrap>
       {suggestion.readiness === 'ready' ? (
         <Button
-          variant="primary"
+          variant="secondary"
           disabled={disabled}
           aria-describedby={textId}
           onClick={() => onChange(suggestion, 'apply')}

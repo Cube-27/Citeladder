@@ -96,6 +96,7 @@ function OfferingRow({
       <MapGridLead label={map.offering}>
         <IconButton
           icon={Trash2}
+          variant="danger"
           label={`Remove ${map.offering}`}
           disabled={disabled}
           onClick={onRemove}
@@ -119,6 +120,7 @@ function OfferingRow({
       <MapGridEnd>
         <IconButton
           icon={Trash2}
+          variant="danger"
           label={`Remove ${map.offering}`}
           disabled={disabled}
           onClick={onRemove}

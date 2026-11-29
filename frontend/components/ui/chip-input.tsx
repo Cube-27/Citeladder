@@ -1,7 +1,7 @@
 import { useRef, useState, type ClipboardEvent, type KeyboardEvent } from 'react';
 
 import { FieldCount } from '@/components/ui/field';
-import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/button';
 import { FIELD_EDGE } from '@/components/ui/input';
 import { Check, X } from '@/lib/icons';
 import { cn } from '@/lib/utils';
@@ -25,9 +25,6 @@ const SEPARATORS = {
   line: { keys: ['Enter'], split: /[\n\r]+/ },
   comma: { keys: ['Enter', ','], split: /[\n\r,]+/ },
 } satisfies Record<string, { keys: readonly string[]; split: RegExp }>;
-
-const TOKEN_REMOVE =
-  'focus-ring text-ink-2 hover:text-ink grid size-4 shrink-0 place-items-center rounded-mark opacity-0 transition-opacity group-hover/token:opacity-100 focus-visible:opacity-100 pointer-coarse:opacity-100 disabled:hidden';
 
 export function ValuesInput({
   label,
@@ -178,18 +175,18 @@ function Token({
         {item.value}
         {item.suggested ? <span className="sr-only"> (suggested)</span> : null}
       </span>
-      <button
-        type="button"
+      <IconButton
+        icon={X}
+        label={`Remove ${item.value}`}
+        tooltip={false}
+        shape="close"
+        box="reveal"
         data-token-remove=""
         tabIndex={-1}
-        aria-label={`Remove ${item.value}`}
         disabled={disabled}
         onClick={onRemove}
         onKeyDown={onKeyDown}
-        className={TOKEN_REMOVE}
-      >
-        <Icon icon={X} size="flush" />
-      </button>
+      />
     </li>
   );
 }
@@ -200,15 +197,15 @@ function AcceptTick({
   onAccept,
 }: Readonly<{ label: string; disabled?: boolean; onAccept?: () => void }>) {
   return (
-    <button
-      type="button"
-      aria-label={`Accept ${label}`}
+    <IconButton
+      icon={Check}
+      label={`Accept ${label}`}
+      tooltip={false}
+      shape="close"
+      box="field-corner"
       disabled={disabled}
       onClick={onAccept}
-      className="focus-ring hit-area text-ink-2 hover:text-ink hover:overlay-hover rounded-control size-close absolute end-1 top-1 grid place-items-center"
-    >
-      <Icon icon={Check} size="flush" />
-    </button>
+    />
   );
 }
 

@@ -71,14 +71,7 @@ export function Drawer({
   const returnFocus = useReturnFocus(open);
   const closeButton = (
     <DialogPrimitive.Close asChild>
-      <IconButton
-        icon={X}
-        label={closeLabel}
-        tooltip={false}
-        variant="secondary"
-        shape="close"
-        box="fixed"
-      />
+      <IconButton icon={X} label={closeLabel} tooltip={false} shape="close" box="fixed" />
     </DialogPrimitive.Close>
   );
   const close = hideHeader ? (

@@ -114,7 +114,7 @@ function PromptPicker({
           {formatCount(checked.size)} of {formatCount(list.prompts.length)}
         </Text>
         <Inline as="span" align="stretch">
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="quiet" onClick={onClose}>
             Cancel
           </Button>
           <Button

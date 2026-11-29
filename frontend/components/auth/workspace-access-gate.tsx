@@ -202,7 +202,7 @@ function AccessEnded({
         heading={title}
         actions={
           <>
-            <Button variant="primary" onClick={onRetry}>
+            <Button variant="secondary" onClick={onRetry}>
               Retry
             </Button>
             <Button asChild variant="secondary">

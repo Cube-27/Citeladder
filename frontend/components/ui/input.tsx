@@ -1,6 +1,6 @@
 import type { ComponentPropsWithoutRef, ReactNode, Ref } from 'react';
 
-import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/button';
 import type { IconGlyph } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
@@ -112,15 +112,15 @@ export function FieldEndButton({
   disabled?: boolean;
 }>) {
   return (
-    <button
-      type="button"
+    <IconButton
+      icon={icon}
+      label={label}
+      tooltip={false}
+      shape="close"
+      box="fixed"
       data-field-end-target=""
-      className="focus-ring text-ink-2 enabled:hover:overlay-hover enabled:hover:text-ink rounded-mark hit-area size-target grid shrink-0 place-items-center transition-colors"
       disabled={disabled}
       onClick={onClick}
-      aria-label={label}
-    >
-      <Icon icon={icon} />
-    </button>
+    />
   );
 }

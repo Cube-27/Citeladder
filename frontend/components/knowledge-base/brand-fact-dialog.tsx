@@ -80,7 +80,7 @@ export function BrandFactDialog({
       title={edit.kind === 'add' ? 'Add fact' : 'Edit fact'}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="quiet" onClick={onClose}>
             Cancel
           </Button>
           <Button

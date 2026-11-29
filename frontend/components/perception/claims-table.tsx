@@ -48,7 +48,7 @@ export function ClaimsTable({
       footer={
         query.hasNextPage ? (
           <Button
-            variant="secondary"
+            variant="quiet"
             pending={query.isFetchingNextPage}
             onClick={() => void query.fetchNextPage()}
           >

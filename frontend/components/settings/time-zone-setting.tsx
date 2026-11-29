@@ -59,7 +59,7 @@ export function TimeZoneSetting() {
       <SettingRows
         foot={
           custom ? (
-            <Button variant="secondary" disabled={!namedZone.trim()} onClick={saveNamedZone}>
+            <Button variant="primary" disabled={!namedZone.trim()} onClick={saveNamedZone}>
               Save timezone
             </Button>
           ) : null

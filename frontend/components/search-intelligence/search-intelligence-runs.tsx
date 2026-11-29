@@ -52,7 +52,7 @@ export function RunNotice({
         })}
         action={
           onCancel ? (
-            <Button variant="secondary" disabled={cancelling} onClick={() => onCancel(run.id)}>
+            <Button variant="quiet" disabled={cancelling} onClick={() => onCancel(run.id)}>
               Cancel
             </Button>
           ) : undefined

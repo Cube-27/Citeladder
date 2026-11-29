@@ -97,7 +97,7 @@ export function useMarkImplemented({
       description={revision ? `Revision ${revision.number}` : undefined}
       footer={
         <>
-          <Button variant="secondary" onClick={() => setOpen(false)}>
+          <Button variant="quiet" onClick={() => setOpen(false)}>
             Cancel
           </Button>
           <Button

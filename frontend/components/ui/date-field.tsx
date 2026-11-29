@@ -1,5 +1,5 @@
 import * as DropdownPrimitive from '@radix-ui/react-dropdown-menu';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 
 import { Calendar } from '@/components/ui/calendar';
 import { fieldLabelId } from '@/components/ui/field';
@@ -7,7 +7,7 @@ import { FIELD_BOX } from '@/components/ui/input';
 import { MENU_PANEL } from '@/components/ui/menu';
 import { CalendarDays } from '@/lib/icons';
 import { cn } from '@/lib/utils';
-import { Icon } from '@/components/ui/icon';
+import { IconButton } from '@/components/ui/button';
 
 export function DateField({
   value,
@@ -31,7 +31,6 @@ export function DateField({
   disabled?: boolean;
 }>) {
   const [open, setOpen] = useState(false);
-  const openId = useId();
   const labelId = fieldLabelId(id);
   const isInvalid = invalid || ariaInvalid === true;
   return (
@@ -56,17 +55,14 @@ export function DateField({
       />
       <DropdownPrimitive.Root open={open} onOpenChange={setOpen}>
         <DropdownPrimitive.Trigger asChild>
-          <button
-            type="button"
-            aria-labelledby={`${labelId} ${openId}`}
+          <IconButton
+            icon={CalendarDays}
+            label="Open calendar"
+            tooltip={false}
+            shape="close"
+            box="fixed"
             disabled={disabled}
-            className="focus-ring text-ink-2 enabled:hover:text-ink not-data-[state=open]:enabled:hover:overlay-hover data-[state=open]:overlay-pressed data-[state=open]:text-ink rounded-mark hit-area size-target inline-flex shrink-0 items-center justify-center transition-colors"
-          >
-            <Icon icon={CalendarDays} size="flush" />
-            <span id={openId} hidden>
-              open calendar
-            </span>
-          </button>
+          />
         </DropdownPrimitive.Trigger>
         <DropdownPrimitive.Portal>
           <DropdownPrimitive.Content

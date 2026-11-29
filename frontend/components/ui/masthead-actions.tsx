@@ -167,7 +167,6 @@ function MoreMenu({
           data-folds={id}
           icon={MoreHorizontal}
           label={label}
-          variant="secondary"
           box={hideOnRail ? 'rail-hidden' : undefined}
         />
       </MenuTrigger>

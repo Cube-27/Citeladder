@@ -119,7 +119,7 @@ export function AddTopicDialog({
       title="Add topic"
       footer={
         <>
-          <Button variant="secondary" onClick={() => close(false)}>
+          <Button variant="quiet" onClick={() => close(false)}>
             Cancel
           </Button>
           <Button type="submit" form={formId} disabled={isCreating || !name.trim()}>
@@ -314,7 +314,12 @@ function TopicRow({
             label={`Rename topic ${name}`}
             onClick={() => setRenaming(true)}
           />
-          <IconButton icon={Trash2} label={`Delete topic ${name}`} onClick={onDelete} />
+          <IconButton
+            icon={Trash2}
+            variant="danger"
+            label={`Delete topic ${name}`}
+            onClick={onDelete}
+          />
         </>
       }
     />
@@ -360,7 +365,7 @@ function TopicRenameForm({
         onChange={(event) => setDraft(event.target.value)}
         aria-label={`New name for ${name}`}
       />
-      <Button type="submit" variant="secondary" disabled={saving || !draft.trim()}>
+      <Button type="submit" variant="primary" disabled={saving || !draft.trim()}>
         Save
       </Button>
     </TreeItemForm>

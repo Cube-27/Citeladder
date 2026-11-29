@@ -19,7 +19,6 @@ export const MERGE_ROLES = {
     'control-x',
     'tag',
     'check',
-    'close',
     'target',
     'nav-row',
     'rail-button',

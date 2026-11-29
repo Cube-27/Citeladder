@@ -108,7 +108,7 @@ function CredentialForm({ id, state }: Readonly<{ id: string; state: ConnectionS
         {state.connection ? (
           <Button
             type="button"
-            variant="quiet"
+            variant="danger"
             box="push"
             onClick={() => setConfirming(true)}
             disabled={busy}

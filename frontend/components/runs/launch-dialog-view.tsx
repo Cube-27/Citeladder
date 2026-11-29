@@ -137,7 +137,9 @@ export function InlineProviderSetup({
   return (
     <Section aria-label="Connect a provider">
       <SectionHeader
-        actions={<IconButton icon={X} label="Close provider setup" onClick={onClose} />}
+        actions={
+          <IconButton icon={X} shape="close" label="Close provider setup" onClick={onClose} />
+        }
       >
         <SectionTitle level={3}>Connect a provider</SectionTitle>
       </SectionHeader>

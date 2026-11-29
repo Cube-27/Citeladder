@@ -50,7 +50,7 @@ function useRevealSelected(selected: string | null) {
 
 const TAB_KIND = {
   tab: {
-    base: 'min-h-8 self-stretch px-4',
+    base: 'min-h-control-md self-stretch px-4',
     current: 'tab-line',
   },
   segment: {

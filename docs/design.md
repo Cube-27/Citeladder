@@ -265,9 +265,10 @@ marketing).
   `cn` knows every role, so a caller can still override one.
 - **Controls** (owner, 2026-11-27: "control height 32 for all"): every
   control reads `control-md`, 32 high (buttons, fields, selects, chips, menu
-  items and the pills sized from them), with 12 side padding; small
-  ones 28 (`control-sm`, owner 2026-11-28, #1304), large 40 (`control-lg`, sign-in, account and
-  setup pages); 44 below 900px or under a coarse pointer.
+  items, page tabs and the pills sized from them), with 12 side padding; large
+  40 (`control-lg`) only on flow pages (sign-in, account and setup); 44 below
+  900px or under a coarse pointer. Button heights by placement are under
+  Buttons.
   A button's side padding follows its text, the same on every button
   (owner, 2026-11-28, B8). Icons 14 in `ink-2` (Tabler, the `Icon` atom), centred on and no taller than
   the 14px text beside them; empty-state tiles and website wells draw larger.
@@ -584,17 +585,42 @@ holds the depth rules.
   axis text reads `CHART_AXIS_TEXT`, and recharts ticks and captions
   `CHART_TICK_TEXT` through `ChartText`. A date tick reads "Sep 5", and
   every timestamp on screen uses one format (owner, 2026-11-28, D14).
-- **Buttons** ([`button.tsx`](../frontend/components/ui/button.tsx)). 32,
-  radius 8; 14px icons in `ink-2` on a secondary. The secondary face: the
+- **Buttons** ([`button.tsx`](../frontend/components/ui/button.tsx)). A
+  button's variant follows its action (owner, 2026-11-29, AR-40):
+
+  | Action                                                                                                    | Variant          | At rest           | Hover                |
+  | --------------------------------------------------------------------------------------------------------- | ---------------- | ----------------- | -------------------- |
+  | The one main action of a view (Save, Create, Run, Confirm)                                                | `primary`        | accent fill       | darker accent        |
+  | Other weighted actions (Export, Add, Retry, a row's Apply)                                                | `secondary`      | neutral fill      | darker fill          |
+  | Repeated or low emphasis (row actions, icon tools, overflow, Show more, Close, Clear, Cancel, Skip, Back) | `quiet`          | no fill           | neutral fill         |
+  | A delete among other options (row delete, Remove, Archive, Disconnect)                                    | `danger`         | red text, no fill | red fill, light text |
+  | The final delete confirm                                                                                  | `danger-confirm` | red fill          | darker red           |
+
+  Text that navigates is a link, not a button; tabs and segments keep their
+  own look. Height follows placement:
+
+  | Placement                                                                                                                    | Height                        |
+  | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |
+  | Every standalone button, page tabs included                                                                                  | `control-md` 32               |
+  | An icon inside another control (dialog or drawer close, chip or tag remove, chip accept, field end, date trigger, info hint) | `target` 24 (`shape="close"`) |
+  | Flow pages (sign-in, account, setup)                                                                                         | `control-lg` 40               |
+  | Below 900px or a coarse pointer                                                                                              | 44                            |
+
+  Shared components build their action buttons from `Button` or
+  `IconButton`; a raw `<button>` is left only for widget roles (option,
+  switch, radio, sort header, tooltip trigger). 14px icons in `ink-2` on a
+  secondary. The secondary face: the
   `control` fill with an `edge-control` hairline and no shadow, `field-hover`
   on hover, press or open. A link styled as a button (`Button asChild`)
   matches. A select trigger or filter chip takes the same fill and edge with
   `ink-soft` text at 500, `ink` on hover or open. Quiet:
   transparent, `ink`, `state-hover` fill. Primary: a `primary-from` to `primary-to`
   gradient (flat `primary-to` on hover), `on-primary` text on every primary
-  (owner, 2026-11-28, B4), at most one per view. Danger: the `danger-face` (the negative wash) with negative text; filled only to confirm in a
-  dialog (`danger-confirm`). One disabled look for every variant. The
+  (owner, 2026-11-28, B4), at most one per view. Danger: `negative` text,
+  filled `negative` on hover; `danger-confirm` filled `negative`,
+  `negative-hover` on hover. One disabled look for every variant. The
   website keeps its layered `.face`.
+
 - **Inputs** ([`input.tsx`](../frontend/components/ui/input.tsx)). 32, the
   `field` fill with an `edge-field` hairline (the field shadow) on the paper
   and in every surface, kept while focused or open; focused,

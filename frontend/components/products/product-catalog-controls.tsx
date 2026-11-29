@@ -216,11 +216,11 @@ export function ProductCatalogControls({
     ) : null;
   const actions = (
     <>
-      <Button variant="secondary" onClick={() => setEditing(true)}>
+      <Button variant="quiet" onClick={() => setEditing(true)}>
         Edit product
       </Button>
       {archived ? null : (
-        <Button variant="secondary" onClick={toggle} disabled={lifecycle.isPending}>
+        <Button variant="danger" onClick={toggle} disabled={lifecycle.isPending}>
           {lifecycle.isPending ? 'Archiving…' : 'Archive'}
         </Button>
       )}

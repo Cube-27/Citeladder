@@ -268,7 +268,7 @@ export function ReviewFooter({
   if (review)
     return (
       <Inline justify="end">
-        <Button variant="secondary" onClick={onBack}>
+        <Button variant="quiet" onClick={onBack}>
           Back
         </Button>
         <Button variant="primary" pending={busy} pendingLabel="Starting…" onClick={onConfirm}>

@@ -86,7 +86,7 @@ export function FactsImportDialog({
           </Button>
         ) : (
           <>
-            <Button variant="secondary" onClick={() => close(false)}>
+            <Button variant="quiet" onClick={() => close(false)}>
               Cancel
             </Button>
             <Button

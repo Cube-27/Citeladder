@@ -327,7 +327,7 @@ export function AddProductsDialog({
     );
     footer = (
       <>
-        <Button variant="secondary" disabled={apply.isPending} onClick={() => stage.reset()}>
+        <Button variant="quiet" disabled={apply.isPending} onClick={() => stage.reset()}>
           Back
         </Button>
         <Button

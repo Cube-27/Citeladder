@@ -86,7 +86,7 @@ export function InviteDialog({
       title="Invite member"
       footer={
         <>
-          <Button type="button" variant="secondary" onClick={() => onOpenChange(false)}>
+          <Button type="button" variant="quiet" onClick={() => onOpenChange(false)}>
             Cancel
           </Button>
           <Button type="submit" variant="primary" form={INVITE_FORM_ID} pending={pending}>
@@ -190,6 +190,7 @@ export function PendingInvitations({
               </Button>
               <IconButton
                 icon={Trash2}
+                variant="danger"
                 label={`Revoke invitation for ${invitation.email}`}
                 disabled={busy}
                 onClick={() => onRevoke(invitation)}

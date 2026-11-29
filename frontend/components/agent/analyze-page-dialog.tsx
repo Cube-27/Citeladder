@@ -75,7 +75,7 @@ export function AnalyzePageDialog({ onClose }: Readonly<{ onClose: () => void }>
       title="Analyze a page"
       footer={
         <>
-          <Button onClick={onClose} disabled={analyze.isPending}>
+          <Button variant="quiet" onClick={onClose} disabled={analyze.isPending}>
             Cancel
           </Button>
           <Button

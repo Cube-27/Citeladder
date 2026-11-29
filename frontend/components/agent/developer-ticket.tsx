@@ -30,7 +30,7 @@ export function DeveloperTicketButton({ action }: Readonly<{ action: ActionDetai
         title="Developer ticket"
         footer={
           <>
-            <Button variant="secondary" onClick={() => setOpen(false)}>
+            <Button variant="quiet" onClick={() => setOpen(false)}>
               Close
             </Button>
             <CopyButton variant="primary" value={ticket}>
