@@ -450,11 +450,14 @@ export async function urlRead(
       where workspace_id=${scope.workspaceId}::uuid and project_id=${scope.projectId}::uuid and url_hash=${urlHash}
       and reporting_date between ${w.start}::date and ${w.end}::date
       group by ai_source order by sum(sessions) desc,ai_source asc limit ${cap + 1}`.execute(db),
-    sql`select to_char(r.created_at at time zone ${options.reporting_timezone},'YYYY-MM-DD') as date,c.id as citation_id,r.audit_id
+    sql`select to_char(r.created_at at time zone ${options.reporting_timezone},'YYYY-MM-DD') as date,r.audit_id,
+      count(*)::integer as citations,jsonb_agg(c.id order by c.id) as citation_ids
       from (${citationRuns(db, scope, bounds).select('m.owned_citation_pages')}) r
       cross join lateral jsonb_to_recordset(r.owned_citation_pages) as p(url_hash text,citation_ids jsonb)
       cross join lateral jsonb_array_elements_text(p.citation_ids) as c(id)
-      where p.url_hash=${urlHash} order by r.created_at,c.id limit ${cap + 1}`.execute(db),
+      where p.url_hash=${urlHash} group by r.audit_id,r.created_at order by r.created_at,r.audit_id limit ${cap + 1}`.execute(
+      db,
+    ),
   ]);
   return aiTrafficUrlSchema.parse({
     page: data.rows[0] ? pageRow(data.rows[0], context, !!data.crawl) : null,

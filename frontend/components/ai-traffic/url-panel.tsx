@@ -23,7 +23,11 @@ import { FactList } from '@/components/ui/facts';
 type Leg = z.infer<typeof trafficLegSchema>;
 type UrlEvidenceData = z.infer<typeof aiTrafficUrlSchema>;
 
-export function TrafficLeg({ leg, unit }: Readonly<{ leg: Leg; unit: string }>) {
+export function TrafficLeg({
+  leg,
+  unit,
+  format = formatCount,
+}: Readonly<{ leg: Leg; unit: string; format?: (value: number) => string }>) {
   const detail = trafficLegExplanation(leg, unit);
   if (leg.value === null) return <LegAbsence leg={leg} reason={detail} />;
   const qualified =
@@ -32,17 +36,12 @@ export function TrafficLeg({ leg, unit }: Readonly<{ leg: Leg; unit: string }>) 
     Boolean(leg.coverage && leg.coverage !== 'complete');
   return qualified ? (
     <Tooltip content={detail}>
-      <Pressable
-        type="button"
-        numeric
-        box="auto-end"
-        aria-label={`${formatCount(leg.value)} ${unit}`}
-      >
-        {formatCount(leg.value)}
+      <Pressable type="button" numeric box="auto-end" aria-label={`${format(leg.value)} ${unit}`}>
+        {format(leg.value)}
       </Pressable>
     </Tooltip>
   ) : (
-    formatCount(leg.value)
+    format(leg.value)
   );
 }
 function LegAbsence({ leg, reason }: Readonly<{ leg: Pick<Leg, 'state'>; reason?: string }>) {
@@ -236,23 +235,12 @@ const CITATION_COLUMNS: readonly DataTableColumn[] = [
   { key: 'citations', label: 'Citations', kind: 'number', width: 'shortMetric' },
 ];
 
-function citationsByRun(rows: UrlEvidenceData['citations']) {
-  const runs = new Map<string, { date: string; citations: number }>();
-  for (const row of rows) {
-    const run = runs.get(row.audit_id);
-    if (run) run.citations += 1;
-    else runs.set(row.audit_id, { date: row.date, citations: 1 });
-  }
-  return [...runs.entries()].map(([auditId, run]) => ({ auditId, ...run }));
-}
-
 function CitationTable({ rows }: Readonly<{ rows: UrlEvidenceData['citations'] }>) {
-  const runs = citationsByRun(rows);
-  if (!runs.length) return null;
+  if (!rows.length) return null;
   return (
     <DataTable title="Tracked citations" columns={CITATION_COLUMNS}>
-      {runs.map((run) => (
-        <TableRow key={run.auditId}>
+      {rows.map((run) => (
+        <TableRow key={run.audit_id}>
           <TableCell>{formatWindowDate(run.date)}</TableCell>
           <TableCell numeric>{formatCount(run.citations)}</TableCell>
         </TableRow>

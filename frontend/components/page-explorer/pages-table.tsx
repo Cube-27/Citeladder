@@ -11,7 +11,7 @@ import { SearchX } from '@/lib/icons';
 import type { TrafficPagesSort } from '@/lib/config/crawl-logs';
 import { DisplayTime } from '@/components/ui/display-time';
 import { aiTrafficQueries, type TrafficTableScope } from '@/lib/api/ai-traffic';
-import { formatCount, formatMean, formatPercent, ownOrigin } from '@/lib/format';
+import { formatCount, formatMean, ownOrigin, percentText } from '@/lib/format';
 import { useProjectScope } from '@/lib/project/active-project-scope';
 import { useCursorTableQuery } from '@/lib/table/use-cursor-table-query';
 import { TrafficLeg, trafficLegExplanation } from '@/components/ai-traffic/url-panel';
@@ -176,7 +176,13 @@ function ClickThrough({ page }: Readonly<{ page: PageRow }>) {
   if (clicks === null || impressions === null)
     return <Unavailable reason={trafficLegExplanation(page.search_clicks, 'Search Console')} />;
   if (impressions === 0) return <Absence state="none" label="No impressions" />;
-  return formatPercent(clicks / impressions);
+  return (
+    <TrafficLeg
+      leg={{ ...page.search_clicks, value: clicks / impressions }}
+      unit="click-through rate"
+      format={percentText}
+    />
+  );
 }
 
 const CELLS: Readonly<Record<string, (row: PageRow) => ReactNode>> = {

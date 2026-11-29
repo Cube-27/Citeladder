@@ -246,7 +246,7 @@ it('never shows one workspace’s rows while another workspace’s page loads', 
   expect(await within(table).findByRole('row', { name: /other-workspace/ })).toBeVisible();
 });
 
-it('shows only the AI traffic section, with citations grouped by run, for a page Site health never saw', async () => {
+it('shows only the AI traffic section for a page Site health never saw', async () => {
   const row = {
     ...pathRow('guide'),
     crawl: { state: 'value', value: 3, coverage: 'partial', reason: null },
@@ -260,11 +260,7 @@ it('shows only the AI traffic section, with citations grouped by run, for a page
         window_end: '2026-01-28',
         crawls: [],
         referrals: [],
-        citations: [
-          { date: '2026-01-05', citation_id: 'c1', audit_id: 'a1' },
-          { date: '2026-01-05', citation_id: 'c2', audit_id: 'a1' },
-          { date: '2026-01-09', citation_id: 'c3', audit_id: 'a2' },
-        ],
+        citations: [],
         site_page: null,
         provenance: { crawl_id: null, formula_version: '1', bounded: false },
       }),
@@ -287,13 +283,6 @@ it('shows only the AI traffic section, with citations grouped by run, for a page
       .getAllByRole('tab')
       .map((tab) => tab.textContent),
   ).toEqual(['AI traffic']);
-  const runs = within(panel).getByRole('table', { name: 'Tracked citations' });
-  expect(
-    within(runs)
-      .getAllByRole('row')
-      .slice(1)
-      .map((row) => within(row).getAllByRole('cell').at(-1)?.textContent),
-  ).toEqual(['2', '1']);
 });
 
 it('opens the Site health page drawer with the table’s crawler when the path has one', async () => {
