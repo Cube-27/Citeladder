@@ -18,6 +18,7 @@
   --color-data-other: oklch(54.33% 0 0);
   --text-color-ink: oklch(100% 0 0);
   --text-color-ink-2: oklch(71.55% 0 0);
+  --text-color-nav-section-ink: var(--text-color-ink-2);
   --text-color-ink-soft: oklch(85.77% 0 0);
   --text-color-ink-placeholder: oklch(68.79% 0 0);
   --color-state-hover: oklch(100% 0 0 / 5%);
@@ -54,6 +55,7 @@
   --color-data-other: oklch(63.61% 0.0365 276.1);
   --text-color-ink: oklch(90.87% 0.0426 272.3);
   --text-color-ink-2: oklch(79.1% 0.0396 273.9);
+  --text-color-nav-section-ink: var(--text-color-ink-2);
   --text-color-ink-soft: oklch(84.98% 0.0411 273.1);
   --text-color-ink-placeholder: oklch(79.41% 0.0376 275.3);
   --color-state-hover: oklch(90.87% 0.0426 272.3 / 5%);
@@ -90,6 +92,7 @@
   --color-data-other: oklch(65.4% 0.0409 276.2);
   --text-color-ink: oklch(97.75% 0.0079 106.5);
   --text-color-ink-2: oklch(82.14% 0.0467 275.5);
+  --text-color-nav-section-ink: var(--text-color-ink-2);
   --text-color-ink-soft: oklch(89.94% 0.0195 273.3);
   --text-color-ink-placeholder: oklch(82.17% 0.0431 275.9);
   --color-state-hover: oklch(97.75% 0.0079 106.5 / 5%);
@@ -126,6 +129,7 @@
   --color-data-other: oklch(67.5% 0.0143 181.5);
   --text-color-ink: oklch(93.99% 0.0405 86.1);
   --text-color-ink-2: oklch(83.76% 0.0186 153.4);
+  --text-color-nav-section-ink: var(--text-color-ink-2);
   --text-color-ink-soft: oklch(88.87% 0.0253 105.9);
   --text-color-ink-placeholder: oklch(83.6% 0.0154 169.2);
   --color-state-hover: oklch(93.99% 0.0405 86.1 / 5%);
@@ -163,6 +167,7 @@
   --color-data-other: oklch(55.42% 0.0174 255);
   --text-color-ink: oklch(94.25% 0.0111 243.7);
   --text-color-ink-2: oklch(70.37% 0.0191 256.3);
+  --text-color-nav-section-ink: var(--text-color-ink-2);
   --text-color-ink-soft: oklch(82.31% 0.015 251.7);
   --text-color-ink-placeholder: oklch(70.53% 0.0181 255.5);
   --color-state-hover: oklch(94.25% 0.0111 243.7 / 5%);
@@ -199,6 +204,7 @@
   --color-data-other: oklch(63.25% 0.025 71.9);
   --text-color-ink: oklch(89.91% 0.0566 89.2);
   --text-color-ink-2: oklch(78.03% 0.0346 76.3);
+  --text-color-nav-section-ink: var(--text-color-ink-2);
   --text-color-ink-soft: oklch(83.97% 0.0453 84.3);
   --text-color-ink-placeholder: oklch(77.79% 0.0286 73.9);
   --color-state-hover: oklch(89.91% 0.0566 89.2 / 5%);
@@ -235,6 +241,7 @@
   --color-data-other: oklch(72.65% 0.0239 263.6);
   --text-color-ink: oklch(100% 0.0074 260.7);
   --text-color-ink-2: oklch(90.93% 0.0164 262.7);
+  --text-color-nav-section-ink: var(--text-color-ink-2);
   --text-color-ink-soft: oklch(95.46% 0.0119 262.1);
   --text-color-ink-placeholder: oklch(91% 0.0211 263.3);
   --color-state-hover: oklch(100% 0.0074 260.7 / 5%);
@@ -274,6 +281,7 @@
   --color-data-other: oklch(61.8% 0.0191 265.1);
   --text-color-ink: oklch(87.21% 0.0202 263);
   --text-color-ink-2: oklch(77.25% 0.0162 264.4);
+  --text-color-nav-section-ink: var(--text-color-ink-2);
   --text-color-ink-soft: oklch(82.23% 0.0182 263.6);
   --text-color-ink-placeholder: oklch(77.59% 0.018 264.9);
   --color-state-hover: oklch(87.21% 0.0202 263 / 5%);
@@ -310,6 +318,7 @@
   --color-data-other: oklch(59.2% 0.041 291.2);
   --text-color-ink: oklch(90.88% 0.0299 290);
   --text-color-ink-2: oklch(73.89% 0.0444 291.2);
+  --text-color-nav-section-ink: var(--text-color-ink-2);
   --text-color-ink-soft: oklch(82.38% 0.0371 290.7);
   --text-color-ink-placeholder: oklch(73.71% 0.0423 291.2);
   --color-state-hover: oklch(90.88% 0.0299 290 / 5%);
@@ -346,6 +355,7 @@
   --color-data-other: oklch(61.32% 0.0367 214.7);
   --text-color-ink: oklch(85.79% 0.0159 196.8);
   --text-color-ink-2: oklch(76.87% 0.0197 205.3);
+  --text-color-nav-section-ink: var(--text-color-ink-2);
   --text-color-ink-soft: oklch(81.33% 0.0178 201.5);
   --text-color-ink-placeholder: oklch(76.65% 0.0303 212.4);
   --color-state-hover: oklch(85.79% 0.0159 196.8 / 5%);
@@ -382,6 +392,7 @@
   --color-data-other: oklch(60.07% 0.0481 276.6);
   --text-color-ink: oklch(85.56% 0.0611 274.8);
   --text-color-ink-2: oklch(74.34% 0.0444 278.8);
+  --text-color-nav-section-ink: var(--text-color-ink-2);
   --text-color-ink-soft: oklch(79.95% 0.0527 276.5);
   --text-color-ink-placeholder: oklch(74.43% 0.0467 277.4);
   --color-state-hover: oklch(85.56% 0.0611 274.8 / 5%);

@@ -279,7 +279,7 @@ const ALL_RESULTS: ResultsFilter = { sources: null, period: 'all' };
 export async function customerVoiceOverview(
   db: Database,
   scope: Scope,
-  filter = ALL_RESULTS,
+  filter: ResultsFilter = ALL_RESULTS,
 ): Promise<CustomerVoiceOverview> {
   const [active, schedule, value] = await Promise.all([
     activeRun(db, scope),

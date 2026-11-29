@@ -126,7 +126,7 @@ export function SidebarNavGroup({
           aria-expanded={expanded}
           aria-controls={listId}
           onClick={onToggle}
-          className="focus-ring text-caption-strong text-ink-2 hover:overlay-hover hover:text-ink rounded-control h-nav-row flex w-full min-w-0 items-center gap-2 px-2 text-left transition-colors"
+          className="focus-ring text-caption-strong text-nav-section-ink hover:overlay-hover hover:text-ink rounded-control h-nav-row flex w-full min-w-0 items-center gap-2 px-2 text-left transition-colors"
         >
           <span className="min-w-0 truncate">{title}</span>
           <ChevronDown

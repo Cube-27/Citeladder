@@ -66,6 +66,7 @@
   --color-data-rival-3: var(--ramp-violet-41);
   --color-data-rival-4: var(--ramp-teal-53_4);
   --text-color-nav-ink: color-mix(in oklch, var(--text-color-ink) 80%, var(--color-ground));
+  --text-color-nav-section-ink: color-mix(in oklch, var(--text-color-ink) 58%, var(--color-ground));
   --color-mark-ink: var(--text-color-ink);
   --color-mark-ink-2: var(--text-color-ink-2);
   --color-thumb-checked: var(--text-color-on-primary);
