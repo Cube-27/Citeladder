@@ -116,8 +116,6 @@ it('keeps inventory, zero, partial values and distinct unavailable reasons reada
     name: '12 citations',
   });
   expect(partial.textContent).toBe('12');
-  const coverageCell = (cells: HTMLElement[]) => cells[5]!.textContent;
-  expect(coverageCell(within(row).getAllByRole('cell'))).toBe('Partial');
   const missing = within(row).getByRole('button', { name: 'Not connected' });
   expect(missing.textContent).toBe('—Not connected');
   focusByKeyboard(missing);

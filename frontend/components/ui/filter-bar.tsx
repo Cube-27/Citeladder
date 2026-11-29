@@ -127,6 +127,7 @@ function ChipGroup({
   const { ref, kept } = useKeptFilters(inline, pinned.length > 0);
   const chips = inline.slice(0, kept);
   const menu = [...inline.slice(kept), ...pinned];
+  const [soloMenu] = menu.length === 1 ? menu : [];
   const set = filters.filter((filter) => !filter.isDefault);
   return (
     <div
@@ -152,11 +153,15 @@ function ChipGroup({
       ))}
       {menu.length > 0 ? (
         <div data-filter-menu="" className="flex min-w-0 shrink-0">
-          <AllFiltersMenu filters={menu} align={end ? 'end' : 'start'} />
+          {soloMenu ? (
+            <FilterChip filter={soloMenu} align={end ? 'end' : 'start'} />
+          ) : (
+            <AllFiltersMenu filters={menu} align={end ? 'end' : 'start'} />
+          )}
         </div>
       ) : null}
       {menu
-        .filter((filter) => !filter.isDefault)
+        .filter((filter) => !filter.isDefault && filter !== soloMenu)
         .map((filter) => (
           <div
             key={filter.id}
