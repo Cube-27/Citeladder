@@ -277,7 +277,6 @@ function ScoredInventoryState({
       <Section data-testid="inventory-section" tray={rootErrors.length === 0}>
         <RootErrorsBlock errors={rootErrors} />
         <PagesTable
-          title="Pages"
           toolbar={toolbar}
           pages={page?.items ?? []}
           sort={sort}
