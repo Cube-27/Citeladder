@@ -648,6 +648,7 @@ describe('analytics kind registry', () => {
         'crawl_log_pull',
         'crawl_log_rollup_refresh',
         'crawl_log_upload_abandon_sweep',
+        'customer_voice_run',
         'demand_snapshot_refresh',
         'fact_verification',
         'ingest_referrals',

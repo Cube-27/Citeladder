@@ -13,7 +13,7 @@ import { blockedBy, probePlan, type ProbeChoice } from './plan.ts';
 import { probeSchedules } from './schedule.ts';
 const probes = policy.probes;
 
-async function aiCreditBalance(db: Database, workspaceId: string, at: Date) {
+export async function aiCreditBalance(db: Database, workspaceId: string, at: Date) {
   const state = await loadAccountState(db, workspaceId, at);
   if (!state || state.error) return null;
   const grants = state.selected.filter((grant) => grant.key === policy.entitlements.ai_credits);

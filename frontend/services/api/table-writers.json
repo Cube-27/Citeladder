@@ -178,6 +178,12 @@
       "src/crawl-logs/uploads.ts"
     ],
     "crawl_schedules": ["src/site-health/schedules.ts", "src/workers/crawl-scheduler.ts"],
+    "customer_voice_mentions": ["src/customer-voice/mentions.ts"],
+    "customer_voice_pages": ["src/customer-voice/persist.ts"],
+    "customer_voice_praise_groups": ["src/customer-voice/persist.ts"],
+    "customer_voice_run_pages": ["src/customer-voice/persist.ts"],
+    "customer_voice_runs": ["src/customer-voice/runs.ts"],
+    "customer_voice_schedules": ["src/customer-voice/schedule.ts"],
     "demand_signals": ["src/demand/snapshot.ts"],
     "demand_snapshots": ["src/demand/snapshot.ts"],
     "enterprise_agreement_references": ["src/workspaces/enterprise-agreements.ts"],

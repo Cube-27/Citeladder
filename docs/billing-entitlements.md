@@ -243,7 +243,12 @@ platform gateway model included. The Agent's model choice (B75) rides the `agent
 workspace that may run the Agent may pick any offered model and effort, so the
 trial, which has no Agent (B61), sees the picker disabled. Answer
 perception, fact verification and the Commerce shelf are recorded as included in
-the run; the JEV judge, Tavily and Keenable are recorded and not charged. Every
+the run; the JEV judge, Tavily and Keenable are recorded and not charged. The
+exception is a Customer voice run (B76): admission holds its estimate (the
+depth's Keenable searches and new page fetches plus the model calls' maximum)
+in one owner-settled hold, refusing with 403 `ai_credits_exhausted`, and the
+run's end settles it to the recorded cost of its searches, fetches and model
+calls ([runs](../frontend/services/api/src/customer-voice/runs.ts)). Every
 call is recorded in `platform_calls`. The gateway, JEV, Tavily and Keenable
 clients refuse a call made outside a metering scope, so a new feature cannot
 reach a paid provider unmetered. Customers see only credits; the prices, markup

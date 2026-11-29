@@ -74,6 +74,7 @@ describe('scheduled tick', () => {
       'research-recovery',
       'audit-scheduler',
       'crawl-scheduler',
+      'customer-voice-scheduler',
       'integration-dispatcher',
       'crawl-log-maintenance',
       'billing-recovery',

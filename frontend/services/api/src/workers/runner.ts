@@ -22,6 +22,7 @@ import { AgentWorker } from './agent-worker.ts';
 import { AuditWorker } from '../audits/worker.ts';
 import { AuditScheduler, schedulerSettings } from './audit-scheduler.ts';
 import { CrawlScheduler, crawlSchedulerSettings } from './crawl-scheduler.ts';
+import { CustomerVoiceScheduler } from './customer-voice-scheduler.ts';
 import { SiteHealthWorker, type PeersDue } from './site-health-worker.ts';
 import { integrationSettings } from '../integrations/config.ts';
 import { siteWorkerSettings } from '../site-health/runtime.ts';
@@ -331,6 +332,7 @@ export async function runnerOwners(db: Database, config: ServiceConfig) {
   const maintenance = new AuditMaintenance(db, projections.finalize);
   const scheduler = new AuditScheduler(db, runtime, schedulerSettings(env));
   const crawlScheduler = new CrawlScheduler(db, crawlSchedulerSettings(env));
+  const voiceScheduler = new CustomerVoiceScheduler(db);
   const dispatcher = new IntegrationDispatcher(db);
   const crawler = 'web-fetch';
   const billing = async (canAdmit: () => boolean) =>
@@ -431,6 +433,10 @@ export async function runnerOwners(db: Database, config: ServiceConfig) {
       {
         name: 'crawl-scheduler',
         run: (canAdmit) => crawlScheduler.runOnce(crawlScheduler.now(), canAdmit),
+      },
+      {
+        name: 'customer-voice-scheduler',
+        run: (canAdmit) => voiceScheduler.runOnce(voiceScheduler.now(), canAdmit),
       },
       { name: 'integration-dispatcher', run: (canAdmit) => dispatcher.runOnce(canAdmit) },
       { name: 'crawl-log-maintenance', run: (canAdmit) => crawlLogTick(db, new Date(), canAdmit) },

@@ -8,6 +8,7 @@ import { policy } from '../config.ts';
 import { inTransaction, type Database } from '../db/database.ts';
 import { isUniqueViolation } from '../db/errors.ts';
 import { ApiError, notFound } from '../errors.ts';
+import { moveObjectionMentions } from '../customer-voice/mentions.ts';
 import type { ProbeAnswerItems } from '../generated/db-schema.ts';
 import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
 import { idsByName, nameSchema } from '../projects/themes.ts';
@@ -107,6 +108,7 @@ export function mergeGroups(db: Database, scope: Scope & { groupId: string; into
       .where('project_id', '=', scope.projectId)
       .where('objection_group_id', '=', scope.groupId)
       .execute();
+    await moveObjectionMentions(trx, scope);
     await trx
       .deleteFrom('probe_objection_groups')
       .where('id', '=', scope.groupId)

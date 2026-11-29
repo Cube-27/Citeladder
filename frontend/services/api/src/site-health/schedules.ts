@@ -7,31 +7,15 @@ import {
   type CrawlScheduleCadence,
 } from '@citeladder/contracts/site-health';
 import type { CrawlScheduleUpdateRequest } from '@citeladder/contracts/site-health-requests';
-import { DAY_MS } from '../calendar-days.ts';
+import { nextCadenceOccurrence } from '../calendar-days.ts';
 import { policy } from '../config.ts';
 import type { Database } from '../db/database.ts';
 import type { CrawlSchedules } from '../generated/db-schema.ts';
 
 export type CrawlScheduleRow = Selectable<CrawlSchedules>;
 
-function stepFrom(cadence: CrawlScheduleCadence, anchor: Date, count: number) {
-  const { days, months } = policy.crawl_schedules.cadences[cadence];
-  const target = new Date(anchor.getTime() + days * count * DAY_MS);
-  if (!months) return target;
-  const month = anchor.getUTCMonth() + months * count;
-  const lastDay = new Date(Date.UTC(anchor.getUTCFullYear(), month + 1, 0)).getUTCDate();
-  target.setUTCFullYear(anchor.getUTCFullYear(), month, Math.min(anchor.getUTCDate(), lastDay));
-  return target;
-}
-
 export function nextOccurrence(cadence: CrawlScheduleCadence, anchor: Date, after: Date) {
-  let count = 1;
-  const { days } = policy.crawl_schedules.cadences[cadence];
-  if (days && after > anchor)
-    count = Math.max(1, Math.floor((after.getTime() - anchor.getTime()) / (days * DAY_MS)));
-  let next = stepFrom(cadence, anchor, count);
-  while (next <= after) next = stepFrom(cadence, anchor, ++count);
-  return next;
+  return nextCadenceOccurrence(policy.crawl_schedules.cadences[cadence], anchor, after);
 }
 
 const iso = (value: Date | null) => value?.toISOString() ?? null;
