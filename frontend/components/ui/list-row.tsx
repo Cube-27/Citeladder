@@ -267,7 +267,7 @@ export function ItemRow({
           <p className="text-label text-ink">{title}</p>
           <div
             data-item-caption=""
-            className="text-caption text-ink-2 phone:flex-wrap flex min-w-0 items-baseline gap-1"
+            className="text-caption text-ink-2 flex min-w-0 flex-wrap items-baseline gap-x-1 gap-y-0.5"
           >
             {caption}
           </div>

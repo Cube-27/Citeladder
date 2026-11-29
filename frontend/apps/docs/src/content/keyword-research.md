@@ -6,7 +6,7 @@ order: 160
 updated: '2026-11-22'
 ---
 
-**Keyword research**, under **Search** in the sidebar, has five tabs: **Demand**, **Overview**, **Keywords**, **Organic competitors** and **Backlinks**. It opens on **Demand**, which reads your own Search Console data. The other four tabs show keyword research datasets you acquire; each result belongs to a saved dataset with its own target, market, scope and acquisition time.
+**Keyword research**, under **SEO** in the sidebar, has five tabs: **Demand**, **Overview**, **Keywords**, **Organic competitors** and **Backlinks**. It opens on **Demand**, which reads your own Search Console data. The other four tabs show keyword research datasets you acquire; each result belongs to a saved dataset with its own target, market, scope and acquisition time.
 
 **Organic competitors** are the sites that rank for the same searches as you. They are a different list from the brands you track on **Brand → Competitors**.
 

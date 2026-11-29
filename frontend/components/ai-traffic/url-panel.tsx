@@ -154,6 +154,15 @@ function UrlEvidence({
   const website = projectDestination('/site', null, projectId);
   const rows: readonly MetricRow[] = [
     {
+      name: 'Search clicks',
+      ...legRow(page.search_clicks),
+      link: { label: 'Performance', to: projectDestination('/performance', null, projectId) },
+    },
+    {
+      name: 'Organic search sessions',
+      ...legRow(page.organic_sessions),
+    },
+    {
       name: 'Crawler requests',
       ...legRow(page.crawl),
       link: { label: 'Crawlers', to: tab('crawlers') },

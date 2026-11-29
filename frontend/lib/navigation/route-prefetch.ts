@@ -73,6 +73,10 @@ const ROUTE_READS: Readonly<Partial<Record<AppRoutePath, RouteReads>>> = {
       ]),
     warmIssues,
   ),
+  '/pages': routeReads(
+    () => import('@/lib/api/ai-traffic'),
+    ({ aiTrafficQueries }, { client, scope }) => warmQuery(client, aiTrafficQueries.sources(scope)),
+  ),
   '/performance': routeReads(
     () => Promise.all([import('@/lib/api/performance'), import('@/lib/performance/performance')]),
     ([{ performanceQueries }, { INITIAL_DASHBOARD_PARAMS }], { client, scope }) =>

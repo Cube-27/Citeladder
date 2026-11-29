@@ -102,6 +102,15 @@ export const trafficLegSchema = z.object({
   coverage: z.string().nullable(),
   reason: z.string().nullable(),
 });
+export const pageSignalSchema = z.enum([
+  'search_clicks',
+  'organic_sessions',
+  'referrals',
+  'citations',
+  'findings',
+  'crawl',
+]);
+export type PageSignal = z.infer<typeof pageSignalSchema>;
 const aiTrafficPageSchema = z.object({
   url_hash: z.string(),
   canonical_url: z.string(),
@@ -112,6 +121,10 @@ const aiTrafficPageSchema = z.object({
   referrals: trafficLegSchema,
   citations: trafficLegSchema,
   findings: trafficLegSchema,
+  search_clicks: trafficLegSchema,
+  search_impressions: z.number().nullable(),
+  search_position: z.number().nullable(),
+  organic_sessions: trafficLegSchema,
   key_events: z.number().nullable(),
   last_crawl: z.string().nullable(),
   errors_4xx: z.number().nullable(),

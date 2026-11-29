@@ -3,10 +3,18 @@ title: 'Changelog'
 description: 'Product changes and what they mean for your workflow.'
 group: 'Updates'
 order: 400
-updated: '2026-11-25'
+updated: '2026-11-29'
 ---
 
 These notes describe implemented changes in the codebase. Dates are the recorded commit dates; availability in your workspace depends on deployment, access and configuration.
+
+## November 29, 2026: Page explorer
+
+**Website → Page explorer** puts each page's Search Console clicks, impressions and position, GA4 organic sessions, AI referral sessions, tracked citations, open Site Health issues and crawler requests in one table. Filter by range, signal, folder, resource class and verification, sort by any column and export as CSV; opening a page shows each count with a link to the view that owns it. It replaces the Pages tab of AI traffic. The sidebar groups **Tracking** and **Search** are now **AI visibility** and **SEO**.
+
+**For your team:** search and organic columns fill in after the next traffic refresh.
+
+[AI Traffic](/ai-traffic/#read-the-screen)
 
 ## November 25, 2026: CiteLadder plugin in ChatGPT
 

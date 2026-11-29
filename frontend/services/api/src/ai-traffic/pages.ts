@@ -46,13 +46,13 @@ import { compareText } from '../text-order.ts';
 import { firstOf } from '../lists.ts';
 
 type Leg = z.infer<typeof trafficLegSchema>;
-export async function ga4Mapped(db: Database, scope: CrawlScope) {
+export async function providerMapped(db: Database, scope: CrawlScope, provider: 'ga4' | 'gsc') {
   return !!(await db
     .selectFrom('integration_property_mappings')
     .select('id')
     .where('workspace_id', '=', scope.workspaceId)
     .where('project_id', '=', scope.projectId)
-    .where('provider', '=', 'ga4')
+    .where('provider', '=', provider)
     .where('status', '=', 'active')
     .executeTakeFirst());
 }
@@ -82,10 +82,10 @@ export async function pageContext(db: Database, scope: CrawlScope, input: CrawlR
   const options = await withReportingTimezone(db, scope, input);
   const w = crawlWindow(options),
     bounds = windowBounds(w, options);
-  const [crawl, partitions, mapping, runs, snapshot] = await Promise.all([
+  const [crawl, partitions, mapping, runs, snapshot, searchDays, searchMapped] = await Promise.all([
     crawlSummary(db, scope, options),
     partitionQuality(db, { ...scope, ...w }, 'ga4_landing_daily'),
-    ga4Mapped(db, scope),
+    providerMapped(db, scope, 'ga4'),
     citationRuns(db, scope, bounds).execute(),
     db
       .selectFrom('ai_referrals_snapshots')
@@ -98,7 +98,11 @@ export async function pageContext(db: Database, scope: CrawlScope, input: CrawlR
       .orderBy('created_at', 'desc')
       .orderBy('id', 'desc')
       .executeTakeFirst(),
+    partitionQuality(db, { ...scope, ...w }, 'gsc_page_daily'),
+    providerMapped(db, scope, 'gsc'),
   ]);
+  const reportedSearchDays = searchDays.filter((q) => !q.not_yet_reported);
+  const searchComplete = reportedSearchDays.length > 0 && reportedSearchDays.every(observesZero);
   const saved = record(record(snapshot?.metrics).analytics_quality).ga4_landing_daily;
   const quality = partitions.map((q) => {
     const match = Array.isArray(saved) ? saved.find((v) => record(v).day === q.day) : null;
@@ -116,6 +120,10 @@ export async function pageContext(db: Database, scope: CrawlScope, input: CrawlR
     quality,
     ga4Connected: mapping,
     citations: citationCoverage(runs),
+    searchConnected: searchMapped,
+    searchComplete,
+    searchCoverage:
+      searchComplete && reportedSearchDays.length === searchDays.length ? 'complete' : 'partial',
     ga4Complete: quality.every((q) => observesZero(q) && q.reporting_timezone !== null),
     crawlComplete: ['complete', 'declared_complete'].includes(crawl.coverage),
   };
@@ -154,6 +162,13 @@ function citationLeg(value: number | null, coverage: CitationCoverage): Leg {
       return _exhaustive;
     }
   }
+}
+function searchSignals(r: JoinedPage, searchComplete: boolean, clicks: Leg) {
+  return {
+    search_clicks: clicks,
+    search_impressions: r.impressions ?? (searchComplete ? 0 : null),
+    search_position: r.position,
+  };
 }
 function pageRow(
   r: JoinedPage,
@@ -226,6 +241,19 @@ function pageRow(
     ),
     citations: citationLeg(r.citations, context.citations),
     findings: leg(r.findings, r.findings !== null, hasInventory, null),
+    ...searchSignals(
+      r,
+      context.searchComplete,
+      leg(r.clicks, context.searchComplete, context.searchConnected, context.searchCoverage),
+    ),
+    organic_sessions: leg(
+      r.organic_sessions,
+      context.ga4Complete,
+      context.ga4Connected,
+      context.ga4Complete ? 'complete' : 'partial',
+      flags,
+      comparable,
+    ),
     key_events: keyEvents,
     errors_4xx: r.errors_4xx ?? (context.crawlComplete ? 0 : null),
     errors_5xx: r.errors_5xx ?? (context.crawlComplete ? 0 : null),
@@ -273,7 +301,7 @@ async function patternScope<T extends PageOptions>(
 ): Promise<{ options: T; urlHashes?: string[] }> {
   if (!options.pattern) return { options };
   const saved = await insightSnapshot(db, scope, options);
-  if (!saved && (await ga4Mapped(db, scope)))
+  if (!saved && (await providerMapped(db, scope, 'ga4')))
     throw new ApiError(409, 'Insights are awaiting a persisted refresh. Try again shortly.', {
       retryable: true,
     });
