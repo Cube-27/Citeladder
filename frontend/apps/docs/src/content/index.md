@@ -3,7 +3,7 @@ title: 'Welcome to CiteLadder'
 description: 'Understand where your brand appears, find the evidence behind it, and turn what you learn into better work.'
 group: 'Start here'
 order: 10
-updated: '2026-11-18'
+updated: '2026-11-29'
 ---
 
 CiteLadder brings AI search visibility, website health and connected search data into one project. Use it to answer three questions: **Where are we showing up? What should we improve? Did the change appear in later measurements?**
@@ -17,6 +17,7 @@ These guides take you from your first project to an evidence-backed improvement.
 | Set up a brand and collect a first baseline       | [Your first project](/quickstart/)             |
 | See how often AI answers name your brand          | [Insights](/insights/)                         |
 | See how AI answers describe your brand            | [Perception](/perception/)                     |
+| See what customers say about your brand           | [Customer voice](/customer-voice/)             |
 | See which pages AI answers cite                   | [Sources and citations](/sources/)             |
 | Find technical and content issues on your website | [Site Health](/site-health/)                   |
 | Understand demand and traffic from search         | [Performance and integrations](/performance/)  |
@@ -36,7 +37,7 @@ You do not need every integration to get started. Begin with the question you ne
 
 ## Dashboard, Agent or MCP?
 
-**Dashboard** is where you inspect your project's measurements and underlying records. **Agent** is where you work through a question or Action and refine a saved deliverable. **MCP** lets an external AI client read the saved records your account can access and, if you allow it, make the changes you agree to.
+**Dashboard** is where you inspect your project's measurements and underlying records. **Agent** is where you work through a question or Action and refine a saved deliverable. **MCP** lets an external AI client read the saved records your account can access; it never changes your project.
 
 The Agent and MCP both work with saved evidence. Opening a page or asking for a read does not refresh the underlying website, run an audit or buy a dataset.
 

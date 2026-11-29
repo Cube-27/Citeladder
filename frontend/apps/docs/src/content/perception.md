@@ -3,7 +3,7 @@ title: 'Perception'
 description: 'See how AI answers describe you and your competitors, and check the facts they state about you.'
 group: 'Measure and understand'
 order: 112
-updated: '2026-11-22'
+updated: '2026-11-29'
 ---
 
 **Brand → Perception** shows how answers portray your brand and your competitors. It has **Brand**, **Market** and **Objections** tabs and, in workspaces in the fact-checking pilot, a **Fact-checking** tab. Brand and Fact-checking use the same filters as [Insights](/insights/).
@@ -30,7 +30,7 @@ When nothing is classified yet the page says so: answers are still being classif
 
 ## Read the Market and Objections tabs
 
-**Market** ranks you against competitors on each theme in the answers to a market probe, and **Objections** lists the objections those answers raise. **Run probe** shows the engines, markets, questions, answers and cost before you confirm; you can also probe daily or weekly.
+**Market** ranks you against competitors on each theme in the answers to a market probe, and **Objections** lists the objections those answers raise. Each objection's **Customers** column counts the pages in the latest [Customer voice](/customer-voice/) research that raise it, and **Backed by customers** says how many of the raised objections customers also raise. Both read **Not run** until research has run, and **None found** means customers did not raise that objection. **Run probe** shows the engines, markets, questions, answers and cost before you confirm; you can also probe daily or weekly.
 
 While a probe works, the tab shows its step: asking the engines, with how many answers are back out of how many were planned and how many failed, then reading the answers into themes and objections. The previous result stays readable below. A probe that finishes with fewer answers than planned says how many came back; one that fails or cannot be read keeps the earlier result with a notice.
 

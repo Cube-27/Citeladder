@@ -3,7 +3,7 @@ import { TRIAL_NOTE, type PlatformPage } from './platform-page-types';
 export const MEASURE_PAGES: readonly PlatformPage[] = [
   {
     path: '/platform/ai-visibility',
-    updated: '2026-11-23',
+    updated: '2026-11-29',
     title: 'AI Visibility Tracking & Brand Monitoring | CiteLadder',
     description:
       'Track brand mentions, position, sentiment and competitors across ChatGPT, Gemini, Claude, Google AI Overviews and Google AI Mode, with every result tied to its recorded answer.',
@@ -68,6 +68,16 @@ export const MEASURE_PAGES: readonly PlatformPage[] = [
         media: { kind: 'split', screen: 'perception' },
       },
       {
+        title: 'Hear what customers say, beside what AI says',
+        body: 'Customer voice reads review sites, forums, blogs, social posts and videos about your brand and groups what customers say into objections and praise. Each objection shows its position score in AI answers, so you can see which complaints AI repeats and how early.',
+        points: [
+          'Quotes kept only when found on the page, with a link',
+          'Source mix and trend for every objection',
+          'On demand or monthly and quarterly, paid from AI credits',
+        ],
+        media: { kind: 'card' },
+      },
+      {
         title: 'See who is paying to appear beside your prompts',
         body: 'CiteLadder records sponsored placements in ChatGPT Search apart from citations: which advertisers appear, on which prompts, and how often.',
         points: [
@@ -101,6 +111,7 @@ export const MEASURE_PAGES: readonly PlatformPage[] = [
       'Which competitor is named first when buyers ask for a recommendation?',
       'Does Google AI Overviews cite our pages or a reviewer’s?',
       'What do AI answers criticize about our pricing or support?',
+      'Do customers raise the same objections AI answers do?',
       'Did our visibility change after last month’s content update?',
       'Which competitors are buying ads beside our prompts in ChatGPT?',
     ],

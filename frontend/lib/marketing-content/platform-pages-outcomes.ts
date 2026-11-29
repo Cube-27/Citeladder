@@ -3,7 +3,7 @@ import { type PlatformPage } from './platform-page-types';
 export const OUTCOME_PAGES: readonly PlatformPage[] = [
   {
     path: '/platform/ai-referral-analytics',
-    updated: '2026-11-06',
+    updated: '2026-11-29',
     title: 'AI Referral Analytics, AI Crawler Logs & ChatGPT Traffic | CiteLadder',
     description:
       'See the visits ChatGPT, Gemini and other AI assistants send to your site from GA4, and the AI crawlers that fetch your pages from your own server logs.',
@@ -55,6 +55,16 @@ export const OUTCOME_PAGES: readonly PlatformPage[] = [
           'Patterns only when logs and GA4 cover the whole window',
           'Partial coverage flagged on screen',
           'Every pattern opens the page detail',
+        ],
+        media: { kind: 'card' },
+      },
+      {
+        title: 'See every signal for a page in one table',
+        body: 'Page explorer lists each page with its Search Console clicks, impressions and position, GA4 organic sessions, AI referral sessions, AI citations, open Site Health issues and crawler requests. Filter and sort the table, then open a page to see each count and the view behind it.',
+        points: [
+          'Search, AI and crawl signals on one row per page',
+          'Filter to pages with clicks, AI referrals, citations or issues',
+          'CSV export of the table',
         ],
         media: { kind: 'card' },
       },

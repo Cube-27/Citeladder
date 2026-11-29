@@ -44,6 +44,7 @@ const NAV = [
       ['Insights', ICONS.insights],
       ['Perception', ICONS.perception],
       ['Competitors', ICONS.competitors],
+      ['Customer voice', ICONS.customerVoice],
     ],
   },
   {
