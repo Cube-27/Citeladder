@@ -187,7 +187,7 @@ function NativeButton({
       </span>
       {pending ? (
         <span className="absolute inset-0 inline-flex items-center justify-center gap-1 overflow-hidden">
-          <Spinner />
+          <Spinner tone="inherit" />
           <span className="inline-flex min-w-0 items-center gap-2 truncate">
             {pendingLabel ?? children}
           </span>

@@ -31,9 +31,9 @@ function rungFace(status: RungStatus) {
     case 'pending':
       return 'bg-rule';
     case 'running':
-      return 'bg-mark-ink animate-live-rung';
+      return 'bg-accent animate-live-rung';
     case 'done':
-      return 'bg-mark-ink';
+      return 'bg-accent';
     case 'failed':
       return 'bg-negative';
     case 'unavailable':
@@ -81,10 +81,7 @@ export function RungTrail({
             className="relative flex min-w-0 flex-col gap-2 pe-6"
           >
             <span aria-hidden className="flex h-4 items-center">
-              <span className="bg-rule absolute inset-x-0 top-2 h-px" />
-              <span
-                className={cn('rounded-mark relative block h-4 w-1.5', rungFace(step.status))}
-              />
+              <span className={cn('block size-2 rounded-full', rungFace(step.status))} />
             </span>
             <span
               className={cn(

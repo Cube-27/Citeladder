@@ -178,6 +178,19 @@ skeleton of its settled size or a reserved height, and what follows a list
 of unknown length mounts once it answers. A reserved line holds ` `;
 layout measured for rows runs in `useLayoutEffect`.
 
+### A tab panel is not a stack
+
+**Rule:** Page spacing between sections is the `gap-section` of
+`PageSections` (`components/ui/page-chrome.tsx`). `TabPanel` renders a
+plain box, so sections inside it lose that gap; content with more than one
+section inside a `TabPanel` goes in `SectionStack`.
+**Why:** Customer voice (#1321) returned fragments of cards from inside a
+`TabPanel` and shipped with cards touching; the screen looked right in code
+review because the same fragments sit spaced when rendered straight under
+`ReportPage`.
+**Check:** A `TabPanel` child that is a fragment, or a component returning
+one, with more than one section.
+
 ### Fit decided by measured width, never a count
 
 **Rule:** [design](design.md) ("Toolbar placement") owns where controls go;
