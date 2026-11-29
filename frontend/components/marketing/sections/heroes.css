@@ -1,8 +1,5 @@
 :root {
   --reveal-step: 80ms;
-}
-
-:root {
   --hero-mark-bleed: 0.08em;
   --hero-title-measure: 1120px;
 }

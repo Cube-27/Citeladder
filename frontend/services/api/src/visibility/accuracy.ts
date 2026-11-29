@@ -367,14 +367,11 @@ export async function getAccuracy(
     periodTrendSelection(db, scoped),
   ]);
   const summary = accuracySummary(answers, factChecked, settings);
-  const trend =
-    period === null
-      ? summary.trend
-      : accuracyTrend(
-          samePeriod({ period, selection: scoped })
-            ? answers
-            : (await selectionAnswers(db, period, { citations: false })).answers,
-        );
+  if (period === null) return { ...summary, source_audit_ids: auditIds };
+  const periodAnswers = samePeriod({ period, selection: scoped })
+    ? answers
+    : (await selectionAnswers(db, period, { citations: false })).answers;
+  const trend = accuracyTrend(periodAnswers);
   return { ...summary, trend, source_audit_ids: auditIds };
 }
 

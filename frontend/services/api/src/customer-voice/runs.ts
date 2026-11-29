@@ -38,12 +38,12 @@ export type RunTrigger =
   | { kind: 'manual'; userId: string }
   | { kind: 'scheduled'; scheduleId: string; scheduledFor: Date };
 
-export async function reusablePages(
+export function reusablePages(
   db: Database,
   scope: Scope,
   found: { sources: readonly CustomerVoiceSource[]; hashes: readonly string[]; at: Date },
 ) {
-  if (!found.hashes.length) return [];
+  if (!found.hashes.length) return Promise.resolve([]);
   return db
     .selectFrom('customer_voice_pages')
     .distinctOn('url_hash')

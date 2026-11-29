@@ -288,15 +288,11 @@ export async function getPerception(
   ]);
   const summary = perceptionSummary(answers, policy.perception);
   applyIdentities(summary.entities, identities);
-  const trend =
-    period === null
-      ? summary.trend
-      : perceptionTrend(
-          samePeriod({ period, selection: scoped })
-            ? answers
-            : (await selectionAnswers(db, period, { citations: false, brandQuestions: true }))
-                .answers,
-        );
+  if (period === null) return { ...summary, source_audit_ids: auditIds };
+  const periodAnswers = samePeriod({ period, selection: scoped })
+    ? answers
+    : (await selectionAnswers(db, period, { citations: false, brandQuestions: true })).answers;
+  const trend = perceptionTrend(periodAnswers);
   return { ...summary, trend, source_audit_ids: auditIds };
 }
 

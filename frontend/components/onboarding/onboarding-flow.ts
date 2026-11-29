@@ -185,7 +185,7 @@ export function useOnboardingFlow(transactionKey: string) {
     resumedStep(initialDiscoveryId, initialStepParameter),
   );
   const [resumeDiscoveryId, setResumeDiscoveryId] = useState<string | null>(initialDiscoveryId);
-  const [enteredBrand, setBrand] = useState<BrandStepValues | null>(null);
+  const [enteredBrand, setEnteredBrand] = useState<BrandStepValues | null>(null);
   const form = useForm<BrandStepValues>({
     resolver: zodResolver(brandStepSchema),
     defaultValues: emptyBrandStep,
@@ -340,7 +340,7 @@ export function useOnboardingFlow(transactionKey: string) {
       resetReview();
       setResumeDiscoveryId(null);
     }
-    setBrand(values);
+    setEnteredBrand(values);
     setStep(1);
   }, revealFirstInvalid);
 

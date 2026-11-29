@@ -84,8 +84,10 @@ type SelectableLook = keyof typeof SELECTABLE_LOOK;
 
 const isSelectable = (look: string): look is SelectableLook => Object.hasOwn(SELECTABLE_LOOK, look);
 
-const lookClasses = (look: NonNullable<PressableProps['look']>, selected: boolean) =>
-  isSelectable(look) ? SELECTABLE_LOOK[look][selected ? 'selected' : 'rest'] : LOOK[look];
+const lookClasses = (look: NonNullable<PressableProps['look']>, selected: boolean) => {
+  if (!isSelectable(look)) return LOOK[look];
+  return SELECTABLE_LOOK[look][selected ? 'selected' : 'rest'];
+};
 
 function SlotMergedPressable({
   box,

@@ -115,8 +115,8 @@ export function ResearchDrawer({
   const schedule = useMutation(customerVoiceMutations.schedule(scope));
   const research = useResearchChoice(scope, intent !== null, seedOf(intent));
   const sites = useSitesDraft(scope, research.defaults.data?.sites);
-  const [repeatPick, setRepeat] = useState<Repeat | null>(null);
-  const [monthsPick, setMonths] = useState<CustomerVoiceMonths | null>(null);
+  const [repeatPick, setRepeatPick] = useState<Repeat | null>(null);
+  const [monthsPick, setMonthsPick] = useState<CustomerVoiceMonths | null>(null);
   const months = monthsPick ?? initialMonths(intent);
   const scheduling = intent?.kind === 'schedule';
   const mode = MODE[scheduling ? 'schedule' : 'run'];
@@ -135,8 +135,8 @@ export function ResearchDrawer({
     schedule.reset();
     research.reset();
     sites.reset();
-    setRepeat(null);
-    setMonths(null);
+    setRepeatPick(null);
+    setMonthsPick(null);
     onClose();
   };
   const confirm = () => {
@@ -177,8 +177,8 @@ export function ResearchDrawer({
         scope={scope}
         research={research}
         sites={sites}
-        repeat={{ value: repeat, options: mode.repeats, onChange: setRepeat }}
-        period={{ value: months, onChange: setMonths }}
+        repeat={{ value: repeat, options: mode.repeats, onChange: setRepeatPick }}
+        period={{ value: months, onChange: setMonthsPick }}
       />
     </Drawer>
   );

@@ -274,10 +274,12 @@ function activeRun(db: Database, scope: Scope) {
     .executeTakeFirst();
 }
 
+const ALL_RESULTS: ResultsFilter = { sources: null, period: 'all' };
+
 export async function customerVoiceOverview(
   db: Database,
   scope: Scope,
-  filter: ResultsFilter = { sources: null, period: 'all' },
+  filter = ALL_RESULTS,
 ): Promise<CustomerVoiceOverview> {
   const [active, schedule, value] = await Promise.all([
     activeRun(db, scope),

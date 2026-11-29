@@ -35,6 +35,12 @@ export function duplicateTokenFindings(sheets) {
   return findings;
 }
 
+const withoutDeclaration = (word) => {
+  const start = word.indexOf('--');
+  const declared = word.endsWith(':') && start !== -1 && start + 3 < word.length;
+  return declared ? word.slice(0, start) : word;
+};
+
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, String.raw`\$&`);
 
 const NAMESPACES =
@@ -57,7 +63,7 @@ export function unreadTokenFindings({ sheets, sources }) {
   }
   const text = sources.join('\n');
   const used = (pattern) => new RegExp(pattern).test(text);
-  const usage = text.replace(/--[\w-]+:/g, '');
+  const usage = text.replace(/[\w-]+:?/g, withoutDeclaration);
   const read = (prop) => {
     const base = prop.split(/(?<=\w)--/)[0];
     if (EXTERNAL_READ.test(base)) return true;
