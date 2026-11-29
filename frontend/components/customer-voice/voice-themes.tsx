@@ -1,20 +1,21 @@
 import { Fragment, useState } from 'react';
 
-import { ExpandToggle } from '@/components/perception/probe-sources';
+import { SourceTypeLabel } from '@/components/customer-voice/voice-sources';
 import { Absence } from '@/components/ui/absence';
 import { Button } from '@/components/ui/button';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
+import { ExpandToggle } from '@/components/ui/expand-toggle';
 import { useShownSpan } from '@/components/ui/data-table-fit';
 import { Icon } from '@/components/ui/icon';
 import { Inline } from '@/components/ui/layout';
 import { ProjectLink } from '@/components/ui/project-link';
 import { SectionContent, TitledSection } from '@/components/ui/section';
-import { ShareBar, ShareLegend, ShareSwatch } from '@/components/ui/share-bar';
+import { ShareBar, ShareLegend } from '@/components/ui/share-bar';
 import { TableActionsCell, TableCell, TableRow } from '@/components/ui/table';
 import { Tag } from '@/components/ui/tag';
 import { TextLink } from '@/components/ui/text-link';
 import { Text } from '@/components/ui/typography';
-import { agentHandoffHref } from '@/lib/agent/handoff';
+import { agentHandoffHref, objectionHandoffHref } from '@/lib/agent/handoff';
 import {
   GROUP_TONE,
   SOURCE_GROUPS,
@@ -30,7 +31,6 @@ import { ArrowDown, ArrowUp, Minus } from '@/lib/icons';
 type Theme = CustomerVoiceValue['objections'][number] | CustomerVoiceValue['praise'][number];
 type Quote = Theme['quotes'][number];
 
-const OBJECTION_SKILL = 'objection_sources';
 const PERCEPTION_OBJECTIONS = '/perception?tab=objections';
 
 const LEGEND = SOURCE_GROUPS.map((group) => ({
@@ -142,12 +142,7 @@ export function ThemeTable({
 }
 
 function askHref(kind: ThemeKind, theme: Theme) {
-  if (kind === 'objection')
-    return agentHandoffHref({
-      objectionGroupId: theme.id,
-      skillId: OBJECTION_SKILL,
-      prompt: `Help me answer the objection "${theme.name}".`,
-    });
+  if (kind === 'objection') return objectionHandoffHref(theme);
   return agentHandoffHref({
     prompt: `Help me use what customers value, "${theme.name}", on my pages.`,
   });
@@ -206,10 +201,7 @@ function QuotesRow({
             <TableRow key={`${quote.url}:${quote.text}`}>
               <TableCell wrap="normal">“{quote.text}”</TableCell>
               <TableCell>
-                <Inline as="span" gap="tight">
-                  <ShareSwatch tone={sourceTone(quote.source_type)} />
-                  {SOURCE_LABEL[quote.source_type]}
-                </Inline>
+                <SourceTypeLabel source={quote.source_type} />
               </TableCell>
               <TableCell>
                 <TextLink variant="external" href={quote.url} text="inherit" underline="hover">

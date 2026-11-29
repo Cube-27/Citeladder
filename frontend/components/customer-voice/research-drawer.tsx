@@ -34,8 +34,7 @@ import {
   sourcesOf,
   type SourceGroup,
 } from '@/lib/customer-voice/view';
-import { useDisplayTimeZone } from '@/lib/display-timezone';
-import { formatCount, formatDisplayDate } from '@/lib/format';
+import { formatCount } from '@/lib/format';
 import { useProjectMarkets } from '@/lib/project/use-project-markets';
 
 export type ResearchIntent =
@@ -109,7 +108,11 @@ export function ResearchDrawer({
   const pending = scheduling ? schedule : start;
   const { choice, estimate } = research;
   const short = creditsShort(estimate);
-  const blocked = !choice?.sources.length || estimate === undefined || short || research.unsettled;
+  const blocked =
+    !choice?.sources.length ||
+    estimate === undefined ||
+    (short && !scheduling) ||
+    research.unsettled;
   const close = () => {
     start.reset();
     schedule.reset();
@@ -204,6 +207,7 @@ function ResearchBody({
   }>;
 }>) {
   const { defaults, chosen } = research;
+  const base = defaults.data;
   if (defaults.isError)
     return (
       <StateBlock
@@ -232,6 +236,7 @@ function ResearchBody({
           label: group.label,
           leading: <ShareSwatch tone={GROUP_TONE[group.value]} />,
           checked: chosen.groups.includes(group.value),
+          meta: base ? groupMeta(group.value, base) : undefined,
         }))}
         onToggle={toggle}
         note={chosen.groups.length ? undefined : 'Pick at least one source.'}
@@ -278,12 +283,8 @@ function EstimateFacts({
   scope,
   estimate,
 }: Readonly<{ scope: ProjectScope; estimate: CustomerVoiceEstimate | null }>) {
-  const timeZone = useDisplayTimeZone();
   const markets = useProjectMarkets(scope.projectId, scope.workspaceId);
   const market = markets.find((each) => each.is_default) ?? markets[0];
-  const reused = estimate?.reused_since
-    ? `Pages reused since ${formatDisplayDate(estimate.reused_since, timeZone)}`
-    : 'Pages reused';
   return (
     <FactList
       layout="ruled"
@@ -303,11 +304,6 @@ function EstimateFacts({
           ),
         },
         {
-          key: 'reused',
-          label: reused,
-          value: estimate ? formatCount(estimate.reused_pages) : <Absence state="unavailable" />,
-        },
-        {
           label: 'AI credits',
           value: estimate ? formatCount(estimate.credits) : <Absence state="unavailable" />,
         },
@@ -318,6 +314,30 @@ function EstimateFacts({
       ]}
     />
   );
+}
+
+const SITES_SHOWN = 3;
+
+const siteList = (sites: readonly string[]) =>
+  sites.length > SITES_SHOWN ? `${sites.slice(0, SITES_SHOWN).join(', ')}…` : sites.join(', ');
+
+function groupMeta(group: SourceGroup, base: CustomerVoiceEstimate): string | undefined {
+  switch (group) {
+    case 'review':
+      return siteList(base.sites.review_site);
+    case 'forum':
+      return siteList(base.sites.forum);
+    case 'blog':
+      return 'Independent reviews';
+    case 'social':
+      return 'Public posts';
+    case 'reddit':
+      return base.sources.includes('reddit') ? undefined : 'Off by default';
+    default: {
+      const unreachable: never = group;
+      return unreachable;
+    }
+  }
 }
 
 function balanceValue(estimate: CustomerVoiceEstimate | null) {

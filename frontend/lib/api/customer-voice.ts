@@ -13,6 +13,7 @@ import {
   customerVoiceRunsSchema,
   customerVoiceScheduleSchema,
   type CustomerVoiceDepth,
+  type CustomerVoicePeriod,
   type CustomerVoiceRun,
   type CustomerVoiceSource,
   type customerVoiceRunRequestSchema,
@@ -30,18 +31,26 @@ export type CustomerVoiceChoice = Readonly<{
   depth: CustomerVoiceDepth;
   sources: readonly CustomerVoiceSource[];
 }>;
+export type CustomerVoiceFilter = Readonly<{
+  sources: readonly CustomerVoiceSource[];
+  period: CustomerVoicePeriod;
+}>;
 type RunRequest = z.input<typeof customerVoiceRunRequestSchema>;
 type ScheduleRequest = z.input<typeof customerVoiceScheduleRequestSchema>;
 
 const root = (projectId: string) => `/projects/${projectId}/customer-voice`;
+const sourceParams = (sources: readonly CustomerVoiceSource[]) =>
+  sources.map((source) => ['sources', source]);
 
 const customerVoiceApi = {
-  overview: async (projectId: string, options?: ApiRequestOptions) =>
-    strictValidate(
+  overview: async (projectId: string, filter: CustomerVoiceFilter, options?: ApiRequestOptions) => {
+    const query = new URLSearchParams([...sourceParams(filter.sources), ['period', filter.period]]);
+    return strictValidate(
       customerVoiceOverviewSchema,
-      await apiClient.get(root(projectId), options),
+      await apiClient.get(`${root(projectId)}?${query}`, options),
       'customerVoice.overview',
-    ),
+    );
+  },
   runs: async (projectId: string, options?: ApiRequestOptions) =>
     strictValidate(
       customerVoiceRunsSchema,
@@ -53,12 +62,9 @@ const customerVoiceApi = {
     choice: CustomerVoiceChoice | null,
     options?: ApiRequestOptions,
   ) => {
-    const query = new URLSearchParams(
-      choice
-        ? [['depth', choice.depth], ...choice.sources.map((source) => ['sources', source])]
-        : [],
-    );
-    const path = choice ? `${root(projectId)}/estimate?${query}` : `${root(projectId)}/estimate`;
+    const path = choice
+      ? `${root(projectId)}/estimate?${new URLSearchParams([['depth', choice.depth], ...sourceParams(choice.sources)])}`
+      : `${root(projectId)}/estimate`;
     return strictValidate(
       customerVoiceEstimateSchema,
       await apiClient.get(path, options),
@@ -87,19 +93,25 @@ const customerVoiceApi = {
     apiClient.getBlob(`${root(projectId)}/export`, options),
 };
 
+export const DEFAULT_VOICE_FILTER = {
+  sources: [],
+  period: 'two_years',
+} as const satisfies CustomerVoiceFilter;
+
 const scoped = (scope: ProjectScope) => ({ workspaceId: scope.workspaceId });
 const POLL_MS = 5000;
 
-export const runActive = (run: Pick<CustomerVoiceRun, 'status'> | null | undefined) =>
+const runActive = (run: Pick<CustomerVoiceRun, 'status'> | null | undefined) =>
   run?.status === 'queued' || run?.status === 'running';
 
 export const customerVoiceQueries = {
-  overview: (scope: ProjectScope) =>
+  overview: (scope: ProjectScope, filter: CustomerVoiceFilter) =>
     queryOptions({
-      queryKey: queryKeys.projects.customerVoice(scope),
+      queryKey: queryKeys.projects.customerVoiceOverview(scope, filter),
       queryFn: ({ signal }) =>
-        customerVoiceApi.overview(scope.projectId, { signal, ...scoped(scope) }),
-      refetchInterval: (query) => (runActive(query.state.data?.active) ? POLL_MS : false),
+        customerVoiceApi.overview(scope.projectId, filter, { signal, ...scoped(scope) }),
+      placeholderData: keepPreviousData,
+      refetchInterval: (query) => (query.state.data?.active ? POLL_MS : false),
     }),
   runs: (scope: ProjectScope) =>
     queryOptions({

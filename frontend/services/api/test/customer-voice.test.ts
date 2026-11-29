@@ -1,3 +1,4 @@
+import { sql } from 'kysely';
 import { z } from 'zod';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -8,53 +9,39 @@ import {
   requestFeeMicrousd,
 } from '../src/billing/ai-pricing.ts';
 import { policy } from '../src/config.ts';
-import { loadWorkerSettings } from '../src/config/analytics.ts';
 import { objectionBacking } from '../src/customer-voice/backing.ts';
-import { customerVoiceRun } from '../src/customer-voice/executor.ts';
+import { compensateCustomerVoiceRun } from '../src/customer-voice/executor.ts';
+import { normalised, verifiedQuote } from '../src/customer-voice/quotes.ts';
 import { customerVoiceOverview } from '../src/customer-voice/reads.ts';
 import { cancelRun, createRun, estimateRun } from '../src/customer-voice/runs.ts';
-import { setSchedule } from '../src/customer-voice/schedule.ts';
 import { projectHoldsReservations } from '../src/entitlements/ledger.ts';
-import { createModelGateway, gatewaySettings } from '../src/models/gateway.ts';
 import { aiCreditBalance } from '../src/probes/status.ts';
-import { listGroups, saveGroups } from '../src/probes/objection-groups.ts';
-import { AnalyticsWorker } from '../src/workers/analytics-worker.ts';
-import { CustomerVoiceScheduler } from '../src/workers/customer-voice-scheduler.ts';
-import { billingAccount, grant } from './prompt-fixtures.ts';
+import { listGroups, mergeGroups, saveGroups } from '../src/probes/objection-groups.ts';
+import { DAY_MS } from '../src/calendar-days.ts';
+import { meterFor } from '../src/billing/metering.ts';
+import { extractMentions } from '../src/customer-voice/extract.ts';
+import { readPages, type ReadPage } from '../src/customer-voice/research.ts';
+import { createModelGateway, gatewaySettings } from '../src/models/gateway.ts';
+import { discoverySettings } from '../src/projects/discovery-inputs.ts';
+import { createResearchClient, ResearchBudget } from '../src/projects/research-evidence.ts';
+import {
+  BLOG,
+  MODEL,
+  REVIEW,
+  SOURCES,
+  execute,
+  manual,
+  research,
+  runRows,
+  tenant as fundedTenant,
+} from './customer-voice-fixtures.ts';
 import { testDatabase } from './support.ts';
 import { VisibilityFixtures } from './visibility-fixtures.ts';
 
 const db = testDatabase();
 const fixtures = new VisibilityFixtures(db);
-const MODEL = 'claude-haiku-5-5';
 const QUICK = policy.customer_voice.depths.quick;
-const SOURCES = ['review_site', 'blog'] as const;
-const REVIEW = 'https://www.trustpilot.com/review/acme.example';
-const BLOG = 'https://runnerblog.net/acme-review';
-const PAGES: Record<string, string> = {
-  [REVIEW]:
-    'Acme Corp is far too expensive for what you get, honestly. Shipping took three weeks to arrive. The shoes feel really comfortable on long runs.',
-  [BLOG]:
-    'I wanted lightweight trail shoes under a hundred dollars. Acme Corp costs too much compared with others.',
-};
-const EXTRACTED: Record<string, unknown> = {
-  [REVIEW]: {
-    objections: [
-      { group: 'Too expensive', quote: 'far too expensive for what you get' },
-      { group: 'Slow shipping', quote: 'Shipping took three weeks to arrive' },
-      { group: 'Bad support', quote: 'Nobody ever answered my support emails at all' },
-    ],
-    praise: [{ group: 'Comfort', quote: 'The shoes feel really comfortable on long runs' }],
-    phrases: ['comfortable on long runs'],
-  },
-  [BLOG]: {
-    objections: [
-      { group: 'too EXPENSIVE', quote: 'Acme Corp costs too much compared with others' },
-    ],
-    praise: [],
-    phrases: ['lightweight trail shoes under a hundred dollars'],
-  },
-};
+const tenant = (credits: number) => fundedTenant(fixtures, db, credits);
 
 beforeEach(() => {
   vi.stubEnv('DEFAULT_AGENT_MODEL', MODEL);
@@ -66,128 +53,58 @@ afterEach(async () => {
 });
 afterAll(() => db.destroy());
 
-async function tenant(credits: number) {
-  const t = await fixtures.tenant();
-  await grant(db, await billingAccount(db, t.workspaceId), { key: 'ai_credits', value: credits });
-  return t;
-}
-
-function research() {
-  const fetched: string[] = [];
-  const transport = vi.fn(async (url: unknown, init?: { body?: unknown }) => {
-    const body: unknown = JSON.parse(typeof init?.body === 'string' ? init.body : '{}');
-    if (String(url).endsWith('/v1/search'))
-      return Response.json({
-        results: [REVIEW, BLOG, 'https://acme.example/reviews'].map((page) => ({
-          url: page,
-          title: page,
-        })),
-      });
-    const [page] = z.object({ urls: z.array(z.string()) }).parse(body).urls;
-    fetched.push(page!);
-    return Response.json({ results: [{ url: page, content: PAGES[page!] ?? '', title: 'Page' }] });
-  });
-  return { transport, fetched };
-}
-
-const promptOf = (body: unknown) =>
-  z
-    .object({ messages: z.array(z.object({ content: z.string() })) })
-    .parse(body)
-    .messages.map((message) => message.content)
-    .join('\n');
-
-function model() {
-  const fetch = vi.fn(async (_url: unknown, init?: { body?: unknown }) => {
-    const prompt = promptOf(JSON.parse(typeof init?.body === 'string' ? init.body : '{}'));
-    const pages = [...prompt.matchAll(/^Page (\d+): (\S+)$/gmu)].map((match) => ({
-      page: Number(match[1]),
-      ...z.record(z.string(), z.unknown()).parse(EXTRACTED[match[2]!]),
-    }));
-    const content = prompt.includes('Classify each website')
-      ? { domains: [{ domain: 'runnerblog.net', type: 'blog' }] }
-      : { pages };
-    return Response.json({
-      model: MODEL,
-      choices: [{ message: { content: JSON.stringify(content) }, finish_reason: 'stop' }],
-      usage: { prompt_tokens: 100, completion_tokens: 20 },
-    });
-  });
-  const gateway = createModelGateway(
-    { ...gatewaySettings({}), apiKey: 'test-only', model: MODEL, baseUrl: 'https://model.test/v1' },
-    { fetch, sleep: async () => {} },
-  );
-  return { gateway, fetch };
-}
-
-async function execute(
-  t: { workspaceId: string },
-  transport: ReturnType<typeof research>['transport'],
+async function results(
+  t: { workspaceId: string; projectId: string },
+  filter?: Parameters<typeof customerVoiceOverview>[2],
 ) {
-  const { gateway, fetch } = model();
-  const ids = (
-    await db
-      .selectFrom('analytics_tasks')
-      .select('id')
-      .where('workspace_id', '=', t.workspaceId)
-      .where('task_kind', '=', policy.customer_voice.task_kind)
-      .execute()
-  ).map((row) => row.id);
-  const worker = new AnalyticsWorker(db, loadWorkerSettings({}), {
-    executors: { customer_voice_run: customerVoiceRun({ gateway: () => gateway, transport }) },
-    taskScope: { workspaceId: t.workspaceId, taskIds: ids },
-  });
-  await worker.runUntilIdle();
-  return fetch;
+  const overview = await customerVoiceOverview(db, t, filter);
+  if (overview.results.state !== 'value') throw new Error('expected results');
+  return overview.results;
 }
 
-const manual = (userId: string) => ({
-  depth: 'quick' as const,
-  sources: SOURCES,
-  trigger: { kind: 'manual' as const, userId },
-});
+async function internalCost(workspaceId: string, charged: 'all' | 'uncharged') {
+  const row = await db
+    .selectFrom('internal_costs')
+    .select(sql<string>`coalesce(sum(cost_microusd), 0)`.as('spent'))
+    .where('workspace_id', '=', workspaceId)
+    .$if(charged === 'uncharged', (query) => query.where('charge', '<>', 'credits'))
+    .executeTakeFirstOrThrow();
+  return Number(row.spent);
+}
 
 describe('customer voice runs', () => {
-  it('holds the estimate, keeps only quotes found on the page, maps objections onto existing groups and settles the cost', async () => {
+  it('holds the estimate, keeps only quotes found on the page, maps objections onto existing groups and settles the cost once', async () => {
     const t = await tenant(1000);
     const [existing] = await saveGroups(db, t, ['Too expensive'], new Date()).then((ids) => [
       ...ids.values(),
     ]);
     const estimate = await estimateRun(db, t, { depth: 'quick', sources: SOURCES });
-    const run = await createRun(db, t, manual(t.userId));
-    expect(run.credits_estimated).toBe(estimate.credits);
+    await createRun(db, t, manual(t.userId));
     expect(await aiCreditBalance(db, t.workspaceId, new Date())).toBe(1000 - estimate.credits);
     expect(await projectHoldsReservations(db, t.workspaceId, t.projectId)).toBe(true);
 
     const { transport, fetched } = research();
-    await execute(t, transport);
+    await execute(db, t, transport);
     expect(await projectHoldsReservations(db, t.workspaceId, t.projectId)).toBe(false);
 
     expect(fetched.sort()).toEqual([BLOG, REVIEW]);
     const groups = await listGroups(db, t);
     expect(groups.map((group) => group.name)).toEqual(['Too expensive', 'Slow shipping']);
     expect(groups[0]!.id).toBe(existing);
-    const overview = await customerVoiceOverview(db, t);
-    if (overview.results.state !== 'value') throw new Error('expected results');
-    const results = overview.results;
-    expect(results.run).toMatchObject({
-      status: 'succeeded',
-      searches: QUICK.searches,
-      pages_read: 2,
-      pages_reused: 0,
-    });
-    expect(results.figures.quotes).toEqual({ verified: 6, total: 7 });
-    expect(results.objections.map((theme) => [theme.name, theme.pages])).toEqual([
+    const value = await results(t);
+    expect(value.run).toMatchObject({ status: 'succeeded', pages_read: 2 });
+    expect(value.figures.quotes).toEqual({ verified: 6, total: 7 });
+    expect(value.objections.map((theme) => [theme.name, theme.pages])).toEqual([
       ['Too expensive', 2],
       ['Slow shipping', 1],
     ]);
     expect(
-      results.objections.flatMap((theme) => theme.quotes.map((quote) => quote.text)),
+      value.objections.flatMap((theme) => theme.quotes.map((quote) => quote.text)),
     ).not.toContain('Nobody ever answered my support emails at all');
     expect(
-      results.praise.map((theme) => [theme.name, theme.quotes.map((quote) => quote.text)]),
+      value.praise.map((theme) => [theme.name, theme.quotes.map((quote) => quote.text)]),
     ).toEqual([['Comfort', ['The shoes feel really comfortable on long runs']]]);
-    expect(results.sources.map((source) => [source.domain, source.source_type])).toEqual(
+    expect(value.sources.map((source) => [source.domain, source.source_type])).toEqual(
       expect.arrayContaining([
         ['trustpilot.com', 'review_site'],
         ['runnerblog.net', 'blog'],
@@ -195,11 +112,42 @@ describe('customer voice runs', () => {
     );
     expect((await objectionBacking(db, t))?.pages.get(existing!)).toBe(2);
 
+    const [row] = await runRows(db, t.workspaceId);
+    expect(row).toMatchObject({ estimated_credits: estimate.credits, searches: QUICK.searches });
     const fee = requestFeeMicrousd('keenable') ?? 0;
     const call = costMicrousd(modelPrice(MODEL)!, { input_tokens: 100, output_tokens: 20 }) ?? 0;
-    const charged = costCredits(fee * (QUICK.searches + 2) + call * 2);
-    expect(results.run.credits_charged).toBe(charged);
-    expect(await aiCreditBalance(db, t.workspaceId, new Date())).toBe(1000 - charged);
+    const cost = fee * (QUICK.searches + 2) + call * 2;
+    expect(Number(row!.cost_microusd)).toBe(cost);
+    expect(value.run.credits_charged).toBe(costCredits(cost));
+    expect(await aiCreditBalance(db, t.workspaceId, new Date())).toBe(1000 - costCredits(cost));
+    expect(await internalCost(t.workspaceId, 'all')).toBe(cost);
+    expect(await internalCost(t.workspaceId, 'uncharged')).toBe(0);
+  });
+
+  it('filters saved pages by source and period, keeping undated pages in a period', async () => {
+    const t = await tenant(1000);
+    await createRun(db, t, manual(t.userId));
+    await execute(db, t, research().transport);
+
+    const blogs = await results(t, { sources: ['blog'], period: 'all' });
+    expect(blogs.figures.pages.total).toBe(1);
+    expect(blogs.objections.map((theme) => [theme.name, theme.pages])).toEqual([
+      ['Too expensive', 1],
+    ]);
+    const recent = await results(t, { sources: null, period: 'two_years' });
+    expect(recent.sources.map((source) => source.domain)).toEqual(['runnerblog.net']);
+    const all = await results(t, { sources: null, period: 'all' });
+    expect(all.figures.pages.total).toBe(2);
+  });
+
+  it('keeps a quote only when the whole quote appears on the page', () => {
+    const page = normalised('Acme Corp is far too expensive for what you get, honestly.');
+    expect(verifiedQuote('Far too EXPENSIVE for what you get!', page)).toBe(
+      'Far too EXPENSIVE for what you get!',
+    );
+    expect(
+      verifiedQuote('far too expensive for what you get, and the soles fell off in a week', page),
+    ).toBeNull();
   });
 
   it('refuses a run the balance cannot cover with ai_credits_exhausted, holding and queuing nothing', async () => {
@@ -208,51 +156,98 @@ describe('customer voice runs', () => {
       status: 403,
       code: 'ai_credits_exhausted',
     });
-    const [runs, tasks] = await Promise.all([
-      db
-        .selectFrom('customer_voice_runs')
-        .select('id')
-        .where('workspace_id', '=', t.workspaceId)
-        .execute(),
-      db
-        .selectFrom('analytics_tasks')
-        .select('id')
-        .where('workspace_id', '=', t.workspaceId)
-        .execute(),
-    ]);
-    expect([runs, tasks]).toEqual([[], []]);
+    const tasks = await db
+      .selectFrom('analytics_tasks')
+      .select('id')
+      .where('workspace_id', '=', t.workspaceId)
+      .execute();
+    expect([await runRows(db, t.workspaceId), tasks]).toEqual([[], []]);
     expect(await aiCreditBalance(db, t.workspaceId, new Date())).toBe(1);
   });
 
-  it('reuses pages read inside the window instead of fetching them again', async () => {
+  it('reuses only pages search finds again inside the window and reads the rest', async () => {
     const t = await tenant(1000);
     await createRun(db, t, manual(t.userId));
-    await execute(t, research().transport);
-    expect((await estimateRun(db, t, { depth: 'quick', sources: SOURCES })).reused_pages).toBe(2);
+    await execute(db, t, research().transport);
 
     await createRun(db, t, manual(t.userId));
-    const again = research();
-    const modelCalls = await execute(t, again.transport);
-
+    const again = research([REVIEW]);
+    await execute(db, t, again.transport);
     expect(again.fetched).toEqual([]);
-    expect(modelCalls).not.toHaveBeenCalled();
-    const overview = await customerVoiceOverview(db, t);
-    if (overview.results.state !== 'value') throw new Error('expected results');
-    expect(overview.results.run).toMatchObject({
-      status: 'succeeded',
-      pages_read: 2,
-      pages_reused: 2,
-    });
-    expect(overview.results.objections.map((theme) => [theme.name, theme.pages])).toEqual([
-      ['Too expensive', 2],
+    const second = await results(t);
+    expect(second.run.pages_read).toBe(1);
+    expect(second.objections.map((theme) => [theme.name, theme.pages])).toEqual([
       ['Slow shipping', 1],
+      ['Too expensive', 1],
     ]);
+
+    const later = new Date(Date.now() + (policy.customer_voice.reuse_window_days + 1) * DAY_MS);
+    await createRun(db, t, manual(t.userId, later));
+    const third = research();
+    await execute(db, t, third.transport);
+    expect(third.fetched.sort()).toEqual([BLOG, REVIEW]);
+    const rows = await runRows(db, t.workspaceId);
+    expect(rows.map((row) => [row.pages_read, row.pages_reused])).toEqual([
+      [2, 0],
+      [1, 1],
+      [2, 0],
+    ]);
+  });
+
+  it('cancels a queued run, releasing the hold and cancelling its task', async () => {
+    const t = await tenant(1000);
+    const run = await createRun(db, t, manual(t.userId));
+    const cancelled = await cancelRun(db, t, run.id);
+    expect([cancelled.status, cancelled.credits_charged]).toEqual(['cancelled', 0]);
+    expect(await projectHoldsReservations(db, t.workspaceId, t.projectId)).toBe(false);
+    expect(await aiCreditBalance(db, t.workspaceId, new Date())).toBe(1000);
+    const task = await db
+      .selectFrom('analytics_tasks')
+      .select('status')
+      .where('workspace_id', '=', t.workspaceId)
+      .executeTakeFirstOrThrow();
+    expect(task.status).toBe(policy.task_queue.statuses.cancelled);
+  });
+
+  it('fails a run whose task gave up, settling its hold', async () => {
+    const t = await tenant(1000);
+    await createRun(db, t, manual(t.userId));
+    const task = await db
+      .selectFrom('analytics_tasks')
+      .selectAll()
+      .where('workspace_id', '=', t.workspaceId)
+      .executeTakeFirstOrThrow();
+    await compensateCustomerVoiceRun(db, { ...task, error_code: 'customer_voice_search_failed' });
+    const [row] = await runRows(db, t.workspaceId);
+    expect(row).toMatchObject({
+      status: 'failed',
+      error_code: 'customer_voice_search_failed',
+      charged_credits: 0,
+    });
+    expect(await projectHoldsReservations(db, t.workspaceId, t.projectId)).toBe(false);
+  });
+
+  it('moves customer mentions when objection groups merge', async () => {
+    const t = await tenant(1000);
+    await createRun(db, t, manual(t.userId));
+    await execute(db, t, research().transport);
+    const ids = new Map((await listGroups(db, t)).map((group) => [group.name, group.id]));
+    await mergeGroups(db, {
+      ...t,
+      groupId: ids.get('Slow shipping')!,
+      intoId: ids.get('Too expensive')!,
+    });
+    const value = await results(t);
+    expect(value.objections.map((theme) => [theme.name, theme.pages])).toEqual([
+      ['Too expensive', 2],
+    ]);
+    expect((await objectionBacking(db, t))?.pages.get(ids.get('Too expensive')!)).toBe(2);
   });
 
   it('keeps runs and projections inside their workspace', async () => {
     const [owner, other] = await Promise.all([tenant(1000), tenant(1000)]);
     const run = await createRun(db, owner, manual(owner.userId));
-    await execute(owner, research().transport);
+    await execute(db, owner, research().transport);
     const foreign = { workspaceId: other.workspaceId, projectId: owner.projectId };
 
     expect((await customerVoiceOverview(db, owner)).results.state).toBe('value');
@@ -264,49 +259,87 @@ describe('customer voice runs', () => {
   });
 });
 
-describe('customer voice schedules', () => {
-  it('creates a monthly schedule whose due run is enqueued once across schedulers', async () => {
+const page = (index: number): ReadPage => ({
+  url: `https://blog.example/${index}`,
+  urlHash: `hash-${index}`,
+  domain: 'blog.example',
+  title: '',
+  publishedAt: '',
+  sourceType: 'blog',
+  classification: 'model',
+  text: 'text',
+  key: 'text',
+  charCount: 4,
+});
+
+describe('customer voice research steps', () => {
+  it('reads past a failed fetch until the page limit is met', async () => {
     const t = await tenant(1000);
-    const at = new Date('2026-11-01T00:00:00Z');
-    const schedule = await setSchedule(db, t, {
-      depth: 'quick',
-      sources: SOURCES,
-      cadence: 'monthly',
-      userId: t.userId,
-      at,
+    const transport = vi.fn(async (_url: unknown, init?: { body?: unknown }) => {
+      const [url] = z
+        .object({ urls: z.array(z.string()) })
+        .parse(JSON.parse(typeof init?.body === 'string' ? init.body : '{}')).urls;
+      return Response.json({
+        results: [
+          url === page(1).url ? { url, error: 'unreachable' } : { url, content: 'ok', title: 't' },
+        ],
+      });
     });
-    expect(schedule).toMatchObject({
-      cadence: 'monthly',
-      enabled: true,
-      next_run_at: '2026-12-01T00:00:00.000Z',
+    const client = createResearchClient(discoverySettings(), new ResearchBudget(10), transport, {
+      meter: meterFor(db, t.workspaceId, { held: true }),
+      feature: 'customer_voice_research',
     });
-    const due = new Date('2026-12-01T00:00:00Z');
-    const scheduler = (owner: string) => new CustomerVoiceScheduler(db, { owner, now: () => due });
-
-    const created = await Promise.all([
-      scheduler('one').runOnce(due),
-      scheduler('two').runOnce(due),
+    const read = await readPages(client, {
+      pages: [page(1), page(2), page(3)],
+      limit: 2,
+      spend: { microusd: 0 },
+    });
+    expect(read.map((each) => each.url)).toEqual([
+      'https://blog.example/2',
+      'https://blog.example/3',
     ]);
-    expect(created.toSorted()).toEqual([0, 1]);
-    expect(await scheduler('three').runOnce(due)).toBe(0);
+  });
 
-    const runs = await db
-      .selectFrom('customer_voice_runs')
-      .select(['trigger', 'scheduled_for'])
-      .where('workspace_id', '=', t.workspaceId)
-      .execute();
-    expect(runs).toEqual([{ trigger: 'scheduled', scheduled_for: due }]);
-    const tasks = await db
-      .selectFrom('analytics_tasks')
-      .select('task_kind')
-      .where('workspace_id', '=', t.workspaceId)
-      .execute();
-    expect(tasks).toEqual([{ task_kind: policy.customer_voice.task_kind }]);
-    const next = await db
-      .selectFrom('customer_voice_schedules')
-      .select('next_run_at')
-      .where('workspace_id', '=', t.workspaceId)
-      .executeTakeFirstOrThrow();
-    expect(next.next_run_at).toEqual(new Date('2027-01-01T00:00:00Z'));
+  it('returns only the pages whose extraction call answered', async () => {
+    const t = await tenant(1000);
+    let calls = 0;
+    const fetch = vi.fn(async () => {
+      calls++;
+      const content = calls === 1 ? JSON.stringify({ pages: [] }) : 'not json';
+      return Response.json({
+        model: MODEL,
+        choices: [{ message: { content }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 10, completion_tokens: 2 },
+      });
+    });
+    const raw = createModelGateway(
+      {
+        ...gatewaySettings({}),
+        apiKey: 'test-only',
+        model: MODEL,
+        baseUrl: 'https://model.test/v1',
+      },
+      { fetch, sleep: async () => {} },
+    );
+    const gateway = meterFor(db, t.workspaceId, { held: true }).gateway(
+      raw,
+      'customer_voice_research',
+    );
+    const pages = Array.from(
+      { length: policy.customer_voice.pages_per_extraction + 1 },
+      (_, index) => page(index),
+    );
+    const extraction = await extractMentions(gateway, {
+      brand: 'Acme',
+      pages,
+      objectionGroups: [],
+      praiseGroups: [],
+      spend: { microusd: 0 },
+      beforeCall: async () => {},
+    });
+    expect([extraction.pages.length, extraction.unanswered]).toEqual([
+      policy.customer_voice.pages_per_extraction,
+      false,
+    ]);
   });
 });

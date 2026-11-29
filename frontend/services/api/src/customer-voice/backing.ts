@@ -28,7 +28,7 @@ export async function objectionBacking(db: Database, scope: Scope) {
     .groupBy('objection_group_id')
     .execute();
   return {
-    run: { run_id: run.id, completed_at: run.completed_at.toISOString() },
+    run: { completed_at: run.completed_at.toISOString() },
     pages: new Map(
       rows.flatMap((row) =>
         row.objection_group_id ? [[row.objection_group_id, Number(row.pages)]] : [],

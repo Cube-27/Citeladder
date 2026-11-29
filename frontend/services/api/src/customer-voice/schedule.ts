@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import {
   customerVoiceCadenceSchema,
   customerVoiceDepthSchema,
+  customerVoiceScheduleOutcomeSchema,
   type CustomerVoiceCadence,
   type CustomerVoiceSchedule,
 } from '@citeladder/contracts/customer-voice';
@@ -31,7 +32,8 @@ function scheduleView(row: ScheduleRow | undefined): CustomerVoiceSchedule | nul
     sources: runSources(row.sources),
     enabled: row.enabled,
     next_run_at: row.next_run_at?.toISOString() ?? null,
-    last_outcome: row.last_outcome,
+    last_outcome:
+      row.last_outcome === null ? null : customerVoiceScheduleOutcomeSchema.parse(row.last_outcome),
   };
 }
 
@@ -54,6 +56,10 @@ function timingFor(
 ) {
   if (cadence === null) return { enabled: false, next_run_at: null };
   if (current?.enabled && current.cadence === cadence) return {};
+  return freshTiming(cadence, at);
+}
+
+function freshTiming(cadence: CustomerVoiceCadence, at: Date) {
   return {
     cadence,
     enabled: true,
@@ -92,13 +98,9 @@ export function setSchedule(
         id: randomUUID(),
         workspace_id: scope.workspaceId,
         project_id: scope.projectId,
-        cadence: input.cadence,
+        ...freshTiming(input.cadence, at),
         depth: input.depth,
         sources: choice.sources,
-        enabled: true,
-        next_run_at: nextRun(input.cadence, at, at),
-        failure_count: 0,
-        last_error: '',
         created_by_user_id: input.userId,
         created_at: at,
         updated_at: at,

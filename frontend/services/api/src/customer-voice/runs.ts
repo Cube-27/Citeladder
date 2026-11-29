@@ -11,6 +11,7 @@ import { sql, type Updateable } from 'kysely';
 import type { z } from 'zod';
 
 import { holdProviderCredits, settleProviderCredits } from '../billing/metering.ts';
+import { DAY_MS } from '../calendar-days.ts';
 import { policy } from '../config.ts';
 import { inTransaction, type Database } from '../db/database.ts';
 import type { CustomerVoiceRuns } from '../generated/db-schema.ts';
@@ -19,12 +20,11 @@ import { gatewaySettings } from '../models/gateway.ts';
 import { aiCreditBalance } from '../probes/status.ts';
 import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
 import { cancelTask, enqueueTask } from '../queue/enqueue.ts';
-import { estimateCredits } from './plan.ts';
+import { estimateCredits, marketSites } from './plan.ts';
 import { runView } from './run-views.ts';
 
 const cv = policy.customer_voice;
 export const ACTIVE_RUN_STATUSES = ['queued', 'running'];
-const DAY_MS = 86_400_000;
 
 export type RunStage = z.infer<typeof customerVoiceStageSchema>;
 export type RunChoice = { depth: CustomerVoiceDepth; sources: readonly CustomerVoiceSource[] };
@@ -32,32 +32,31 @@ export type RunTrigger =
   | { kind: 'manual'; userId: string }
   | { kind: 'scheduled'; scheduleId: string; scheduledFor: Date };
 
-export function reusablePages(db: Database, scope: Scope, choice: RunChoice & { at: Date }) {
-  const latest = db
+export async function reusablePages(
+  db: Database,
+  scope: Scope,
+  found: { sources: readonly CustomerVoiceSource[]; hashes: readonly string[]; at: Date },
+) {
+  if (!found.hashes.length) return [];
+  return db
     .selectFrom('customer_voice_pages')
     .distinctOn('url_hash')
     .select(['id', 'url', 'url_hash', 'domain', 'source_type', 'fetched_at'])
     .where('workspace_id', '=', scope.workspaceId)
     .where('project_id', '=', scope.projectId)
-    .where('fetched_at', '>=', new Date(choice.at.getTime() - cv.reuse_window_days * DAY_MS))
-    .where('source_type', 'in', [...choice.sources])
+    .where('url_hash', 'in', [...found.hashes])
+    .where('fetched_at', '>=', new Date(found.at.getTime() - cv.reuse_window_days * DAY_MS))
+    .where('source_type', 'in', [...found.sources])
     .orderBy('url_hash')
     .orderBy('fetched_at', 'desc')
-    .orderBy('id', 'desc');
-  return db
-    .selectFrom(latest.as('latest'))
-    .selectAll()
-    .orderBy('fetched_at', 'desc')
     .orderBy('id', 'desc')
-    .limit(cv.depths[choice.depth].pages)
     .execute();
 }
 
-function quote(choice: RunChoice, reusedPages: number) {
+function quote(choice: RunChoice) {
   const gateway = gatewaySettings();
   return estimateCredits({
     depth: choice.depth,
-    reusedPages,
     model: gateway.model,
     maxOutputTokens: gateway.maxOutputTokens,
   });
@@ -68,20 +67,23 @@ export async function estimateRun(
   scope: Scope,
   choice: RunChoice,
 ): Promise<CustomerVoiceEstimate> {
-  const at = new Date();
-  const [reused, balance] = await Promise.all([
-    reusablePages(db, scope, { ...choice, at }),
-    aiCreditBalance(db, scope.workspaceId, at),
+  const [project, balance] = await Promise.all([
+    db
+      .selectFrom('projects')
+      .select('country_code')
+      .where('workspace_id', '=', scope.workspaceId)
+      .where('id', '=', scope.projectId)
+      .executeTakeFirst(),
+    aiCreditBalance(db, scope.workspaceId, new Date()),
   ]);
-  const estimate = quote(choice, reused.length);
-  const oldest = reused.at(-1)?.fetched_at ?? null;
+  if (!project) throw notFound('Project');
+  const estimate = quote(choice);
   return {
     depth: choice.depth,
     sources: [...choice.sources],
     searches: estimate.searches,
     pages_max: estimate.pagesMax,
-    reused_pages: reused.length,
-    reused_since: oldest?.toISOString() ?? null,
+    sites: marketSites(project.country_code),
     credits: estimate.credits,
     balance,
   };
@@ -113,8 +115,7 @@ export function createRun(
       throw new ApiError(409, 'Customer voice research is already running for this project', {
         code: asApiErrorCode('customer_voice_run_active'),
       });
-    const reused = await reusablePages(trx, scope, { ...input, at });
-    const estimate = quote(input, reused.length);
+    const estimate = quote(input);
     const id = randomUUID();
     const scheduled = input.trigger.kind === 'scheduled' ? input.trigger : null;
     await trx
@@ -185,7 +186,25 @@ export function lockRun(trx: Database, scope: Scope, runId: string) {
     .executeTakeFirst();
 }
 
-type Ending = { status: 'succeeded' | 'failed' | 'cancelled'; errorCode: string | null; at: Date };
+type RunResults = Pick<
+  Updateable<CustomerVoiceRuns>,
+  | 'searches'
+  | 'pages_read'
+  | 'pages_reused'
+  | 'objections'
+  | 'new_objections'
+  | 'quotes_total'
+  | 'quotes_verified'
+  | 'model_provider'
+  | 'model'
+>;
+
+type Ending = {
+  status: 'succeeded' | 'failed' | 'cancelled';
+  errorCode: string | null;
+  at: Date;
+  results?: RunResults;
+};
 
 export async function endRun(
   trx: Database,
@@ -198,6 +217,7 @@ export async function endRun(
   return trx
     .updateTable('customer_voice_runs')
     .set({
+      ...ending.results,
       status: ending.status,
       stage: null,
       error_code: ending.errorCode,
@@ -246,7 +266,10 @@ export function addRunCost(db: Database, scope: Scope & { runId: string }, micro
 export function markStage(
   db: Database,
   scope: Scope & { runId: string },
-  update: { stage: RunStage; searches?: number },
+  update: { stage: RunStage } & Pick<
+    Updateable<CustomerVoiceRuns>,
+    'searches' | 'pages_planned' | 'pages_read'
+  >,
 ) {
   const at = new Date();
   return db
@@ -261,31 +284,5 @@ export function markStage(
     .where('project_id', '=', scope.projectId)
     .where('id', '=', scope.runId)
     .where('status', 'in', ACTIVE_RUN_STATUSES)
-    .execute();
-}
-
-type RunResults = Pick<
-  Updateable<CustomerVoiceRuns>,
-  | 'searches'
-  | 'pages_read'
-  | 'pages_reused'
-  | 'objections'
-  | 'new_objections'
-  | 'quotes_total'
-  | 'quotes_verified'
-  | 'model_provider'
-  | 'model'
->;
-
-export function recordResults(
-  trx: Database,
-  run: { workspace_id: string; id: string },
-  results: RunResults,
-) {
-  return trx
-    .updateTable('customer_voice_runs')
-    .set(results)
-    .where('workspace_id', '=', run.workspace_id)
-    .where('id', '=', run.id)
     .execute();
 }

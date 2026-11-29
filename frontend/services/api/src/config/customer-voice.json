@@ -20,9 +20,12 @@
     }
   },
   "default_depth": "standard",
-  "reuse_window_days": 45,
+  "reuse_window_days": 21,
+  "period_months": {
+    "year": 12,
+    "two_years": 24
+  },
   "quote_max_chars": 280,
-  "quote_match_chars": 40,
   "quote_min_chars": 12,
   "page_text_max_chars": 6000,
   "pages_per_extraction": 6,
@@ -86,10 +89,6 @@
       {
         "template": "{brand} reviews",
         "market_list": "review_sites"
-      },
-      {
-        "template": "{brand} reviews page 2",
-        "market_list": "review_sites"
       }
     ],
     "forum": [
@@ -106,7 +105,7 @@
         "template": "{brand} honest review blog"
       },
       {
-        "template": "{brand} reviews"
+        "template": "{brand} pros and cons"
       }
     ],
     "social": [

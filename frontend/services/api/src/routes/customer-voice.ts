@@ -2,6 +2,7 @@ import {
   customerVoiceDepthSchema,
   customerVoiceEstimateSchema,
   customerVoiceOverviewSchema,
+  customerVoicePeriodSchema,
   customerVoiceRunRequestSchema,
   customerVoiceRunSchema,
   customerVoiceRunsSchema,
@@ -35,9 +36,22 @@ export const customerVoiceRoutes = [
   defineGetRoute({
     ...activeProject,
     path: root,
-    params: { path: projectPath, query: {} },
+    params: {
+      path: projectPath,
+      query: {
+        sources: {
+          scalar: { kind: 'literal', values: customerVoiceSourceSchema.options },
+          list: true,
+        },
+        period: { scalar: { kind: 'literal', values: customerVoicePeriodSchema.options } },
+      },
+    },
     response: customerVoiceOverviewSchema,
-    handle: ({ c, db }, { path }) => customerVoiceOverview(db, projectScopeOf(c, path.project_id)),
+    handle: ({ c, db }, { path, query }) =>
+      customerVoiceOverview(db, projectScopeOf(c, path.project_id), {
+        sources: query.sources?.length ? query.sources : null,
+        period: query.period ?? 'all',
+      }),
   }),
   defineGetRoute({
     ...activeProject,

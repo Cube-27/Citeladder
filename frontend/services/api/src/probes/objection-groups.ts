@@ -17,9 +17,13 @@ export const groupRequest = objectionGroupRequestSchema.extend({
   name: nameSchema(policy.probes.group_name_max_chars),
 });
 
-export function listGroups(db: Database, scope: Scope) {
+export type GroupScope = Scope & {
+  table?: 'probe_objection_groups' | 'customer_voice_praise_groups';
+};
+
+export function listGroups(db: Database, scope: GroupScope) {
   return db
-    .selectFrom('probe_objection_groups')
+    .selectFrom(scope.table ?? 'probe_objection_groups')
     .select(['id', 'name'])
     .where('workspace_id', '=', scope.workspaceId)
     .where('project_id', '=', scope.projectId)
@@ -28,10 +32,15 @@ export function listGroups(db: Database, scope: Scope) {
     .execute();
 }
 
-export async function saveGroups(db: Database, scope: Scope, names: readonly string[], at: Date) {
+export async function saveGroups(
+  db: Database,
+  scope: GroupScope,
+  names: readonly string[],
+  at: Date,
+) {
   if (names.length)
     await db
-      .insertInto('probe_objection_groups')
+      .insertInto(scope.table ?? 'probe_objection_groups')
       .values(
         names.map((name) => ({
           id: randomUUID(),

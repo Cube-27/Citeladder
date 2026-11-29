@@ -16,5 +16,5 @@ export function verifiedQuote(quote: string, pageText: string): string | null {
     .join('');
   const key = normalised(clean);
   if (key.length < cv.quote_min_chars) return null;
-  return pageText.includes(key.slice(0, cv.quote_match_chars)) ? clean : null;
+  return pageText.includes(key) ? clean : null;
 }

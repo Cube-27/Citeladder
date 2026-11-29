@@ -4,7 +4,7 @@ import { assertExportBound } from '../http/table-export.ts';
 import { listGroups } from '../probes/objection-groups.ts';
 import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
 import { succeededRuns } from './backing.ts';
-import { listPraiseGroups } from './persist.ts';
+import { praiseGroups } from './persist.ts';
 import { runMentions, runPages } from './reads.ts';
 
 export const CUSTOMER_VOICE_EXPORT_COLUMNS = [
@@ -24,7 +24,7 @@ export async function customerVoiceExportRows(db: Database, scope: Scope) {
     runPages(db, scope, [run.id]),
     runMentions(db, scope, [run.id]),
     listGroups(db, scope),
-    listPraiseGroups(db, scope),
+    listGroups(db, praiseGroups(scope)),
   ]);
   assertExportBound(
     mentions.length,

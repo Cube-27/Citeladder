@@ -48,7 +48,7 @@ export function hostOf(url: string) {
   return new URL(url).hostname.toLowerCase().replace(/^www\./u, '');
 }
 
-const covers = (domain: string, listed: string) =>
+export const covers = (domain: string, listed: string) =>
   domain === listed || domain.endsWith(`.${listed}`);
 
 export function tableType(domain: string, countryCode: string): CustomerVoiceSource | null {
@@ -69,15 +69,19 @@ function pricedModel(model: string) {
   return price;
 }
 
+export function marketSites(countryCode: string) {
+  const market = marketOf(countryCode);
+  return { review_site: market.review_sites, forum: market.forums };
+}
+
 export function estimateCredits(input: {
   depth: CustomerVoiceDepth;
-  reusedPages: number;
   model: string;
   maxOutputTokens: number;
 }) {
   const depth = cv.depths[input.depth];
   const price = pricedModel(input.model);
-  const newPages = Math.max(0, depth.pages - input.reusedPages);
+  const newPages = depth.pages;
   const fee = requestFeeMicrousd('keenable') ?? 0;
   const output = callOutputCap(
     input.maxOutputTokens,
@@ -94,5 +98,5 @@ export function estimateCredits(input: {
     costCredits(fee * (depth.searches + newPages)) +
     extractions * reservationCredits(price, extractBytes, output) +
     classifications * reservationCredits(price, classifyBytes, output);
-  return { searches: depth.searches, pagesMax: depth.pages, newPages, credits };
+  return { searches: depth.searches, pagesMax: depth.pages, credits };
 }

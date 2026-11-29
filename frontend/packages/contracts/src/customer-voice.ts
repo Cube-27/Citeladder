@@ -17,12 +17,14 @@ export const customerVoiceDepthSchema = z.enum(['quick', 'standard', 'deep']);
 export type CustomerVoiceDepth = z.infer<typeof customerVoiceDepthSchema>;
 export const customerVoiceCadenceSchema = z.enum(['monthly', 'quarterly']);
 export type CustomerVoiceCadence = z.infer<typeof customerVoiceCadenceSchema>;
+export const customerVoicePeriodSchema = z.enum(['all', 'year', 'two_years']);
+export type CustomerVoicePeriod = z.infer<typeof customerVoicePeriodSchema>;
 const sourcesSchema = z.array(customerVoiceSourceSchema).min(1);
 
 export const customerVoiceRunRequestSchema = z.object({
   depth: customerVoiceDepthSchema,
   sources: sourcesSchema,
-  repeat: z.enum(['once', 'monthly', 'quarterly']).default('once'),
+  repeat: z.enum(['once', ...customerVoiceCadenceSchema.options]).default('once'),
 });
 
 export const customerVoiceScheduleRequestSchema = z.object({
@@ -36,8 +38,7 @@ export const customerVoiceEstimateSchema = z.object({
   sources: sourcesSchema,
   searches: count,
   pages_max: count,
-  reused_pages: count,
-  reused_since: z.string().nullable(),
+  sites: z.object({ review_site: z.array(z.string()), forum: z.array(z.string()) }),
   credits: count,
   balance: z.int().nullable(),
 });
@@ -54,26 +55,26 @@ export const customerVoiceStageSchema = z.enum(['searching', 'reading', 'groupin
 
 export const customerVoiceRunSchema = z.object({
   id: uuid(),
-  trigger: z.enum(['manual', 'scheduled']),
   status: customerVoiceRunStatusSchema,
   stage: customerVoiceStageSchema.nullable(),
   depth: customerVoiceDepthSchema,
   sources: sourcesSchema,
   created_at: z.string(),
   completed_at: z.string().nullable(),
-  searches: count,
   pages_planned: count,
   pages_read: count,
-  pages_reused: count,
   objections: count,
   new_objections: count,
-  quotes_total: count,
-  quotes_verified: count,
-  credits_estimated: count,
   credits_charged: count.nullable(),
-  error_code: z.string().nullable(),
 });
 export type CustomerVoiceRun = z.infer<typeof customerVoiceRunSchema>;
+
+export const customerVoiceScheduleOutcomeSchema = z.enum([
+  'created',
+  'customer_voice_run_active',
+  'ai_credits_exhausted',
+  'failed',
+]);
 
 export const customerVoiceScheduleSchema = z.object({
   cadence: customerVoiceCadenceSchema,
@@ -81,7 +82,7 @@ export const customerVoiceScheduleSchema = z.object({
   sources: sourcesSchema,
   enabled: z.boolean(),
   next_run_at: z.string().nullable(),
-  last_outcome: z.string().nullable(),
+  last_outcome: customerVoiceScheduleOutcomeSchema.nullable(),
 });
 export type CustomerVoiceSchedule = z.infer<typeof customerVoiceScheduleSchema>;
 
@@ -106,7 +107,6 @@ const themeSchema = z.object({
   pages: count,
   source_mix: z.array(sourceCountSchema),
   trend: trendSchema,
-  history: z.array(count.nullable()),
   quotes: z.array(quoteSchema),
 });
 

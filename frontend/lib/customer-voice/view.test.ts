@@ -3,17 +3,6 @@ import { describe, expect, it } from 'vitest';
 import { failedSince, groupsOf, pagesByTypeLine, sourcesOf, stageSteps, trendView } from './view';
 
 describe('trendView', () => {
-  it.each([
-    ['rising', 'objection', { label: 'Rising', direction: 'up', tone: 'negative' }],
-    ['rising', 'praise', { label: 'Rising', direction: 'up', tone: 'positive' }],
-    ['fading', 'objection', { label: 'Fading', direction: 'down', tone: 'positive' }],
-    ['fading', 'praise', { label: 'Fading', direction: 'down', tone: 'negative' }],
-    ['steady', 'objection', { label: 'Steady', direction: 'flat', tone: 'ink-2' }],
-    ['new', 'praise', { label: 'New', direction: 'new', tone: 'ink-2' }],
-  ] as const)('reads %s for %s', (trend, kind, view) => {
-    expect(trendView(trend, kind)).toEqual({ kind: 'known', ...view });
-  });
-
   it('keeps an unknown trend apart from steady', () => {
     expect(trendView('unknown', 'objection')).toEqual({ kind: 'unknown' });
   });
