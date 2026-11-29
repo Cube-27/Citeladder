@@ -91,7 +91,10 @@ const SHAPE = {
   label: undefined,
   icon: ICON_SHAPE,
   floating: cn(ICON_SHAPE, 'shadow-sheet rounded-full'),
-  close: cn(ICON_SHAPE, 'size-target min-h-target pointer-coarse:min-h-target press-firm'),
+  close: cn(
+    ICON_SHAPE,
+    'size-target min-h-target pointer-coarse:min-h-target press-firm [--button-hit:var(--spacing-target)]',
+  ),
 } as const;
 
 const LOOK = {

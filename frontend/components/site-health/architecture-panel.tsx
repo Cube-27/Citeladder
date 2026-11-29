@@ -5,8 +5,7 @@ import { HierarchyCard } from '@/components/site-health/architecture-hierarchy';
 import { OrphanPageDrawer, orphanSegment } from '@/components/site-health/architecture-orphans';
 import { PageKindBadge } from '@/components/site-health/page-kind-badge';
 import { AppGrid } from '@/components/ui/app-grid';
-import { Button } from '@/components/ui/button';
-import { ProjectLink } from '@/components/ui/project-link';
+import { TextLink } from '@/components/ui/text-link';
 import { StatusMark } from '@/components/ui/status-mark';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
 import { useShownSpan } from '@/components/ui/data-table-fit';
@@ -284,11 +283,9 @@ function ArchitectureEvidence({ data }: Readonly<{ data: SiteArchitecture }>) {
       <Section>
         <SectionHeader
           actions={
-            <Button asChild variant="secondary">
-              <ProjectLink href="/site?tab=internal-links">
-                Review internal link suggestions
-              </ProjectLink>
-            </Button>
+            <TextLink underline="hover" href="/site?tab=internal-links">
+              Review internal link suggestions
+            </TextLink>
           }
         >
           <SectionTitle>Internal linking</SectionTitle>

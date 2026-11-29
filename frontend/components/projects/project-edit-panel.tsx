@@ -300,6 +300,7 @@ export function ProjectEditPanel({
                   />
                   <IconButton
                     icon={X}
+                    variant="danger"
                     label={`Remove ${competitorName(competitor.name, index)}`}
                     onClick={() => setCompetitors((prev) => prev.filter((_, i) => i !== index))}
                   />

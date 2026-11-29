@@ -1,13 +1,12 @@
 import type { z } from 'zod';
 
 import { Absence } from '@/components/ui/absence';
+import { TextLink } from '@/components/ui/text-link';
 import { BrandMark } from '@/components/ui/brand-mark';
-import { Button } from '@/components/ui/button';
 import { ClampText } from '@/components/ui/clamp-text';
 import { StateBlock } from '@/components/ui/state-block';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
 import { Inline } from '@/components/ui/layout';
-import { ProjectLink } from '@/components/ui/project-link';
 import { TableCell, TableRow } from '@/components/ui/table';
 import { Highlight } from '@/components/ui/highlight';
 import type { visibilitySourceUrlSchema } from '@citeladder/contracts/visibility-evidence';
@@ -140,25 +139,24 @@ function GetListed({ url, actionId }: Readonly<{ url: string; actionId: string |
   if (actionId)
     return (
       <>
-        <Button variant="secondary" asChild>
-          <ProjectLink href={agentHandoffHref({ actionId })}>Draft the request</ProjectLink>
-        </Button>
-        <Button variant="primary" asChild>
-          <ProjectLink href={`/actions/${actionId}`}>Open the Action</ProjectLink>
-        </Button>
+        <TextLink underline="hover" href={agentHandoffHref({ actionId })}>
+          Draft the request
+        </TextLink>
+        <TextLink underline="hover" href={`/actions/${actionId}`}>
+          Open the Action
+        </TextLink>
       </>
     );
   return (
-    <Button variant="secondary" asChild>
-      <ProjectLink
-        href={agentHandoffHref({
-          targetUrl: url,
-          skillId: 'earned_authority',
-          prompt: 'Draft a request to be listed on this page alongside the competitors on it.',
-        })}
-      >
-        Draft a request to be listed
-      </ProjectLink>
-    </Button>
+    <TextLink
+      underline="hover"
+      href={agentHandoffHref({
+        targetUrl: url,
+        skillId: 'earned_authority',
+        prompt: 'Draft a request to be listed on this page alongside the competitors on it.',
+      })}
+    >
+      Draft a request to be listed
+    </TextLink>
   );
 }

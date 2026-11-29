@@ -118,7 +118,7 @@ function CredentialForm({ id, state }: Readonly<{ id: string; state: ConnectionS
         ) : null}
         <Button
           type="button"
-          variant="secondary"
+          variant="quiet"
           onClick={() => testMutation.mutate()}
           disabled={busy || !state.connection}
         >
@@ -195,7 +195,7 @@ export function ProviderRow({
           {canManage ? (
             <Button
               type="button"
-              variant={open ? 'quiet' : 'secondary'}
+              variant="quiet"
               aria-expanded={open}
               aria-controls={formId}
               aria-label={`${toggleLabel} ${group.label}`}

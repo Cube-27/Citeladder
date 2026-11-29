@@ -596,8 +596,9 @@ holds the depth rules.
   | A delete among other options (row delete, Remove, Archive, Disconnect)                                    | `danger`         | red text, no fill | red fill, light text |
   | The final delete confirm                                                                                  | `danger-confirm` | red fill          | darker red           |
 
-  Text that navigates is a link, not a button; tabs and segments keep their
-  own look. Height follows placement:
+  Text that navigates is a link, not a button: a `TextLink` (underlined on
+  hover) on the right of the card or section header, like a widget's "View all". The one next step of an empty or error
+  state stays a button. Tabs and segments keep their own look. Height follows placement:
 
   | Placement                                                                                                                    | Height                        |
   | ---------------------------------------------------------------------------------------------------------------------------- | ----------------------------- |

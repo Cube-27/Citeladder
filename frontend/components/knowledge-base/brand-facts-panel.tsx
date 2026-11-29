@@ -112,6 +112,7 @@ export function BrandFactsPanel({
                   />
                   <IconButton
                     icon={Archive}
+                    variant="danger"
                     label="Retire fact"
                     onClick={() => {
                       change.reset();

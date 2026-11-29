@@ -1,17 +1,14 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { Impact } from '@/components/agent/actions-rows';
-import { Button } from '@/components/ui/button';
-import { Icon } from '@/components/ui/icon';
+import { TextLink } from '@/components/ui/text-link';
 import { LinkRow, LinkRows } from '@/components/ui/link-rows';
 import { readErrorProps } from '@/components/ui/notice';
-import { ProjectLink } from '@/components/ui/project-link';
 import { StateBlock } from '@/components/ui/state-block';
 import { actionTarget } from '@/lib/agent/action-title';
 import { agentHandoffHref } from '@/lib/agent/handoff';
 import { ACTION_GROUPING_LABEL } from '@/lib/agent/vocabulary';
 import { actionsQueries } from '@/lib/api/actions';
-import { Sparkles } from '@/lib/icons';
 import { useProjectScope } from '@/lib/project/active-project-scope';
 
 const URL_ASK = 'Fix every action on this URL, starting with the shared ones.';
@@ -60,11 +57,11 @@ export function FixUrlWithAgent({ siteUrlId }: Readonly<{ siteUrlId: string }>) 
   const open = data?.items.some((item) => item.status === 'open' || item.status === 'in_progress');
   if (!open) return null;
   return (
-    <Button asChild variant="secondary">
-      <ProjectLink href={agentHandoffHref({ urlActionsSiteUrlId: siteUrlId, prompt: URL_ASK })}>
-        <Icon icon={Sparkles} />
-        Work with agent
-      </ProjectLink>
-    </Button>
+    <TextLink
+      underline="hover"
+      href={agentHandoffHref({ urlActionsSiteUrlId: siteUrlId, prompt: URL_ASK })}
+    >
+      Work with agent
+    </TextLink>
   );
 }

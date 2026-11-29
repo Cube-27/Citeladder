@@ -1,14 +1,10 @@
 import type { ReactNode } from 'react';
-import { ProjectLink } from '@/components/ui/project-link';
 
-import { ActionButton, ACTIONS } from '@/components/ui/actions';
-import { Button } from '@/components/ui/button';
+import { ACTIONS } from '@/components/ui/actions';
 import { DisplayTime } from '@/components/ui/display-time';
-import { Icon } from '@/components/ui/icon';
 import { Stack } from '@/components/ui/layout';
 import { SectionContent } from '@/components/ui/section';
 import { Text } from '@/components/ui/typography';
-import { ArrowRight } from '@/lib/icons';
 import { pluralCount } from '@/lib/format';
 import type { CommandCenter } from '@citeladder/contracts';
 
@@ -68,25 +64,20 @@ export function NextAction({ data }: Readonly<{ data: CommandCenter }>) {
   const step = data.next_action;
   const listOnly = step.kind === 'opportunity' && step.href === '/actions';
   return (
-    <WidgetFrame id="next-action" title="Next action">
+    <WidgetFrame
+      id="next-action"
+      title="Next action"
+      link={{
+        href: step.href,
+        label: listOnly ? 'Open Actions' : NEXT_ACTION_LINK[step.kind],
+      }}
+    >
       <SectionContent>
         <Stack gap="item">
           <Text as="p" variant="label">
             {step.title}
           </Text>
           {nextActionEvidence(data)}
-          <div>
-            {step.kind === 'opportunity' && !listOnly ? (
-              <ActionButton action="openAction" href={step.href} />
-            ) : (
-              <Button asChild variant="secondary">
-                <ProjectLink href={step.href}>
-                  {listOnly ? 'Open Actions' : NEXT_ACTION_LINK[step.kind]}
-                  <Icon icon={ArrowRight} />
-                </ProjectLink>
-              </Button>
-            )}
-          </div>
         </Stack>
       </SectionContent>
     </WidgetFrame>

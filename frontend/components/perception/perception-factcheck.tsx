@@ -6,13 +6,13 @@ import { FactPromptsDialog } from '@/components/perception/fact-prompts-dialog';
 import { FactsImportDialog } from '@/components/perception/facts-import-dialog';
 import { FactsTable } from '@/components/perception/facts-table';
 import { Button } from '@/components/ui/button';
+import { TextLink } from '@/components/ui/text-link';
 import { Icon } from '@/components/ui/icon';
 import { useToast } from '@/components/ui/toast';
 import { Download, Upload } from '@/lib/icons';
 import { humanizeApiError } from '@/lib/api/errors';
 import { Inline } from '@/components/ui/layout';
 import { SectionHeader } from '@/components/ui/section';
-import { ProjectLink } from '@/components/ui/project-link';
 import { Text } from '@/components/ui/typography';
 import { AnalysisRead } from '@/components/visibility/selection-gate';
 import { AccuracyView } from '@/components/visibility/visibility-accuracy';
@@ -74,9 +74,9 @@ function FactActions({
   const [choosing, setChoosing] = useState(false);
   return (
     <Inline gap="item">
-      <Button variant="secondary" asChild>
-        <ProjectLink href="/agent/context?tab=brand-facts">Edit facts</ProjectLink>
-      </Button>
+      <TextLink underline="hover" href="/agent/context?tab=brand-facts">
+        Edit facts
+      </TextLink>
       <Button variant="secondary" onClick={() => setChoosing(true)}>
         Prompts
       </Button>

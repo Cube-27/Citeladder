@@ -125,7 +125,7 @@ function SuggestionButtons({
         </Button>
       ) : null}
       <Button
-        variant="secondary"
+        variant="quiet"
         onClick={onUse}
         pending={pending}
         pendingLabel="Importing…"

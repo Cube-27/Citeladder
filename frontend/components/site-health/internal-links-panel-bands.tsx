@@ -213,7 +213,7 @@ function LinksRun({
   let run: ReactNode = null;
   if (canRun && running)
     run = (
-      <Button variant="secondary" pending={read.cancel.isPending} onClick={read.cancelAnalysis}>
+      <Button variant="quiet" pending={read.cancel.isPending} onClick={read.cancelAnalysis}>
         Cancel analysis
       </Button>
     );

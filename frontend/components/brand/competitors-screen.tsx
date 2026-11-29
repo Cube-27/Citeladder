@@ -1,8 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { ReportPage } from '@/components/templates/report-page';
-import { Button } from '@/components/ui/button';
-import { ProjectLink } from '@/components/ui/project-link';
+import { TextLink } from '@/components/ui/text-link';
 import { ActiveRunBanner } from '@/components/visibility/active-run-banner';
 import { CompetitorSuggestions } from '@/components/visibility/prompt-insights';
 import { RankingRowsPending, RankingRowsTable } from '@/components/visibility/ranking-rows';
@@ -36,9 +35,9 @@ export function CompetitorsScreen() {
   return (
     <ReportPage
       actions={
-        <Button variant="secondary" asChild>
-          <ProjectLink href="/agent/context?tab=competitors">Edit competitors</ProjectLink>
-        </Button>
+        <TextLink underline="hover" href="/agent/context?tab=competitors">
+          Edit competitors
+        </TextLink>
       }
       filters={selectionPageFilterBar(state, pageFilters)}
     >

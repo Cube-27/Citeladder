@@ -142,7 +142,7 @@ function Actions({
   if (suggestion.status !== 'open')
     return (
       <Button
-        variant="secondary"
+        variant="quiet"
         disabled={disabled}
         aria-describedby={textId}
         onClick={() => onChange(suggestion, 'revert')}
@@ -164,7 +164,7 @@ function Actions({
       ) : null}
       {suggestion.readiness === 'needs_input' ? (
         <Button
-          variant="secondary"
+          variant="quiet"
           aria-describedby={textId}
           onClick={() => onAddToContext(suggestionReference(suggestion))}
         >
@@ -280,7 +280,7 @@ function CoverageGaps({
             </Disclosure>
             {onAddToContext ? (
               <Button
-                variant="secondary"
+                variant="quiet"
                 box="start"
                 aria-label={`Add to context: ${evidence.angle_label}`}
                 onClick={() =>

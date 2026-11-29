@@ -58,6 +58,7 @@ function TopicRowEditor({
       ) : (
         <IconButton
           icon={Trash2}
+          variant="danger"
           label={`Remove ${row.name || 'topic'}`}
           disabled={disabled}
           onClick={onRemove}

@@ -4,8 +4,7 @@ import { MARKET_LANGUAGES, marketLabel } from '@citeladder/contracts/markets';
 import type { ProbeMarketValue } from '@citeladder/contracts/probes';
 
 import { BrandRadar, rosterKey } from '@/components/perception/brand-radar';
-import { Button } from '@/components/ui/button';
-import { ProjectLink } from '@/components/ui/project-link';
+import { TextLink } from '@/components/ui/text-link';
 import { Absence } from '@/components/ui/absence';
 import { AppGrid } from '@/components/ui/app-grid';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
@@ -57,9 +56,9 @@ export function PerceptionMarket({ data }: Readonly<{ data: ProbeMarketValue }>)
           title="Brand shape"
           actions={
             mayEdit ? (
-              <Button variant="secondary" asChild>
-                <ProjectLink href="/agent/context?tab=themes">Edit themes</ProjectLink>
-              </Button>
+              <TextLink underline="hover" href="/agent/context?tab=themes">
+                Edit themes
+              </TextLink>
             ) : undefined
           }
         >

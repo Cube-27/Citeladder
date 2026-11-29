@@ -97,6 +97,7 @@ function WidgetControls({
       />
       <IconButton
         icon={X}
+        variant="danger"
         label={`Remove ${title}`}
         disabled={pending || only}
         onClick={onRemove}

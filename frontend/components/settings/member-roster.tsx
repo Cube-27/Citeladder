@@ -116,7 +116,7 @@ function MemberRow({
             {onTransfer ? (
               <Button
                 type="button"
-                variant="secondary"
+                variant="quiet"
                 disabled={busy}
                 onClick={() => onTransfer(member)}
               >

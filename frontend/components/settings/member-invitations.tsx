@@ -182,7 +182,7 @@ export function PendingInvitations({
             <TableActionsCell>
               <Button
                 type="button"
-                variant="secondary"
+                variant="quiet"
                 disabled={busy}
                 onClick={() => onResend(invitation.id)}
               >

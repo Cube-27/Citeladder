@@ -3,8 +3,7 @@ import type { SiteHealthOverview, SiteScoreSummary } from '@citeladder/contracts
 import { KnownUrlsCard, PageKindsCard, TopIssues } from './overview-cards';
 import { AeoScoreCard, SeverityCard, WebFundamentalsScoreCard } from './score-cards';
 import { AppGrid } from '@/components/ui/app-grid';
-import { Button } from '@/components/ui/button';
-import { ProjectLink } from '@/components/ui/project-link';
+import { TextLink } from '@/components/ui/text-link';
 
 export function OverviewDetails({
   data,
@@ -26,9 +25,9 @@ export function OverviewDetails({
           state={data.aeo_measurement_state}
           dimensions={data.aeo_dimensions}
           actions={
-            <Button asChild variant="secondary">
-              <ProjectLink href="/aeo-readiness">Open report</ProjectLink>
-            </Button>
+            <TextLink underline="hover" href="/aeo-readiness">
+              Open report
+            </TextLink>
           }
         />
         <SeverityCard data={data} />

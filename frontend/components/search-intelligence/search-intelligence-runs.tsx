@@ -70,7 +70,7 @@ export function RunNotice({
       standing
       action={
         onReview ? (
-          <Button type="button" variant="secondary" onClick={onReview}>
+          <Button type="button" variant="quiet" onClick={onReview}>
             Review again
           </Button>
         ) : undefined

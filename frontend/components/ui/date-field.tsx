@@ -1,5 +1,5 @@
 import * as DropdownPrimitive from '@radix-ui/react-dropdown-menu';
-import { useState } from 'react';
+import { useId, useState } from 'react';
 
 import { Calendar } from '@/components/ui/calendar';
 import { fieldLabelId } from '@/components/ui/field';
@@ -32,6 +32,7 @@ export function DateField({
 }>) {
   const [open, setOpen] = useState(false);
   const labelId = fieldLabelId(id);
+  const openId = useId();
   const isInvalid = invalid || ariaInvalid === true;
   return (
     <div
@@ -61,9 +62,13 @@ export function DateField({
             tooltip={false}
             shape="close"
             box="fixed"
+            aria-labelledby={`${labelId} ${openId}`}
             disabled={disabled}
           />
         </DropdownPrimitive.Trigger>
+        <span id={openId} hidden>
+          open calendar
+        </span>
         <DropdownPrimitive.Portal>
           <DropdownPrimitive.Content
             align="end"

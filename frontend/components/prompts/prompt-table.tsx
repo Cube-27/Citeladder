@@ -256,6 +256,7 @@ function PromptRowMenu({
           {prompt.status === 'archived' ? null : (
             <MenuItem
               icon={<Icon icon={Archive} />}
+              danger
               onSelect={() => onSetStatus(prompt, 'archived')}
             >
               Archive

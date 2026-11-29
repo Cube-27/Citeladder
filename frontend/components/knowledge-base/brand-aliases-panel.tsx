@@ -60,7 +60,7 @@ export function BrandAliasesPanel({
                 label={<Tag kind="draft">{suggestion}</Tag>}
                 action={
                   <Button
-                    variant="secondary"
+                    variant="quiet"
                     disabled={save.isPending}
                     aria-label={`Keep ${suggestion}`}
                     onClick={() =>

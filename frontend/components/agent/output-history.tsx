@@ -125,7 +125,7 @@ function RevisionRow({
           </Button>
         )}
         {latest || !canRestore ? null : (
-          <Button variant="secondary" disabled={restoring} onClick={onRestore}>
+          <Button variant="quiet" disabled={restoring} onClick={onRestore}>
             Restore
           </Button>
         )}

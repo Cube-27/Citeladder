@@ -3,12 +3,10 @@ import { useQuery } from '@tanstack/react-query';
 import type { SiteScoreSummary } from '@citeladder/contracts';
 
 import { ISSUE_COLUMNS, IssueRow } from '@/components/site-health/issue-rows';
-import { Button } from '@/components/ui/button';
 import { ClampText } from '@/components/ui/clamp-text';
 import { DataTable } from '@/components/ui/data-table';
 import { Inline, Stack } from '@/components/ui/layout';
 import { PartDonut } from '@/components/ui/part-donut';
-import { ProjectLink } from '@/components/ui/project-link';
 import { BarRows } from '@/components/ui/score-gauge';
 import { TitledSection } from '@/components/ui/section';
 import { queryTableState, StateBlock } from '@/components/ui/state-block';
@@ -42,9 +40,9 @@ export function IssueTable({
       title={title}
       toolbar={{
         actions: (
-          <Button asChild variant="secondary">
-            <ProjectLink href="/issues">View all issues</ProjectLink>
-          </Button>
+          <TextLink underline="hover" href="/issues">
+            View all issues
+          </TextLink>
         ),
       }}
       columns={ISSUE_COLUMNS}
