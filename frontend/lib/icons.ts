@@ -73,6 +73,7 @@ export {
   IconCloud as Cloud,
   IconCode as CodeXml,
   IconColumns3 as Columns3,
+  IconContrast as Contrast,
   IconCopy as Copy,
   IconCreditCard as CreditCard,
   IconDatabase as Database,

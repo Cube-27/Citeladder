@@ -7,7 +7,6 @@ import { SidebarTextTooltip } from '@/components/ui/sidebar-tooltip';
 import {
   Menu,
   MenuContent,
-  MenuControlRow,
   MenuItem,
   MenuLabel,
   MenuLinkItem,
@@ -16,7 +15,7 @@ import {
   MenuIconTrigger,
   MenuTrigger,
 } from '@/components/ui/menu';
-import { ThemeSwitch } from '@/components/ui/theme-switch';
+import { AppearanceMenu } from '@/components/ui/appearance-menu';
 import { LogOut } from '@/lib/icons';
 import { revokeSession } from '@/lib/auth/account-transition';
 import { useSession } from '@/lib/auth/session-guard';
@@ -68,9 +67,7 @@ function UserMenuContent({
         </MenuLinkItem>
       ))}
       <MenuSeparator />
-      <MenuControlRow label="Theme">
-        <ThemeSwitch tooltipSide="top" />
-      </MenuControlRow>
+      <AppearanceMenu />
       <MenuSeparator />
       <MenuItem
         icon={<LogOut aria-hidden />}

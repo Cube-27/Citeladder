@@ -17,6 +17,20 @@ const PUBLIC_LIGHT = ":root[data-public-surface]:not([data-theme='dark'])";
 const PUBLIC_DARK = ":root[data-public-surface][data-theme='dark']";
 const MARKETING_LIGHT = ':root[data-marketing-surface]';
 const MARKETING_DARK = ":root[data-marketing-surface][data-theme='dark']";
+const COLOR_THEME =
+  /^:root\[data-color-theme='([\w-]+)'\]:not\(\[data-public-surface\]\):not\(\[data-theme='dark'\]\) \{/gmu;
+
+function colorThemeScopes(source) {
+  return [...source.matchAll(COLOR_THEME)].flatMap(([, id]) => {
+    const light = `:root[data-color-theme='${id}']:not([data-public-surface]):not([data-theme='dark'])`;
+    const dark = `:root[data-color-theme='${id}'][data-theme='dark']:not([data-public-surface])`;
+    return [
+      { name: light, layers: [APP_LIGHT, light], kind: 'app' },
+      { name: dark, layers: [DARK, APP_LIGHT, APP_DARK, dark], kind: 'app' },
+    ];
+  });
+}
+
 const SCOPES = [
   { name: PUBLIC_LIGHT, layers: [PUBLIC_LIGHT, PUBLIC], kind: 'website' },
   { name: PUBLIC_DARK, layers: [DARK, PUBLIC, PUBLIC_DARK], kind: 'website' },
@@ -383,7 +397,7 @@ export function paletteViolations(source) {
   const violations = clean.includes(`${DARK} {`)
     ? []
     : [`${TOKEN_CSS}: dark theme token mapping is missing`];
-  for (const { name, layers, kind } of SCOPES) {
+  for (const { name, layers, kind } of [...SCOPES, ...colorThemeScopes(clean)]) {
     const palette = resolvePalette(source, layers);
     const holds = (row) =>
       row.only === undefined ||

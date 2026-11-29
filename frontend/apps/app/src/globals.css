@@ -1,5 +1,7 @@
 @import './tokens-ramps.css';
 @import './tokens-roles.css';
 @import './tokens-modes.css';
+@import './tokens-themes-light.css';
+@import './tokens-themes-dark.css';
 @import './app-utilities.css';
 @import './app-rules.css';

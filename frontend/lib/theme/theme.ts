@@ -13,11 +13,15 @@ function isExplicit(value: string | undefined): value is Theme {
   return value === 'light' || value === 'dark';
 }
 
-function storedPreference(): ThemePreference {
-  const entry = document.cookie
+export function readCookie(name: string): string | undefined {
+  return document.cookie
     .split('; ')
-    .find((part) => part.startsWith(`${THEME_COOKIE}=`))
-    ?.slice(THEME_COOKIE.length + 1);
+    .find((part) => part.startsWith(`${name}=`))
+    ?.slice(name.length + 1);
+}
+
+function storedPreference(): ThemePreference {
+  const entry = readCookie(THEME_COOKIE);
   return isExplicit(entry) ? entry : 'system';
 }
 
@@ -28,15 +32,15 @@ export function themeCookieDomain(hostname: string): string | null {
   return labels.length > 2 ? labels.slice(1).join('.') : hostname;
 }
 
-function writePreference(preference: ThemePreference) {
+export function writeSharedCookie(name: string, value: string | null) {
   const domain = themeCookieDomain(window.location.hostname);
   const domainPart = domain ? '; Domain=' + domain : '';
   const securePart = window.location.protocol === 'https:' ? '; Secure' : '';
   const scope = '; Path=/; SameSite=Lax' + domainPart + securePart;
   document.cookie =
-    preference === 'system'
-      ? `${THEME_COOKIE}=; Max-Age=0${scope}`
-      : `${THEME_COOKIE}=${preference}; Max-Age=${THEME_COOKIE_MAX_AGE}${scope}`;
+    value === null
+      ? `${name}=; Max-Age=0${scope}`
+      : `${name}=${value}; Max-Age=${THEME_COOKIE_MAX_AGE}${scope}`;
 }
 
 function systemTheme(): Theme {
@@ -47,7 +51,7 @@ function resolve(preference: ThemePreference): Theme {
   return preference === 'system' ? systemTheme() : preference;
 }
 
-function withoutTransitions(change: () => void) {
+export function withoutTransitions(change: () => void) {
   const pause = document.createElement('style');
   pause.textContent = '*,*::before,*::after{transition:none!important}';
   document.head.append(pause);
@@ -68,7 +72,7 @@ function apply() {
 }
 
 export function setThemePreference(preference: ThemePreference) {
-  writePreference(preference);
+  writeSharedCookie(THEME_COOKIE, preference === 'system' ? null : preference);
   apply();
 }
 
@@ -97,4 +101,8 @@ function currentTheme(): Theme {
 
 export function useTheme(): Theme {
   return useSyncExternalStore(subscribe, currentTheme, () => 'light');
+}
+
+export function useThemePreference(): ThemePreference {
+  return useSyncExternalStore(subscribe, storedPreference, () => 'system');
 }
