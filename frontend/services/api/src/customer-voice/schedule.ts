@@ -21,7 +21,7 @@ import { runSources } from './run-views.ts';
 const cv = policy.customer_voice;
 export type ScheduleRow = Selectable<CustomerVoiceSchedules>;
 
-export function nextRun(cadence: CustomerVoiceCadence, anchor: Date, after: Date) {
+function nextRun(cadence: CustomerVoiceCadence, anchor: Date, after: Date) {
   return nextCadenceOccurrence(cv.cadences[cadence], anchor, after);
 }
 

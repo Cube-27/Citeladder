@@ -22,7 +22,7 @@ const sourcesSchema = z.array(customerVoiceSourceSchema).min(1);
 export const customerVoiceRunRequestSchema = z.object({
   depth: customerVoiceDepthSchema,
   sources: sourcesSchema,
-  repeat: z.enum(['once', 'monthly', 'quarterly']),
+  repeat: z.enum(['once', 'monthly', 'quarterly']).default('once'),
 });
 
 export const customerVoiceScheduleRequestSchema = z.object({
