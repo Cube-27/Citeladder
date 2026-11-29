@@ -1,4 +1,4 @@
-# AI credits for every AI and provider feature
+# Credits for every AI and provider feature
 
 **Status: queued, not authorized.** This is a plan for after billing is enabled.
 Nothing here is built, and today's behaviour (prompt runs, AI credits at
@@ -7,7 +7,7 @@ $0.001, the funded budget) holds until a later owner go ships it. Decisions are
 
 ## Direction (owner, 2026-11-29)
 
-- AI credits cover every feature that calls a model or a paid third-party
+- The unit is called just Credits, not AI credits. Credits cover every feature that calls a model or a paid third-party
   provider (answer engines, DataForSEO, Tavily, Keenable, the platform gateway).
   Projects, prompt slots, Site Health crawls and the other occupancy and flag
   features stay plan allowances.

@@ -172,8 +172,8 @@ failed and whose settlement then also failed is released and never charged; it
 does not settle at the 10-credit crash fallback. The change is in the pre-launch
 tier of the [backlog](plans/backlog.md) and lands before payments are enabled.
 
-**B77 — Owner, 2026-11-29 (not built).** After billing is enabled, AI credits
-cover every feature that calls a model or a paid third-party provider, one credit
+**B77 — Owner, 2026-11-29 (not built).** After billing is enabled, the unit is called just Credits
+(not AI credits) and covers every feature that calls a model or a paid third-party provider, one credit
 is one US cent (public; the 30% markup stays internal), and the smallest charge
 is one credit per call. Only calls a customer can see and run are charged:
 internal analysis calls are not, and each answer costs a flat per-engine number
