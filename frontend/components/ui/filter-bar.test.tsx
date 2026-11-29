@@ -187,6 +187,11 @@ describe('keptFilterCount', () => {
     ['keeps every chip while they fit', { widths: [100, 100, 100], available: 316 }, 3],
     ['folds the overflow and reserves the menu', { widths: [100, 100, 100], available: 300 }, 1],
     ['folds every chip when only the menu fits', { widths: [100, 100], available: 120 }, 0],
+    [
+      'charges a lone folded filter its own chip, which shows in place of the menu',
+      { widths: [100, 100, 300], available: 320 },
+      1,
+    ],
     ['keeps chips that have not been measured', { widths: [0, 0, 0], available: 0 }, 3],
     [
       'keeps chips in a row with no width yet',

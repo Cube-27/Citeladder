@@ -1,5 +1,16 @@
 export const MERGE_ROLES = {
-  radius: ['sm', 'full', 'mark', 'inner', 'control', 'card', 'overlay', 'tray-item', 'popup-item'],
+  radius: [
+    'sm',
+    'full',
+    'mark',
+    'inner',
+    'control',
+    'card',
+    'overlay',
+    'track',
+    'tray-item',
+    'popup-item',
+  ],
   spacing: [
     'control-sm',
     'control-md',

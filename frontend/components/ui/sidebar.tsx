@@ -126,7 +126,7 @@ export function SidebarNavGroup({
           aria-expanded={expanded}
           aria-controls={listId}
           onClick={onToggle}
-          className="focus-ring text-caption-strong text-ink-2 hover:overlay-hover hover:text-ink rounded-control h-nav-row flex w-full min-w-0 items-center gap-2 pr-2 pl-2.5 text-left transition-colors"
+          className="focus-ring text-caption-strong text-ink-2 hover:overlay-hover hover:text-ink rounded-control h-nav-row flex w-full min-w-0 items-center gap-2 px-2 text-left transition-colors"
         >
           <span className="min-w-0 truncate">{title}</span>
           <ChevronDown
@@ -220,7 +220,7 @@ export function SidebarModeTrack({
       className={
         rail
           ? 'flex flex-col items-center'
-          : 'rounded-control h-tray bg-state-fill p-tray-inset flex w-full min-w-0 shrink-0'
+          : 'rounded-track h-tray bg-state-fill p-tray-inset flex w-full min-w-0 shrink-0'
       }
     />
   );

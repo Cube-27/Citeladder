@@ -217,8 +217,8 @@ function StripMeta({
   const row = (
     <div
       className={cn(
-        afterView && 'rail:-order-1',
-        'rail:grow rail:basis-0 rail:justify-end rail:overflow-hidden flex min-w-0 items-center gap-1 whitespace-nowrap',
+        afterView ? 'rail:-order-1 rail:grow rail:basis-0' : 'rail:ms-auto rail:max-w-1/2',
+        'rail:justify-end rail:overflow-hidden flex min-w-0 items-center gap-1 whitespace-nowrap',
         hidden,
       )}
     >
@@ -404,12 +404,18 @@ export function keptFilterCount({
   menuAlways,
 }: FilterFit): number {
   if (available <= 0) return widths.length;
+  const menuSpan = (count: number) => {
+    const rest = widths.length - count;
+    if (menuAlways) return menu;
+    if (rest === 1) return widths[count] ?? menu;
+    return rest > 1 ? menu : 0;
+  };
   const span = (count: number) =>
     spanOf(
       [
         ...widths.slice(0, count),
-        count < widths.length || menuAlways ? menu : 0,
-        ...values.slice(count),
+        menuSpan(count),
+        ...(widths.length - count === 1 && !menuAlways ? [] : values.slice(count)),
         trailing,
       ],
       gap,

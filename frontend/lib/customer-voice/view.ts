@@ -31,7 +31,7 @@ const GROUP_OF = {
 } as const satisfies Record<CustomerVoiceSource, SourceGroup>;
 
 export const GROUP_TONE = {
-  review: 'rival-1',
+  review: 'you',
   forum: 'rival-2',
   blog: 'rival-3',
   social: 'other',
