@@ -302,7 +302,10 @@ the word "You") and here (the current nav item and step, as a 2px mark
 with `aria-current` or `aria-selected`), the live rung, and where keyboard
 and input focus is (AR-13). Never an action, status, link or decoration. One
 exception: a `HeatTable`'s heat scale stays the accent for every brand
-(owner, 2026-11-27).
+(owner, 2026-11-27). Second exception: bar and meter fills that were ink are
+the accent, and every progress or busy mark (spinner, rung trail, busy rung)
+is accent dots, never ink bars (owner, 2026-11-29). Chart series keep their
+palette, since "you" is the accent there.
 
 **Nothing moves on interaction.** Pagination, tabs, filters, sorting, loading
 and empty states keep their footprint; a pending button keeps its width.
@@ -393,7 +396,7 @@ Pages are placed into these layouts, never arranged by hand (AR-10).
   date and time at the right end, with the progress bar on that line while the
   run is running, and no market tag (owner, 2026-11-28, D3). Never one card per figure;
   no meters, rings or bars inside a cell (AR-3). A table has one meter-column
-  kind: a neutral ink bar beside its figure, the accent for you, and a status
+  kind: an accent bar beside its figure, and a status
   hue only at a quota limit or as a score; Perception › Brand's attributes
   table keeps its negative-vs-positive bar (AR-19).
 - **Table:** a `DataTable` is always a `Section` (a card on the paper, flat in

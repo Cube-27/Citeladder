@@ -32,7 +32,7 @@ const BAR_FILL = {
   positive: 'bg-score-high',
   warning: 'bg-score-mid',
   negative: 'bg-score-low',
-  ink: 'bg-mark-ink',
+  ink: 'bg-accent',
 } as const;
 
 type BarTone = keyof typeof BAR_FILL;

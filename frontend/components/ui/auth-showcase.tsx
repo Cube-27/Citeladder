@@ -266,7 +266,7 @@ export function AuthShowcase() {
                   aria-hidden
                   className={cn(
                     'rounded-mark block h-2 transition-colors duration-fast motion-reduce:transition-none',
-                    current ? 'bg-mark-ink w-5' : 'bg-control-line size-2',
+                    current ? 'bg-accent w-5' : 'bg-control-line size-2',
                   )}
                 />
               </button>
