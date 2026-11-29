@@ -142,7 +142,8 @@ Build these before enabling them:
   probably incorrect).
 - **Onboarding is charged today** (research and prompt generation spend AI
   credits, B31); owner 2026-11-29 says onboarding must not be charged. Unbuilt
-  until the owner's go; the fix belongs to the [credits plan](credits-plan.md).
+  until the owner's go (it needs no billing launch); the fix belongs to the
+  [credits plan](credits-plan.md).
 - Settle the funded monthly reservation to recorded spend once every paid path,
   including search-surface submissions, records its attempt cost.
 - A billing `nextDue`, a due-work probe before a request wake, and a persisted

@@ -31,7 +31,7 @@ $0.001, the funded budget) holds until a later owner go ships it. Decisions are
 
 - `config/ai-credits.json`: `credit_microusd: 1000`, `markup_percent: 130`,
   rounded up to whole credits per call, minimum hold 1, unknown usage settles at
-  10 (`billing/ai-pricing.ts`).
+  the smaller of the hold and 10 credits (`billing/ai-pricing.ts`).
 - Two consumables: `prompt_runs_per_period` (one per answer; `audits/prompt-runs.ts`)
   and `ai_credits` (agent, prompt generation, project research, buyer prompts,
   Search Intelligence, probes: 100 per managed answer plus 5 labelling).
@@ -48,7 +48,9 @@ $0.001, the funded budget) holds until a later owner go ships it. Decisions are
 1. **Unit.** `credit_microusd` becomes 10000; every credit number in config
    divides by 10 (unknown-usage fallback, probe rates, trial, top-up, plan
    grants). Sub-credit amounts round up to 1 per call. Probe labelling at
-   0.5 credit becomes 1.
+   0.5 credit becomes 1. Grants issued before the switch keep their old numbers
+   and would read ten times too large at 1 cent; with no customers yet, an
+   operator revokes and re-grants internal workspaces at the switch.
 2. **Answers.** Per-engine flat credits replace `prompt_runs_per_period`.
    Managed answers spend the engine rate; BYOK answers spend nothing for the
    answer (the customer's key pays, invariant 16). A failed answer releases its
