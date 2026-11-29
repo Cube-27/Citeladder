@@ -98,7 +98,7 @@ export function OptionRow({
         </span>
         {pending ? (
           <LineMark>
-            <Spinner tone="ink-2" />
+            <Spinner />
           </LineMark>
         ) : null}
         {selected && !pending ? (

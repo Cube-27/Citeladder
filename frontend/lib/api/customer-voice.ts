@@ -95,7 +95,7 @@ const customerVoiceApi = {
 
 export const DEFAULT_VOICE_FILTER = {
   sources: [],
-  period: 'two_years',
+  period: 'year',
 } as const satisfies CustomerVoiceFilter;
 
 const scoped = (scope: ProjectScope) => ({ workspaceId: scope.workspaceId });

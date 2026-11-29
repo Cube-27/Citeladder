@@ -39,7 +39,7 @@ export function LiveActivity({ detail }: Readonly<{ detail: AgentChatDetail }>) 
 function ReadingPage() {
   return (
     <Inline as="span" gap="compact">
-      <Spinner tone="ink-2" />
+      <Spinner />
       <Text as="output" variant="caption" aria-live="polite">
         Reading your page…
       </Text>

@@ -26,7 +26,11 @@ export function ResearchProgress({
     <WorkProgress
       label="Research progress"
       narration={stage ? `Step ${stage.number} of ${STAGE_COUNT} · ${stage.label}` : 'Queued'}
-      meter={countMeter({ done: run.pages_read, total: run.pages_planned, label: pages })}
+      meter={
+        run.stage === 'reading'
+          ? countMeter({ done: run.pages_read, total: run.pages_planned, label: pages })
+          : null
+      }
       action={<CancelRun scope={scope} runId={run.id} />}
     >
       <RungTrail label="Research steps" orientation="horizontal" steps={stageSteps(run)} />

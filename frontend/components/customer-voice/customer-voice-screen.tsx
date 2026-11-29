@@ -26,6 +26,7 @@ import { DisplayTime } from '@/components/ui/display-time';
 import { ExportAction } from '@/components/ui/export-action';
 import { FigureStrip, type FigureSegment } from '@/components/ui/figure-strip';
 import { readErrorProps } from '@/components/ui/notice';
+import { SectionStack } from '@/components/ui/section';
 import { StateBlock } from '@/components/ui/state-block';
 import { TabPanel, TabRow, TabsRoot } from '@/components/ui/tabs';
 import {
@@ -129,14 +130,16 @@ export function CustomerVoiceScreen() {
         }
       >
         <TabPanel value={tab}>
-          <OverviewRead
-            scope={scope}
-            tab={tab}
-            overview={overview}
-            runs={runs.data?.runs ?? null}
-            onRun={openRun}
-            onSchedule={(plan) => setIntent({ kind: 'schedule', ...plan })}
-          />
+          <SectionStack>
+            <OverviewRead
+              scope={scope}
+              tab={tab}
+              overview={overview}
+              runs={runs.data?.runs ?? null}
+              onRun={openRun}
+              onSchedule={(plan) => setIntent({ kind: 'schedule', ...plan })}
+            />
+          </SectionStack>
         </TabPanel>
         <ResearchDrawer scope={scope} intent={intent} onClose={() => setIntent(null)} />
       </ReportPage>

@@ -365,7 +365,8 @@ how to add or change an entry.
 - **AR-5** The line language (solid observed, dashed draft, `—` absent, printed
   `0`) and the accent meaning "you, here" stay; the accent also marks focus.
   Exception: the heat table keeps its accent heat scale for every brand
-  (2026-11-27).
+  (2026-11-27). Bars and meters once drawn in ink are the accent, and progress
+  and busy marks are accent dots app-wide (2026-11-29).
 - **AR-7** The website and docs keep their look; the app's tokens are its own.
 - **AR-8 Sidebar collapse:** the toggle sits at the end of the Integrations row
   when expanded and on its own row in the icon rail (2026-11-21).
