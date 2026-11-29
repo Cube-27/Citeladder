@@ -122,9 +122,14 @@ export function MenuSubTrigger({
 export function MenuSubContent({
   sideOffset = 4,
   collisionPadding = 8,
+  fitContent = false,
   children,
   ...props
-}: Readonly<Omit<ComponentPropsWithoutRef<typeof MenuPrimitive.SubContent>, 'className'>>) {
+}: Readonly<
+  Omit<ComponentPropsWithoutRef<typeof MenuPrimitive.SubContent>, 'className'> & {
+    fitContent?: boolean;
+  }
+>) {
   return (
     <MenuPrimitive.Portal>
       <MenuPrimitive.SubContent
@@ -132,7 +137,10 @@ export function MenuSubContent({
         collisionPadding={collisionPadding}
         className={cn(
           MENU_PANEL,
-          'flex max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))] max-w-[min(28rem,calc(100vw_-_16px))] min-w-56 flex-col overflow-auto',
+          'flex max-w-[min(28rem,calc(100vw_-_16px))] min-w-56 flex-col overflow-auto',
+          fitContent
+            ? 'max-h-(--radix-dropdown-menu-content-available-height)'
+            : 'max-h-[min(24rem,var(--radix-dropdown-menu-content-available-height))]',
         )}
         {...props}
       >
@@ -293,18 +301,6 @@ export function MenuSeparator(
 ) {
   return (
     <MenuPrimitive.Separator {...props} className="bg-rule app:mx-[3%] -mx-1 my-1 h-px shrink-0" />
-  );
-}
-
-export function MenuControlRow({
-  label,
-  children,
-}: Readonly<{ label: string; children: ReactNode }>) {
-  return (
-    <div className="text-body text-ink min-h-control-md flex items-center justify-between gap-4 px-2 py-1">
-      <span>{label}</span>
-      {children}
-    </div>
   );
 }
 

@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { MemoryRouter } from 'react-router-dom';
 
@@ -76,6 +76,10 @@ function renderSplitMenu() {
 describe('UserMenu', () => {
   afterEach(() => {
     window.localStorage.clear();
+    document.cookie = 'citeladder_color_theme=; Max-Age=0; Path=/';
+    document.cookie = 'citeladder_theme=; Max-Age=0; Path=/';
+    delete document.documentElement.dataset.colorTheme;
+    delete document.documentElement.dataset.theme;
     clearSession.mockClear();
     logoutMock.mockReset().mockResolvedValue(undefined);
   });
@@ -93,7 +97,7 @@ describe('UserMenu', () => {
     else expect(account).not.toHaveAttribute('aria-current');
   });
 
-  it('shows Settings, Billing, MCP docs, and the tour replay above Sign out', async () => {
+  it('shows Settings, Billing, MCP docs and Appearance above Sign out', async () => {
     const user = userEvent.setup();
     renderMenu();
 
@@ -106,12 +110,14 @@ describe('UserMenu', () => {
     const settingsIndex = labels.findIndex((label) => /settings/i.test(label));
     const billingIndex = labels.findIndex((label) => /^billing$/i.test(label));
     const connectIndex = labels.findIndex((label) => /^mcp connections$/i.test(label));
+    const appearanceIndex = labels.findIndex((label) => /^appearance$/i.test(label));
     const signOutIndex = labels.findIndex((label) => /sign out/i.test(label));
 
     expect(settingsIndex).toBeGreaterThanOrEqual(0);
     expect(billingIndex).toBe(settingsIndex + 1);
     expect(connectIndex).toBe(billingIndex + 1);
-    expect(signOutIndex).toBe(connectIndex + 1);
+    expect(appearanceIndex).toBe(connectIndex + 1);
+    expect(signOutIndex).toBe(appearanceIndex + 1);
 
     expect(items[settingsIndex]).toHaveAttribute('href', `/settings?workspace=${WORKSPACE}`);
     expect(items[billingIndex]).toHaveAttribute('href', `/billing?workspace=${WORKSPACE}`);
@@ -120,6 +126,42 @@ describe('UserMenu', () => {
       `/settings?tab=connections&workspace=${WORKSPACE}`,
     );
     expect(items[connectIndex]).not.toHaveAttribute('target');
+  });
+
+  it('switches mode and color theme from the Appearance submenu and stays open', async () => {
+    const user = userEvent.setup();
+    renderMenu();
+
+    await user.click(screen.getByRole('button', { name: /test\.user@example\.test/i }));
+    const open = async (name: string | RegExp) => {
+      act(() => screen.getByRole('menuitem', { name }).focus());
+      await user.keyboard('{ArrowRight}');
+    };
+    const choose = async (name: string) => {
+      const item = await screen.findByRole('menuitemradio', { name });
+      act(() => item.focus());
+      await user.keyboard('{Enter}');
+      return item;
+    };
+
+    await screen.findByRole('menuitem', { name: 'Appearance' });
+    await open('Appearance');
+    await screen.findByRole('menuitem', { name: 'Color theme: Default' });
+    await open('Color theme: Default');
+    const catppuccin = await choose('Catppuccin');
+
+    expect(document.documentElement).toHaveAttribute('data-color-theme', 'catppuccin');
+    expect(catppuccin).toHaveAttribute('aria-checked', 'true');
+
+    await user.keyboard('{ArrowDown}');
+    expect(document.documentElement).toHaveAttribute('data-color-theme', 'dracula');
+    expect(document.cookie).toContain('citeladder_color_theme=catppuccin');
+
+    await user.keyboard('{ArrowLeft}');
+    await open(/^Mode: /);
+    await choose('Dark');
+    expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    expect(document.documentElement).toHaveAttribute('data-color-theme', 'catppuccin');
   });
 
   it('keeps settings and sign out reachable from the compact mobile trigger', async () => {

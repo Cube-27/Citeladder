@@ -9,6 +9,14 @@ try {
   document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme);
 } catch {}
 try {
+  const colorTheme = document.cookie
+    .split('; ')
+    .find((part) => part.startsWith('citeladder_color_theme='))
+    ?.slice('citeladder_color_theme='.length);
+  if (colorTheme && /^[a-z-]+$/.test(colorTheme))
+    document.documentElement.dataset.colorTheme = colorTheme;
+} catch {}
+try {
   if (localStorage.getItem('citeladder:app:sidebar-collapsed') === '1') {
     document.documentElement.dataset.sidebarRail = '';
   }
