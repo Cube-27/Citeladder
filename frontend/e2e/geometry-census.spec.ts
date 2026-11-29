@@ -555,9 +555,7 @@ const ROUTE_GROUPS: Readonly<Record<string, readonly PageState[]>> = {
       label: '/projects (account menu)',
       prepare: async (current) => {
         await current.getByRole('button', { name: /^Account menu/ }).click();
-        await expect(
-          current.getByRole('button', { name: /^Switch to (?:light|dark) theme$/ }),
-        ).toBeVisible();
+        await expect(current.getByRole('menuitem', { name: 'Appearance' })).toBeVisible();
         await current
           .getByRole('menu')
           .evaluate((menu) => Promise.all(menu.getAnimations().map((motion) => motion.finished)));
