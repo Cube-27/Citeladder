@@ -24,7 +24,7 @@ const LABEL = {
   blog: 'blogs',
 } as const satisfies Record<CustomerVoiceSiteKind, string>;
 
-export function siteDomain(raw: string): string | null {
+function siteDomain(raw: string): string | null {
   const text = raw.trim().toLowerCase();
   try {
     const url = new URL(SCHEME.test(text) ? text : `https://${text}`);
