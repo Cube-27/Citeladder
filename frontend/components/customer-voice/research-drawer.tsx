@@ -5,6 +5,7 @@ import type {
   CustomerVoiceCadence,
   CustomerVoiceDepth,
   CustomerVoiceEstimate,
+  CustomerVoiceSchedule,
 } from '@citeladder/contracts/customer-voice';
 import { marketLabel } from '@citeladder/contracts/markets';
 
@@ -39,7 +40,13 @@ import { useProjectMarkets } from '@/lib/project/use-project-markets';
 
 export type ResearchIntent =
   | Readonly<{ kind: 'run' }>
-  | Readonly<{ kind: 'schedule'; cadence: CustomerVoiceCadence }>;
+  | Readonly<{
+      kind: 'schedule';
+      cadence: CustomerVoiceCadence;
+      current: CustomerVoiceSchedule | null;
+    }>;
+
+export type SchedulePlan = Omit<Extract<ResearchIntent, { kind: 'schedule' }>, 'kind'>;
 
 type Repeat = 'once' | CustomerVoiceCadence;
 
@@ -77,6 +84,11 @@ const MODE = {
 const creditsShort = (estimate: CustomerVoiceEstimate | undefined) =>
   estimate !== undefined && estimate.balance !== null && estimate.credits > estimate.balance;
 
+const seedOf = (intent: ResearchIntent | null): Picked | null =>
+  intent?.kind === 'schedule' && intent.current
+    ? { depth: intent.current.depth, groups: groupsOf(intent.current.sources) }
+    : null;
+
 const initialRepeat = (intent: ResearchIntent | null): Repeat =>
   intent?.kind === 'schedule' ? intent.cadence : 'once';
 
@@ -89,7 +101,7 @@ export function ResearchDrawer({
 }: Readonly<{ scope: ProjectScope; intent: ResearchIntent | null; onClose: () => void }>) {
   const start = useMutation(customerVoiceMutations.start(scope));
   const schedule = useMutation(customerVoiceMutations.schedule(scope));
-  const research = useResearchChoice(scope, intent !== null);
+  const research = useResearchChoice(scope, intent !== null, seedOf(intent));
   const [repeatPick, setRepeat] = useState<Repeat | null>(null);
   const scheduling = intent?.kind === 'schedule';
   const mode = MODE[scheduling ? 'schedule' : 'run'];
@@ -148,16 +160,17 @@ export function ResearchDrawer({
   );
 }
 
-function useResearchChoice(scope: ProjectScope, open: boolean) {
+function useResearchChoice(scope: ProjectScope, open: boolean, seed: Picked | null) {
   const defaults = useQuery({ ...customerVoiceQueries.estimate(scope, null), enabled: open });
   const [picked, setPicked] = useState<Picked | null>(null);
   const base = defaults.data;
+  const start = picked ?? seed;
   const chosen: Picked | null =
-    picked ?? (base ? { depth: base.depth, groups: groupsOf(base.sources) } : null);
+    start ?? (base ? { depth: base.depth, groups: groupsOf(base.sources) } : null);
   const choice: CustomerVoiceChoice | null = chosen
     ? { depth: chosen.depth, sources: sourcesOf(chosen.groups) }
     : null;
-  const narrowing = open && picked !== null && picked.groups.length > 0;
+  const narrowing = open && start !== null && start.groups.length > 0;
   const narrowed = useQuery({
     ...customerVoiceQueries.estimate(scope, choice),
     enabled: narrowing,
@@ -167,8 +180,8 @@ function useResearchChoice(scope: ProjectScope, open: boolean) {
     defaults,
     chosen,
     choice,
-    estimate: picked === null ? base : live?.data,
-    unsettled: live !== null && (live.isPlaceholderData || live.isFetching),
+    estimate: start === null ? base : live?.data,
+    unsettled: live ? live.isPlaceholderData || live.isFetching : defaults.isFetching,
     live,
     pick: setPicked,
     reset: () => setPicked(null),

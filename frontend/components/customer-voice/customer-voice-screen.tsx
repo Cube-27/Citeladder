@@ -82,7 +82,7 @@ export function CustomerVoiceScreen() {
             overview={overview}
             runs={runs.data?.runs ?? null}
             onRun={openRun}
-            onSchedule={(cadence) => setIntent({ kind: 'schedule', cadence })}
+            onSchedule={(plan) => setIntent({ kind: 'schedule', ...plan })}
           />
         </TabPanel>
         <ResearchDrawer scope={scope} intent={intent} onClose={() => setIntent(null)} />

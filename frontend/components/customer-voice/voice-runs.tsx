@@ -5,6 +5,7 @@ import type {
   CustomerVoiceSchedule,
 } from '@citeladder/contracts/customer-voice';
 
+import type { SchedulePlan } from '@/components/customer-voice/research-drawer';
 import { Absence } from '@/components/ui/absence';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
 import { readErrorProps } from '@/components/ui/notice';
@@ -43,7 +44,7 @@ const repeatOf = (schedule: CustomerVoiceSchedule | null): Repeat =>
 export function RunsTable({
   scope,
   onSchedule,
-}: Readonly<{ scope: ProjectScope; onSchedule: (cadence: CustomerVoiceCadence) => void }>) {
+}: Readonly<{ scope: ProjectScope; onSchedule: (plan: SchedulePlan) => void }>) {
   const runs = useQuery(customerVoiceQueries.runs(scope));
   if (runs.isPending)
     return <StateBlock kind="loading" label="Loading runs" shape={{ kind: 'table', columns: 7 }} />;
@@ -96,7 +97,7 @@ function RepeatSelect({
 }: Readonly<{
   scope: ProjectScope;
   schedule: CustomerVoiceSchedule | null;
-  onSchedule: (cadence: CustomerVoiceCadence) => void;
+  onSchedule: (plan: SchedulePlan) => void;
 }>) {
   const { notify } = useToast();
   const mayWrite = useWorkspaceCapability('write');
@@ -108,7 +109,7 @@ function RepeatSelect({
       options={REPEATS}
       disabled={!mayWrite || save.isPending}
       onValueChange={(next) => {
-        if (next !== 'off') return onSchedule(next);
+        if (next !== 'off') return onSchedule({ cadence: next, current: schedule });
         if (!schedule) return;
         save.mutate(
           { cadence: null, depth: schedule.depth, sources: schedule.sources },
