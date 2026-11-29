@@ -163,20 +163,9 @@ function citationLeg(value: number | null, coverage: CitationCoverage): Leg {
     }
   }
 }
-type PageLeg = (
-  value: number | null,
-  available: boolean,
-  connected: boolean,
-  coverage: string | null,
-) => Leg;
-function searchSignals(
-  r: JoinedPage,
-  context: Awaited<ReturnType<typeof pageContext>>,
-  leg: PageLeg,
-) {
-  const { searchComplete, searchConnected, searchCoverage } = context;
+function searchSignals(r: JoinedPage, searchComplete: boolean, clicks: Leg) {
   return {
-    search_clicks: leg(r.clicks, searchComplete, searchConnected, searchCoverage),
+    search_clicks: clicks,
     search_impressions: r.impressions ?? (searchComplete ? 0 : null),
     search_position: r.position,
   };
@@ -252,7 +241,11 @@ function pageRow(
     ),
     citations: citationLeg(r.citations, context.citations),
     findings: leg(r.findings, r.findings !== null, hasInventory, null),
-    ...searchSignals(r, context, leg),
+    ...searchSignals(
+      r,
+      context.searchComplete,
+      leg(r.clicks, context.searchComplete, context.searchConnected, context.searchCoverage),
+    ),
     organic_sessions: leg(
       r.organic_sessions,
       context.ga4Complete,
