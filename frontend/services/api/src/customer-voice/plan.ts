@@ -1,4 +1,9 @@
-import type { CustomerVoiceDepth, CustomerVoiceSource } from '@citeladder/contracts/customer-voice';
+import type {
+  CustomerVoiceDepth,
+  CustomerVoiceSiteKind,
+  CustomerVoiceSites,
+  CustomerVoiceSource,
+} from '@citeladder/contracts/customer-voice';
 
 import {
   costCredits,
@@ -14,6 +19,19 @@ const cv = policy.customer_voice;
 
 export type PlannedQuery = { query: string; site: string | null; sourceType: CustomerVoiceSource };
 type Market = (typeof cv.markets)[string];
+type ListName = NonNullable<(typeof cv.queries)[CustomerVoiceSource][number]['market_list']>;
+
+const LIST_KIND = {
+  review_sites: 'review_site',
+  forums: 'forum',
+  blogs: 'blog',
+} as const satisfies Record<ListName, CustomerVoiceSiteKind>;
+
+export const SITE_KINDS = [
+  'review_site',
+  'forum',
+  'blog',
+] as const satisfies readonly CustomerVoiceSiteKind[];
 
 function marketOf(countryCode: string): Market {
   return cv.markets[countryCode.toUpperCase()] ?? cv.markets.default;
@@ -21,15 +39,16 @@ function marketOf(countryCode: string): Market {
 
 export function planQueries(input: {
   brand: string;
-  countryCode: string;
+  sites: CustomerVoiceSites;
   sources: readonly CustomerVoiceSource[];
   depth: CustomerVoiceDepth;
 }): PlannedQuery[] {
-  const market = marketOf(input.countryCode);
   const limit = cv.depths[input.depth].searches;
   const lanes = input.sources.map((sourceType) =>
     cv.queries[sourceType].flatMap((entry) => {
-      const sites = entry.market_list ? market[entry.market_list] : [entry.site ?? null];
+      const sites = entry.market_list
+        ? input.sites[LIST_KIND[entry.market_list]]
+        : [entry.site ?? null];
       const query = entry.template.replaceAll('{brand}', input.brand);
       return sites.map((site) => ({ query, site, sourceType }));
     }),
@@ -44,6 +63,12 @@ export function planQueries(input: {
   return planned;
 }
 
+export function monthsBefore(at: Date, months: number) {
+  const start = new Date(at);
+  start.setUTCMonth(start.getUTCMonth() - months);
+  return start;
+}
+
 export function hostOf(url: string) {
   return new URL(url).hostname.toLowerCase().replace(/^www\./u, '');
 }
@@ -51,13 +76,10 @@ export function hostOf(url: string) {
 export const covers = (domain: string, listed: string) =>
   domain === listed || domain.endsWith(`.${listed}`);
 
-export function tableType(domain: string, countryCode: string): CustomerVoiceSource | null {
+export function tableType(domain: string, sites: CustomerVoiceSites): CustomerVoiceSource | null {
   const listed = Object.entries(cv.domain_types).find(([key]) => covers(domain, key));
   if (listed) return listed[1];
-  const market = marketOf(countryCode);
-  if (market.review_sites.some((site) => covers(domain, site))) return 'review_site';
-  if (market.forums.some((site) => covers(domain, site))) return 'forum';
-  return null;
+  return SITE_KINDS.find((kind) => sites[kind].some((site) => covers(domain, site))) ?? null;
 }
 
 function pricedModel(model: string) {
@@ -69,9 +91,9 @@ function pricedModel(model: string) {
   return price;
 }
 
-export function marketSites(countryCode: string) {
+export function defaultSites(countryCode: string): CustomerVoiceSites {
   const market = marketOf(countryCode);
-  return { review_site: market.review_sites, forum: market.forums };
+  return { review_site: [...market.review_sites], forum: [...market.forums], blog: [] };
 }
 
 export function estimateCredits(input: {

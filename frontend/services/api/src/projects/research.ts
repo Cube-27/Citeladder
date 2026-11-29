@@ -251,7 +251,7 @@ async function findCompetitors({
   if (client) {
     const outcomes = await Promise.allSettled(
       competitorQueries(input, site).map((query) =>
-        client.search(query, null, settings.competitor_search_max_results),
+        client.search(query, null, { maximum: settings.competitor_search_max_results }),
       ),
     );
     call.signal.throwIfAborted();

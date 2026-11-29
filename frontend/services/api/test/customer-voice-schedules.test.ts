@@ -35,6 +35,7 @@ afterAll(() => db.destroy());
 const monthly = (t: { userId: string }) => ({
   depth: 'quick' as const,
   sources: SOURCES,
+  months: 3 as const,
   cadence: 'monthly' as const,
   userId: t.userId,
   at: START,
@@ -60,7 +61,9 @@ describe('customer voice schedules', () => {
     expect(await scheduler('three', DUE).runOnce(DUE)).toBe(0);
 
     const runs = await runRows(db, t.workspaceId);
-    expect(runs.map((run) => [run.trigger, run.scheduled_for])).toEqual([['scheduled', DUE]]);
+    expect(runs.map((run) => [run.trigger, run.scheduled_for, run.months])).toEqual([
+      ['scheduled', DUE, 3],
+    ]);
     const tasks = await db
       .selectFrom('analytics_tasks')
       .select('task_kind')

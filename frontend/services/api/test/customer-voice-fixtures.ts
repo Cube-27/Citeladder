@@ -47,17 +47,24 @@ export async function tenant(fixtures: VisibilityFixtures, db: Database, credits
   return t;
 }
 
-export function research(found: readonly string[] = [REVIEW, BLOG]) {
+export function research(
+  found: readonly string[] = [REVIEW, BLOG],
+  dated: Readonly<Record<string, string>> = {},
+) {
   const fetched: string[] = [];
+  const searches: Record<string, unknown>[] = [];
   const transport = vi.fn(async (url: unknown, init?: { body?: unknown }) => {
     const body: unknown = JSON.parse(typeof init?.body === 'string' ? init.body : '{}');
-    if (String(url).endsWith('/v1/search'))
+    if (String(url).endsWith('/v1/search')) {
+      searches.push(z.record(z.string(), z.unknown()).parse(body));
       return Response.json({
         results: [...found, ...UNUSABLE, 'https://acme.example/reviews'].map((page) => ({
           url: page,
           title: page,
+          published_at: dated[page],
         })),
       });
+    }
     const [page] = z.object({ urls: z.array(z.string()) }).parse(body).urls;
     fetched.push(page!);
     return Response.json({
@@ -66,7 +73,7 @@ export function research(found: readonly string[] = [REVIEW, BLOG]) {
       ],
     });
   });
-  return { transport, fetched };
+  return { transport, fetched, searches };
 }
 
 const promptOf = (body: unknown) =>
@@ -124,6 +131,7 @@ export async function execute(
 export const manual = (userId: string, at?: Date) => ({
   depth: 'quick' as const,
   sources: SOURCES,
+  months: 12 as const,
   trigger: { kind: 'manual' as const, userId },
   at,
 });

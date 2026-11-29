@@ -62,6 +62,7 @@ const API_ERROR_CODES = [
   'credit_note_amount_invalid',
   'credit_note_tax_invalid',
   'customer_voice_run_active',
+  'customer_voice_site_invalid',
   'dataforseo_connection_ambiguous',
   'dataforseo_connection_required',
   'demand_window_not_saved',

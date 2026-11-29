@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import {
   customerVoiceCadenceSchema,
   customerVoiceDepthSchema,
+  customerVoiceMonthsSchema,
   customerVoiceScheduleOutcomeSchema,
   type CustomerVoiceCadence,
   type CustomerVoiceSchedule,
@@ -31,6 +32,7 @@ function scheduleView(row: ScheduleRow | undefined): CustomerVoiceSchedule | nul
     cadence: customerVoiceCadenceSchema.parse(row.cadence),
     depth: customerVoiceDepthSchema.parse(row.depth),
     sources: runSources(row.sources),
+    months: customerVoiceMonthsSchema.parse(row.months),
     enabled: row.enabled,
     next_run_at: row.next_run_at?.toISOString() ?? null,
     last_outcome:
@@ -88,7 +90,12 @@ export function setSchedule(
   return inTransaction(db, async (trx) => {
     const at = input.at ?? new Date();
     const current = await scheduleRow(trx, scope).forUpdate().executeTakeFirst();
-    const choice = { depth: input.depth, sources: JSON.stringify(input.sources), updated_at: at };
+    const choice = {
+      depth: input.depth,
+      sources: JSON.stringify(input.sources),
+      months: input.months,
+      updated_at: at,
+    };
     const timing = timingFor(current, input.cadence, at);
     if (current) {
       const row = await trx
@@ -110,6 +117,7 @@ export function setSchedule(
         ...freshTiming(input.cadence, at),
         depth: input.depth,
         sources: choice.sources,
+        months: input.months,
         created_by_user_id: input.userId,
         created_at: at,
         updated_at: at,

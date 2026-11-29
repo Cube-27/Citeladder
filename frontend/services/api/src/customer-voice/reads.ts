@@ -14,6 +14,7 @@ import { latestObjectionScores } from '../probes/objections.ts';
 import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
 import { succeededRuns } from './backing.ts';
 import { praiseGroups } from './persist.ts';
+import { monthsBefore } from './plan.ts';
 import { normalised } from './quotes.ts';
 import { runView, type RunRow } from './run-views.ts';
 import { ACTIVE_RUN_STATUSES } from './runs.ts';
@@ -29,7 +30,15 @@ export function runPages(db: Database, scope: Scope, runIds: readonly string[]) 
     .innerJoin('customer_voice_pages as p', (join) =>
       join.onRef('p.id', '=', 'rp.page_id').onRef('p.workspace_id', '=', 'rp.workspace_id'),
     )
-    .select(['rp.run_id', 'p.id', 'p.url', 'p.domain', 'p.source_type', 'p.published_at'])
+    .select([
+      'rp.run_id',
+      'p.id',
+      'p.url',
+      'p.title',
+      'p.domain',
+      'p.source_type',
+      'p.published_at',
+    ])
     .where('rp.workspace_id', '=', scope.workspaceId)
     .where('rp.project_id', '=', scope.projectId)
     .where('rp.run_id', 'in', [...runIds])
@@ -56,10 +65,7 @@ export type ResultsFilter = {
 };
 
 function periodStart(period: CustomerVoicePeriod, at: Date) {
-  if (period === 'all') return null;
-  const start = new Date(at);
-  start.setUTCMonth(start.getUTCMonth() - cv.period_months[period]);
-  return start;
+  return period === 'all' ? null : monthsBefore(at, cv.period_months[period]);
 }
 
 function filtered(pages: readonly PageRow[], filter: ResultsFilter, at: Date) {
@@ -190,6 +196,17 @@ function sourcesOf(pages: readonly PageRow[], mentions: readonly MentionRow[]) {
           pages: rows.length,
           themes: themesUsing.size,
           latest_published_at: dated.length ? new Date(Math.max(...dated)).toISOString() : null,
+          urls: rows
+            .toSorted(
+              (a, b) =>
+                (b.published_at?.getTime() ?? 0) - (a.published_at?.getTime() ?? 0) ||
+                a.url.localeCompare(b.url),
+            )
+            .map((row) => ({
+              url: row.url,
+              title: row.title,
+              published_at: row.published_at?.toISOString() ?? null,
+            })),
         },
       ];
     })

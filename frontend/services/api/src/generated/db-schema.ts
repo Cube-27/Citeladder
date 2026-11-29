@@ -1785,6 +1785,7 @@ export interface CustomerVoiceRuns {
   language_code: string;
   model: string | null;
   model_provider: string | null;
+  months: Generated<number>;
   new_objections: number;
   objections: number;
   pages_planned: number;
@@ -1820,10 +1821,21 @@ export interface CustomerVoiceSchedules {
   last_run_at: Timestamp | null;
   lease_expires_at: Timestamp | null;
   lease_owner: string | null;
+  months: Generated<number>;
   next_run_at: Timestamp | null;
   project_id: string;
   sources: Json;
   updated_at: Timestamp;
+  workspace_id: string;
+}
+
+export interface CustomerVoiceSites {
+  blogs: string[];
+  forums: string[];
+  project_id: string;
+  review_sites: string[];
+  updated_at: Timestamp;
+  updated_by_user_id: string | null;
   workspace_id: string;
 }
 
@@ -3990,6 +4002,7 @@ export interface DB {
   customer_voice_run_pages: CustomerVoiceRunPages;
   customer_voice_runs: CustomerVoiceRuns;
   customer_voice_schedules: CustomerVoiceSchedules;
+  customer_voice_sites: CustomerVoiceSites;
   demand_signals: DemandSignals;
   demand_snapshots: DemandSnapshots;
   enterprise_agreement_references: EnterpriseAgreementReferences;

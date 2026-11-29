@@ -1,5 +1,6 @@
 import {
   customerVoiceDepthSchema,
+  customerVoiceMonthsSchema,
   customerVoiceRunStatusSchema,
   customerVoiceSourceSchema,
   customerVoiceStageSchema,
@@ -22,6 +23,7 @@ export function runView(row: RunRow): CustomerVoiceRun {
     stage: row.stage === null ? null : customerVoiceStageSchema.parse(row.stage),
     depth: customerVoiceDepthSchema.parse(row.depth),
     sources: runSources(row.sources),
+    months: customerVoiceMonthsSchema.parse(row.months),
     created_at: row.created_at.toISOString(),
     completed_at: row.completed_at?.toISOString() ?? null,
     pages_planned: row.pages_planned,

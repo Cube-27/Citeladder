@@ -14,6 +14,7 @@ import { compensateCustomerVoiceRun } from '../src/customer-voice/executor.ts';
 import { normalised, verifiedQuote } from '../src/customer-voice/quotes.ts';
 import { customerVoiceOverview } from '../src/customer-voice/reads.ts';
 import { cancelRun, createRun, estimateRun } from '../src/customer-voice/runs.ts';
+import { saveSites } from '../src/customer-voice/sites.ts';
 import { projectHoldsReservations } from '../src/entitlements/ledger.ts';
 import { aiCreditBalance } from '../src/probes/status.ts';
 import { listGroups, mergeGroups, saveGroups } from '../src/probes/objection-groups.ts';
@@ -135,9 +136,65 @@ describe('customer voice runs', () => {
       ['Too expensive', 1],
     ]);
     const recent = await results(t, { sources: null, period: 'two_years' });
-    expect(recent.sources.map((source) => source.domain)).toEqual(['runnerblog.net']);
+    expect(
+      recent.sources.map((source) => [source.domain, source.urls.map((row) => row.url)]),
+    ).toEqual([['runnerblog.net', [BLOG]]]);
     const all = await results(t, { sources: null, period: 'all' });
     expect(all.figures.pages.total).toBe(2);
+  });
+
+  it('searches only inside the run period and drops hits dated before it', async () => {
+    const t = await tenant(1000);
+    const at = new Date('2026-11-15T00:00:00Z');
+    await createRun(db, t, { ...manual(t.userId, at), months: 3 });
+    const run = research([REVIEW, BLOG], { [REVIEW]: '2026-07-01T00:00:00Z' });
+    await execute(db, t, run.transport);
+
+    expect(new Set(run.searches.map((body) => body.published_after))).toEqual(
+      new Set(['2026-08-15T00:00:00.000Z']),
+    );
+    expect(run.fetched).toEqual([BLOG]);
+  });
+
+  it('saves checked project sites, refuses mistyped ones and searches the saved sites', async () => {
+    const [t, other] = await Promise.all([tenant(1000), tenant(1000)]);
+    const resolve = vi.fn(async (host: string) => {
+      if (host === 'runerblog.nte') throw new Error('ENOTFOUND');
+    });
+    const before = await estimateRun(db, t, { depth: 'quick', sources: SOURCES });
+    const sites = { ...before.sites, blog: [' https://www.RunnerBlog.net/reviews '] };
+    expect(await saveSites(db, t, { sites, userId: t.userId, resolve })).toMatchObject({
+      blog: ['runnerblog.net'],
+    });
+    expect(resolve.mock.calls).toEqual([['runnerblog.net']]);
+
+    await expect(
+      saveSites(db, t, { sites: { ...sites, blog: ['not a site'] }, userId: t.userId, resolve }),
+    ).rejects.toMatchObject({ status: 422, code: 'customer_voice_site_invalid' });
+    await expect(
+      saveSites(db, t, {
+        sites: { ...sites, forum: ['runerblog.nte'] },
+        userId: t.userId,
+        resolve,
+      }),
+    ).rejects.toMatchObject({ status: 422, code: 'customer_voice_site_invalid' });
+    const after = await estimateRun(db, t, { depth: 'quick', sources: SOURCES });
+    expect([after.sites.blog, after.sites.forum]).toEqual([['runnerblog.net'], before.sites.forum]);
+    expect((await estimateRun(db, other, { depth: 'quick', sources: SOURCES })).sites.blog).toEqual(
+      [],
+    );
+    await expect(
+      saveSites(
+        db,
+        { workspaceId: other.workspaceId, projectId: t.projectId },
+        { sites, userId: other.userId, resolve },
+      ),
+    ).rejects.toMatchObject({ status: 404 });
+
+    await createRun(db, t, manual(t.userId));
+    const run = research();
+    await execute(db, t, run.transport);
+    expect(run.searches.map((body) => body.site)).toContain('runnerblog.net');
   });
 
   it('leaves a run that read none of the filtered sources out of the trend', async () => {
