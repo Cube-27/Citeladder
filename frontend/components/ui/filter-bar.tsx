@@ -129,6 +129,7 @@ function ChipGroup({
   const menu = [...inline.slice(kept), ...pinned];
   const [soloMenu] = menu.length === 1 ? menu : [];
   const set = filters.filter((filter) => !filter.isDefault);
+  const align = end ? 'end' : 'start';
   return (
     <div
       ref={ref}
@@ -148,7 +149,7 @@ function ChipGroup({
       ) : null}
       {chips.map((filter) => (
         <div key={filter.id} data-filter-slot={filter.id} className="flex min-w-0 shrink-0">
-          <FilterChip filter={filter} align={end ? 'end' : 'start'} />
+          <FilterChip filter={filter} align={align} />
         </div>
       ))}
       {menu.length > 0 ? (
@@ -157,11 +158,7 @@ function ChipGroup({
           data-filter-solo={soloMenu ? '' : undefined}
           className="flex min-w-0 shrink-0"
         >
-          {soloMenu ? (
-            <FilterChip filter={soloMenu} align={end ? 'end' : 'start'} />
-          ) : (
-            <AllFiltersMenu filters={menu} align={end ? 'end' : 'start'} />
-          )}
+          <FilterControls filters={menu} align={align} />
         </div>
       ) : null}
       {menu
@@ -450,7 +447,7 @@ function useKeptFilters(
       for (const chip of node.querySelectorAll<HTMLElement>('[data-filter-value]'))
         values.current.set(chip.dataset.filterValue ?? '', chip.offsetWidth);
       const trigger = node.querySelector<HTMLElement>('[data-filter-menu]');
-      if (trigger?.offsetWidth && !trigger.hasAttribute('data-filter-solo'))
+      if (trigger?.offsetWidth && trigger.dataset.filterSolo === undefined)
         menu.current = trigger.offsetWidth;
       setKept(
         keptFilterCount({

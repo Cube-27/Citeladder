@@ -121,11 +121,7 @@ export function CustomerVoiceScreen() {
               />
             ) : null}
             {mayRun && !emptyOffer ? (
-              <Button
-                variant="primary"
-                disabled={!overview.data || overview.data.active !== null}
-                onClick={openRun}
-              >
+              <Button variant="primary" disabled={overview.data?.active !== null} onClick={openRun}>
                 Run research
               </Button>
             ) : null}

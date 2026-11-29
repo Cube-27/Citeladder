@@ -53,25 +53,29 @@ export function research(
 ) {
   const fetched: string[] = [];
   const searches: Record<string, unknown>[] = [];
-  const transport = vi.fn(async (url: unknown, init?: { body?: unknown }) => {
+  const transport = vi.fn((url: unknown, init?: { body?: unknown }) => {
     const body: unknown = JSON.parse(typeof init?.body === 'string' ? init.body : '{}');
     if (String(url).endsWith('/v1/search')) {
       searches.push(z.record(z.string(), z.unknown()).parse(body));
-      return Response.json({
-        results: [...found, ...UNUSABLE, 'https://acme.example/reviews'].map((page) => ({
-          url: page,
-          title: page,
-          published_at: dated[page],
-        })),
-      });
+      return Promise.resolve(
+        Response.json({
+          results: [...found, ...UNUSABLE, 'https://acme.example/reviews'].map((page) => ({
+            url: page,
+            title: page,
+            published_at: dated[page],
+          })),
+        }),
+      );
     }
     const [page] = z.object({ urls: z.array(z.string()) }).parse(body).urls;
     fetched.push(page!);
-    return Response.json({
-      results: [
-        { url: page, content: PAGES[page!] ?? '', title: 'Page', published: PUBLISHED[page!] },
-      ],
-    });
+    return Promise.resolve(
+      Response.json({
+        results: [
+          { url: page, content: PAGES[page!] ?? '', title: 'Page', published: PUBLISHED[page!] },
+        ],
+      }),
+    );
   });
   return { transport, fetched, searches };
 }
@@ -84,7 +88,7 @@ const promptOf = (body: unknown) =>
     .join('\n');
 
 function model() {
-  const fetch = vi.fn(async (_url: unknown, init?: { body?: unknown }) => {
+  const fetch = vi.fn((_url: unknown, init?: { body?: unknown }) => {
     const prompt = promptOf(JSON.parse(typeof init?.body === 'string' ? init.body : '{}'));
     const pages = [...prompt.matchAll(/^Page (\d+): (\S+)$/gmu)].map((match) => ({
       page: Number(match[1]),
@@ -93,11 +97,13 @@ function model() {
     const content = prompt.includes('Classify each website')
       ? { domains: [{ domain: 'runnerblog.net', type: 'blog' }] }
       : { pages };
-    return Response.json({
-      model: MODEL,
-      choices: [{ message: { content: JSON.stringify(content) }, finish_reason: 'stop' }],
-      usage: { prompt_tokens: 100, completion_tokens: 20 },
-    });
+    return Promise.resolve(
+      Response.json({
+        model: MODEL,
+        choices: [{ message: { content: JSON.stringify(content) }, finish_reason: 'stop' }],
+        usage: { prompt_tokens: 100, completion_tokens: 20 },
+      }),
+    );
   });
   const gateway = createModelGateway(
     { ...gatewaySettings({}), apiKey: 'test-only', model: MODEL, baseUrl: 'https://model.test/v1' },

@@ -135,7 +135,7 @@ export function FactsImportDialog({
             textLabel="Statement"
             rows={parsed.rows}
             text={(row) => row.input.statement}
-            status={(row) => <RowStatus row={row} outcome={outcomes?.get(row.line)} />}
+            renderStatus={(row) => <RowStatus row={row} outcome={outcomes?.get(row.line)} />}
           />
         ) : null}
       </CsvImportPreview>

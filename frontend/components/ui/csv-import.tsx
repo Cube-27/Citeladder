@@ -124,13 +124,13 @@ export function CsvPreviewTable<R extends PreviewRow>({
   textLabel,
   rows,
   text,
-  status = (row) => <CsvRowStatus errors={row.errors} />,
+  renderStatus = (row) => <CsvRowStatus errors={row.errors} />,
 }: Readonly<{
   label: string;
   textLabel: string;
   rows: readonly R[];
   text: (row: R) => string;
-  status?: (row: R) => ReactNode;
+  renderStatus?: (row: R) => ReactNode;
 }>) {
   const columns: readonly DataTableColumn[] = [
     { key: 'line', label: 'Row', width: 'index', kind: 'number' },
@@ -147,7 +147,7 @@ export function CsvPreviewTable<R extends PreviewRow>({
           </TableCell>
           <TableCell>{row.input.topic || <Absence state="not_set" />}</TableCell>
           <TableCell>{text(row) || <Absence state="not_set" />}</TableCell>
-          <TableCell>{status(row)}</TableCell>
+          <TableCell>{renderStatus(row)}</TableCell>
         </TableRow>
       ))}
     </DataTable>
