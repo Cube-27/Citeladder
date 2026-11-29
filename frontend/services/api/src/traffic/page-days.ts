@@ -126,14 +126,22 @@ export async function replacePageDays(db: Database, scope: PageDayScope, days: P
     id: randomUUID(),
     source_metric_row_ids: JSON.stringify(day.source_metric_row_ids),
   });
-  for (const table of ['search_console_page_daily', 'organic_landing_daily'] as const)
-    await db // NOSONAR
-      .deleteFrom(table)
-      .where('workspace_id', '=', scope.workspaceId)
-      .where('project_id', '=', scope.projectId)
-      .where('reporting_date', '>=', sql<Date>`${scope.start}::date`)
-      .where('reporting_date', '<=', sql<Date>`${scope.end}::date`)
-      .execute();
+  const start = sql<Date>`${scope.start}::date`,
+    end = sql<Date>`${scope.end}::date`;
+  await db
+    .deleteFrom('search_console_page_daily')
+    .where('workspace_id', '=', scope.workspaceId)
+    .where('project_id', '=', scope.projectId)
+    .where('reporting_date', '>=', start)
+    .where('reporting_date', '<=', end)
+    .execute();
+  await db
+    .deleteFrom('organic_landing_daily')
+    .where('workspace_id', '=', scope.workspaceId)
+    .where('project_id', '=', scope.projectId)
+    .where('reporting_date', '>=', start)
+    .where('reporting_date', '<=', end)
+    .execute();
   const size = p.TRAFFIC_METRIC_ROW_BATCH_SIZE;
   const search = [...days.search.values()],
     organic = [...days.organic.values()];
