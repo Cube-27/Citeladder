@@ -13,6 +13,7 @@ export const ROUTE_FAMILIES = [
   'brand-discoveries',
   'client-errors',
   'commerce',
+  'customer-voice',
   'demand',
   'executions',
   'integrations',

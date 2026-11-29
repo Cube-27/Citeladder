@@ -1,0 +1,172 @@
+{
+  "task_kind": "customer_voice_run",
+  "extraction_version": "customer-voice-v1",
+  "default_sources": ["review_site", "forum", "blog", "social", "video"],
+  "depths": {
+    "quick": {
+      "searches": 6,
+      "results_per_search": 8,
+      "pages": 30
+    },
+    "standard": {
+      "searches": 10,
+      "results_per_search": 10,
+      "pages": 80
+    },
+    "deep": {
+      "searches": 16,
+      "results_per_search": 10,
+      "pages": 150
+    }
+  },
+  "default_depth": "standard",
+  "reuse_window_days": 45,
+  "quote_max_chars": 280,
+  "quote_match_chars": 40,
+  "quote_min_chars": 12,
+  "page_text_max_chars": 6000,
+  "pages_per_extraction": 6,
+  "max_mentions_per_page": 6,
+  "max_phrases_per_page": 3,
+  "max_new_groups_per_run": 8,
+  "classify_batch_size": 40,
+  "model_max_attempts": 2,
+  "research_concurrency": 4,
+  "task_max_attempts": 1,
+  "lease_ttl_seconds": 1800,
+  "history_runs": 6,
+  "trend_threshold_points": 5,
+  "max_quotes_per_group": 5,
+  "max_phrases": 12,
+  "max_sources": 50,
+  "max_runs": 20,
+  "export_max_rows": 5000,
+  "cadences": {
+    "monthly": {
+      "days": 0,
+      "months": 1
+    },
+    "quarterly": {
+      "days": 0,
+      "months": 3
+    }
+  },
+  "scheduler": {
+    "claim_batch_size": 20,
+    "lease_ttl_seconds": 120,
+    "active_run_retry_seconds": 3600,
+    "failure_retry_seconds": 3600,
+    "max_consecutive_failures": 5
+  },
+  "markets": {
+    "AU": {
+      "review_sites": [
+        "productreview.com.au",
+        "trustpilot.com",
+        "wordofmouth.com.au",
+        "canstarblue.com.au"
+      ],
+      "forums": ["ozbargain.com.au", "forums.whirlpool.net.au"]
+    },
+    "GB": {
+      "review_sites": ["trustpilot.com", "reviews.io", "feefo.com"],
+      "forums": ["moneysavingexpert.com", "mumsnet.com"]
+    },
+    "US": {
+      "review_sites": ["trustpilot.com", "sitejabber.com", "bbb.org", "consumeraffairs.com"],
+      "forums": ["quora.com"]
+    },
+    "default": {
+      "review_sites": ["trustpilot.com", "sitejabber.com"],
+      "forums": ["quora.com"]
+    }
+  },
+  "queries": {
+    "review_site": [
+      {
+        "template": "{brand} reviews",
+        "market_list": "review_sites"
+      },
+      {
+        "template": "{brand} reviews page 2",
+        "market_list": "review_sites"
+      }
+    ],
+    "forum": [
+      {
+        "template": "{brand} forum discussion experiences"
+      },
+      {
+        "template": "{brand}",
+        "market_list": "forums"
+      }
+    ],
+    "blog": [
+      {
+        "template": "{brand} honest review blog"
+      },
+      {
+        "template": "{brand} reviews"
+      }
+    ],
+    "social": [
+      {
+        "template": "{brand} customer experience",
+        "site": "facebook.com"
+      },
+      {
+        "template": "{brand} review",
+        "site": "tiktok.com"
+      }
+    ],
+    "video": [
+      {
+        "template": "{brand} review",
+        "site": "youtube.com"
+      }
+    ],
+    "reddit": [
+      {
+        "template": "{brand} experiences",
+        "site": "reddit.com"
+      }
+    ]
+  },
+  "domain_types": {
+    "productreview.com.au": "review_site",
+    "trustpilot.com": "review_site",
+    "wordofmouth.com.au": "review_site",
+    "sitejabber.com": "review_site",
+    "bbb.org": "review_site",
+    "consumeraffairs.com": "review_site",
+    "reviews.io": "review_site",
+    "feefo.com": "review_site",
+    "yelp.com": "review_site",
+    "g2.com": "review_site",
+    "capterra.com": "review_site",
+    "tripadvisor.com": "review_site",
+    "canstarblue.com.au": "review_site",
+    "ozbargain.com.au": "forum",
+    "whirlpool.net.au": "forum",
+    "quora.com": "forum",
+    "moneysavingexpert.com": "forum",
+    "mumsnet.com": "forum",
+    "stackexchange.com": "forum",
+    "facebook.com": "social",
+    "instagram.com": "social",
+    "tiktok.com": "social",
+    "x.com": "social",
+    "twitter.com": "social",
+    "linkedin.com": "social",
+    "youtube.com": "video",
+    "vimeo.com": "video",
+    "reddit.com": "reddit",
+    "medium.com": "blog",
+    "substack.com": "blog",
+    "wordpress.com": "blog",
+    "blogspot.com": "blog"
+  },
+  "system_template": "You read public customer pages and return strict JSON. Quote customers verbatim; never paraphrase inside a quote.",
+  "classify_template": "Classify each website by the kind of customer content it hosts. Use one of: review_site, forum, blog, social, video, other.\n\nWebsites:\n{domains}\n\nReturn {\"domains\":[{\"domain\":\"...\",\"type\":\"...\"}]} with one entry per website.",
+  "extract_template": "These pages discuss {brand}. For each page, list why customers hesitate about or complain about {brand} (objections), what they praise, and short buyer phrases they use to describe what they want.\n\nKnown objection groups: {groups}\nKnown praise groups: {praise}\nReuse a known group name when it fits; name a new short group only for a genuinely new reason.\n\nEvery quote must be copied word for word from the page, at most {quote_max} characters. Give at most {max_items} objections and {max_items} praise points per page and at most {max_phrases} phrases. Skip pages that are not about {brand}.\n\n{pages}\n\nReturn {\"pages\":[{\"page\":1,\"objections\":[{\"group\":\"...\",\"quote\":\"...\"}],\"praise\":[{\"group\":\"...\",\"quote\":\"...\"}],\"phrases\":[\"...\"]}]}."
+}

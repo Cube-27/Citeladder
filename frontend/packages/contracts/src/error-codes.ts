@@ -61,6 +61,7 @@ const API_ERROR_CODES = [
   'crawl_logs_not_in_plan',
   'credit_note_amount_invalid',
   'credit_note_tax_invalid',
+  'customer_voice_run_active',
   'dataforseo_connection_ambiguous',
   'dataforseo_connection_required',
   'demand_window_not_saved',

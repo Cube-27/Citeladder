@@ -1721,6 +1721,112 @@ export interface CrawlSchedules {
   workspace_id: string;
 }
 
+export interface CustomerVoiceMentions {
+  created_at: Timestamp;
+  id: string;
+  kind: string;
+  objection_group_id: string | null;
+  page_id: string;
+  praise_group_id: string | null;
+  project_id: string;
+  quote: string;
+  rank: number;
+  run_id: string;
+  workspace_id: string;
+}
+
+export interface CustomerVoicePages {
+  char_count: number;
+  classification: string;
+  domain: string;
+  fetched_at: Timestamp;
+  id: string;
+  project_id: string;
+  published_at: Timestamp | null;
+  run_id: string;
+  source_type: string;
+  title: string;
+  url: string;
+  url_hash: string;
+  workspace_id: string;
+}
+
+export interface CustomerVoicePraiseGroups {
+  created_at: Timestamp;
+  id: string;
+  name: string;
+  project_id: string;
+  updated_at: Timestamp;
+  workspace_id: string;
+}
+
+export interface CustomerVoiceRunPages {
+  page_id: string;
+  project_id: string;
+  reused: boolean;
+  run_id: string;
+  workspace_id: string;
+}
+
+export interface CustomerVoiceRuns {
+  analytics_task_id: string | null;
+  brand_name: string;
+  charged_credits: number | null;
+  completed_at: Timestamp | null;
+  cost_microusd: Int8;
+  country_code: string;
+  created_at: Timestamp;
+  created_by_user_id: string | null;
+  depth: string;
+  error_code: string | null;
+  estimated_credits: number;
+  extraction_version: string;
+  id: string;
+  language_code: string;
+  model: string | null;
+  model_provider: string | null;
+  new_objections: number;
+  objections: number;
+  pages_planned: number;
+  pages_read: number;
+  pages_reused: number;
+  platform_call_id: string | null;
+  project_id: string;
+  quotes_total: number;
+  quotes_verified: number;
+  schedule_id: string | null;
+  scheduled_for: Timestamp | null;
+  searches: number;
+  sources: Json;
+  stage: string | null;
+  started_at: Timestamp | null;
+  status: string;
+  trigger: string;
+  updated_at: Timestamp;
+  workspace_id: string;
+}
+
+export interface CustomerVoiceSchedules {
+  cadence: string;
+  created_at: Timestamp;
+  created_by_user_id: string | null;
+  depth: string;
+  enabled: boolean;
+  failure_count: number;
+  id: string;
+  last_error: string;
+  last_failure_at: Timestamp | null;
+  last_outcome: string | null;
+  last_run_at: Timestamp | null;
+  lease_expires_at: Timestamp | null;
+  lease_owner: string | null;
+  next_run_at: Timestamp | null;
+  project_id: string;
+  sources: Json;
+  updated_at: Timestamp;
+  workspace_id: string;
+}
+
 export interface DemandSignals {
   analyzer_version: string;
   coverage: Json;
@@ -3878,6 +3984,12 @@ export interface DB {
   crawl_log_states: CrawlLogStates;
   crawl_log_uploads: CrawlLogUploads;
   crawl_schedules: CrawlSchedules;
+  customer_voice_mentions: CustomerVoiceMentions;
+  customer_voice_pages: CustomerVoicePages;
+  customer_voice_praise_groups: CustomerVoicePraiseGroups;
+  customer_voice_run_pages: CustomerVoiceRunPages;
+  customer_voice_runs: CustomerVoiceRuns;
+  customer_voice_schedules: CustomerVoiceSchedules;
   demand_signals: DemandSignals;
   demand_snapshots: DemandSnapshots;
   enterprise_agreement_references: EnterpriseAgreementReferences;
