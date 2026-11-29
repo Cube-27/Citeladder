@@ -390,28 +390,27 @@ describe('A3 persisted Pages join', () => {
       pages++;
     } while (cursor);
     expect(pages).toBeGreaterThan(1);
-    const header =
-      'canonical_url,url_hash,folder,resource_class,crawl_state,requests,last_crawl,errors_4xx,errors_5xx,referral_state,sessions,key_events,citation_state,tracked_citations,findings_state,open_findings';
+    const leg = (l: { state: string; value: number | null }) => [l.state, l.value];
     const expected = [
-      header,
+      'canonical_url,url_hash,folder,resource_class,search_state,search_clicks,search_impressions,search_position,organic_state,organic_sessions,crawl_state,requests,last_crawl,errors_4xx,errors_5xx,referral_state,sessions,key_events,citation_state,tracked_citations,findings_state,open_findings',
       ...paged.map((r) =>
         [
           r.canonical_url,
           r.url_hash,
           r.folder,
           r.resource_class,
-          r.crawl.state,
-          r.crawl.value,
+          ...leg(r.search_clicks),
+          r.search_impressions,
+          r.search_position,
+          ...leg(r.organic_sessions),
+          ...leg(r.crawl),
           r.last_crawl,
           r.errors_4xx,
           r.errors_5xx,
-          r.referrals.state,
-          r.referrals.value,
+          ...leg(r.referrals),
           r.key_events,
-          r.citations.state,
-          r.citations.value,
-          r.findings.state,
-          r.findings.value,
+          ...leg(r.citations),
+          ...leg(r.findings),
         ]
           .map((v) => (v === null ? '' : String(v)))
           .join(','),

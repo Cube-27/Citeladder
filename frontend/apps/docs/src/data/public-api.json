@@ -1971,6 +1971,18 @@
                 "findings": {
                   "$ref": "#/components/schemas/TrafficLeg"
                 },
+                "search_clicks": {
+                  "$ref": "#/components/schemas/TrafficLeg"
+                },
+                "search_impressions": {
+                  "type": ["number", "null"]
+                },
+                "search_position": {
+                  "type": ["number", "null"]
+                },
+                "organic_sessions": {
+                  "$ref": "#/components/schemas/TrafficLeg"
+                },
                 "key_events": {
                   "type": ["number", "null"]
                 },
@@ -1994,6 +2006,10 @@
                 "referrals",
                 "citations",
                 "findings",
+                "search_clicks",
+                "search_impressions",
+                "search_position",
+                "organic_sessions",
                 "key_events",
                 "last_crawl",
                 "errors_4xx",
@@ -11678,6 +11694,20 @@
                         "coverage": null,
                         "reason": null
                       },
+                      "search_clicks": {
+                        "state": "not_connected",
+                        "value": null,
+                        "coverage": null,
+                        "reason": null
+                      },
+                      "search_impressions": null,
+                      "search_position": null,
+                      "organic_sessions": {
+                        "state": "not_connected",
+                        "value": null,
+                        "coverage": null,
+                        "reason": null
+                      },
                       "key_events": null,
                       "last_crawl": null,
                       "errors_4xx": null,
@@ -11835,6 +11865,22 @@
           },
           {
             "name": "sort",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "maxLength": 32
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "signal",
             "in": "query",
             "required": false,
             "schema": {

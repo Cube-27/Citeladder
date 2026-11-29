@@ -21,9 +21,9 @@ import { VISIBILITY_TABS } from '../visibility/tabs.ts';
 export const DASHBOARD_SIDEBAR_GROUPS = [
   { group: 'home', title: 'Home' },
   { group: 'brand', title: 'Brand' },
-  { group: 'tracking', title: 'Tracking' },
+  { group: 'tracking', title: 'AI visibility' },
   { group: 'website', title: 'Website' },
-  { group: 'search', title: 'Search' },
+  { group: 'search', title: 'SEO' },
   { group: 'commerce', title: 'Commerce' },
 ] as const satisfies readonly { group: SidebarGroup; title: string }[];
 
@@ -109,6 +109,10 @@ const screens = {
   runs: pick(() => import('@/components/runs/runs-screen'), 'RunsScreen'),
   run: pick(() => import('@/components/runs/run-detail-screen'), 'RunDetailScreen'),
   aiTraffic: pick(() => import('@/components/ai-traffic/ai-traffic-screen'), 'AiTrafficScreen'),
+  pageExplorer: pick(
+    () => import('@/components/page-explorer/page-explorer-screen'),
+    'PageExplorerScreen',
+  ),
   settings: pick(() => import('@/components/settings/settings-screen'), 'SettingsScreen'),
   billing: pick(() => import('@/components/billing/billing-screen'), 'BillingScreen'),
   pricing: () => import('@/components/billing/pricing-route'),
@@ -393,6 +397,13 @@ export const APP_ROUTES = [
       tabs: held('tab', TRAFFIC_TABS),
     }),
     nav: [listed('AI traffic', 'aiTraffic', 'website')],
+  }),
+  page({
+    path: '/pages',
+    title: 'Page explorer',
+    screen: screens.pageExplorer,
+    loading: cards([table(9)], { filters: true }),
+    nav: [listed('Page explorer', 'pageExplorer', 'website')],
   }),
 
   page({

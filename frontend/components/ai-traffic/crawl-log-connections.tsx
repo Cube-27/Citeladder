@@ -33,7 +33,9 @@ import {
 } from '@/lib/ai-traffic/vocabulary';
 import { SinkFilterUpdates } from './gcp-pull-setup';
 import { CRAWL_LOG_SETUPS } from '@/lib/config/crawl-logs';
-import { ICONS, MoreHorizontal, PlugZap, RotateCcw, Trash2 } from '@/lib/icons';
+import { MoreHorizontal, PlugZap, RotateCcw, Trash2 } from '@/lib/icons';
+import { StatusMark } from '@/components/ui/status-mark';
+import { Inline } from '@/components/ui/layout';
 import { Notice, readErrorProps } from '@/components/ui/notice';
 import { formatCount } from '@/lib/format';
 import { Section, SectionHeader, SectionTitle } from '@/components/ui/section';
@@ -170,21 +172,13 @@ function Connections({
 }
 
 function ConnectionsHead({ empty, connect }: Readonly<{ empty: boolean; connect: ReactNode }>) {
-  const offers = empty && Boolean(connect);
   return (
-    <>
-      <SectionHeader actions={offers ? undefined : connect}>
+    <SectionHeader actions={connect}>
+      <Inline gap="tight">
         <SectionTitle>Crawl logs</SectionTitle>
-      </SectionHeader>
-      {offers ? (
-        <StateBlock
-          kind="empty"
-          icon={ICONS.connect}
-          heading="No crawl logs connected"
-          action={connect}
-        />
-      ) : null}
-    </>
+        {empty ? <StatusMark>Not connected</StatusMark> : null}
+      </Inline>
+    </SectionHeader>
   );
 }
 

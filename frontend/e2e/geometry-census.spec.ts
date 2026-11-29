@@ -614,7 +614,7 @@ const ROUTE_GROUPS: Readonly<Record<string, readonly PageState[]>> = {
     { route: '/ai-traffic' },
     { route: '/ai-traffic?tab=crawlers' },
     { route: '/ai-traffic?tab=activity' },
-    { route: '/ai-traffic?tab=pages' },
+    { route: '/pages' },
   ],
   settings: [
     { route: '/settings' },

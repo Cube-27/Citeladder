@@ -14,7 +14,7 @@ import {
 import { partitionAnchor } from '../integrations/partitions.ts';
 import { addDays } from '../calendar-days.ts';
 import { pageDataset, type JoinedPage } from './pages-data.ts';
-import { ga4Mapped, insightSnapshot, pageContext, pageComparable } from './pages.ts';
+import { providerMapped, insightSnapshot, pageContext, pageComparable } from './pages.ts';
 import { aiTraffic } from '../config/ai-traffic.ts';
 import { policy } from '../config.ts';
 import { strings, record, numberRecord } from '../db/json.ts';
@@ -122,7 +122,7 @@ export const refreshTrafficInsights: Executor = async (task, { db, checkCancelle
     scope = { workspaceId: task.workspace_id, projectId };
   await db.transaction().execute(async (trx) => {
     await subjectXactLock(trx, `${scope.workspaceId}:${projectId}:ai-traffic-insights-publication`);
-    if (!(await ga4Mapped(trx, scope))) return;
+    if (!(await providerMapped(trx, scope, 'ga4'))) return;
     for (const window of await insightWindows(trx, scope)) {
       await checkCancelled('AI Traffic insight window'); // NOSONAR
       await refreshInsightWindow(trx, scope, window); // NOSONAR
@@ -207,7 +207,7 @@ export async function insightsRead(db: Database, scope: CrawlScope, input: Crawl
       coverage: { crawl: 'unknown', ga4_complete: false, notice },
     });
   const [mapped, row] = await Promise.all([
-    ga4Mapped(db, scope),
+    providerMapped(db, scope, 'ga4'),
     insightSnapshot(db, scope, options),
   ]);
   if (!mapped)

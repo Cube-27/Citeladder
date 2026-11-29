@@ -3,7 +3,7 @@ title: 'AI Traffic'
 description: 'Read crawler requests, AI referral sessions and coverage, and configure customer-operated crawl logs.'
 group: 'Measure and understand'
 order: 145
-updated: '2026-11-11'
+updated: '2026-11-29'
 ---
 
 AI Traffic separates crawler **requests**, GA4 referral **sessions** and citations
@@ -24,12 +24,14 @@ whole property. Landing pages include only project-owned hosts and disclose
 unattributed sessions and excluded hosts. Activity shows sanitized requests
 within retention and exports the selected filters.
 
-Pages joins each path's crawler requests, AI referral sessions and key events,
-tracked citations and latest Site Health findings. Each measure shows its own
-coverage and availability. Filter by folder, resource class and verification
-under **All filters** at the right of the tabs, choose the sort in the table's
-toolbar, page through saved results or export matching rows as CSV.
-Open a path from Pages, referral landing pages, crawler drill-downs or Site Health
+**Website → Page explorer** lists every page with its Search Console clicks,
+impressions and position, GA4 organic sessions, AI referral sessions and key
+events, tracked citations, open Site Health issues and crawler requests. Each
+measure shows its own coverage and availability. Narrow it by range, signal (for
+example **Has search clicks** or **Cited in AI answers**), folder, resource class
+and verification, sort by any column, page through saved results or export
+matching rows as CSV.
+Open a path from Page explorer, referral landing pages, crawler drill-downs or Site Health
 to see its first and last crawl, first referral, citation dates and links to each
 owning view. Query strings and fragments are excluded from path identity.
 

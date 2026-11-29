@@ -60,9 +60,8 @@ export function InsightStrip({
                   box="target"
                   aria-label={`Inspect pages: ${patternLabel(r.pattern)}`}
                   href={projectDestination(
-                    '/ai-traffic',
+                    '/pages',
                     new URLSearchParams({
-                      tab: 'pages',
                       range,
                       sort:
                         r.pattern === 'key_event_concentration'

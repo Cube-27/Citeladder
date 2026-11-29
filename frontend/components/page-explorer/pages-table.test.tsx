@@ -6,8 +6,10 @@ import { mswServer } from '@/test/msw-server';
 import { projectScope, renderWithProviders } from '@/test/render';
 import { makeProject } from '@/test/fixtures/project';
 import { focusByKeyboard } from '@/test/keyboard-focus';
-import { TrafficPages } from './pages-view';
-import { TrafficUrlButton } from './url-panel';
+import { PagesTable } from './pages-table';
+import { TrafficUrlButton } from '@/components/ai-traffic/url-panel';
+
+const sortProps = { sort: 'clicks_desc', onSort: () => {}, onClearFilters: null } as const;
 
 const WORKSPACE = '11111111-1111-4111-8111-111111111111';
 const PROJECT = '88888888-8888-4888-8888-888888888888';
@@ -45,6 +47,10 @@ function pathRow(slug: string) {
     referrals: unavailable,
     citations: unavailable,
     findings: unavailable,
+    search_clicks: unavailable,
+    search_impressions: null,
+    search_position: null,
+    organic_sessions: unavailable,
     key_events: 0,
     last_crawl: null,
     errors_4xx: 0,
@@ -67,7 +73,12 @@ function pagerRange(text: string) {
 
 function renderPages() {
   return renderWithProviders(
-    <TrafficPages workspaceId={WORKSPACE} projectId={PROJECT} filters={{ range: '30d' }} />,
+    <PagesTable
+      workspaceId={WORKSPACE}
+      projectId={PROJECT}
+      filters={{ range: '30d' }}
+      {...sortProps}
+    />,
     { projectSelection: projectScope(project) },
   );
 }
@@ -105,7 +116,7 @@ it('keeps inventory, zero, partial values and distinct unavailable reasons reada
     name: '12 citations',
   });
   expect(partial.textContent).toBe('12');
-  const coverageCell = (cells: HTMLElement[]) => cells[4]!.textContent;
+  const coverageCell = (cells: HTMLElement[]) => cells[5]!.textContent;
   expect(coverageCell(within(row).getAllByRole('cell'))).toBe('Partial');
   const missing = within(row).getByRole('button', { name: 'Not connected' });
   expect(missing.textContent).toBe('—Not connected');
@@ -129,18 +140,18 @@ it('leaves out a column no row measures, and gives way to one state when none is
   mswServer.use(http.get(PAGES, () => HttpResponse.json(pagesBody(rows))));
   const view = renderPages();
   const table = await screen.findByRole('table', {
-    name: 'Path-level AI traffic with separate signal units',
+    name: 'Pages with search, analytics, AI and site health signals',
   });
   await within(table).findByRole('row', { name: /\/a\b/ });
   expect(
     within(table)
       .getAllByRole('columnheader')
       .map((head) => head.textContent),
-  ).toEqual(['Path', 'Requests', 'Key events', '4xx / 5xx']);
+  ).toEqual(['Page', 'Bot requests', 'Key events', '4xx / 5xx']);
 
   rows = [unmeasured];
   await view.queryClient.refetchQueries();
-  expect(await screen.findByText(/No signal measured these paths/)).toBeVisible();
+  expect(await screen.findByText(/No signal measured these pages/)).toBeVisible();
   expect(screen.queryByRole('columnheader')).toBeNull();
 });
 
@@ -164,21 +175,21 @@ it('keeps the rows and the pager on screen while the next page loads', async () 
   const user = userEvent.setup();
   renderPages();
   const table = await screen.findByRole('table', {
-    name: 'Path-level AI traffic with separate signal units',
+    name: 'Pages with search, analytics, AI and site health signals',
   });
   expect(await within(table).findByRole('row', { name: /first-1\b/ })).toBeVisible();
-  expect(screen.getByText(pagerRange('1–10 paths'))).toBeVisible();
+  expect(screen.getByText(pagerRange('1–10 pages'))).toBeVisible();
 
   await user.click(screen.getByRole('button', { name: 'Next page' }));
   await waitFor(() => expect(asked).toEqual(['first:10', 'page-2:10']));
   expect(within(table).getByRole('row', { name: /first-10\b/ })).toBeVisible();
   expect(screen.getByRole('button', { name: 'Previous page' })).toBeDisabled();
-  expect(screen.queryByText('Loading paths…')).not.toBeInTheDocument();
+  expect(screen.queryByText('Loading pages…')).not.toBeInTheDocument();
 
   releaseSecond();
   expect(await within(table).findByRole('row', { name: /second-1\b/ })).toBeVisible();
   expect(within(table).queryByRole('row', { name: /first-1\b/ })).not.toBeInTheDocument();
-  expect(screen.getByText(pagerRange('11–11 paths'))).toBeVisible();
+  expect(screen.getByText(pagerRange('11–11 pages'))).toBeVisible();
   expect(screen.getByRole('button', { name: 'Previous page' })).toBeEnabled();
 });
 
@@ -198,12 +209,17 @@ it('never shows one workspace’s rows while another workspace’s page loads', 
   );
   const view = renderPages();
   const table = await screen.findByRole('table', {
-    name: 'Path-level AI traffic with separate signal units',
+    name: 'Pages with search, analytics, AI and site health signals',
   });
   expect(await within(table).findByRole('row', { name: /first-workspace/ })).toBeVisible();
 
   view.rerender(
-    <TrafficPages workspaceId={OTHER_WORKSPACE} projectId={PROJECT} filters={{ range: '30d' }} />,
+    <PagesTable
+      workspaceId={OTHER_WORKSPACE}
+      projectId={PROJECT}
+      filters={{ range: '30d' }}
+      {...sortProps}
+    />,
   );
   expect(within(table).queryByRole('row', { name: /first-workspace/ })).not.toBeInTheDocument();
   expect(within(table).queryByRole('row', { name: /other-workspace/ })).not.toBeInTheDocument();
@@ -216,6 +232,7 @@ it('lists each count with its qualifiers when the drawer opens from outside the 
   const row = {
     ...pathRow('guide'),
     crawl: { state: 'value', value: 3, coverage: 'partial', reason: null },
+    search_clicks: { state: 'value', value: 14, coverage: 'complete', reason: null },
   };
   mswServer.use(
     http.get(`${PAGES}/${row.url_hash}`, () =>
@@ -239,15 +256,21 @@ it('lists each count with its qualifiers when the drawer opens from outside the 
   const record = async (name: string) =>
     (await within(panel).findByText(name, { selector: 'dt' })).nextElementSibling?.textContent;
   expect(await record('Crawler requests')).toBe('3Partial coverageCrawlers');
+  expect(await record('Search clicks')).toBe('14Performance');
+  expect(await record('Organic search sessions')).toBe('—Not connected');
   expect(await record('Tracked citations')).toBe('—Not connectedVisibility');
   expect(within(panel).queryByText(/^Sources:/)).not.toBeInTheDocument();
 });
 
 it('keeps the drawer’s crawler when a path is opened from it', async () => {
-  let detailParams: URLSearchParams | null = null;
+  let detailParams: URLSearchParams | null = null,
+    listSort: string | null = null;
   const row = pathRow('guide');
   mswServer.use(
-    http.get(PAGES, () => HttpResponse.json(pagesBody([row]))),
+    http.get(PAGES, ({ request }) => {
+      listSort = new URL(request.url).searchParams.get('sort');
+      return HttpResponse.json(pagesBody([row]));
+    }),
     http.get(`${PAGES}/${row.url_hash}`, ({ request }) => {
       detailParams = new URL(request.url).searchParams;
       return HttpResponse.json({
@@ -263,17 +286,19 @@ it('keeps the drawer’s crawler when a path is opened from it', async () => {
   );
   const user = userEvent.setup();
   renderWithProviders(
-    <TrafficPages
+    <PagesTable
       workspaceId={WORKSPACE}
       projectId={PROJECT}
       filters={{ range: '30d', bot_id: 'openai_oai_searchbot' }}
+      {...sortProps}
     />,
     { projectSelection: projectScope(project) },
   );
   await user.click(
-    await screen.findByRole('button', { name: 'View AI traffic for https://example.test/guide' }),
+    await screen.findByRole('button', { name: 'View signals for https://example.test/guide' }),
   );
   await waitFor(() => expect(detailParams).not.toBeNull());
+  expect(listSort).toBe('clicks_desc');
   expect(Object.fromEntries(detailParams!)).toEqual({
     range: '30d',
     bot_id: 'openai_oai_searchbot',

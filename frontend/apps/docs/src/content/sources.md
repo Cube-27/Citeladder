@@ -6,7 +6,7 @@ order: 120
 updated: '2026-11-18'
 ---
 
-**Tracking → Sources** helps you move from "our visibility changed" to the pages used in the measured answers. It has five tabs: **Domains**, **URLs**, **Read, not cited**, **Query fan-outs** and **Ads**. The run, engine, prompts, market and topic filters above the tabs apply to every tab.
+**AI visibility → Sources** helps you move from "our visibility changed" to the pages used in the measured answers. It has five tabs: **Domains**, **URLs**, **Read, not cited**, **Query fan-outs** and **Ads**. The run, engine, prompts, market and topic filters above the tabs apply to every tab.
 
 ## Start broad, then inspect a page
 

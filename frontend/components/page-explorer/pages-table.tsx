@@ -12,35 +12,47 @@ import { SearchX } from '@/lib/icons';
 import type { TrafficPagesSort } from '@/lib/config/crawl-logs';
 import { DisplayTime } from '@/components/ui/display-time';
 import { aiTrafficQueries, type TrafficTableScope } from '@/lib/api/ai-traffic';
-import { formatCount, ownOrigin } from '@/lib/format';
+import { formatCount, formatMean, ownOrigin } from '@/lib/format';
 import { useProjectScope } from '@/lib/project/active-project-scope';
 import { useCursorTableQuery } from '@/lib/table/use-cursor-table-query';
-import { UrlPanel, TrafficLeg, trafficLegExplanation } from './url-panel';
+import { UrlPanel, TrafficLeg, trafficLegExplanation } from '@/components/ai-traffic/url-panel';
 import { ClampText } from '@/components/ui/clamp-text';
 
 type PageRow = z.infer<typeof aiTrafficPagesSchema>['items'][number];
 
 const SORT_BY_COLUMN: Readonly<Record<string, TrafficPagesSort>> = {
   path: 'url_asc',
+  clicks: 'clicks_desc',
+  impressions: 'impressions_desc',
+  organic: 'organic_sessions_desc',
   crawl: 'requests_desc',
   referrals: 'sessions_desc',
   'key-events': 'key_events_desc',
   citations: 'citations_desc',
+  findings: 'findings_desc',
 };
 
 const PAGE_COLUMNS: readonly DataTableColumn[] = [
-  { key: 'path', label: 'Path', kind: 'identity' },
-  { key: 'crawl', label: 'Requests', kind: 'number' },
-  { key: 'referrals', label: 'Referrals', kind: 'number' },
+  { key: 'path', label: 'Page', kind: 'identity' },
+  { key: 'clicks', label: 'Clicks', kind: 'number' },
+  { key: 'impressions', label: 'Impressions', kind: 'number', priority: 'low' },
+  { key: 'position', label: 'Position', kind: 'number', priority: 'low' },
+  { key: 'organic', label: 'Organic sessions', kind: 'number' },
+  { key: 'referrals', label: 'AI referrals', kind: 'number' },
   { key: 'citations', label: 'Citations', kind: 'number' },
+  { key: 'findings', label: 'Issues', kind: 'number' },
+  { key: 'crawl', label: 'Bot requests', kind: 'number' },
   { key: 'coverage', label: 'Coverage', kind: 'status', width: 'category' },
   { key: 'key-events', label: 'Key events', kind: 'number', priority: 'low' },
-  { key: 'findings', label: 'Findings', kind: 'number', priority: 'low' },
   { key: 'last-crawl', label: 'Last crawl', kind: 'date', priority: 'low' },
   { key: 'errors', label: '4xx / 5xx', kind: 'number', priority: 'low' },
 ];
 
 const ABSENT: Readonly<Record<string, (row: PageRow) => boolean>> = {
+  clicks: (row) => row.search_clicks.value === null,
+  impressions: (row) => row.search_impressions === null,
+  position: (row) => row.search_position === null,
+  organic: (row) => row.organic_sessions.value === null,
   crawl: (row) => row.crawl.value === null,
   referrals: (row) => row.referrals.value === null,
   citations: (row) => row.citations.value === null,
@@ -63,10 +75,9 @@ function measuredPageColumns<C extends Pick<DataTableColumn, 'key'>>(
 }
 
 function pageColumns(
-  sort: TrafficPagesSort | undefined,
-  onSort: ((sort: TrafficPagesSort) => void) | undefined,
+  sort: TrafficPagesSort,
+  onSort: (sort: TrafficPagesSort) => void,
 ): readonly DataTableColumn[] {
-  if (!sort || !onSort) return PAGE_COLUMNS;
   return PAGE_COLUMNS.map((column) => {
     const order = SORT_BY_COLUMN[column.key];
     if (!order) return column;
@@ -83,32 +94,36 @@ function pageColumns(
 
 const NOTHING_MEASURED: DataTableState = {
   kind: 'not_measured',
-  description: 'No signal measured these paths in this window.',
+  description: 'No signal measured these pages in this window.',
 };
 
-export function TrafficPages({
+export function PagesTable({
   workspaceId,
   projectId,
   filters,
   sort,
   onSort,
+  onClearFilters,
 }: TrafficTableScope &
-  Readonly<{ sort?: TrafficPagesSort; onSort?: (sort: TrafficPagesSort) => void }>) {
+  Readonly<{
+    sort: TrafficPagesSort;
+    onSort: (sort: TrafficPagesSort) => void;
+    onClearFilters: (() => void) | null;
+  }>) {
   const [urlHash, setUrlHash] = useState<string | null>(null);
   const { page, table } = useCursorTableQuery({
     workspaceId,
     scopeId: projectId,
-    scope: filters,
+    scope: { ...filters, sort },
     query: (request) =>
-      aiTrafficQueries.pages({ workspaceId, projectId }, { ...filters, ...request }),
-    noun: 'paths',
-    loading: 'Loading paths…',
+      aiTrafficQueries.pages({ workspaceId, projectId }, { ...filters, sort, ...request }),
+    noun: 'pages',
+    loading: 'Loading pages…',
     subject: 'the pages',
-    empty: () => ({
-      kind: 'empty',
-      icon: SearchX,
-      heading: 'No joinable paths were observed',
-    }),
+    empty: () =>
+      onClearFilters
+        ? { kind: 'filtered', onClear: onClearFilters }
+        : { kind: 'empty', icon: SearchX, heading: 'No pages were observed' },
   });
   const rows = page?.items ?? [];
   const columns = measuredPageColumns(pageColumns(sort, onSort), rows);
@@ -117,7 +132,7 @@ export function TrafficPages({
     <>
       <InventoryDate data={page} />
       <DataTable
-        label="Path-level AI traffic with separate signal units"
+        label="Pages with search, analytics, AI and site health signals"
         columns={columns}
         {...table}
         state={nothingMeasured ? NOTHING_MEASURED : table.state}
@@ -145,9 +160,14 @@ function Unavailable({ reason }: Readonly<{ reason: string }>) {
 }
 
 function partialCoverage(row: PageRow): boolean {
-  return [row.crawl, row.referrals, row.citations, row.findings].some(
-    (leg) => leg.value !== null && leg.coverage === 'partial',
-  );
+  return [
+    row.search_clicks,
+    row.organic_sessions,
+    row.crawl,
+    row.referrals,
+    row.citations,
+    row.findings,
+  ].some((leg) => leg.value !== null && leg.coverage === 'partial');
 }
 
 function TrafficErrors({ page }: Readonly<{ page: PageRow }>) {
@@ -163,6 +183,40 @@ function TrafficErrors({ page }: Readonly<{ page: PageRow }>) {
 }
 
 const CELLS: Readonly<Record<string, (row: PageRow) => ReactNode>> = {
+  clicks: (r) => (
+    <TableCell numeric>
+      <TrafficLeg leg={r.search_clicks} unit="clicks" />
+    </TableCell>
+  ),
+  impressions: (r) => (
+    <TableCell numeric>
+      {r.search_impressions === null ? (
+        <Unavailable reason={trafficLegExplanation(r.search_clicks, 'Search Console')} />
+      ) : (
+        formatCount(r.search_impressions)
+      )}
+    </TableCell>
+  ),
+  position: (r) => (
+    <TableCell numeric>
+      {r.search_position === null ? (
+        <Unavailable
+          reason={
+            r.search_clicks.value === null
+              ? trafficLegExplanation(r.search_clicks, 'Search Console')
+              : 'No average position in this window.'
+          }
+        />
+      ) : (
+        formatMean(r.search_position)
+      )}
+    </TableCell>
+  ),
+  organic: (r) => (
+    <TableCell numeric>
+      <TrafficLeg leg={r.organic_sessions} unit="sessions" />
+    </TableCell>
+  ),
   crawl: (r) => (
     <TableCell numeric>
       <TrafficLeg leg={r.crawl} unit="requests" />
@@ -230,7 +284,7 @@ function TrafficPageRow({
           <Pressable
             onClick={() => onOpen(r.url_hash)}
             box="row"
-            aria-label={`View AI traffic for ${r.canonical_url}`}
+            aria-label={`View signals for ${r.canonical_url}`}
           >
             <UrlText
               url={r.canonical_url}

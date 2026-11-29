@@ -2253,6 +2253,19 @@ export interface OpportunityVerificationEvents {
   workspace_id: string;
 }
 
+export interface OrganicLandingDaily {
+  canonical_url: string;
+  formula_version: string;
+  id: string;
+  key_events: number;
+  project_id: string;
+  reporting_date: Timestamp;
+  sessions: number;
+  source_metric_row_ids: Json;
+  url_hash: string;
+  workspace_id: string;
+}
+
 export interface OverviewLayouts {
   created_at: Timestamp;
   id: string;
@@ -2829,6 +2842,21 @@ export interface RobotsSnapshots {
   project_id: string;
   status_code: number | null;
   truncated: boolean;
+  workspace_id: string;
+}
+
+export interface SearchConsolePageDaily {
+  canonical_url: string;
+  clicks: number;
+  formula_version: string;
+  id: string;
+  impressions: number;
+  position_impressions: number;
+  position_weighted: number;
+  project_id: string;
+  reporting_date: Timestamp;
+  source_metric_row_ids: Json;
+  url_hash: string;
   workspace_id: string;
 }
 
@@ -3881,6 +3909,7 @@ export interface DB {
   opportunity_orders: OpportunityOrders;
   opportunity_snapshots: OpportunitySnapshots;
   opportunity_verification_events: OpportunityVerificationEvents;
+  organic_landing_daily: OrganicLandingDaily;
   overview_layouts: OverviewLayouts;
   owned_domains: OwnedDomains;
   page_snapshots: PageSnapshots;
@@ -3914,6 +3943,7 @@ export interface DB {
   response_analyses: ResponseAnalyses;
   retrieved_sources: RetrievedSources;
   robots_snapshots: RobotsSnapshots;
+  search_console_page_daily: SearchConsolePageDaily;
   search_intelligence_calls: SearchIntelligenceCalls;
   search_intelligence_datasets: SearchIntelligenceDatasets;
   search_intelligence_dispatch_attempts: SearchIntelligenceDispatchAttempts;
