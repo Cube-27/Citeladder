@@ -63,7 +63,7 @@ function timingFor(
   cadence: CustomerVoiceCadence | null,
   at: Date,
 ) {
-  if (cadence === null) return { enabled: false, next_run_at: null };
+  if (cadence === null) return { enabled: false, next_run_at: null, last_outcome: null };
   if (current?.enabled && current.cadence === cadence) return {};
   return freshTiming(cadence, at);
 }

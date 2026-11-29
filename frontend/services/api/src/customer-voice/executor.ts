@@ -129,13 +129,16 @@ export function customerVoiceRun(deps: RunDependencies = LIVE): Executor {
       });
       const reused = stored.slice(0, depth.pages);
       const known = new Set(stored.map((page) => page.url_hash));
-      const typed = await typeCandidates(gateway, {
-        candidates: found.candidates.filter((candidate) => !known.has(candidate.urlHash)),
-        countryCode: run.country_code,
-        sources,
-        spend,
-      });
       const wanted = depth.pages - reused.length;
+      const typed =
+        wanted > 0
+          ? await typeCandidates(gateway, {
+              candidates: found.candidates.filter((candidate) => !known.has(candidate.urlHash)),
+              countryCode: run.country_code,
+              sources,
+              spend,
+            })
+          : [];
       await stage({
         stage: 'reading',
         searches: found.searches,

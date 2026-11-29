@@ -120,12 +120,16 @@ describe('customer voice schedules', () => {
     });
   });
 
-  it('turns a schedule off on request', async () => {
+  it('turns a schedule off on request and drops the last failed start', async () => {
     const t = await tenant(1000);
     await setSchedule(db, t, monthly(t));
+    vi.stubEnv('DEFAULT_AGENT_MODEL', 'unpriced-model');
+    expect(await scheduler('one', DUE).runOnce(DUE)).toBe(0);
+    expect(await readSchedule(db, t)).toMatchObject({ enabled: true, last_outcome: 'failed' });
     expect(await setSchedule(db, t, { ...monthly(t), cadence: null })).toMatchObject({
       enabled: false,
       next_run_at: null,
+      last_outcome: null,
     });
     expect(await scheduler('one', DUE).runOnce(DUE)).toBe(0);
   });

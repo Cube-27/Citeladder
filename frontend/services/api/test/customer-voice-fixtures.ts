@@ -14,13 +14,13 @@ export const MODEL = 'claude-haiku-5-5';
 export const SOURCES = ['review_site', 'blog'] as const;
 export const REVIEW = 'https://www.trustpilot.com/review/acme.example';
 export const BLOG = 'https://runnerblog.net/acme-review';
-export const PAGES: Record<string, string> = {
+const PAGES: Record<string, string> = {
   [REVIEW]:
     'Acme Corp is far too expensive for what you get, honestly. Shipping took three weeks to arrive. The shoes feel really comfortable on long runs.',
   [BLOG]:
     'I wanted lightweight trail shoes under a hundred dollars. Acme Corp costs too much compared with others.',
 };
-export const PUBLISHED: Record<string, string> = { [REVIEW]: '2015-03-01' };
+const PUBLISHED: Record<string, string> = { [REVIEW]: '2015-03-01' };
 const EXTRACTED: Record<string, unknown> = {
   [REVIEW]: {
     objections: [
@@ -76,7 +76,7 @@ const promptOf = (body: unknown) =>
     .messages.map((message) => message.content)
     .join('\n');
 
-export function model() {
+function model() {
   const fetch = vi.fn(async (_url: unknown, init?: { body?: unknown }) => {
     const prompt = promptOf(JSON.parse(typeof init?.body === 'string' ? init.body : '{}'));
     const pages = [...prompt.matchAll(/^Page (\d+): (\S+)$/gmu)].map((match) => ({
