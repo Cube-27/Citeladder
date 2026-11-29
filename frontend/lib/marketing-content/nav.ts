@@ -33,7 +33,7 @@ export const PLATFORM_GROUPS: readonly {
     items: [
       {
         title: 'AI Visibility',
-        desc: 'See which AI answers name your brand.',
+        desc: 'See what AI answers and customers say about your brand.',
         href: '/platform/ai-visibility',
       },
       {
@@ -43,7 +43,7 @@ export const PLATFORM_GROUPS: readonly {
       },
       {
         title: 'AI Referral Analytics',
-        desc: 'See visits from AI assistants and where they land.',
+        desc: 'See AI visits, crawls and search signals for every page.',
         href: '/platform/ai-referral-analytics',
       },
       {

@@ -8,6 +8,20 @@ updated: '2026-11-29'
 
 These notes describe implemented changes in the codebase. Dates are the recorded commit dates; availability in your workspace depends on deployment, access and configuration.
 
+## November 29, 2026: Customer voice
+
+**Brand → Customer voice** researches what customers say about your brand on review sites, forums, blogs, social and video, with Reddit off unless you choose it. Run it on demand or monthly or quarterly; the drawer shows the searches, pages and AI credits before you confirm, and a run is charged in AI credits for what it used. **Objections** and **Praise** group what customers say, each with its pages, source mix, trend and verified quotes linking to the page they came from, and each objection shows **AI raises it**, its position score in AI answers. **Sources** lists the sites read and **Runs** the run history and schedule. Filter by source type and by publish period. **Perception → Objections** gains a **Customers** column and a **Backed by customers** figure from the latest research.
+
+**For your team:** run research once to fill the Customers column on Perception → Objections, then compare what customers raise with what AI answers raise.
+
+[Customer voice](/customer-voice/) · [Perception](/perception/#read-the-market-and-objections-tabs)
+
+## November 29, 2026: Color themes
+
+**Appearance** in the account menu sets **Light**, **Dark** or **System** and a **Color theme**: Default, OLED, Catppuccin, Dracula, Everforest, GitHub, Gruvbox, Nord, One, Rosé Pine, Solarized or Tokyo Night, each with a light and a dark palette. The choice is saved in your browser and applies to the app only.
+
+**For your team:** each person picks their own; it does not change the workspace for others.
+
 ## November 29, 2026: Page explorer
 
 **Website → Page explorer** puts each page's Search Console clicks, impressions and position, GA4 organic sessions, AI referral sessions, tracked citations, open Site Health issues and crawler requests in one table. Filter by range, signal, folder, resource class and verification, sort by any column and export as CSV; opening a page shows each count with a link to the view that owns it. It replaces the Pages tab of AI traffic. The sidebar groups **Tracking** and **Search** are now **AI visibility** and **SEO**.
@@ -15,6 +29,12 @@ These notes describe implemented changes in the codebase. Dates are the recorded
 **For your team:** search and organic columns fill in after the next traffic refresh.
 
 [AI Traffic](/ai-traffic/#read-the-screen)
+
+## November 28, 2026: A flatter app look and a new Agent chat opening
+
+The app has a flatter panel look with new fonts, tabs inside cards are pills, and every card, table and graph has the same head: title, search when needed and controls on the right. A new Agent chat opens centered with four quick starts above the box. Bulk and destructive steps across the app ask you to confirm or offer **Undo**.
+
+**For your team:** nothing to change; screens, data and links are the same.
 
 ## November 25, 2026: CiteLadder plugin in ChatGPT
 
