@@ -195,11 +195,6 @@
       right top / var(--radius-tray-inner) var(--radius-tray-inner) no-repeat;
   pointer-events: none;
 }
-:root:not([data-public-surface])
-  :is([data-tray] > header, [data-tray] > [data-panel='flat']:only-child > header:first-child)
-  > [data-section-actions] {
-  margin-block: calc(-1 * var(--spacing));
-}
 :root:not([data-public-surface]) [data-tray='head-only'] > header::after {
   display: none;
 }
