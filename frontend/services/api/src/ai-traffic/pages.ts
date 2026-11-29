@@ -408,7 +408,11 @@ export async function pagesExport(db: Database, scope: CrawlScope, input: PageOp
       );
   })();
 }
-async function sitePage(db: Database, scope: CrawlScope, urlHash: string, lineage: string[]) {
+async function sitePage(
+  db: Database,
+  scope: CrawlScope,
+  { urlHash, lineage }: Readonly<{ urlHash: string; lineage: string[] }>,
+) {
   const result = await sql<{
     crawl_id: string;
     site_url_id: string;
@@ -455,7 +459,7 @@ export async function urlRead(
   return aiTrafficUrlSchema.parse({
     page: data.rows[0] ? pageRow(data.rows[0], context, !!data.crawl) : null,
     site_page: data.crawl
-      ? await sitePage(db, scope, urlHash, inventoryCrawlIds(data.crawl))
+      ? await sitePage(db, scope, { urlHash, lineage: inventoryCrawlIds(data.crawl) })
       : null,
     window_start: w.start,
     window_end: w.end,
