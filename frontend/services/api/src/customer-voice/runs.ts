@@ -4,6 +4,7 @@ import { asApiErrorCode } from '@citeladder/contracts/error-codes';
 import type {
   CustomerVoiceDepth,
   CustomerVoiceEstimate,
+  CustomerVoiceMonths,
   CustomerVoiceSource,
   customerVoiceStageSchema,
 } from '@citeladder/contracts/customer-voice';
@@ -20,14 +21,19 @@ import { gatewaySettings } from '../models/gateway.ts';
 import { aiCreditBalance } from '../probes/status.ts';
 import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
 import { cancelTask, enqueueTask } from '../queue/enqueue.ts';
-import { estimateCredits, marketSites } from './plan.ts';
+import { estimateCredits } from './plan.ts';
 import { runView } from './run-views.ts';
+import { projectSites } from './sites.ts';
 
 const cv = policy.customer_voice;
 export const ACTIVE_RUN_STATUSES = ['queued', 'running'];
 
 export type RunStage = z.infer<typeof customerVoiceStageSchema>;
-export type RunChoice = { depth: CustomerVoiceDepth; sources: readonly CustomerVoiceSource[] };
+export type RunChoice = {
+  depth: CustomerVoiceDepth;
+  sources: readonly CustomerVoiceSource[];
+  months: CustomerVoiceMonths;
+};
 export type RunTrigger =
   | { kind: 'manual'; userId: string }
   | { kind: 'scheduled'; scheduleId: string; scheduledFor: Date };
@@ -53,7 +59,7 @@ export async function reusablePages(
     .execute();
 }
 
-function quote(choice: RunChoice) {
+function quote(choice: Pick<RunChoice, 'depth'>) {
   const gateway = gatewaySettings();
   return estimateCredits({
     depth: choice.depth,
@@ -65,7 +71,7 @@ function quote(choice: RunChoice) {
 export async function estimateRun(
   db: Database,
   scope: Scope,
-  choice: RunChoice,
+  choice: Pick<RunChoice, 'depth' | 'sources'>,
 ): Promise<CustomerVoiceEstimate> {
   const [project, balance] = await Promise.all([
     db
@@ -78,12 +84,13 @@ export async function estimateRun(
   ]);
   if (!project) throw notFound('Project');
   const estimate = quote(choice);
+  const sites = await projectSites(db, scope, project.country_code);
   return {
     depth: choice.depth,
     sources: [...choice.sources],
     searches: estimate.searches,
     pages_max: estimate.pagesMax,
-    sites: marketSites(project.country_code),
+    sites,
     credits: estimate.credits,
     balance,
   };
@@ -131,6 +138,7 @@ export function createRun(
         stage: null,
         depth: input.depth,
         sources: JSON.stringify(input.sources),
+        months: input.months,
         country_code: project.country_code,
         language_code: project.language_code,
         brand_name: project.brand_name,

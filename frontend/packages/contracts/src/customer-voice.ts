@@ -17,13 +17,33 @@ export const customerVoiceDepthSchema = z.enum(['quick', 'standard', 'deep']);
 export type CustomerVoiceDepth = z.infer<typeof customerVoiceDepthSchema>;
 export const customerVoiceCadenceSchema = z.enum(['monthly', 'quarterly']);
 export type CustomerVoiceCadence = z.infer<typeof customerVoiceCadenceSchema>;
-export const customerVoicePeriodSchema = z.enum(['all', 'year', 'two_years']);
+export const customerVoicePeriodSchema = z.enum([
+  'all',
+  'month',
+  'three_months',
+  'six_months',
+  'year',
+  'two_years',
+]);
 export type CustomerVoicePeriod = z.infer<typeof customerVoicePeriodSchema>;
 const sourcesSchema = z.array(customerVoiceSourceSchema).min(1);
+export const customerVoiceMonthsSchema = z.literal([1, 3, 6, 12, 24]);
+export type CustomerVoiceMonths = z.infer<typeof customerVoiceMonthsSchema>;
+const monthsChoice = customerVoiceMonthsSchema.default(12);
+
+const siteListSchema = z.array(z.string().trim().min(1).max(2048)).max(50);
+export const customerVoiceSitesSchema = z.object({
+  review_site: siteListSchema,
+  forum: siteListSchema,
+  blog: siteListSchema,
+});
+export type CustomerVoiceSites = z.infer<typeof customerVoiceSitesSchema>;
+export type CustomerVoiceSiteKind = keyof CustomerVoiceSites;
 
 export const customerVoiceRunRequestSchema = z.object({
   depth: customerVoiceDepthSchema,
   sources: sourcesSchema,
+  months: monthsChoice,
   repeat: z.enum(['once', ...customerVoiceCadenceSchema.options]).default('once'),
 });
 
@@ -31,6 +51,7 @@ export const customerVoiceScheduleRequestSchema = z.object({
   cadence: customerVoiceCadenceSchema.nullable(),
   depth: customerVoiceDepthSchema,
   sources: sourcesSchema,
+  months: monthsChoice,
 });
 
 export const customerVoiceEstimateSchema = z.object({
@@ -38,7 +59,7 @@ export const customerVoiceEstimateSchema = z.object({
   sources: sourcesSchema,
   searches: count,
   pages_max: count,
-  sites: z.object({ review_site: z.array(z.string()), forum: z.array(z.string()) }),
+  sites: customerVoiceSitesSchema,
   credits: count,
   balance: z.int().nullable(),
 });
@@ -59,6 +80,7 @@ export const customerVoiceRunSchema = z.object({
   stage: customerVoiceStageSchema.nullable(),
   depth: customerVoiceDepthSchema,
   sources: sourcesSchema,
+  months: customerVoiceMonthsSchema,
   created_at: z.string(),
   completed_at: z.string().nullable(),
   pages_planned: count,
@@ -80,6 +102,7 @@ export const customerVoiceScheduleSchema = z.object({
   cadence: customerVoiceCadenceSchema,
   depth: customerVoiceDepthSchema,
   sources: sourcesSchema,
+  months: customerVoiceMonthsSchema,
   enabled: z.boolean(),
   next_run_at: z.string().nullable(),
   last_outcome: customerVoiceScheduleOutcomeSchema.nullable(),
@@ -135,6 +158,9 @@ const customerVoiceResultsSchema = z.discriminatedUnion('state', [
         pages: count,
         themes: count,
         latest_published_at: z.string().nullable(),
+        urls: z.array(
+          z.object({ url: z.string(), title: z.string(), published_at: z.string().nullable() }),
+        ),
       }),
     ),
   }),

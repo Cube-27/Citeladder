@@ -57,6 +57,9 @@ const GROUP_CODEC = stringUrlCodec<SourceGroup | typeof ALL>(
 );
 const PERIOD_CODEC = stringUrlCodec(customerVoicePeriodSchema.options, DEFAULT_VOICE_FILTER.period);
 const PERIODS = [
+  { value: 'month', label: 'Last month' },
+  { value: 'three_months', label: 'Last 3 months' },
+  { value: 'six_months', label: 'Last 6 months' },
   { value: 'year', label: 'Last 12 months' },
   { value: 'two_years', label: 'Last 2 years' },
   { value: 'all', label: 'All time' },

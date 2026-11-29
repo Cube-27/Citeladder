@@ -1,5 +1,6 @@
 import {
   customerVoiceSourceSchema,
+  type CustomerVoiceSites,
   type CustomerVoiceSource,
 } from '@citeladder/contracts/customer-voice';
 import { z } from 'zod';
@@ -80,17 +81,22 @@ function candidateOf(result: SearchHit, ownDomain: string): Candidate | null {
   }
 }
 
+const before = (candidate: Candidate, since: Date) =>
+  Boolean(candidate.publishedAt) && new Date(candidate.publishedAt) < since;
+
 export async function searchCandidates(
   client: ResearchClient,
   input: {
     queries: readonly PlannedQuery[];
     perSearch: number;
+    since: Date;
     ownDomain: string;
     spend: Spend;
   },
 ) {
+  const limits = { maximum: input.perSearch, publishedAfter: input.since.toISOString() };
   const outcomes = await pooled(input.queries, (planned) =>
-    client.search(planned.query, planned.site, input.perSearch),
+    client.search(planned.query, planned.site, limits),
   );
   const succeeded = outcomes.filter((outcome) => outcome?.status === 'fulfilled');
   input.spend.microusd += succeeded.length * KEENABLE_FEE;
@@ -104,7 +110,7 @@ export async function searchCandidates(
     .flatMap((outcome) => outcome.value)
     .flatMap((result) => {
       const candidate = candidateOf(result, input.ownDomain);
-      if (!candidate || seen.has(candidate.urlHash)) return [];
+      if (!candidate || seen.has(candidate.urlHash) || before(candidate, input.since)) return [];
       seen.add(candidate.urlHash);
       return [candidate];
     });
@@ -124,14 +130,14 @@ export async function typeCandidates(
   gateway: ModelGateway,
   input: {
     candidates: readonly Candidate[];
-    countryCode: string;
+    sites: CustomerVoiceSites;
     sources: readonly CustomerVoiceSource[];
     spend: Spend;
   },
 ): Promise<Typed[]> {
   const known = new Map<string, Pick<Typed, 'sourceType' | 'classification'> | null>();
   for (const { domain } of input.candidates) {
-    const type = tableType(domain, input.countryCode);
+    const type = tableType(domain, input.sites);
     if (type) known.set(domain, { sourceType: type, classification: 'domain_table' });
   }
   const unknown = [...new Set(input.candidates.map((candidate) => candidate.domain))].filter(

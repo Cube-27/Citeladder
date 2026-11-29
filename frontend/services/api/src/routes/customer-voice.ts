@@ -8,6 +8,7 @@ import {
   customerVoiceRunsSchema,
   customerVoiceScheduleRequestSchema,
   customerVoiceScheduleSchema,
+  customerVoiceSitesSchema,
   customerVoiceSourceSchema,
 } from '@citeladder/contracts/customer-voice';
 import { z } from 'zod';
@@ -20,6 +21,7 @@ import {
 import { customerVoiceOverview, customerVoiceRuns } from '../customer-voice/reads.ts';
 import { cancelRun, createRun, estimateRun } from '../customer-voice/runs.ts';
 import { setSchedule } from '../customer-voice/schedule.ts';
+import { saveSites } from '../customer-voice/sites.ts';
 import { inTransaction } from '../db/database.ts';
 import { readBody } from '../http/body.ts';
 import { csvDownload } from '../http/table-export.ts';
@@ -119,6 +121,21 @@ export const customerVoiceRoutes = [
       const input = await readBody(c, customerVoiceScheduleRequestSchema);
       return setSchedule(db, projectScopeOf(c, path.project_id), {
         ...input,
+        userId: c.get('user').id,
+      });
+    },
+  }),
+  definePutRoute({
+    ...activeProject,
+    path: `${root}/sites`,
+    capability: 'write',
+    params: { path: projectPath, query: {} },
+    body: customerVoiceSitesSchema,
+    response: customerVoiceSitesSchema,
+    async handle({ c, db }, { path }) {
+      const sites = await readBody(c, customerVoiceSitesSchema);
+      return saveSites(db, projectScopeOf(c, path.project_id), {
+        sites,
         userId: c.get('user').id,
       });
     },

@@ -22,9 +22,10 @@ import type { QueueTask } from '../queue/task-queue.ts';
 import { extractMentions } from './extract.ts';
 import type { Spend } from './model.ts';
 import { persistRun, praiseGroups } from './persist.ts';
-import { hostOf, planQueries } from './plan.ts';
+import { hostOf, monthsBefore, planQueries } from './plan.ts';
 import { readPages, searchCandidates, typeCandidates } from './research.ts';
 import { runSources } from './run-views.ts';
+import { projectSites } from './sites.ts';
 import {
   ACTIVE_RUN_STATUSES,
   addRunCost,
@@ -89,6 +90,8 @@ export function customerVoiceRun(deps: RunDependencies = LIVE): Executor {
     const depthName = customerVoiceDepthSchema.parse(run.depth);
     const depth = cv.depths[depthName];
     const sources = runSources(run.sources);
+    const sites = await projectSites(db, scope, run.country_code);
+    const since = monthsBefore(run.created_at, run.months);
     const meter = meterFor(db, task.workspace_id, { held: true });
     const gateway = meter.gateway(raw, 'customer_voice_research');
     const client = createResearchClient(
@@ -113,11 +116,12 @@ export function customerVoiceRun(deps: RunDependencies = LIVE): Executor {
       const found = await searchCandidates(client, {
         queries: planQueries({
           brand: run.brand_name,
-          countryCode: run.country_code,
+          sites,
           sources,
           depth: depthName,
         }),
         perSearch: depth.results_per_search,
+        since,
         ownDomain: ownDomain(run.website_url),
         spend,
       });
@@ -134,7 +138,7 @@ export function customerVoiceRun(deps: RunDependencies = LIVE): Executor {
         wanted > 0
           ? await typeCandidates(gateway, {
               candidates: found.candidates.filter((candidate) => !known.has(candidate.urlHash)),
-              countryCode: run.country_code,
+              sites,
               sources,
               spend,
             })

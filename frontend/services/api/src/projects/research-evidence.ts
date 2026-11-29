@@ -187,10 +187,16 @@ export function createResearchClient(
         published_at: page.published,
       };
     },
-    async search(query: string, site: string | null, maximum: number): Promise<SearchResult[]> {
+    async search(
+      query: string,
+      site: string | null,
+      limits: Readonly<{ maximum: number; publishedAfter?: string }>,
+    ): Promise<SearchResult[]> {
+      const { maximum, publishedAfter } = limits;
       const body = await request('/v1/search', {
         query,
         ...(site ? { site } : {}),
+        ...(publishedAfter ? { published_after: publishedAfter } : {}),
         max_results: maximum,
         snippet_max_length: settings.keenable_snippet_max_chars,
       });
@@ -244,7 +250,9 @@ export async function collectIdentityResearch(
   const outcomes = await Promise.allSettled(
     queries
       .slice(0, settings.identity_search_count)
-      .map(([query, site]) => client.search(query, site, settings.identity_search_max_results)),
+      .map(([query, site]) =>
+        client.search(query, site, { maximum: settings.identity_search_max_results }),
+      ),
   );
   const failures = outcomes.flatMap((outcome) =>
     outcome.status === 'rejected' ? [outcome.reason] : [],

@@ -4,7 +4,6 @@ import type { z } from 'zod';
 import type { aiTrafficPagesSchema } from '@citeladder/contracts/ai-traffic';
 import { Absence } from '@/components/ui/absence';
 import { DataTable, type DataTableColumn, type DataTableState } from '@/components/ui/data-table';
-import { StatusMark } from '@/components/ui/status-mark';
 import { TableCell, TableRow, TableTime, UrlText } from '@/components/ui/table';
 import { Pressable } from '@/components/ui/pressable';
 import { TextLink } from '@/components/ui/text-link';
@@ -42,7 +41,6 @@ const PAGE_COLUMNS: readonly DataTableColumn[] = [
   { key: 'citations', label: 'Citations', kind: 'number' },
   { key: 'findings', label: 'Issues', kind: 'number' },
   { key: 'crawl', label: 'Bot requests', kind: 'number' },
-  { key: 'coverage', label: 'Coverage', kind: 'status', width: 'category' },
   { key: 'key-events', label: 'Key events', kind: 'number', priority: 'low' },
   { key: 'last-crawl', label: 'Last crawl', kind: 'date', priority: 'low' },
   { key: 'errors', label: '4xx / 5xx', kind: 'number', priority: 'low' },
@@ -56,7 +54,6 @@ const ABSENT: Readonly<Record<string, (row: PageRow) => boolean>> = {
   crawl: (row) => row.crawl.value === null,
   referrals: (row) => row.referrals.value === null,
   citations: (row) => row.citations.value === null,
-  coverage: (row) => !partialCoverage(row),
   findings: (row) => row.findings.value === null,
   'key-events': (row) => row.key_events === null,
   'last-crawl': (row) => row.last_crawl === null,
@@ -159,17 +156,6 @@ function Unavailable({ reason }: Readonly<{ reason: string }>) {
   return <Absence state="unavailable" reason={reason} />;
 }
 
-function partialCoverage(row: PageRow): boolean {
-  return [
-    row.search_clicks,
-    row.organic_sessions,
-    row.crawl,
-    row.referrals,
-    row.citations,
-    row.findings,
-  ].some((leg) => leg.value !== null && leg.coverage === 'partial');
-}
-
 function TrafficErrors({ page }: Readonly<{ page: PageRow }>) {
   const reason = trafficLegExplanation(page.crawl, 'Crawler requests');
   if (page.errors_4xx === null && page.errors_5xx === null)
@@ -230,11 +216,6 @@ const CELLS: Readonly<Record<string, (row: PageRow) => ReactNode>> = {
   citations: (r) => (
     <TableCell numeric>
       <TrafficLeg leg={r.citations} unit="citations" />
-    </TableCell>
-  ),
-  coverage: (r) => (
-    <TableCell>
-      {partialCoverage(r) ? <StatusMark tone="warning">Partial</StatusMark> : null}
     </TableCell>
   ),
   'key-events': (r) => (

@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import {
   customerVoiceCadenceSchema,
   customerVoiceDepthSchema,
+  customerVoiceMonthsSchema,
 } from '@citeladder/contracts/customer-voice';
 
 import { policy } from '../config.ts';
@@ -69,6 +70,7 @@ export class CustomerVoiceScheduler {
         const run = await createRun(trx, scope, {
           depth: customerVoiceDepthSchema.parse(choice.depth),
           sources: runSources(choice.sources),
+          months: customerVoiceMonthsSchema.parse(choice.months),
           trigger: { kind: 'scheduled', scheduleId: schedule.id, scheduledFor: claim.scheduledFor },
           at,
         });

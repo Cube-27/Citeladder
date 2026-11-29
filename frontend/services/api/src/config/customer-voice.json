@@ -22,6 +22,9 @@
   "default_depth": "standard",
   "reuse_window_days": 21,
   "period_months": {
+    "month": 1,
+    "three_months": 3,
+    "six_months": 6,
     "year": 12,
     "two_years": 24
   },
@@ -41,7 +44,9 @@
   "trend_threshold_points": 5,
   "max_quotes_per_group": 5,
   "max_phrases": 12,
-  "max_sources": 50,
+  "max_sources": 500,
+  "max_sites_per_kind": 10,
+  "site_check_timeout_ms": 3000,
   "max_runs": 20,
   "export_max_rows": 5000,
   "cadences": {
@@ -106,6 +111,10 @@
       },
       {
         "template": "{brand} pros and cons"
+      },
+      {
+        "template": "{brand}",
+        "market_list": "blogs"
       }
     ],
     "social": [

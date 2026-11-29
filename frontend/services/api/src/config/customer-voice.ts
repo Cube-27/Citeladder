@@ -18,7 +18,7 @@ const market = z.strictObject({ review_sites: z.array(domain).min(1), forums: z.
 const query = z.strictObject({
   template,
   site: domain.optional(),
-  market_list: z.enum(['review_sites', 'forums']).optional(),
+  market_list: z.enum(['review_sites', 'forums', 'blogs']).optional(),
 });
 const queries = z.array(query).min(1);
 
@@ -47,6 +47,8 @@ const schema = z.strictObject({
   max_quotes_per_group: positive,
   max_phrases: positive,
   max_sources: positive,
+  max_sites_per_kind: positive,
+  site_check_timeout_ms: positive,
   max_runs: positive,
   export_max_rows: positive,
   cadences: z.record(customerVoiceCadenceSchema, cadence),

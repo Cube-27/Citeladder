@@ -184,6 +184,7 @@
     "customer_voice_run_pages": ["src/customer-voice/persist.ts"],
     "customer_voice_runs": ["src/customer-voice/runs.ts"],
     "customer_voice_schedules": ["src/customer-voice/schedule.ts"],
+    "customer_voice_sites": ["src/customer-voice/sites.ts"],
     "demand_signals": ["src/demand/snapshot.ts"],
     "demand_snapshots": ["src/demand/snapshot.ts"],
     "enterprise_agreement_references": ["src/workspaces/enterprise-agreements.ts"],

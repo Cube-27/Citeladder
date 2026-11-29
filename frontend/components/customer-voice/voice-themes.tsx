@@ -15,7 +15,7 @@ import { TableActionsCell, TableCell, TableRow } from '@/components/ui/table';
 import { Tag } from '@/components/ui/tag';
 import { TextLink } from '@/components/ui/text-link';
 import { Text } from '@/components/ui/typography';
-import { agentHandoffHref, objectionHandoffHref } from '@/lib/agent/handoff';
+import { objectionHandoffHref } from '@/lib/agent/handoff';
 import {
   GROUP_TONE,
   SOURCE_GROUPS,
@@ -74,8 +74,7 @@ export function ThemeTable({
   const columns: readonly DataTableColumn[] = [
     { key: 'theme', label: copy.head },
     ...BASE_COLUMNS,
-    ...(kind === 'objection' ? [AI_COLUMN] : []),
-    ACTIONS_COLUMN,
+    ...(kind === 'objection' ? [AI_COLUMN, ACTIONS_COLUMN] : []),
   ];
   return (
     <DataTable
@@ -112,20 +111,22 @@ export function ThemeTable({
                 <TrendCell trend={theme.trend} kind={kind} />
               </TableCell>
               {kind === 'objection' ? (
-                <TableCell numeric>
-                  <AiScore score={'ai_score' in theme ? theme.ai_score : null} probed={probed} />
-                </TableCell>
+                <>
+                  <TableCell numeric>
+                    <AiScore score={'ai_score' in theme ? theme.ai_score : null} probed={probed} />
+                  </TableCell>
+                  <TableActionsCell>
+                    <Button variant="quiet" asChild>
+                      <ProjectLink
+                        href={objectionHandoffHref(theme)}
+                        aria-label={`Ask agent about ${theme.name}`}
+                      >
+                        Ask agent
+                      </ProjectLink>
+                    </Button>
+                  </TableActionsCell>
+                </>
               ) : null}
-              <TableActionsCell>
-                <Button variant="quiet" asChild>
-                  <ProjectLink
-                    href={askHref(kind, theme)}
-                    aria-label={`Ask agent about ${theme.name}`}
-                  >
-                    Ask agent
-                  </ProjectLink>
-                </Button>
-              </TableActionsCell>
             </TableRow>
             {expanded ? (
               <QuotesRow
@@ -139,13 +140,6 @@ export function ThemeTable({
       })}
     </DataTable>
   );
-}
-
-function askHref(kind: ThemeKind, theme: Theme) {
-  if (kind === 'objection') return objectionHandoffHref(theme);
-  return agentHandoffHref({
-    prompt: `Help me use what customers value, "${theme.name}", on my pages.`,
-  });
 }
 
 const TREND_ICON = { up: ArrowUp, down: ArrowDown, flat: Minus } as const;
