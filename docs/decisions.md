@@ -596,9 +596,12 @@ IDs from the 2026-11-12 codebase audit; "AR" here predates the app design's.
   has Insights and Perception; Perception has Brand, Market, Objections and
   Fact-checking tabs. **AV-15** A screen shows only data CiteLadder stores.
 - **AV-16 Navigation:** Home (Overview, Actions), Brand (Insights, Perception,
-  Competitors), Tracking (Prompts, Prompt builder, Sources, Runs), Website
-  (Site health, Issues, AI traffic), Search (Performance, Keyword research),
-  Commerce (Shopping, Products), Integrations in the foot. **AV-22** The search
+  Competitors), AI visibility (Prompts, Prompt builder, Sources, Runs), Website
+  (Site health, Issues, AI traffic, Page explorer), SEO (Performance, Keyword
+  research), Commerce (Shopping, Products), Integrations in the foot (owner,
+  2026-11-29). Page explorer is one filterable table joining Search Console,
+  GA4 organic and AI referral sessions, citations, crawls and Site Health
+  issues per URL (owner, 2026-11-29). **AV-22** The search
   page is named Keyword research. **AV-23** The palette lists Fact-checking,
   Query fanouts and Prompt builder.
 - **AV-24** Brand detection is fixed before any probe, and branded answers show

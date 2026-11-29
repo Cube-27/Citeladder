@@ -54,8 +54,15 @@ crawl-only views and controls and says collection is not available yet.
 Referral revenue is in the captured property currency. Key events use the
 customer's GA4 definition; no key-events/session rate is calculated.
 
-Pages separately aggregates requests, AI-referral sessions/key events, tracked
-citations and current Site Health findings to `url_hash` before joining. Counts
+Pages (the Page explorer screen at `/pages`; the API keeps `/ai-traffic/pages`)
+separately aggregates Search Console clicks/impressions/position, GA4 organic
+sessions, requests, AI-referral sessions/key events, tracked citations and
+current Site Health findings to `url_hash` before joining. Search and organic
+read the daily `search_console_page_daily` and `organic_landing_daily`
+projections, which a full traffic snapshot refresh rewrites over its span in the
+same locked transaction, so any window reads them without the fixed snapshot
+windows. The search leg is complete only when every reported `gsc_page_daily`
+day observes zero. Counts
 cannot multiply across bots, sources or citations. Each leg retains connection,
 coverage, zero/value, unavailable, unknown or quality-flagged state. Crawl and
 referral legs become `non_comparable` on a timezone mismatch. Non-joinable paths

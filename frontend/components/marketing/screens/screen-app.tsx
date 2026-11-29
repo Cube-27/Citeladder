@@ -47,7 +47,7 @@ const NAV = [
     ],
   },
   {
-    title: 'Tracking',
+    title: 'AI visibility',
     items: [
       ['Prompts', ICONS.prompts],
       ['Sources', ICONS.visibility],
@@ -60,10 +60,11 @@ const NAV = [
       ['Site health', ICONS.site],
       ['Issues', ICONS.issues],
       ['AI traffic', ICONS.aiTraffic],
+      ['Page explorer', ICONS.pageExplorer],
     ],
   },
   {
-    title: 'Search',
+    title: 'SEO',
     items: [
       ['Performance', ICONS.performance],
       ['Keyword research', ICONS.searchIntelligence],

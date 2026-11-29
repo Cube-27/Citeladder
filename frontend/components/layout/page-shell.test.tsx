@@ -98,12 +98,19 @@ describe('RouteLoadingScreen', () => {
       shapes: ['table'],
     },
     {
-      path: '/ai-traffic?tab=pages',
+      path: '/ai-traffic?tab=crawlers',
       title: 'AI traffic',
       tabs: labels(TRAFFIC_TABS),
-      selected: 'Pages',
+      selected: 'Crawlers',
       filters: true,
       shapes: ['figures', 'chart'],
+    },
+    {
+      path: '/pages',
+      title: 'Page explorer',
+      tabs: [],
+      filters: true,
+      shapes: ['table'],
     },
     {
       path: '/perception',

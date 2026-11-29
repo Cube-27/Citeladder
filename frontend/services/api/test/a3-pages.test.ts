@@ -391,7 +391,7 @@ describe('A3 persisted Pages join', () => {
     } while (cursor);
     expect(pages).toBeGreaterThan(1);
     const header =
-      'canonical_url,url_hash,folder,resource_class,crawl_state,requests,last_crawl,errors_4xx,errors_5xx,referral_state,sessions,key_events,citation_state,tracked_citations,findings_state,open_findings';
+      'canonical_url,url_hash,folder,resource_class,search_state,search_clicks,search_impressions,search_position,organic_state,organic_sessions,crawl_state,requests,last_crawl,errors_4xx,errors_5xx,referral_state,sessions,key_events,citation_state,tracked_citations,findings_state,open_findings';
     const expected = [
       header,
       ...paged.map((r) =>
@@ -400,6 +400,12 @@ describe('A3 persisted Pages join', () => {
           r.url_hash,
           r.folder,
           r.resource_class,
+          r.search_clicks.state,
+          r.search_clicks.value,
+          r.search_impressions,
+          r.search_position,
+          r.organic_sessions.state,
+          r.organic_sessions.value,
           r.crawl.state,
           r.crawl.value,
           r.last_crawl,

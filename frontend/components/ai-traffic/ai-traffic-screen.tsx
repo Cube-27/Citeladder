@@ -8,14 +8,13 @@ import {
   type TrafficDataTab,
 } from '@/lib/ai-traffic/use-traffic-data';
 import { ReportPage } from '@/components/templates/report-page';
-import { TabsRoot, TabPanel, TabRow, type TabRowProps } from '@/components/ui/tabs';
+import { TabsRoot, TabRow, type TabRowProps } from '@/components/ui/tabs';
 import { AiReferralsScreen } from './referrals-screen';
 import { clearTrafficFilters, TrafficExport, trafficFilters } from './traffic-controls';
 import { TrafficOverview, TrafficCrawlers, TrafficActivity } from './traffic-views';
 import { overviewStarted } from './overview-signals';
 import { TrafficSetupState } from './traffic-setup';
 import { useSourceStep, type SourceStep } from '@/components/integrations/data-sources';
-import { TrafficPages } from './pages-view';
 import { CrawlLogAvailabilityNotice } from './crawl-log-availability';
 import { Notice, readErrorProps } from '@/components/ui/notice';
 import { StateBlock } from '@/components/ui/state-block';
@@ -142,8 +141,6 @@ function trafficIdle({
     case 'crawlers':
     case 'activity':
       return sources?.items.length === 0;
-    case 'pages':
-      return false;
     default: {
       const exhaustive: never = tab;
       return exhaustive;
@@ -180,11 +177,6 @@ function TrafficTabContent({
       ) : null}
       {tab === 'crawlers' ? <TrafficCrawlers {...crawlScope} /> : null}
       {tab === 'activity' ? <TrafficActivity {...crawlScope} /> : null}
-      {tab === 'pages' ? (
-        <TabPanel value="pages">
-          <TrafficPages {...scope} sort={model.selection.sort} onSort={model.selection.setSort} />
-        </TabPanel>
-      ) : null}
     </>
   );
 }

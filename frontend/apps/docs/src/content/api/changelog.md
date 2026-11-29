@@ -3,10 +3,16 @@ title: 'API changelog'
 description: 'Additions and changes to the REST API within v1.'
 group: 'API'
 order: 356
-updated: '2026-11-22'
+updated: '2026-11-29'
 ---
 
 Additions and changes within `v1`. Existing fields keep their meaning; new fields and operations are added without a new version.
+
+## November 29, 2026: Search and organic signals on AI traffic pages
+
+- AI traffic pages and page detail add `search_clicks` and `organic_sessions` (each with `state`, `value`, `coverage` and `reason` like the other signals), `search_impressions` and `search_position`.
+- The pages list and export take `signal` (`search_clicks`, `organic_sessions`, `referrals`, `citations`, `findings` or `crawl`) to keep pages with a nonzero value for it, and `sort` adds `clicks_desc`, `impressions_desc`, `organic_sessions_desc` and `findings_desc`.
+- The pages CSV adds `search_state`, `search_clicks`, `search_impressions`, `search_position`, `organic_state` and `organic_sessions`.
 
 ## November 22, 2026: Google AI Mode, brand prompts and perception attributes
 
