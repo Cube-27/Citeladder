@@ -134,6 +134,9 @@ refuse work the balance can actually pay for (hold sizing is in
 among Haiku 5.5, Sonnet 5.5 and Opus 5.5 at low, medium or high effort, each
 metered at its own token price (B53). The trial sees the picker disabled.
 
+**B76 — Owner, 2026-11-29.** Customer voice research is billed in AI credits,
+like market probes, on demand and scheduled alike.
+
 ## Subscriptions and refunds
 
 **B46 — Owner, 2026-10-11.** A customer can resume a scheduled cancellation.

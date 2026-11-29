@@ -824,6 +824,27 @@ customer credits. Policy, caps, the project-theme limits and the templates live 
   are computed by code over the answered runs only; a read's basis names only
   their markets and engines.
 
+### Customer voice
+
+- **Owner.** [`customer-voice/`](../frontend/services/api/src/customer-voice/)
+  runs one `customer_voice_run` analytics task per run, on demand or from a
+  monthly or quarterly schedule; one project has at most one queued or running
+  run. Queries, markets, depths and the domain-to-source table live in
+  [`config/customer-voice.json`](../frontend/services/api/src/config/customer-voice.json);
+  a model types only domains the table does not know, and Reddit is off unless
+  chosen.
+- **Evidence.** Pages and run-page links are append-only. A page fetched by
+  this project inside `reuse_window_days` is reused instead of fetched again,
+  with its mentions copied onto the new run. A quote is kept only when its
+  first `quote_match_chars` normalised characters appear on the fetched page;
+  no full page text is stored.
+- **Groups.** Objections map onto the probes' `probe_objection_groups`, so a
+  merge moves customer mentions too and Perception › Objections reads its
+  customers column from the latest succeeded run; praise has its own groups.
+  A run adds only groups a kept quote uses.
+- **Funding.** See [billing](billing-entitlements.md): one credit hold per run,
+  settled when the run ends, fails or is cancelled.
+
 ### Fact-checking (pilot)
 
 Fact-checking compares the factual claims answers make about the brand with

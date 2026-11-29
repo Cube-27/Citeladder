@@ -639,3 +639,11 @@ IDs from the 2026-11-12 codebase audit; "AR" here predates the app design's.
   cancelled or an engine fails. An engine whose key is out of credit stops with
   that error rather than retrying (owner, 2026-11-22). A running probe can be
   cancelled from its progress bar (owner, 2026-11-24).
+- **AV-41 Customer voice:** on-demand research into what customers say about
+  the brand, available to every user, with scheduled runs, run history and
+  on-demand runs. It reads reviews, forums and blogs and keeps Reddit as small
+  as possible. It supports Objections: a separate Brand › Customer voice page
+  shares the objection groups, Perception › Objections gains a customers
+  column, and its themes show the Perception position score as "AI raises it".
+  No personas; competitors are backlogged; the UI and backend ship as separate
+  pull requests (owner, 2026-11-29).

@@ -111,7 +111,9 @@ while Stop and the reconcile wait for them. A path that inserts project rows aft
 launch) takes the project's key-share lock before the capacity lock. Cancellation remains `audit -> task
 mutation -> reservation release`. An Agent proposal confirm takes `membership (share) -> proposal outcome insert` (which key-shares the project, chat and message) before the change kind's own prefix, so the outcome row adds no lock after a billing row. A live change kind first takes a session advisory try-lock on the proposal, outside any transaction, and never waits on it. A run ending takes its probe launch's advisory
 lock after its own audit row; nothing takes it before an audit row
-(`probes/launch-end.ts`). A transaction that has acquired the account
+(`probes/launch-end.ts`). A Customer voice admission takes `project (no key
+update) -> run -> credit hold`; its cancel and the worker's finalize take
+`task -> run -> credit settle` (`customer-voice/runs.ts`). A transaction that has acquired the account
 capacity or any billing row must not acquire project, prompt, runtime, audit, or
 task locks afterward. Candidate grants are locked in UUID order; commercial
 earliest-expiry draw order is computed separately and frozen on reservation
