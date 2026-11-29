@@ -112,11 +112,12 @@ function themes(input: {
       const pagesIn = (runId: string) =>
         new Set((byRun.get(runId) ?? []).map((mention) => mention.page_id));
       const latestPages = pagesIn(latest.id);
-      const counts = ordered.map((run) => ({
-        pages: run.id === latest.id ? latestPages.size : pagesIn(run.id).size,
-        read: readIn.get(run.id)?.length ?? 0,
-      }));
-      const shares = counts.map((count) => (count.read ? (count.pages / count.read) * 100 : 0));
+      const counts = ordered.flatMap((run) => {
+        const read = readIn.get(run.id)?.length ?? 0;
+        const pages = run.id === latest.id ? latestPages.size : pagesIn(run.id).size;
+        return read ? [{ pages, read }] : [];
+      });
+      const shares = counts.map((count) => (count.pages / count.read) * 100);
       const current = [...latestPages].flatMap((id) => pageById.get(`${latest.id}:${id}`) ?? []);
       if (!current.length) return [];
       const seen = new Set<string>();

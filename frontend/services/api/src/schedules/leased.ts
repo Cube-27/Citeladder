@@ -125,9 +125,9 @@ export function planLeasedClaim(
     }
     const next = input.next(schedule.cadence);
     await sql`savepoint leased_schedule_planning`.execute(trx);
+    let started: Started;
     try {
-      const started = await input.start(trx, schedule);
-      await sql`release savepoint leased_schedule_planning`.execute(trx);
+      started = await input.start(trx, schedule);
       await update({
         ...release,
         next_run_at: next,
@@ -137,11 +137,7 @@ export function planLeasedClaim(
         last_error: '',
         last_failure_at: null,
       });
-      policy.log.info(`scheduled_${policy.event}_created`, {
-        schedule_id: schedule.id,
-        ...started,
-      });
-      return true;
+      await sql`release savepoint leased_schedule_planning`.execute(trx);
     } catch (error) {
       await sql`rollback to savepoint leased_schedule_planning`.execute(trx);
       await sql`release savepoint leased_schedule_planning`.execute(trx);
@@ -176,6 +172,8 @@ export function planLeasedClaim(
       });
       return false;
     }
+    policy.log.info(`scheduled_${policy.event}_created`, { schedule_id: schedule.id, ...started });
+    return true;
   });
 }
 

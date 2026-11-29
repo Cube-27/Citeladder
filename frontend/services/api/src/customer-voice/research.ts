@@ -49,8 +49,10 @@ async function pooled<Item, Result>(
   });
   const queue = items.entries();
   const lane = async () => {
-    for (const [index, item] of queue) {
-      if (done()) return;
+    while (!done()) {
+      const next = queue.next();
+      if (next.done) return;
+      const [index, item] = next.value;
       results[index] = await settled(work(item)); // NOSONAR
     }
   };
@@ -169,32 +171,35 @@ export async function readPages(
   client: ResearchClient,
   input: { pages: readonly Typed[]; limit: number; spend: Spend },
 ): Promise<ReadPage[]> {
-  let read = 0;
+  let claimed = 0;
   const outcomes = await pooled(
     input.pages,
     async (page) => {
-      const fetched = await client.fetch(page.url, cv.page_text_max_chars);
-      input.spend.microusd += KEENABLE_FEE;
-      read++;
-      return fetched;
+      claimed++;
+      try {
+        const fetched = await client.fetch(page.url, cv.page_text_max_chars);
+        input.spend.microusd += KEENABLE_FEE;
+        return fetched;
+      } catch (error) {
+        claimed--;
+        throw error;
+      }
     },
-    () => read >= input.limit,
+    () => claimed >= input.limit,
   );
-  return input.pages
-    .flatMap((page, index) => {
-      const outcome = outcomes[index];
-      if (outcome?.status !== 'fulfilled') return [];
-      const text = outcome.value.text;
-      return [
-        {
-          ...page,
-          title: (outcome.value.title || page.title).slice(0, 512),
-          publishedAt: outcome.value.published_at || page.publishedAt,
-          text,
-          key: normalised(text),
-          charCount: text.length,
-        },
-      ];
-    })
-    .slice(0, input.limit);
+  return input.pages.flatMap((page, index) => {
+    const outcome = outcomes[index];
+    if (outcome?.status !== 'fulfilled') return [];
+    const text = outcome.value.text;
+    return [
+      {
+        ...page,
+        title: (outcome.value.title || page.title).slice(0, 512),
+        publishedAt: outcome.value.published_at || page.publishedAt,
+        text,
+        key: normalised(text),
+        charCount: text.length,
+      },
+    ];
+  });
 }

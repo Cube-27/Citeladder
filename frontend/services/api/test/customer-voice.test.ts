@@ -140,6 +140,21 @@ describe('customer voice runs', () => {
     expect(all.figures.pages.total).toBe(2);
   });
 
+  it('leaves a run that read none of the filtered sources out of the trend', async () => {
+    const t = await tenant(1000);
+    await createRun(db, t, manual(t.userId));
+    await execute(db, t, research([REVIEW]).transport);
+    await createRun(db, t, manual(t.userId));
+    await execute(db, t, research().transport);
+
+    const blogs = await results(t, { sources: ['blog'], period: 'all' });
+    expect(blogs.objections.map((theme) => [theme.name, theme.trend])).toEqual([
+      ['Too expensive', 'unknown'],
+    ]);
+    const all = await results(t, { sources: null, period: 'all' });
+    expect(all.objections.find((theme) => theme.name === 'Too expensive')?.trend).toBe('steady');
+  });
+
   it('keeps a quote only when the whole quote appears on the page', () => {
     const page = normalised('Acme Corp is far too expensive for what you get, honestly.');
     expect(verifiedQuote('Far too EXPENSIVE for what you get!', page)).toBe(
