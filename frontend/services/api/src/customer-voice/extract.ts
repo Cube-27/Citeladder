@@ -81,7 +81,7 @@ function mapGroups(
   return mapped.items;
 }
 
-export function mentionsOf(
+function mentionsOf(
   output: Extraction,
   pages: readonly ReadPage[],
   state: { objections: GroupState; praise: GroupState },
@@ -139,23 +139,24 @@ export async function extractMentions(
   };
   const mentions: Mention[] = [];
   let total = 0;
+  let batches = 0;
+  let answered = 0;
   for (let start = 0; start < input.pages.length; start += cv.pages_per_extraction) {
     const pages = input.pages.slice(start, start + cv.pages_per_extraction);
+    batches++;
     await input.beforeCall(); // NOSONAR
-    const output = await askModel(gateway, input.spend, {
-      // NOSONAR
-      user: extractionRequest({
-        brand: input.brand,
-        objections: [
-          ...input.objectionGroups.map((group) => group.name),
-          ...state.objections.named,
-        ],
-        praise: [...input.praiseGroups.map((group) => group.name), ...state.praise.named],
-        pages,
-      }),
-      schema: extractionOutput,
+    const request = extractionRequest({
+      brand: input.brand,
+      objections: [...input.objectionGroups.map((group) => group.name), ...state.objections.named],
+      praise: [...input.praiseGroups.map((group) => group.name), ...state.praise.named],
+      pages,
     });
+    const output = await askModel(gateway, input.spend, {
+      user: request,
+      schema: extractionOutput,
+    }); // NOSONAR
     if (!output) continue;
+    answered++;
     const found = mentionsOf(output, pages, state);
     mentions.push(...found.kept);
     total += found.total;
@@ -163,6 +164,7 @@ export async function extractMentions(
   return {
     mentions,
     total,
+    unanswered: batches > 0 && answered === 0,
     newObjectionGroups: state.objections.named,
     newPraiseGroups: state.praise.named,
   };

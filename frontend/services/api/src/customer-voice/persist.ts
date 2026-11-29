@@ -1,18 +1,15 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Insertable } from 'kysely';
-
 import type { Database } from '../db/database.ts';
-import type { CustomerVoiceMentions } from '../generated/db-schema.ts';
 import { listGroups, saveGroups } from '../probes/objection-groups.ts';
 import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
 import { idsByName, nameKey } from '../projects/themes.ts';
 import type { Mention } from './extract.ts';
+import { insertMentions, type MentionRow } from './mentions.ts';
 import type { ReadPage } from './research.ts';
-import { ACTIVE_RUN_STATUSES, endRun, lockRun, type reusablePages } from './runs.ts';
+import { ACTIVE_RUN_STATUSES, endRun, lockRun, recordResults, type reusablePages } from './runs.ts';
 
 type Reused = Awaited<ReturnType<typeof reusablePages>>;
-type MentionRow = Insertable<CustomerVoiceMentions>;
 
 export function listPraiseGroups(db: Database, scope: Scope) {
   return db
@@ -183,26 +180,21 @@ export function persistRun(scope: Scope & { runId: string }, result: RunResult) 
       ...fresh,
       ...copied.map((row) => ({ ...base, ...row, run_id: run.id, id: randomUUID() })),
     ];
-    if (rows.length) await trx.insertInto('customer_voice_mentions').values(rows).execute();
+    await insertMentions(trx, rows);
     const objections = new Set(
       rows.flatMap((row) => (row.objection_group_id ? [row.objection_group_id] : [])),
     );
-    await trx
-      .updateTable('customer_voice_runs')
-      .set({
-        searches: result.searches,
-        pages_read: pageRows.length + result.reused.length,
-        pages_reused: result.reused.length,
-        objections: objections.size,
-        new_objections: [...objections].filter((id) => !before.has(id)).length,
-        quotes_total: result.quotesTotal + copied.length,
-        quotes_verified: rows.length,
-        model_provider: result.model.provider.slice(0, 64),
-        model: result.model.model.slice(0, 255),
-      })
-      .where('workspace_id', '=', scope.workspaceId)
-      .where('id', '=', run.id)
-      .execute();
+    await recordResults(trx, run, {
+      searches: result.searches,
+      pages_read: pageRows.length + result.reused.length,
+      pages_reused: result.reused.length,
+      objections: objections.size,
+      new_objections: [...objections].filter((id) => !before.has(id)).length,
+      quotes_total: result.quotesTotal + copied.length,
+      quotes_verified: rows.length,
+      model_provider: result.model.provider.slice(0, 64),
+      model: result.model.model.slice(0, 255),
+    });
     const settled = await lockRun(trx, scope, run.id);
     if (settled) await endRun(trx, settled, { status: 'succeeded', errorCode: null, at });
   };

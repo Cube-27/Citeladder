@@ -432,7 +432,14 @@ export async function projectHoldsReservations(
         .selectFrom('search_intelligence_runs')
         .select('platform_call_id')
         .where('project_id', '=', projectId)
-        .where('platform_call_id', 'is not', null),
+        .where('platform_call_id', 'is not', null)
+        .union(
+          eb
+            .selectFrom('customer_voice_runs')
+            .select('platform_call_id')
+            .where('project_id', '=', projectId)
+            .where('platform_call_id', 'is not', null),
+        ),
     );
   const open = await db
     .selectFrom('consumable_ledger')

@@ -33,27 +33,27 @@ type Typed = Candidate & {
 };
 export type ReadPage = Typed & { text: string; key: string; charCount: number };
 
-export async function pooled<Item, Result>(
+function settled<Result>(work: Promise<Result>): Promise<PromiseSettledResult<Result>> {
+  return work.then(
+    (value) => ({ status: 'fulfilled' as const, value }),
+    (reason: unknown) => ({ status: 'rejected' as const, reason }),
+  );
+}
+
+async function pooled<Item, Result>(
   items: readonly Item[],
   work: (item: Item) => Promise<Result>,
 ): Promise<PromiseSettledResult<Result>[]> {
   const results: PromiseSettledResult<Result>[] = Array.from({ length: items.length });
-  let next = 0;
+  const queue = items.entries();
   const lane = async () => {
-    while (next < items.length) {
-      const index = next++;
-      results[index] = await work(items[index]!).then(
-        // NOSONAR
-        (value) => ({ status: 'fulfilled' as const, value }),
-        (reason: unknown) => ({ status: 'rejected' as const, reason }),
-      );
-    }
+    for (const [index, item] of queue) results[index] = await settled(work(item)); // NOSONAR
   };
   await Promise.all(Array.from({ length: Math.min(cv.research_concurrency, items.length) }, lane));
   return results;
 }
 
-export function urlHash(url: string) {
+function urlHash(url: string) {
   const canonical = publicUrl(url);
   canonical.hash = '';
   return createHash('sha256').update(canonical.href).digest('hex');
@@ -127,24 +127,29 @@ export async function typeCandidates(
   const unknown = [...new Set(input.candidates.map((candidate) => candidate.domain))].filter(
     (domain) => !known.has(domain),
   );
-  for (let start = 0; start < unknown.length; start += cv.classify_batch_size) {
-    const batch = unknown.slice(start, start + cv.classify_batch_size);
-    const value = await askModel(gateway, input.spend, {
-      // NOSONAR
-      user: cv.classify_template.replace('{domains}', batch.join('\n')),
-      schema: classified,
-    });
-    const answered = new Map(
-      (value?.domains ?? []).map((row) => [row.domain.toLowerCase(), row.type]),
-    );
-    for (const domain of batch) {
-      const type = answered.get(domain);
-      known.set(
-        domain,
-        type && type !== 'other' ? { sourceType: type, classification: 'model' } : null,
+  const size = cv.classify_batch_size;
+  const batches = Array.from({ length: Math.ceil(unknown.length / size) }, (_, index) =>
+    unknown.slice(index * size, (index + 1) * size),
+  );
+  const typed = await Promise.all(
+    batches.map(async (batch) => {
+      const value = await askModel(gateway, input.spend, {
+        user: cv.classify_template.replace('{domains}', batch.join('\n')),
+        schema: classified,
+      });
+      const answered = new Map(
+        (value?.domains ?? []).map((row) => [row.domain.toLowerCase(), row.type]),
       );
-    }
-  }
+      return batch.map((domain) => {
+        const type = answered.get(domain);
+        return [
+          domain,
+          type && type !== 'other' ? { sourceType: type, classification: 'model' as const } : null,
+        ] as const;
+      });
+    }),
+  );
+  for (const [domain, type] of typed.flat()) known.set(domain, type);
   const wanted = new Set(input.sources);
   return input.candidates.flatMap((candidate) => {
     const type = known.get(candidate.domain);
@@ -159,10 +164,10 @@ export async function readPages(
   const outcomes = await pooled(input.pages, (page) =>
     client.fetch(page.url, cv.page_text_max_chars),
   );
-  return outcomes.flatMap((outcome, index) => {
-    if (outcome.status !== 'fulfilled') return [];
+  return input.pages.flatMap((page, index) => {
+    const outcome = outcomes[index];
+    if (outcome?.status !== 'fulfilled') return [];
     input.spend.microusd += KEENABLE_FEE;
-    const page = input.pages[index]!;
     const text = outcome.value.text;
     return [
       {

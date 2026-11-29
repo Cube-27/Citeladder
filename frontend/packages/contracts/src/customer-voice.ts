@@ -24,14 +24,12 @@ export const customerVoiceRunRequestSchema = z.object({
   sources: sourcesSchema,
   repeat: z.enum(['once', 'monthly', 'quarterly']),
 });
-export type CustomerVoiceRunRequest = z.infer<typeof customerVoiceRunRequestSchema>;
 
 export const customerVoiceScheduleRequestSchema = z.object({
   cadence: customerVoiceCadenceSchema.nullable(),
   depth: customerVoiceDepthSchema,
   sources: sourcesSchema,
 });
-export type CustomerVoiceScheduleRequest = z.infer<typeof customerVoiceScheduleRequestSchema>;
 
 export const customerVoiceEstimateSchema = z.object({
   depth: customerVoiceDepthSchema,
@@ -112,7 +110,7 @@ const themeSchema = z.object({
   quotes: z.array(quoteSchema),
 });
 
-export const customerVoiceResultsSchema = z.discriminatedUnion('state', [
+const customerVoiceResultsSchema = z.discriminatedUnion('state', [
   z.object({ state: z.literal('none') }),
   z.object({
     state: z.literal('value'),

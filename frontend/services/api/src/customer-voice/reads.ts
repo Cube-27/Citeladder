@@ -60,11 +60,10 @@ function mixOf(pages: readonly PageRow[]) {
   });
 }
 
-function trendOf(history: readonly (number | null)[], shares: readonly number[]): Theme['trend'] {
-  if (shares.length < 2) return 'unknown';
-  const earlier = history.slice(0, -1);
-  if (earlier.every((count) => !count)) return 'new';
-  const latest = shares.at(-1)!;
+function trendOf(history: readonly number[], shares: readonly number[]): Theme['trend'] {
+  const latest = shares.at(-1);
+  if (latest === undefined || shares.length < 2) return 'unknown';
+  if (history.slice(0, -1).every((count) => !count)) return 'new';
   const prior = shares.slice(0, -1);
   const delta = latest - prior.reduce((sum, share) => sum + share, 0) / prior.length;
   if (delta >= cv.trend_threshold_points) return 'rising';
@@ -75,11 +74,12 @@ function trendOf(history: readonly (number | null)[], shares: readonly number[])
 function themes(input: {
   groups: readonly { id: string; name: string }[];
   field: 'objection_group_id' | 'praise_group_id';
+  latest: RunRow;
   runs: readonly RunRow[];
   pages: readonly PageRow[];
   mentions: readonly MentionRow[];
 }): Theme[] {
-  const [latest] = input.runs;
+  const { latest } = input;
   const ordered = input.runs.toReversed();
   const pageById = new Map(input.pages.map((page) => [`${page.run_id}:${page.id}`, page]));
   return input.groups
@@ -89,19 +89,18 @@ function themes(input: {
         new Set(
           own.filter((mention) => mention.run_id === runId).map((mention) => mention.page_id),
         );
-      const history = ordered.map((run) => pagesIn(run.id).size);
-      const shares = ordered.map((run, index) =>
-        run.pages_read ? (history[index]! / run.pages_read) * 100 : 0,
-      );
-      const current = [...pagesIn(latest!.id)].flatMap(
-        (id) => pageById.get(`${latest!.id}:${id}`) ?? [],
+      const counts = ordered.map((run) => ({ pages: pagesIn(run.id).size, read: run.pages_read }));
+      const history = counts.map((count) => count.pages);
+      const shares = counts.map((count) => (count.read ? (count.pages / count.read) * 100 : 0));
+      const current = [...pagesIn(latest.id)].flatMap(
+        (id) => pageById.get(`${latest.id}:${id}`) ?? [],
       );
       if (!current.length) return [];
       const seen = new Set<string>();
       const quotes = own
-        .filter((mention) => mention.run_id === latest!.id)
+        .filter((mention) => mention.run_id === latest.id)
         .flatMap((mention) => {
-          const page = pageById.get(`${latest!.id}:${mention.page_id}`);
+          const page = pageById.get(`${latest.id}:${mention.page_id}`);
           const key = normalised(mention.quote);
           if (!page || seen.has(key)) return [];
           seen.add(key);
@@ -137,14 +136,20 @@ function phrasesOf(mentions: readonly MentionRow[]) {
     (mention) => normalised(mention.quote),
   );
   return [...byText.values()]
-    .map((group) => ({ text: group[0]!.quote, pages: new Set(group.map((m) => m.page_id)).size }))
+    .flatMap(([first, ...rest]) =>
+      first
+        ? [{ text: first.quote, pages: new Set([first, ...rest].map((m) => m.page_id)).size }]
+        : [],
+    )
     .sort((a, b) => b.pages - a.pages || a.text.localeCompare(b.text))
     .slice(0, cv.max_phrases);
 }
 
 function sourcesOf(pages: readonly PageRow[], mentions: readonly MentionRow[]) {
   return [...Map.groupBy(pages, (page) => page.domain)]
-    .map(([domain, rows]) => {
+    .flatMap(([domain, rows]) => {
+      const [first] = rows;
+      if (!first) return [];
       const ids = new Set(rows.map((row) => row.id));
       const themesUsing = new Set(
         mentions.flatMap((mention) => {
@@ -153,13 +158,15 @@ function sourcesOf(pages: readonly PageRow[], mentions: readonly MentionRow[]) {
         }),
       );
       const dated = rows.flatMap((row) => (row.published_at ? [row.published_at.getTime()] : []));
-      return {
-        domain,
-        source_type: sourceOf(rows[0]!.source_type),
-        pages: rows.length,
-        themes: themesUsing.size,
-        latest_published_at: dated.length ? new Date(Math.max(...dated)).toISOString() : null,
-      };
+      return [
+        {
+          domain,
+          source_type: sourceOf(first.source_type),
+          pages: rows.length,
+          themes: themesUsing.size,
+          latest_published_at: dated.length ? new Date(Math.max(...dated)).toISOString() : null,
+        },
+      ];
     })
     .sort((a, b) => b.pages - a.pages || a.domain.localeCompare(b.domain))
     .slice(0, cv.max_sources);
@@ -184,7 +191,7 @@ async function results(db: Database, scope: Scope): Promise<CustomerVoiceResults
       ? perception.groups.map((group) => [group.id, group.engines.length ? group.score : null])
       : [],
   );
-  const shared = { runs, pages, mentions };
+  const shared = { latest, runs, pages, mentions };
   const objections = themes({
     ...shared,
     groups: objectionGroups,

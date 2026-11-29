@@ -14,6 +14,7 @@ import { customerVoiceRun } from '../src/customer-voice/executor.ts';
 import { customerVoiceOverview } from '../src/customer-voice/reads.ts';
 import { cancelRun, createRun, estimateRun } from '../src/customer-voice/runs.ts';
 import { setSchedule } from '../src/customer-voice/schedule.ts';
+import { projectHoldsReservations } from '../src/entitlements/ledger.ts';
 import { createModelGateway, gatewaySettings } from '../src/models/gateway.ts';
 import { aiCreditBalance } from '../src/probes/status.ts';
 import { listGroups, saveGroups } from '../src/probes/objection-groups.ts';
@@ -156,9 +157,11 @@ describe('customer voice runs', () => {
     const run = await createRun(db, t, manual(t.userId));
     expect(run.credits_estimated).toBe(estimate.credits);
     expect(await aiCreditBalance(db, t.workspaceId, new Date())).toBe(1000 - estimate.credits);
+    expect(await projectHoldsReservations(db, t.workspaceId, t.projectId)).toBe(true);
 
     const { transport, fetched } = research();
     await execute(t, transport);
+    expect(await projectHoldsReservations(db, t.workspaceId, t.projectId)).toBe(false);
 
     expect(fetched.sort()).toEqual([BLOG, REVIEW]);
     const groups = await listGroups(db, t);

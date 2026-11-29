@@ -25,15 +25,18 @@ import { listPraiseGroups, persistRun } from './persist.ts';
 import { hostOf, planQueries } from './plan.ts';
 import { readPages, searchCandidates, typeCandidates } from './research.ts';
 import { runSources } from './run-views.ts';
-import { ACTIVE_RUN_STATUSES, addRunCost, endRun, lockRun, reusablePages } from './runs.ts';
 import {
-  customerVoiceDepthSchema,
-  customerVoiceStageSchema,
-} from '@citeladder/contracts/customer-voice';
-import type { z } from 'zod';
+  ACTIVE_RUN_STATUSES,
+  addRunCost,
+  endRun,
+  lockRun,
+  markStage,
+  reusablePages,
+  type RunStage,
+} from './runs.ts';
+import { customerVoiceDepthSchema } from '@citeladder/contracts/customer-voice';
 
 const cv = policy.customer_voice;
-type Stage = z.infer<typeof customerVoiceStageSchema>;
 
 function runScope(db: Database, task: QueueTask) {
   const runId = parseUuid(payloadString(task, 'run_id'));
@@ -72,9 +75,9 @@ export type RunDependencies = {
   transport: ResearchTransport;
 };
 
-export function customerVoiceRun(
-  deps: RunDependencies = { gateway: configuredGateway, transport: fetch },
-): Executor {
+const LIVE: RunDependencies = { gateway: configuredGateway, transport: fetch };
+
+export function customerVoiceRun(deps: RunDependencies = LIVE): Executor {
   return async (task, { db, checkCancelled }) => {
     const scope = await runScope(db, task);
     const run = await loadRun(db, scope);
@@ -101,21 +104,9 @@ export function customerVoiceRun(
       spend.microusd = 0;
       await addRunCost(db, scope, microusd);
     };
-    const stage = async (next: Stage, fields: { searches?: number } = {}) => {
+    const stage = async (next: RunStage, fields: { searches?: number } = {}) => {
       await flush();
-      await db
-        .updateTable('customer_voice_runs')
-        .set({
-          status: 'running',
-          stage: next,
-          started_at: run.started_at ?? new Date(),
-          updated_at: new Date(),
-          ...fields,
-        })
-        .where('workspace_id', '=', scope.workspaceId)
-        .where('id', '=', scope.runId)
-        .where('status', 'in', ACTIVE_RUN_STATUSES)
-        .execute();
+      await markStage(db, scope, { stage: next, ...fields });
     };
     try {
       await stage('searching');
@@ -164,6 +155,8 @@ export function customerVoiceRun(
         spend,
         beforeCall: () => checkCancelled('customer_voice_extract'),
       });
+      if (extraction.unanswered)
+        throw new TerminalExecutorError('customer_voice_extraction_failed');
       await stage('matching');
       return {
         error: null,

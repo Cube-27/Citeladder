@@ -5,25 +5,28 @@ import type {
   CustomerVoiceDepth,
   CustomerVoiceEstimate,
   CustomerVoiceSource,
+  customerVoiceStageSchema,
 } from '@citeladder/contracts/customer-voice';
-import { sql } from 'kysely';
+import { sql, type Updateable } from 'kysely';
+import type { z } from 'zod';
 
 import { holdProviderCredits, settleProviderCredits } from '../billing/metering.ts';
 import { policy } from '../config.ts';
 import { inTransaction, type Database } from '../db/database.ts';
+import type { CustomerVoiceRuns } from '../generated/db-schema.ts';
 import { ApiError, notFound } from '../errors.ts';
 import { gatewaySettings } from '../models/gateway.ts';
 import { aiCreditBalance } from '../probes/status.ts';
 import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
-import { enqueueTask } from '../queue/enqueue.ts';
+import { cancelTask, enqueueTask } from '../queue/enqueue.ts';
 import { estimateCredits } from './plan.ts';
 import { runView } from './run-views.ts';
 
 const cv = policy.customer_voice;
-const { statuses: taskStatuses, terminal: TERMINAL_TASK_STATUSES } = policy.task_queue;
 export const ACTIVE_RUN_STATUSES = ['queued', 'running'];
 const DAY_MS = 86_400_000;
 
+export type RunStage = z.infer<typeof customerVoiceStageSchema>;
 export type RunChoice = { depth: CustomerVoiceDepth; sources: readonly CustomerVoiceSource[] };
 export type RunTrigger =
   | { kind: 'manual'; userId: string }
@@ -211,20 +214,16 @@ export async function endRun(
 export function cancelRun(db: Database, scope: Scope, runId: string) {
   return inTransaction(db, async (trx) => {
     const at = new Date();
-    await trx
-      .updateTable('analytics_tasks')
-      .set({ status: taskStatuses.cancelled, completed_at: at, updated_at: at })
+    const found = await trx
+      .selectFrom('customer_voice_runs')
+      .select('analytics_task_id')
       .where('workspace_id', '=', scope.workspaceId)
-      .where('status', 'not in', TERMINAL_TASK_STATUSES)
-      .where('id', '=', (eb) =>
-        eb
-          .selectFrom('customer_voice_runs')
-          .select('analytics_task_id')
-          .where('workspace_id', '=', scope.workspaceId)
-          .where('project_id', '=', scope.projectId)
-          .where('id', '=', runId),
-      )
-      .execute();
+      .where('project_id', '=', scope.projectId)
+      .where('id', '=', runId)
+      .executeTakeFirst();
+    if (!found) throw notFound('Run');
+    if (found.analytics_task_id)
+      await cancelTask(trx, { workspaceId: scope.workspaceId, id: found.analytics_task_id }, at);
     const run = await lockRun(trx, scope, runId);
     if (!run) throw notFound('Run');
     if (!ACTIVE_RUN_STATUSES.includes(run.status)) return runView(run);
@@ -242,4 +241,51 @@ export function addRunCost(db: Database, scope: Scope & { runId: string }, micro
     .where('id', '=', scope.runId)
     .execute()
     .then(() => undefined);
+}
+
+export function markStage(
+  db: Database,
+  scope: Scope & { runId: string },
+  update: { stage: RunStage; searches?: number },
+) {
+  const at = new Date();
+  return db
+    .updateTable('customer_voice_runs')
+    .set({
+      status: 'running',
+      started_at: sql<Date>`coalesce(started_at, ${at})`,
+      updated_at: at,
+      ...update,
+    })
+    .where('workspace_id', '=', scope.workspaceId)
+    .where('project_id', '=', scope.projectId)
+    .where('id', '=', scope.runId)
+    .where('status', 'in', ACTIVE_RUN_STATUSES)
+    .execute();
+}
+
+type RunResults = Pick<
+  Updateable<CustomerVoiceRuns>,
+  | 'searches'
+  | 'pages_read'
+  | 'pages_reused'
+  | 'objections'
+  | 'new_objections'
+  | 'quotes_total'
+  | 'quotes_verified'
+  | 'model_provider'
+  | 'model'
+>;
+
+export function recordResults(
+  trx: Database,
+  run: { workspace_id: string; id: string },
+  results: RunResults,
+) {
+  return trx
+    .updateTable('customer_voice_runs')
+    .set(results)
+    .where('workspace_id', '=', run.workspace_id)
+    .where('id', '=', run.id)
+    .execute();
 }

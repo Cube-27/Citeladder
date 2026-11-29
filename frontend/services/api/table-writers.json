@@ -33,7 +33,6 @@
     "aio_entity_links": ["src/audits/surface-persistence.ts"],
     "aio_observations": ["src/audits/surface-persistence.ts"],
     "analytics_tasks": [
-      "src/customer-voice/runs.ts",
       "src/queue/enqueue.ts",
       "src/search-intelligence/acquisition-state.ts",
       "src/search-intelligence/runs.ts",
@@ -179,19 +178,12 @@
       "src/crawl-logs/uploads.ts"
     ],
     "crawl_schedules": ["src/site-health/schedules.ts", "src/workers/crawl-scheduler.ts"],
-    "customer_voice_mentions": ["src/customer-voice/persist.ts", "src/probes/objection-groups.ts"],
+    "customer_voice_mentions": ["src/customer-voice/mentions.ts"],
     "customer_voice_pages": ["src/customer-voice/persist.ts"],
     "customer_voice_praise_groups": ["src/customer-voice/persist.ts"],
     "customer_voice_run_pages": ["src/customer-voice/persist.ts"],
-    "customer_voice_runs": [
-      "src/customer-voice/executor.ts",
-      "src/customer-voice/persist.ts",
-      "src/customer-voice/runs.ts"
-    ],
-    "customer_voice_schedules": [
-      "src/customer-voice/schedule.ts",
-      "src/workers/customer-voice-scheduler.ts"
-    ],
+    "customer_voice_runs": ["src/customer-voice/runs.ts"],
+    "customer_voice_schedules": ["src/customer-voice/schedule.ts"],
     "demand_signals": ["src/demand/snapshot.ts"],
     "demand_snapshots": ["src/demand/snapshot.ts"],
     "enterprise_agreement_references": ["src/workspaces/enterprise-agreements.ts"],

@@ -15,8 +15,8 @@ const cv = policy.customer_voice;
 export type PlannedQuery = { query: string; site: string | null; sourceType: CustomerVoiceSource };
 type Market = (typeof cv.markets)[string];
 
-export function marketOf(countryCode: string): Market {
-  return cv.markets[countryCode.toUpperCase()] ?? cv.markets.default!;
+function marketOf(countryCode: string): Market {
+  return cv.markets[countryCode.toUpperCase()] ?? cv.markets.default;
 }
 
 export function planQueries(input: {

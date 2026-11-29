@@ -37,10 +37,13 @@ topic) and #928 (`buildManifest` read Actions without the new filter). #541
 read only `complete` coverage as measured and broke an E2E spec that #543 had
 to repair. Admission stopped writing the frozen configuration's top-level
 `provider`/`model` while summary costing still read them, so every audit's cost
-read "unknown" in production.
+read "unknown" in production. #1319 added an owner-settled credit hold on
+`customer_voice_runs` without joining it to `projectHoldsReservations`, so
+project deletion would have cascaded the run away and leaked the hold.
 **Check:** `rg` the table, function, status and key names the diff touches,
 including keys a writer stops writing. If there are N readers and the diff
-changes fewer than N, each one left alone needs a reason.
+changes fewer than N, each one left alone needs a reason. A new table that
+holds credits joins `projectHoldsReservations`.
 
 ### Take limits from their owner
 
