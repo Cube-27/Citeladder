@@ -56,7 +56,7 @@ export function PerceptionMarket({ data }: Readonly<{ data: ProbeMarketValue }>)
           title="Brand shape"
           actions={
             mayEdit ? (
-              <TextLink underline="hover" href="/agent/context?tab=themes">
+              <TextLink underline="hover" box="go" href="/agent/context?tab=themes">
                 Edit themes
               </TextLink>
             ) : undefined

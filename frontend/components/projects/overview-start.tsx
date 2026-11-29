@@ -66,7 +66,7 @@ function StartButton({ data }: Readonly<{ data: CommandCenter }>) {
     return <ActionButton action="addPrompts" href={PROMPT_BUILDER_HREF} />;
   if (data.next_action.kind === 'audit_running')
     return (
-      <TextLink underline="hover" href={data.next_action.href}>
+      <TextLink underline="hover" box="go" href={data.next_action.href}>
         View progress
       </TextLink>
     );

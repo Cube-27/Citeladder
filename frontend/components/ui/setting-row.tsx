@@ -217,5 +217,11 @@ export function RowAction({
 }: Readonly<
   Omit<ComponentProps<typeof IconButton>, 'icon' | 'variant'> & { kind: keyof typeof ROW_ACTIONS }
 >) {
-  return <IconButton {...props} icon={ROW_ACTIONS[kind]} />;
+  return (
+    <IconButton
+      {...props}
+      icon={ROW_ACTIONS[kind]}
+      variant={kind === 'delete' ? 'danger' : 'quiet'}
+    />
+  );
 }

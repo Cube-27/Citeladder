@@ -74,7 +74,7 @@ function FactActions({
   const [choosing, setChoosing] = useState(false);
   return (
     <Inline gap="item">
-      <TextLink underline="hover" href="/agent/context?tab=brand-facts">
+      <TextLink underline="hover" box="go" href="/agent/context?tab=brand-facts">
         Edit facts
       </TextLink>
       <Button variant="secondary" onClick={() => setChoosing(true)}>

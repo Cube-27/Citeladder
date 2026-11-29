@@ -56,7 +56,7 @@ export function ActionButton({
   );
   if (href !== undefined) {
     return (
-      <TextLink underline="hover" href={href} aria-label={props['aria-label']}>
+      <TextLink underline="hover" box="go" href={href} aria-label={props['aria-label']}>
         {preset.label}
       </TextLink>
     );

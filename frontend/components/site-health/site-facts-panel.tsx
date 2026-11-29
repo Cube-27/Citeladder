@@ -57,6 +57,7 @@ function SiteFactsViewPanel({ crawl, view }: Readonly<{ crawl: SiteCrawl; view: 
         actions={
           <TextLink
             underline="hover"
+            box="go"
             projectId={crawl.project_id}
             href={agentHandoffHref({
               siteFacts: { crawlId: crawl.id },

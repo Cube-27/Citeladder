@@ -424,7 +424,7 @@ export function ShoppingOverviewScreen() {
     <ReportPage
       actions={
         query.data?.executions === 0 ? null : (
-          <TextLink underline="hover" href="/products">
+          <TextLink underline="hover" box="go" href="/products">
             Open Products
           </TextLink>
         )

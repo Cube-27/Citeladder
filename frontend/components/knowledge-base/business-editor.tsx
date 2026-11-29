@@ -67,7 +67,7 @@ export function SuggestionsNotice({ draft, onChange, disabled }: Omit<EditorProp
   return (
     <Notice
       action={
-        <Button variant="secondary" disabled={disabled} onClick={() => onChange(acceptAll(draft))}>
+        <Button variant="quiet" disabled={disabled} onClick={() => onChange(acceptAll(draft))}>
           <Icon icon={Check} />
           Accept all
         </Button>

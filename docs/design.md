@@ -588,16 +588,16 @@ holds the depth rules.
 - **Buttons** ([`button.tsx`](../frontend/components/ui/button.tsx)). A
   button's variant follows its action (owner, 2026-11-29, AR-40):
 
-  | Action                                                                                                    | Variant          | At rest           | Hover                |
-  | --------------------------------------------------------------------------------------------------------- | ---------------- | ----------------- | -------------------- |
-  | The one main action of a view (Save, Create, Run, Confirm)                                                | `primary`        | accent fill       | darker accent        |
-  | Other weighted actions (Export, Add, Retry, a row's Apply)                                                | `secondary`      | neutral fill      | darker fill          |
-  | Repeated or low emphasis (row actions, icon tools, overflow, Show more, Close, Clear, Cancel, Skip, Back) | `quiet`          | no fill           | neutral fill         |
-  | A delete among other options (row delete, Remove, Archive, Disconnect)                                    | `danger`         | red text, no fill | red fill, light text |
-  | The final delete confirm                                                                                  | `danger-confirm` | red fill          | darker red           |
+  | Action                                                                                                    | Variant          | At rest           | Hover          |
+  | --------------------------------------------------------------------------------------------------------- | ---------------- | ----------------- | -------------- |
+  | The one main action of a view (Save, Create, Run, Confirm)                                                | `primary`        | accent fill       | darker accent  |
+  | Other weighted actions (Export, Add, Retry, a row's Apply)                                                | `secondary`      | neutral fill      | darker fill    |
+  | Repeated or low emphasis (row actions, icon tools, overflow, Show more, Close, Clear, Cancel, Skip, Back) | `quiet`          | no fill           | neutral fill   |
+  | A delete among other options (row delete, Remove, Archive, Disconnect)                                    | `danger`         | red text, no fill | light red wash |
+  | The final delete confirm                                                                                  | `danger-confirm` | red fill          | darker red     |
 
-  Text that navigates is a link, not a button: a `TextLink` (underlined on
-  hover) on the right of the card or section header, like a widget's "View all". The one next step of an empty or error
+  Text that navigates is a link, not a button: a `TextLink` (`box="go"`:
+  underline and a neutral fill on hover) on the right of the card or section header, like a widget's "View all". The one next step of an empty or error
   state stays a button. Tabs and segments keep their own look. Height follows placement:
 
   | Placement                                                                                                                    | Height                        |
@@ -618,7 +618,7 @@ holds the depth rules.
   transparent, `ink`, `state-hover` fill. Primary: a `primary-from` to `primary-to`
   gradient (flat `primary-to` on hover), `on-primary` text on every primary
   (owner, 2026-11-28, B4), at most one per view. Danger: `negative` text,
-  filled `negative` on hover; `danger-confirm` filled `negative`,
+  `negative-wash` on hover; `danger-confirm` filled `negative`,
   `negative-hover` on hover. One disabled look for every variant. The
   website keeps its layered `.face`.
 

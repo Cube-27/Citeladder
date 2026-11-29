@@ -357,7 +357,7 @@ function BulkActions({
   if (open === 0) return null;
   return (
     <Inline wrap>
-      <Button variant="secondary" disabled={disabled || !ready} onClick={changes.applyAll}>
+      <Button variant="quiet" disabled={disabled || !ready} onClick={changes.applyAll}>
         Apply all
       </Button>
       <Button variant="quiet" disabled={disabled} onClick={changes.dismissAll}>

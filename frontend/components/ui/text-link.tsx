@@ -70,6 +70,7 @@ const BOX = {
   'row-fit': 'flex w-fit max-w-full min-w-0 items-center',
   'row-glyph': 'flex min-w-0 items-center [&>svg]:shrink-0',
   target: 'inline-flex min-h-target items-center',
+  go: 'inline-flex min-h-target items-center whitespace-nowrap rounded-control -mx-1.5 px-1.5 hover:overlay-hover',
   'target-shrink': 'inline-flex min-h-target min-w-0 items-center',
   start: 'justify-self-start',
   end: 'ms-auto',

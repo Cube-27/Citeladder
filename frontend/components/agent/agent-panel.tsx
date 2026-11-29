@@ -65,7 +65,7 @@ export function AgentPanel() {
                 <Icon icon={ICONS.newChat} />
                 New chat
               </Button>
-              <TextLink underline="hover" href={`/agent/chats/${chatId}`} onClick={close}>
+              <TextLink underline="hover" box="go" href={`/agent/chats/${chatId}`} onClick={close}>
                 Open in Agent
               </TextLink>
             </Inline>

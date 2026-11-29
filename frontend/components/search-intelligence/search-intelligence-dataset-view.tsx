@@ -94,6 +94,7 @@ export function SearchIntelligenceDatasetView({
             {rows.length > 0 ? (
               <TextLink
                 underline="hover"
+                box="go"
                 href={agentHandoffHref(rowsHandoff(dataset.id, rows, title))}
               >
                 Ask agent

@@ -204,7 +204,7 @@ export function PendingReviewNotice({ count, shown }: Readonly<{ count: number; 
     <Notice
       tone="info"
       action={
-        <TextLink underline="hover" href={PROMPT_BUILDER_REVIEW_HREF}>
+        <TextLink underline="hover" box="go" href={PROMPT_BUILDER_REVIEW_HREF}>
           Review suggestions
         </TextLink>
       }

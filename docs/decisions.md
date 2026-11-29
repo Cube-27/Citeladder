@@ -490,8 +490,8 @@ how to add or change an entry.
   actions (Export, Add, Retry, a row's Apply) a solid neutral fill; repeated or
   low-emphasis actions (row actions, icon tools, overflow, Show more, Close,
   Clear, Cancel, Skip, Back) no fill until hover. A delete offered beside other
-  options (row delete, Remove, Archive, Disconnect) is red text with a red fill
-  on hover; only the final confirm is solid red. Text that navigates is a link;
+  options (row delete, Remove, Archive, Disconnect) is red text with a light red
+  wash on hover; only the final confirm is solid red. Text that navigates is a link;
   tabs and segments keep their own look. Shared components build no raw action
   buttons.
 

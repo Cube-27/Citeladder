@@ -38,7 +38,7 @@ const BUTTON_VARIANT: Record<ButtonVariant, string> = {
     HOVER_OVERLAY,
   ),
   danger:
-    'bg-transparent text-negative border border-transparent not-disabled:hover:bg-negative not-disabled:hover:text-on-ink not-disabled:active:bg-negative-hover not-disabled:active:text-on-ink aria-pressed:bg-negative aria-pressed:text-on-ink data-[state=open]:bg-negative data-[state=open]:text-on-ink',
+    'bg-transparent text-negative border border-transparent not-disabled:hover:bg-negative-wash not-disabled:active:bg-negative-wash aria-pressed:bg-negative-wash data-[state=open]:bg-negative-wash',
   'danger-confirm':
     'face face-filled bg-negative text-on-ink border border-negative not-disabled:hover:bg-negative-hover not-disabled:hover:border-negative-hover',
 };
@@ -52,6 +52,7 @@ const BUTTON_BOX = {
   fit: 'w-fit',
   full: 'max-w-full',
   fixed: 'shrink-0',
+  'field-end': 'shrink-0 hit-area',
   push: 'mr-auto',
   action: 'min-w-22',
   float: 'pointer-events-auto',

@@ -99,7 +99,7 @@ export function CompetitorSuggestions({
               <TableActionsCell>
                 {full ? null : (
                   <Button
-                    variant="secondary"
+                    variant="quiet"
                     onClick={() =>
                       acceptMutation.mutate(candidate.id, {
                         onSuccess: () => notify(`${candidate.name} added to your competitors`),

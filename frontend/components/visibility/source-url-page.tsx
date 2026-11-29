@@ -139,10 +139,10 @@ function GetListed({ url, actionId }: Readonly<{ url: string; actionId: string |
   if (actionId)
     return (
       <>
-        <TextLink underline="hover" href={agentHandoffHref({ actionId })}>
+        <TextLink underline="hover" box="go" href={agentHandoffHref({ actionId })}>
           Draft the request
         </TextLink>
-        <TextLink underline="hover" href={`/actions/${actionId}`}>
+        <TextLink underline="hover" box="go" href={`/actions/${actionId}`}>
           Open the Action
         </TextLink>
       </>
@@ -150,6 +150,7 @@ function GetListed({ url, actionId }: Readonly<{ url: string; actionId: string |
   return (
     <TextLink
       underline="hover"
+      box="go"
       href={agentHandoffHref({
         targetUrl: url,
         skillId: 'earned_authority',

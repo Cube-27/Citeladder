@@ -283,7 +283,7 @@ function ArchitectureEvidence({ data }: Readonly<{ data: SiteArchitecture }>) {
       <Section>
         <SectionHeader
           actions={
-            <TextLink underline="hover" href="/site?tab=internal-links">
+            <TextLink underline="hover" box="go" href="/site?tab=internal-links">
               Review internal link suggestions
             </TextLink>
           }

@@ -51,7 +51,7 @@ export function DemandEvidenceDrawer({
               aria-label={`Open the Action for ${details.target}`}
             />
           ) : null}
-          <TextLink underline="hover" href={demandSignalHandoffHref(signal)}>
+          <TextLink underline="hover" box="go" href={demandSignalHandoffHref(signal)}>
             Ask agent
           </TextLink>
         </Inline>

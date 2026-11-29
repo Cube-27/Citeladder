@@ -117,7 +117,7 @@ export function FieldEndButton({
       label={label}
       tooltip={false}
       shape="close"
-      box="fixed"
+      box="field-end"
       data-field-end-target=""
       disabled={disabled}
       onClick={onClick}

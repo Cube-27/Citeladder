@@ -408,7 +408,7 @@ const SELECT_IMPLEMENTED_LINKS = {
 
 export function ContextualLinkDeclarationRoute() {
   return (
-    <TextLink underline="hover" href={SELECT_IMPLEMENTED_LINKS.href}>
+    <TextLink underline="hover" box="go" href={SELECT_IMPLEMENTED_LINKS.href}>
       {SELECT_IMPLEMENTED_LINKS.label}
     </TextLink>
   );
