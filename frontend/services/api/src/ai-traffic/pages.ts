@@ -408,6 +408,17 @@ export async function pagesExport(db: Database, scope: CrawlScope, input: PageOp
       );
   })();
 }
+async function sitePage(db: Database, scope: CrawlScope, urlHash: string, lineage: string[]) {
+  const result = await sql<{
+    crawl_id: string;
+    site_url_id: string;
+  }>`select o.crawl_id,u.id as site_url_id
+    from site_urls u join site_url_observations o on o.site_url_id=u.id and o.workspace_id=u.workspace_id and o.project_id=u.project_id
+    where u.workspace_id=${scope.workspaceId}::uuid and u.project_id=${scope.projectId}::uuid and u.url_hash=${urlHash}
+      and o.crawl_id=any(${lineage}::uuid[])
+    order by array_position(${lineage}::uuid[],o.crawl_id),u.id limit 1`.execute(db);
+  return result.rows[0] ?? null;
+}
 export async function urlRead(
   db: Database,
   scope: CrawlScope,
@@ -443,6 +454,9 @@ export async function urlRead(
   ]);
   return aiTrafficUrlSchema.parse({
     page: data.rows[0] ? pageRow(data.rows[0], context, !!data.crawl) : null,
+    site_page: data.crawl
+      ? await sitePage(db, scope, urlHash, inventoryCrawlIds(data.crawl))
+      : null,
     window_start: w.start,
     window_end: w.end,
     crawls: crawls.rows.slice(0, cap),

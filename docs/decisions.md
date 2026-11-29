@@ -602,7 +602,10 @@ IDs from the 2026-11-12 codebase audit; "AR" here predates the app design's.
   research), Commerce (Shopping, Products), Integrations in the foot (owner,
   2026-11-29). Page explorer is one filterable table joining Search Console,
   GA4 organic and AI referral sessions, citations, crawls and Site Health
-  issues per URL (owner, 2026-11-29). **AV-22** The search
+  issues per URL (owner, 2026-11-29). Opening any page, from Page explorer or
+  AI traffic, opens the one Site health page drawer; a page Site health never
+  saw gets the same drawer with only its AI traffic section. The table has a
+  CTR column and no Coverage column (owner, 2026-11-29). **AV-22** The search
   page is named Keyword research. **AV-23** The palette lists Fact-checking,
   Query fanouts and Prompt builder.
 - **AV-24** Brand detection is fixed before any probe, and branded answers show

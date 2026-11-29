@@ -11,10 +11,11 @@ import { SearchX } from '@/lib/icons';
 import type { TrafficPagesSort } from '@/lib/config/crawl-logs';
 import { DisplayTime } from '@/components/ui/display-time';
 import { aiTrafficQueries, type TrafficTableScope } from '@/lib/api/ai-traffic';
-import { formatCount, formatMean, ownOrigin } from '@/lib/format';
+import { formatCount, formatMean, formatPercent, ownOrigin } from '@/lib/format';
 import { useProjectScope } from '@/lib/project/active-project-scope';
 import { useCursorTableQuery } from '@/lib/table/use-cursor-table-query';
-import { UrlPanel, TrafficLeg, trafficLegExplanation } from '@/components/ai-traffic/url-panel';
+import { TrafficLeg, trafficLegExplanation } from '@/components/ai-traffic/url-panel';
+import { TrafficPageDrawer } from '@/components/ai-traffic/traffic-page-drawer';
 import { ClampText } from '@/components/ui/clamp-text';
 
 type PageRow = z.infer<typeof aiTrafficPagesSchema>['items'][number];
@@ -35,6 +36,7 @@ const PAGE_COLUMNS: readonly DataTableColumn[] = [
   { key: 'path', label: 'Page', kind: 'identity' },
   { key: 'clicks', label: 'Clicks', kind: 'number' },
   { key: 'impressions', label: 'Impressions', kind: 'number', priority: 'low' },
+  { key: 'ctr', label: 'CTR', kind: 'number' },
   { key: 'position', label: 'Position', kind: 'number', priority: 'low' },
   { key: 'organic', label: 'Organic sessions', kind: 'number' },
   { key: 'referrals', label: 'AI referrals', kind: 'number' },
@@ -49,6 +51,7 @@ const PAGE_COLUMNS: readonly DataTableColumn[] = [
 const ABSENT: Readonly<Record<string, (row: PageRow) => boolean>> = {
   clicks: (row) => row.search_clicks.value === null,
   impressions: (row) => row.search_impressions === null,
+  ctr: (row) => row.search_impressions === null || row.search_clicks.value === null,
   position: (row) => row.search_position === null,
   organic: (row) => row.organic_sessions.value === null,
   crawl: (row) => row.crawl.value === null,
@@ -138,10 +141,9 @@ export function PagesTable({
           <TrafficPageRow key={r.url_hash} r={r} columns={columns} onOpen={setUrlHash} />
         ))}
       </DataTable>
-      <UrlPanel
+      <TrafficPageDrawer
         urlHash={urlHash}
         onClose={() => setUrlHash(null)}
-        fromRow
         filters={{
           range: filters.range,
           verification: filters.verification,
@@ -168,6 +170,15 @@ function TrafficErrors({ page }: Readonly<{ page: PageRow }>) {
   );
 }
 
+function ClickThrough({ page }: Readonly<{ page: PageRow }>) {
+  const clicks = page.search_clicks.value,
+    impressions = page.search_impressions;
+  if (clicks === null || impressions === null)
+    return <Unavailable reason={trafficLegExplanation(page.search_clicks, 'Search Console')} />;
+  if (impressions === 0) return <Absence state="none" label="No impressions" />;
+  return formatPercent(clicks / impressions);
+}
+
 const CELLS: Readonly<Record<string, (row: PageRow) => ReactNode>> = {
   clicks: (r) => (
     <TableCell numeric>
@@ -181,6 +192,11 @@ const CELLS: Readonly<Record<string, (row: PageRow) => ReactNode>> = {
       ) : (
         formatCount(r.search_impressions)
       )}
+    </TableCell>
+  ),
+  ctr: (r) => (
+    <TableCell numeric>
+      <ClickThrough page={r} />
     </TableCell>
   ),
   position: (r) => (

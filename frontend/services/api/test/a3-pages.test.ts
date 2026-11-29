@@ -286,6 +286,16 @@ describe('A3 persisted Pages join', () => {
     expect(detail.referrals.reduce((sum, r) => sum + r.sessions, 0)).toBe(8);
     expect(detail.page?.crawl).toMatchObject({ state: 'value', value: 6 });
     expect(detail.citations).toEqual([]);
+    const guideUrl = await db
+      .selectFrom('site_urls')
+      .select('id')
+      .where('project_id', '=', seed.projectId)
+      .where('url_hash', '=', guide)
+      .executeTakeFirstOrThrow();
+    expect(detail.site_page).toEqual({ crawl_id: seed.crawlId, site_url_id: guideUrl.id });
+    expect(
+      (await urlRead(db, scope(), hash('https://example.test/unseen'), filters)).site_page,
+    ).toBeNull();
     expect(result.items.some((r) => r.display_path.includes('secret-value'))).toBe(false);
     await db
       .updateTable('crawl_log_coverage_daily')

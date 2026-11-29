@@ -7,7 +7,7 @@ import { projectScope, renderWithProviders } from '@/test/render';
 import { makeProject } from '@/test/fixtures/project';
 import { focusByKeyboard } from '@/test/keyboard-focus';
 import { PagesTable } from './pages-table';
-import { TrafficUrlButton } from '@/components/ai-traffic/url-panel';
+import { TrafficUrlButton } from '@/components/ai-traffic/traffic-page-drawer';
 
 const sortProps = { sort: 'clicks_desc', onSort: () => {}, onClearFilters: null } as const;
 
@@ -147,6 +147,26 @@ it('leaves out a column no row measures, and gives way to one state when none is
       .map((head) => head.textContent),
   ).toEqual(['Page', 'Bot requests', 'Key events', '4xx / 5xx']);
 
+  const searched = (slug: string, clicks: number, impressions: number) => ({
+    ...pathRow(slug),
+    search_clicks: {
+      state: clicks ? 'value' : 'zero',
+      value: clicks,
+      coverage: 'complete',
+      reason: null,
+    },
+    search_impressions: impressions,
+  });
+  rows = [searched('shown', 14, 200), searched('hidden', 0, 0)];
+  await view.queryClient.refetchQueries();
+  const shown = await within(table).findByRole('row', { name: /\/shown/ });
+  const ctrAt = within(table)
+    .getAllByRole('columnheader')
+    .findIndex((head) => head.textContent === 'CTR');
+  expect(within(shown).getAllByRole('cell')[ctrAt]?.textContent).toBe('7.0%');
+  const hidden = within(table).getByRole('row', { name: /\/hidden/ });
+  expect(within(hidden).getAllByRole('cell')[ctrAt]?.textContent).toBe('—No impressions');
+
   rows = [unmeasured];
   await view.queryClient.refetchQueries();
   expect(await screen.findByText(/No signal measured these pages/)).toBeVisible();
@@ -226,7 +246,7 @@ it('never shows one workspace’s rows while another workspace’s page loads', 
   expect(await within(table).findByRole('row', { name: /other-workspace/ })).toBeVisible();
 });
 
-it('lists each count with its qualifiers when the drawer opens from outside the table', async () => {
+it('shows only the AI traffic section, with citations grouped by run, for a page Site health never saw', async () => {
   const row = {
     ...pathRow('guide'),
     crawl: { state: 'value', value: 3, coverage: 'partial', reason: null },
@@ -240,7 +260,12 @@ it('lists each count with its qualifiers when the drawer opens from outside the 
         window_end: '2026-01-28',
         crawls: [],
         referrals: [],
-        citations: [],
+        citations: [
+          { date: '2026-01-05', citation_id: 'c1', audit_id: 'a1' },
+          { date: '2026-01-05', citation_id: 'c2', audit_id: 'a1' },
+          { date: '2026-01-09', citation_id: 'c3', audit_id: 'a2' },
+        ],
+        site_page: null,
         provenance: { crawl_id: null, formula_version: '1', bounded: false },
       }),
     ),
@@ -257,12 +282,24 @@ it('lists each count with its qualifiers when the drawer opens from outside the 
   expect(await record('Search clicks')).toBe('14Performance');
   expect(await record('Organic search sessions')).toBe('—Not connected');
   expect(await record('Tracked citations')).toBe('—Not connectedVisibility');
-  expect(within(panel).queryByText(/^Sources:/)).not.toBeInTheDocument();
+  expect(
+    within(panel)
+      .getAllByRole('tab')
+      .map((tab) => tab.textContent),
+  ).toEqual(['AI traffic']);
+  const runs = within(panel).getByRole('table', { name: 'Tracked citations' });
+  expect(
+    within(runs)
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => within(row).getAllByRole('cell').at(-1)?.textContent),
+  ).toEqual(['2', '1']);
 });
 
-it('keeps the drawer’s crawler when a path is opened from it', async () => {
+it('opens the Site health page drawer with the table’s crawler when the path has one', async () => {
   let detailParams: URLSearchParams | null = null,
-    listSort: string | null = null;
+    listSort: string | null = null,
+    sitePageAsked = false;
   const row = pathRow('guide');
   mswServer.use(
     http.get(PAGES, ({ request }) => {
@@ -278,8 +315,13 @@ it('keeps the drawer’s crawler when a path is opened from it', async () => {
         crawls: [],
         referrals: [],
         citations: [],
-        provenance: { crawl_id: null, formula_version: '1', bounded: false },
+        site_page: { crawl_id: 'crawl-1', site_url_id: 'url-1' },
+        provenance: { crawl_id: 'crawl-1', formula_version: '1', bounded: false },
       });
+    }),
+    http.get('/api/v1/site-crawls/crawl-1/pages/url-1', () => {
+      sitePageAsked = true;
+      return HttpResponse.json({ detail: 'gone' }, { status: 404 });
     }),
   );
   const user = userEvent.setup();
@@ -296,6 +338,8 @@ it('keeps the drawer’s crawler when a path is opened from it', async () => {
     await screen.findByRole('button', { name: 'View signals for https://example.test/guide' }),
   );
   await waitFor(() => expect(detailParams).not.toBeNull());
+  expect(await screen.findByText("Couldn't load this page")).toBeVisible();
+  expect(sitePageAsked).toBe(true);
   expect(listSort).toBe('clicks_desc');
   expect(Object.fromEntries(detailParams!)).toEqual({
     range: '30d',

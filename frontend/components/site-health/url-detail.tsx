@@ -22,6 +22,7 @@ import { FixUrlWithAgent, UrlActionsList, useUrlActionCount } from '@/components
 import { PageDrawerView } from '@/components/site-health/page-drawer-view';
 import { PageOpenContext } from '@/components/site-health/page-open-context';
 import { useProjectScope } from '@/lib/project/active-project-scope';
+import type { TrafficFilters } from '@/lib/api/ai-traffic';
 import { useWorkspaceCapability } from '@/lib/project/project-context';
 import { Notice, readErrorProps } from '@/components/ui/notice';
 import { DrawerPane } from '@/components/ui/drawer';
@@ -31,7 +32,13 @@ export function UrlDetail({
   crawlId,
   siteUrlId,
   polling = false,
-}: Readonly<{ crawlId: string; siteUrlId: string; polling?: boolean }>) {
+  trafficFilters,
+}: Readonly<{
+  crawlId: string;
+  siteUrlId: string;
+  polling?: boolean;
+  trafficFilters?: TrafficFilters;
+}>) {
   const { workspaceId, projectId } = useProjectScope();
   const openPage = useContext(PageOpenContext);
   const hasObservedActiveRerunRef = useRef(false);
@@ -107,7 +114,9 @@ export function UrlDetail({
           siteUrlId={siteUrlId}
         />
       }
-      traffic={detail.url_hash ? <UrlTraffic urlHash={detail.url_hash} /> : null}
+      traffic={
+        detail.url_hash ? <UrlTraffic urlHash={detail.url_hash} filters={trafficFilters} /> : null
+      }
       actions={
         <>
           <FixUrlWithAgent siteUrlId={siteUrlId} />

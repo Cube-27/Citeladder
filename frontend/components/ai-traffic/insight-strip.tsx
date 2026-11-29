@@ -3,7 +3,7 @@ import { aiTrafficQueries } from '@/lib/api/ai-traffic';
 import { projectDestination } from '@/lib/navigation/project-destination';
 import { TextLink } from '@/components/ui/text-link';
 import { ClampText } from '@/components/ui/clamp-text';
-import { TrafficUrlButton } from './url-panel';
+import { TrafficUrlButton } from './traffic-page-drawer';
 import { patternLabel } from '@/lib/ai-traffic/vocabulary';
 import { readErrorProps } from '@/components/ui/notice';
 import { StateBlock } from '@/components/ui/state-block';

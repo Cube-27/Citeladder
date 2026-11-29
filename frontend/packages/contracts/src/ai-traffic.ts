@@ -168,6 +168,7 @@ export const aiTrafficUrlSchema = z.object({
     }),
   ),
   citations: z.array(z.object({ date: z.string(), citation_id: z.string(), audit_id: z.string() })),
+  site_page: z.object({ crawl_id: z.string(), site_url_id: z.string() }).nullable(),
   provenance: z.object({
     crawl_id: z.string().nullable(),
     formula_version: z.string(),

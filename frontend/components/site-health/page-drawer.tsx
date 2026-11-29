@@ -10,6 +10,7 @@ import { UrlDetail } from '@/components/site-health/url-detail';
 import { Drawer } from '@/components/ui/drawer';
 import { UrlText } from '@/components/ui/table';
 import { siteHealthQueries } from '@/lib/api/site-health-queries';
+import type { TrafficFilters } from '@/lib/api/ai-traffic';
 import { pageDisplayTitle } from '@/lib/site-health/status';
 
 export function PageDrawerHost({
@@ -29,34 +30,74 @@ export function PageDrawerHost({
     setSeen(linked);
     setTarget(linkedPage(linked));
   }
-  const page = useQuery({
-    ...siteHealthQueries.page(workspaceId, target?.crawlId ?? '', target?.siteUrlId ?? ''),
-    enabled: target !== null,
-  });
   return (
     <PageOpenContext value={setTarget}>
       {children}
-      <Drawer
+      <PageDrawer
+        workspaceId={workspaceId}
+        page={target}
         open={target !== null}
-        onOpenChange={(open) => {
-          if (open) return;
+        title="Page"
+        onClose={() => {
           setTarget(null);
           onClosed?.();
         }}
-        title={page.data ? pageDisplayTitle(page.data.title, page.data.display_url) : 'Page'}
-        description={page.data ? <UrlText url={page.data.display_url} /> : undefined}
-        width="rail"
-        body="dock"
       >
-        {target ? (
-          <UrlDetail
-            key={`${target.crawlId}:${target.siteUrlId}`}
-            crawlId={target.crawlId}
-            siteUrlId={target.siteUrlId}
-            polling={target.rerun === true}
-          />
-        ) : null}
-      </Drawer>
+        {target ? <PageTargetDetail target={target} /> : null}
+      </PageDrawer>
     </PageOpenContext>
+  );
+}
+
+export function PageTargetDetail({
+  target,
+  trafficFilters,
+}: Readonly<{
+  target: PageTarget;
+  trafficFilters?: TrafficFilters;
+}>) {
+  return (
+    <UrlDetail
+      key={`${target.crawlId}:${target.siteUrlId}`}
+      crawlId={target.crawlId}
+      siteUrlId={target.siteUrlId}
+      polling={target.rerun === true}
+      trafficFilters={trafficFilters}
+    />
+  );
+}
+
+export function PageDrawer({
+  workspaceId,
+  page,
+  open,
+  title,
+  onClose,
+  children,
+}: Readonly<{
+  workspaceId: string;
+  page: Pick<PageTarget, 'crawlId' | 'siteUrlId'> | null;
+  open: boolean;
+  title: ReactNode;
+  onClose: () => void;
+  children: ReactNode;
+}>) {
+  const detail = useQuery({
+    ...siteHealthQueries.page(workspaceId, page?.crawlId ?? '', page?.siteUrlId ?? ''),
+    enabled: page !== null,
+  });
+  return (
+    <Drawer
+      open={open}
+      onOpenChange={(next) => {
+        if (!next) onClose();
+      }}
+      title={detail.data ? pageDisplayTitle(detail.data.title, detail.data.display_url) : title}
+      description={detail.data ? <UrlText url={detail.data.display_url} /> : undefined}
+      width="rail"
+      body="dock"
+    >
+      {children}
+    </Drawer>
   );
 }
