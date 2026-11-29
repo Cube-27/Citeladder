@@ -6,7 +6,7 @@
   align-items: center;
   gap: calc(var(--spacing) * 0.5);
   overflow-x: auto;
-  border-radius: var(--radius-control);
+  border-radius: var(--radius-track);
   padding: var(--spacing-tray-inset);
   scrollbar-width: none;
 }

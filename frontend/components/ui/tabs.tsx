@@ -74,7 +74,7 @@ export function tabFace({
 
 export const TAB_BASELINE = 'shadow-[inset_0_-1px_0_var(--color-rule)]';
 
-const PILL_TRACK = 'rounded-control bg-state-fill p-tray-inset';
+const PILL_TRACK = 'rounded-track bg-state-fill p-tray-inset';
 
 const STRIP_ROW = {
   page: 'min-h-page-tabs',

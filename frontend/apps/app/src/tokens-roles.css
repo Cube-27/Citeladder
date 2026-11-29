@@ -108,7 +108,8 @@
   --radius-control: 6px;
   --radius-card: 8px;
   --radius-overlay: 12px;
-  --radius-tray-item: calc(var(--radius-control) - var(--spacing-tray-inset));
+  --radius-track: var(--radius-control);
+  --radius-tray-item: calc(var(--radius-track) - var(--spacing-tray-inset));
   --radius-popup-item: var(--radius-mark);
 
   --shadow-*: initial;
