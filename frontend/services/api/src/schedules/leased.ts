@@ -1,4 +1,4 @@
-import { sql, type Selectable } from 'kysely';
+import { sql, type RawBuilder, type Selectable, type Updateable } from 'kysely';
 
 import type { Database } from '../db/database.ts';
 import { ApiError } from '../errors.ts';
@@ -8,15 +8,45 @@ import type { Logger } from '../logging.ts';
 type ClaimTable = 'audit_schedules' | LeasedTable;
 export type LeasedTable = 'crawl_schedules' | 'customer_voice_schedules';
 export type LeasedClaim = Awaited<ReturnType<typeof claimDueLeased>>[number];
+type LeaseTarget = { ids: readonly string[]; workspaceIds: readonly string[] };
+export type ClaimValues = {
+  lease_owner: string;
+  lease_expires_at: RawBuilder<Date>;
+  updated_at: Date;
+};
+type PlanValues = Pick<
+  Updateable<CrawlSchedules>,
+  | 'lease_owner'
+  | 'lease_expires_at'
+  | 'updated_at'
+  | 'next_run_at'
+  | 'last_run_at'
+  | 'last_outcome'
+  | 'failure_count'
+  | 'last_error'
+  | 'last_failure_at'
+  | 'enabled'
+>;
+export type LeaseValues = ClaimValues | PlanValues;
+export type LeaseWriter<Values> = (
+  trx: Database,
+  target: LeaseTarget,
+  values: Values,
+) => Promise<unknown>;
+
+const targetOf = (rows: readonly { id: string; workspace_id: string }[]) => ({
+  ids: rows.map((row) => row.id),
+  workspaceIds: [...new Set(rows.map((row) => row.workspace_id))],
+});
 
 export function claimDueLeased(
   db: Database,
-  table: ClaimTable,
+  source: { table: ClaimTable; write: LeaseWriter<ClaimValues> },
   options: { owner: string; at: Date; limit: number; leaseSeconds: number },
 ) {
   return db.transaction().execute(async (trx) => {
     const due = await trx
-      .selectFrom(table)
+      .selectFrom(source.table)
       .select(['id', 'workspace_id', 'project_id', 'next_run_at'])
       .where('enabled', '=', true)
       .where('next_run_at', '<=', options.at)
@@ -33,19 +63,11 @@ export function claimDueLeased(
       .skipLocked()
       .execute();
     if (due.length)
-      await trx
-        .updateTable(table)
-        .set({
-          lease_owner: options.owner,
-          lease_expires_at: sql<Date>`clock_timestamp() + ${options.leaseSeconds} * interval '1 second'`,
-          updated_at: options.at,
-        })
-        .where(
-          'id',
-          'in',
-          due.map((row) => row.id),
-        )
-        .execute();
+      await source.write(trx, targetOf(due), {
+        lease_owner: options.owner,
+        lease_expires_at: sql<Date>`clock_timestamp() + ${options.leaseSeconds} * interval '1 second'`,
+        updated_at: options.at,
+      });
     return due.map((row) => ({
       id: row.id,
       workspaceId: row.workspace_id,
@@ -74,6 +96,7 @@ export function planLeasedClaim(
   db: Database,
   input: {
     table: LeasedTable;
+    write: LeaseWriter<PlanValues>;
     owner: string;
     claim: LeasedClaim;
     at: Date;
@@ -95,12 +118,9 @@ export function planLeasedClaim(
       .executeTakeFirst();
     if (!schedule) return false;
     const release = { lease_owner: null, lease_expires_at: null, updated_at: at };
-    const scoped = trx
-      .updateTable(table)
-      .where('id', '=', schedule.id)
-      .where('workspace_id', '=', claim.workspaceId);
+    const update = (values: PlanValues) => input.write(trx, targetOf([schedule]), values);
     if (!schedule.enabled || schedule.next_run_at?.getTime() !== claim.scheduledFor.getTime()) {
-      await scoped.set(release).execute();
+      await update(release);
       return false;
     }
     const next = input.next(schedule.cadence);
@@ -108,17 +128,15 @@ export function planLeasedClaim(
     try {
       const started = await input.start(trx, schedule);
       await sql`release savepoint leased_schedule_planning`.execute(trx);
-      await scoped
-        .set({
-          ...release,
-          next_run_at: next,
-          last_run_at: at,
-          last_outcome: 'created',
-          failure_count: 0,
-          last_error: '',
-          last_failure_at: null,
-        })
-        .execute();
+      await update({
+        ...release,
+        next_run_at: next,
+        last_run_at: at,
+        last_outcome: 'created',
+        failure_count: 0,
+        last_error: '',
+        last_failure_at: null,
+      });
       policy.log.info(`scheduled_${policy.event}_created`, {
         schedule_id: schedule.id,
         ...started,
@@ -133,7 +151,7 @@ export function planLeasedClaim(
           code === policy.activeCode
             ? new Date(at.getTime() + policy.activeRetrySeconds * 1000)
             : next;
-        await scoped.set({ ...release, next_run_at: retry, last_outcome: code }).execute();
+        await update({ ...release, next_run_at: retry, last_outcome: code });
         policy.log.info(`scheduled_${policy.event}_skipped`, {
           schedule_id: schedule.id,
           reason: code,
@@ -143,17 +161,15 @@ export function planLeasedClaim(
       const reason = (code ?? policy.fallbackError).slice(0, 64);
       const failures = schedule.failure_count + 1;
       const retrying = failures < policy.maxConsecutiveFailures;
-      await scoped
-        .set({
-          ...release,
-          failure_count: failures,
-          last_outcome: 'failed',
-          last_error: reason,
-          last_failure_at: at,
-          enabled: retrying,
-          next_run_at: retrying ? new Date(at.getTime() + policy.failureRetrySeconds * 1000) : null,
-        })
-        .execute();
+      await update({
+        ...release,
+        failure_count: failures,
+        last_outcome: 'failed',
+        last_error: reason,
+        last_failure_at: at,
+        enabled: retrying,
+        next_run_at: retrying ? new Date(at.getTime() + policy.failureRetrySeconds * 1000) : null,
+      });
       policy.log.warning(`scheduled_${policy.event}_failed`, {
         schedule_id: schedule.id,
         error: reason,

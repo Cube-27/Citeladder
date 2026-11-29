@@ -10,6 +10,8 @@ import {
   runLeasedOnce,
   type LeasedClaim,
   type LeasedPolicy,
+  type LeaseWriter,
+  type LeaseValues,
 } from '../schedules/leased.ts';
 import { createCrawl } from '../site-health/planner.ts';
 import { withCrawlStart } from '../site-health/crawl-budgets.ts';
@@ -27,6 +29,14 @@ const SKIPPED = new Set([
 ]);
 
 const logger = getLogger('workers.crawl_scheduler');
+
+const writeLease: LeaseWriter<LeaseValues> = (trx, target, values) =>
+  trx
+    .updateTable('crawl_schedules')
+    .set(values)
+    .where('workspace_id', 'in', target.workspaceIds)
+    .where('id', 'in', target.ids)
+    .execute();
 
 export class CrawlScheduler {
   readonly db: Database;
@@ -56,17 +66,22 @@ export class CrawlScheduler {
   }
 
   claimDue(at: Date, limit = this.settings.claim_batch_size) {
-    return claimDueLeased(this.db, 'crawl_schedules', {
-      owner: this.owner,
-      at,
-      limit,
-      leaseSeconds: this.settings.lease_ttl_seconds,
-    });
+    return claimDueLeased(
+      this.db,
+      { table: 'crawl_schedules', write: writeLease },
+      {
+        owner: this.owner,
+        at,
+        limit,
+        leaseSeconds: this.settings.lease_ttl_seconds,
+      },
+    );
   }
 
   planClaim(claim: LeasedClaim, at = this.now()) {
     return planLeasedClaim(this.db, {
       table: 'crawl_schedules',
+      write: writeLease,
       owner: this.owner,
       claim,
       at,

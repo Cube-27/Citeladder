@@ -14,6 +14,7 @@ import { policy } from '../config.ts';
 import { inTransaction, type Database } from '../db/database.ts';
 import type { CustomerVoiceSchedules } from '../generated/db-schema.ts';
 import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
+import type { LeaseValues, LeaseWriter } from '../schedules/leased.ts';
 import type { RunChoice } from './runs.ts';
 import { runSources } from './run-views.ts';
 
@@ -36,6 +37,14 @@ function scheduleView(row: ScheduleRow | undefined): CustomerVoiceSchedule | nul
       row.last_outcome === null ? null : customerVoiceScheduleOutcomeSchema.parse(row.last_outcome),
   };
 }
+
+export const writeScheduleLease: LeaseWriter<LeaseValues> = (trx, target, values) =>
+  trx
+    .updateTable('customer_voice_schedules')
+    .set(values)
+    .where('workspace_id', 'in', target.workspaceIds)
+    .where('id', 'in', target.ids)
+    .execute();
 
 export function scheduleRow(db: Database, scope: Scope) {
   return db

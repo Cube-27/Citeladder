@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { Database } from '../db/database.ts';
 import { listGroups, saveGroups } from '../probes/objection-groups.ts';
 import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
-import { nameKey } from '../projects/themes.ts';
+import { idsByName, nameKey } from '../projects/themes.ts';
 import type { Mention } from './extract.ts';
 import { insertMentions, type MentionRow } from './mentions.ts';
 import type { ReadPage } from './research.ts';
@@ -15,6 +15,29 @@ export const praiseGroups = (scope: Scope) => ({
   ...scope,
   table: 'customer_voice_praise_groups' as const,
 });
+
+async function savePraiseGroups(
+  db: Database,
+  scope: Scope & { at: Date },
+  names: readonly string[],
+) {
+  if (names.length)
+    await db
+      .insertInto('customer_voice_praise_groups')
+      .values(
+        names.map((name) => ({
+          id: randomUUID(),
+          workspace_id: scope.workspaceId,
+          project_id: scope.projectId,
+          name,
+          created_at: scope.at,
+          updated_at: scope.at,
+        })),
+      )
+      .onConflict((conflict) => conflict.doNothing())
+      .execute();
+  return idsByName(await listGroups(db, praiseGroups(scope)));
+}
 
 async function reusedMentions(db: Database, scope: Scope, pageIds: readonly string[]) {
   if (!pageIds.length) return [];
@@ -104,11 +127,10 @@ export function persistRun(scope: Scope & { runId: string }, result: RunResult) 
         usedNames(result.mentions, 'objection', result.newObjectionGroups),
         at,
       ),
-      saveGroups(
+      savePraiseGroups(
         trx,
-        praiseGroups(scope),
+        { ...scope, at },
         usedNames(result.mentions, 'praise', result.newPraiseGroups),
-        at,
       ),
       reusedMentions(
         trx,

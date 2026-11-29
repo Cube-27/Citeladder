@@ -5,6 +5,7 @@ import type { AuditTasks } from '../generated/db-schema.ts';
 import { policy } from '../config.ts';
 import { auditPolicy } from '../audits/config.ts';
 import { auditEvent, transitionAudit } from '../audits/state.ts';
+import type { ClaimValues, LeaseWriter } from '../schedules/leased.ts';
 import { AUDIT_LANE, TaskQueue, type ClaimFilter } from './task-queue.ts';
 
 export type AuditTask = Selectable<AuditTasks>;
@@ -28,6 +29,14 @@ function auditScope(scope: AuditClaimScope | readonly AuditClaimScope[]): ClaimF
         )})`
       : sql<boolean>`false`;
 }
+
+export const writeAuditLease: LeaseWriter<ClaimValues> = (trx, target, values) =>
+  trx
+    .updateTable('audit_schedules')
+    .set(values)
+    .where('workspace_id', 'in', target.workspaceIds)
+    .where('id', 'in', target.ids)
+    .execute();
 
 export async function ownedAuditTask(db: Database, claimed: AuditTask, owner: string) {
   const audit = await db

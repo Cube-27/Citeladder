@@ -32,15 +32,10 @@ export function listGroups(db: Database, scope: GroupScope) {
     .execute();
 }
 
-export async function saveGroups(
-  db: Database,
-  scope: GroupScope,
-  names: readonly string[],
-  at: Date,
-) {
+export async function saveGroups(db: Database, scope: Scope, names: readonly string[], at: Date) {
   if (names.length)
     await db
-      .insertInto(scope.table ?? 'probe_objection_groups')
+      .insertInto('probe_objection_groups')
       .values(
         names.map((name) => ({
           id: randomUUID(),

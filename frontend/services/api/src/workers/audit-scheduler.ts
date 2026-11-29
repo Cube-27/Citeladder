@@ -12,6 +12,7 @@ import type { AuditRuntime } from '../audits/config.ts';
 import { nextRunAfter } from '../audits/schedule-cadence.ts';
 import { getLogger } from '../logging.ts';
 import { ApiError } from '../errors.ts';
+import { writeAuditLease } from '../queue/audit-queue.ts';
 import { claimDueLeased, type LeasedClaim } from '../schedules/leased.ts';
 
 export function schedulerSettings(env: SettingSource = process.env) {
@@ -37,12 +38,16 @@ export class AuditScheduler {
     this.now = options.now ?? (() => new Date());
   }
   claimDue(at: Date, limit = this.settings.claim_batch_size): Promise<LeasedClaim[]> {
-    return claimDueLeased(this.db, 'audit_schedules', {
-      owner: this.owner,
-      at,
-      limit,
-      leaseSeconds: this.settings.lease_ttl_seconds,
-    });
+    return claimDueLeased(
+      this.db,
+      { table: 'audit_schedules', write: writeAuditLease },
+      {
+        owner: this.owner,
+        at,
+        limit,
+        leaseSeconds: this.settings.lease_ttl_seconds,
+      },
+    );
   }
   planClaim(claim: LeasedClaim, at = this.now()) {
     return this.db.transaction().execute(async (trx) => {

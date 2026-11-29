@@ -8,7 +8,7 @@ import {
 import { policy } from '../config.ts';
 import { createRun } from '../customer-voice/runs.ts';
 import { runSources } from '../customer-voice/run-views.ts';
-import { nextRun, scheduleRow } from '../customer-voice/schedule.ts';
+import { nextRun, scheduleRow, writeScheduleLease } from '../customer-voice/schedule.ts';
 import type { Database } from '../db/database.ts';
 import { getLogger } from '../logging.ts';
 import {
@@ -42,17 +42,22 @@ export class CustomerVoiceScheduler {
   }
 
   claimDue(at: Date, limit = settings.claim_batch_size) {
-    return claimDueLeased(this.db, 'customer_voice_schedules', {
-      owner: this.owner,
-      at,
-      limit,
-      leaseSeconds: settings.lease_ttl_seconds,
-    });
+    return claimDueLeased(
+      this.db,
+      { table: 'customer_voice_schedules', write: writeScheduleLease },
+      {
+        owner: this.owner,
+        at,
+        limit,
+        leaseSeconds: settings.lease_ttl_seconds,
+      },
+    );
   }
 
   planClaim(claim: LeasedClaim, at = this.now()) {
     return planLeasedClaim(this.db, {
       table: 'customer_voice_schedules',
+      write: writeScheduleLease,
       owner: this.owner,
       claim,
       at,
