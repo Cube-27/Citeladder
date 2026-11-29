@@ -6,6 +6,7 @@ import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
 import { logicalEngines } from '../providers/config.ts';
 import { probeAnswers, type ProbeAnswer } from './answers.ts';
 import { labelledLaunches } from './launches.ts';
+import { objectionBacking } from '../customer-voice/backing.ts';
 import { listGroups } from './objection-groups.ts';
 import { citedPages } from './pages.ts';
 import { distinctPlaces, positionScores, scoreOf } from './scores.ts';
@@ -60,9 +61,10 @@ export async function probeObjections(
   const launches = await labelledLaunches(db, scope, probes.history_probes);
   const latest = launches[0];
   if (!latest) return { state: 'none' };
-  const [history, groups] = await Promise.all([
+  const [history, groups, backing] = await Promise.all([
     Promise.all(launches.map((launch) => probeAnswers(db, scope, launch.ids))),
     listGroups(db, scope),
+    objectionBacking(db, scope),
   ]);
   const [latestAnswers = []] = history;
   const current = groupScores(latestAnswers);
@@ -96,6 +98,7 @@ export async function probeObjections(
       ...(raising.size
         ? pagesOf((answer) => quotesOf(answer, group.id).length > 0, pageLimit)
         : { sources: null, pages: [] }),
+      customers: backing ? (backing.pages.get(group.id) ?? 0) : null,
     };
   });
   const firstsOf = (row: { id: string }) => current.firsts.get(row.id) ?? 0;
@@ -116,6 +119,7 @@ export async function probeObjections(
     average: raised.length
       ? Math.round(raised.reduce((sum, row) => sum + (row.score ?? 0), 0) / raised.length)
       : null,
+    customer_voice: backing?.run ?? null,
     groups: rows.sort(
       (a, b) =>
         (b.score ?? -1) - (a.score ?? -1) ||

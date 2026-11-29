@@ -108,6 +108,13 @@ export function mergeGroups(db: Database, scope: Scope & { groupId: string; into
       .where('objection_group_id', '=', scope.groupId)
       .execute();
     await trx
+      .updateTable('customer_voice_mentions')
+      .set({ objection_group_id: scope.intoId })
+      .where('workspace_id', '=', scope.workspaceId)
+      .where('project_id', '=', scope.projectId)
+      .where('objection_group_id', '=', scope.groupId)
+      .execute();
+    await trx
       .deleteFrom('probe_objection_groups')
       .where('id', '=', scope.groupId)
       .where('workspace_id', '=', scope.workspaceId)

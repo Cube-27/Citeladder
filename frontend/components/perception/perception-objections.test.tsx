@@ -36,6 +36,7 @@ const data: ProbeObjectionsValue = {
   answers: 4,
   answered_by: ['chatgpt', 'claude'],
   average: 100,
+  customer_voice: null,
   groups: [
     {
       id: id('9'),
@@ -54,6 +55,7 @@ const data: ProbeObjectionsValue = {
       ],
       sources: 0,
       pages: [],
+      customers: null,
     },
   ],
 };

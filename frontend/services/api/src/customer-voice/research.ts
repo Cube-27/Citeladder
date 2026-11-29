@@ -1,0 +1,178 @@
+import { createHash } from 'node:crypto';
+
+import {
+  customerVoiceSourceSchema,
+  type CustomerVoiceSource,
+} from '@citeladder/contracts/customer-voice';
+import { z } from 'zod';
+
+import { requestFeeMicrousd } from '../billing/ai-pricing.ts';
+import { policy } from '../config.ts';
+import { getLogger } from '../logging.ts';
+import type { ModelGateway } from '../models/gateway.ts';
+import type { ResearchClient } from '../projects/research-evidence.ts';
+import { publicUrl } from '../safe-fetch.ts';
+import { askModel, type Spend } from './model.ts';
+import { hostOf, tableType, type PlannedQuery } from './plan.ts';
+import { normalised } from './quotes.ts';
+
+const cv = policy.customer_voice;
+const logger = getLogger('app.customer_voice.research');
+const KEENABLE_FEE = requestFeeMicrousd('keenable') ?? 0;
+
+export type Candidate = {
+  url: string;
+  urlHash: string;
+  domain: string;
+  title: string;
+  publishedAt: string;
+};
+type Typed = Candidate & {
+  sourceType: CustomerVoiceSource;
+  classification: 'domain_table' | 'model';
+};
+export type ReadPage = Typed & { text: string; key: string; charCount: number };
+
+export async function pooled<Item, Result>(
+  items: readonly Item[],
+  work: (item: Item) => Promise<Result>,
+): Promise<PromiseSettledResult<Result>[]> {
+  const results: PromiseSettledResult<Result>[] = Array.from({ length: items.length });
+  let next = 0;
+  const lane = async () => {
+    while (next < items.length) {
+      const index = next++;
+      results[index] = await work(items[index]!).then(
+        // NOSONAR
+        (value) => ({ status: 'fulfilled' as const, value }),
+        (reason: unknown) => ({ status: 'rejected' as const, reason }),
+      );
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(cv.research_concurrency, items.length) }, lane));
+  return results;
+}
+
+export function urlHash(url: string) {
+  const canonical = publicUrl(url);
+  canonical.hash = '';
+  return createHash('sha256').update(canonical.href).digest('hex');
+}
+
+export async function searchCandidates(
+  client: ResearchClient,
+  input: {
+    queries: readonly PlannedQuery[];
+    perSearch: number;
+    excluded: ReadonlySet<string>;
+    ownDomain: string;
+    spend: Spend;
+  },
+) {
+  const outcomes = await pooled(input.queries, (planned) =>
+    client.search(planned.query, planned.site, input.perSearch),
+  );
+  const succeeded = outcomes.filter((outcome) => outcome.status === 'fulfilled');
+  input.spend.microusd += succeeded.length * KEENABLE_FEE;
+  if (succeeded.length < outcomes.length)
+    logger.warning('customer_voice.search_failed', {
+      failed: outcomes.length - succeeded.length,
+      attempted: outcomes.length,
+    });
+  const seen = new Set(input.excluded);
+  const candidates = succeeded
+    .flatMap((outcome) => outcome.value)
+    .flatMap((result) => {
+      const hash = urlHash(result.url);
+      const domain = hostOf(result.url);
+      if (seen.has(hash) || domain === input.ownDomain || domain.endsWith(`.${input.ownDomain}`))
+        return [];
+      seen.add(hash);
+      return [
+        {
+          url: result.url,
+          urlHash: hash,
+          domain,
+          title: result.title,
+          publishedAt: result.published_at,
+        },
+      ];
+    });
+  return { candidates, searches: succeeded.length, failed: succeeded.length === 0 };
+}
+
+const classified = z.object({
+  domains: z.array(
+    z.object({
+      domain: z.string(),
+      type: z.union([customerVoiceSourceSchema, z.literal('other')]),
+    }),
+  ),
+});
+
+export async function typeCandidates(
+  gateway: ModelGateway,
+  input: {
+    candidates: readonly Candidate[];
+    countryCode: string;
+    sources: readonly CustomerVoiceSource[];
+    spend: Spend;
+  },
+): Promise<Typed[]> {
+  const known = new Map<string, Pick<Typed, 'sourceType' | 'classification'> | null>();
+  for (const { domain } of input.candidates) {
+    const type = tableType(domain, input.countryCode);
+    if (type) known.set(domain, { sourceType: type, classification: 'domain_table' });
+  }
+  const unknown = [...new Set(input.candidates.map((candidate) => candidate.domain))].filter(
+    (domain) => !known.has(domain),
+  );
+  for (let start = 0; start < unknown.length; start += cv.classify_batch_size) {
+    const batch = unknown.slice(start, start + cv.classify_batch_size);
+    const value = await askModel(gateway, input.spend, {
+      // NOSONAR
+      user: cv.classify_template.replace('{domains}', batch.join('\n')),
+      schema: classified,
+    });
+    const answered = new Map(
+      (value?.domains ?? []).map((row) => [row.domain.toLowerCase(), row.type]),
+    );
+    for (const domain of batch) {
+      const type = answered.get(domain);
+      known.set(
+        domain,
+        type && type !== 'other' ? { sourceType: type, classification: 'model' } : null,
+      );
+    }
+  }
+  const wanted = new Set(input.sources);
+  return input.candidates.flatMap((candidate) => {
+    const type = known.get(candidate.domain);
+    return type && wanted.has(type.sourceType) ? [{ ...candidate, ...type }] : [];
+  });
+}
+
+export async function readPages(
+  client: ResearchClient,
+  input: { pages: readonly Typed[]; spend: Spend },
+): Promise<ReadPage[]> {
+  const outcomes = await pooled(input.pages, (page) =>
+    client.fetch(page.url, cv.page_text_max_chars),
+  );
+  return outcomes.flatMap((outcome, index) => {
+    if (outcome.status !== 'fulfilled') return [];
+    input.spend.microusd += KEENABLE_FEE;
+    const page = input.pages[index]!;
+    const text = outcome.value.text;
+    return [
+      {
+        ...page,
+        title: (outcome.value.title || page.title).slice(0, 512),
+        publishedAt: outcome.value.published_at || page.publishedAt,
+        text,
+        key: normalised(text),
+        charCount: text.length,
+      },
+    ];
+  });
+}

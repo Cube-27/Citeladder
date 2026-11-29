@@ -2,6 +2,7 @@ import { aiTrafficKinds } from '../ai-traffic/analytics-kinds.ts';
 import { commerceKinds } from '../commerce/analytics-kinds.ts';
 import { contentGapKinds } from '../content-gaps/analytics-kinds.ts';
 import { crawlLogKinds } from '../crawl-logs/analytics-kinds.ts';
+import { customerVoiceKinds } from '../customer-voice/analytics-kinds.ts';
 import { demandKinds } from '../demand/analytics-kinds.ts';
 import { opportunityKinds } from '../opportunities/analytics-kinds.ts';
 import { pageDocumentKinds } from '../page-documents/analytics-kinds.ts';
@@ -30,6 +31,7 @@ export const ANALYTICS_KINDS: AnalyticsKinds = Object.freeze({
   ...opportunityKinds,
   ...perceptionKinds,
   ...probeKinds,
+  ...customerVoiceKinds,
 });
 
 export const ANALYTICS_KIND_NAMES: readonly string[] =

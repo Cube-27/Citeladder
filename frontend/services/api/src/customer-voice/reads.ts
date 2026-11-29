@@ -1,0 +1,252 @@
+import {
+  customerVoiceSourceSchema,
+  type CustomerVoiceOverview,
+  type CustomerVoiceResults,
+  type CustomerVoiceRuns,
+  type CustomerVoiceSource,
+} from '@citeladder/contracts/customer-voice';
+
+import { policy } from '../config.ts';
+import type { Database } from '../db/database.ts';
+import { listGroups } from '../probes/objection-groups.ts';
+import { probeObjections } from '../probes/objections.ts';
+import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
+import { succeededRuns } from './backing.ts';
+import { listPraiseGroups } from './persist.ts';
+import { normalised } from './quotes.ts';
+import { runView, type RunRow } from './run-views.ts';
+import { ACTIVE_RUN_STATUSES } from './runs.ts';
+import { readSchedule } from './schedule.ts';
+
+const cv = policy.customer_voice;
+type Value = Extract<CustomerVoiceResults, { state: 'value' }>;
+type Theme = Value['praise'][number];
+
+export function runPages(db: Database, scope: Scope, runIds: readonly string[]) {
+  return db
+    .selectFrom('customer_voice_run_pages as rp')
+    .innerJoin('customer_voice_pages as p', (join) =>
+      join.onRef('p.id', '=', 'rp.page_id').onRef('p.workspace_id', '=', 'rp.workspace_id'),
+    )
+    .select(['rp.run_id', 'p.id', 'p.url', 'p.domain', 'p.source_type', 'p.published_at'])
+    .where('rp.workspace_id', '=', scope.workspaceId)
+    .where('rp.project_id', '=', scope.projectId)
+    .where('rp.run_id', 'in', [...runIds])
+    .execute();
+}
+
+export function runMentions(db: Database, scope: Scope, runIds: readonly string[]) {
+  return db
+    .selectFrom('customer_voice_mentions')
+    .select(['run_id', 'page_id', 'kind', 'objection_group_id', 'praise_group_id', 'quote', 'rank'])
+    .where('workspace_id', '=', scope.workspaceId)
+    .where('project_id', '=', scope.projectId)
+    .where('run_id', 'in', [...runIds])
+    .orderBy('rank')
+    .orderBy('id')
+    .execute();
+}
+
+type PageRow = Awaited<ReturnType<typeof runPages>>[number];
+type MentionRow = Awaited<ReturnType<typeof runMentions>>[number];
+
+const sourceOf = (value: string): CustomerVoiceSource => customerVoiceSourceSchema.parse(value);
+
+function mixOf(pages: readonly PageRow[]) {
+  const counts = Map.groupBy(pages, (page) => sourceOf(page.source_type));
+  return customerVoiceSourceSchema.options.flatMap((source_type) => {
+    const pagesOfType = counts.get(source_type)?.length ?? 0;
+    return pagesOfType ? [{ source_type, pages: pagesOfType }] : [];
+  });
+}
+
+function trendOf(history: readonly (number | null)[], shares: readonly number[]): Theme['trend'] {
+  if (shares.length < 2) return 'unknown';
+  const earlier = history.slice(0, -1);
+  if (earlier.every((count) => !count)) return 'new';
+  const latest = shares.at(-1)!;
+  const prior = shares.slice(0, -1);
+  const delta = latest - prior.reduce((sum, share) => sum + share, 0) / prior.length;
+  if (delta >= cv.trend_threshold_points) return 'rising';
+  if (delta <= -cv.trend_threshold_points) return 'fading';
+  return 'steady';
+}
+
+function themes(input: {
+  groups: readonly { id: string; name: string }[];
+  field: 'objection_group_id' | 'praise_group_id';
+  runs: readonly RunRow[];
+  pages: readonly PageRow[];
+  mentions: readonly MentionRow[];
+}): Theme[] {
+  const [latest] = input.runs;
+  const ordered = input.runs.toReversed();
+  const pageById = new Map(input.pages.map((page) => [`${page.run_id}:${page.id}`, page]));
+  return input.groups
+    .flatMap((group) => {
+      const own = input.mentions.filter((mention) => mention[input.field] === group.id);
+      const pagesIn = (runId: string) =>
+        new Set(
+          own.filter((mention) => mention.run_id === runId).map((mention) => mention.page_id),
+        );
+      const history = ordered.map((run) => pagesIn(run.id).size);
+      const shares = ordered.map((run, index) =>
+        run.pages_read ? (history[index]! / run.pages_read) * 100 : 0,
+      );
+      const current = [...pagesIn(latest!.id)].flatMap(
+        (id) => pageById.get(`${latest!.id}:${id}`) ?? [],
+      );
+      if (!current.length) return [];
+      const seen = new Set<string>();
+      const quotes = own
+        .filter((mention) => mention.run_id === latest!.id)
+        .flatMap((mention) => {
+          const page = pageById.get(`${latest!.id}:${mention.page_id}`);
+          const key = normalised(mention.quote);
+          if (!page || seen.has(key)) return [];
+          seen.add(key);
+          return [
+            {
+              text: mention.quote,
+              source_type: sourceOf(page.source_type),
+              domain: page.domain,
+              url: page.url,
+              published_at: page.published_at?.toISOString() ?? null,
+            },
+          ];
+        })
+        .slice(0, cv.max_quotes_per_group);
+      return [
+        {
+          id: group.id,
+          name: group.name,
+          pages: current.length,
+          source_mix: mixOf(current),
+          trend: trendOf(history, shares),
+          history,
+          quotes,
+        },
+      ];
+    })
+    .sort((a, b) => b.pages - a.pages || a.name.localeCompare(b.name));
+}
+
+function phrasesOf(mentions: readonly MentionRow[]) {
+  const byText = Map.groupBy(
+    mentions.filter((mention) => mention.kind === 'phrase'),
+    (mention) => normalised(mention.quote),
+  );
+  return [...byText.values()]
+    .map((group) => ({ text: group[0]!.quote, pages: new Set(group.map((m) => m.page_id)).size }))
+    .sort((a, b) => b.pages - a.pages || a.text.localeCompare(b.text))
+    .slice(0, cv.max_phrases);
+}
+
+function sourcesOf(pages: readonly PageRow[], mentions: readonly MentionRow[]) {
+  return [...Map.groupBy(pages, (page) => page.domain)]
+    .map(([domain, rows]) => {
+      const ids = new Set(rows.map((row) => row.id));
+      const themesUsing = new Set(
+        mentions.flatMap((mention) => {
+          const group = mention.objection_group_id ?? mention.praise_group_id;
+          return ids.has(mention.page_id) && group ? [group] : [];
+        }),
+      );
+      const dated = rows.flatMap((row) => (row.published_at ? [row.published_at.getTime()] : []));
+      return {
+        domain,
+        source_type: sourceOf(rows[0]!.source_type),
+        pages: rows.length,
+        themes: themesUsing.size,
+        latest_published_at: dated.length ? new Date(Math.max(...dated)).toISOString() : null,
+      };
+    })
+    .sort((a, b) => b.pages - a.pages || a.domain.localeCompare(b.domain))
+    .slice(0, cv.max_sources);
+}
+
+async function results(db: Database, scope: Scope): Promise<CustomerVoiceResults> {
+  const runs = await succeededRuns(db, scope, cv.history_runs);
+  const latest = runs[0];
+  if (!latest) return { state: 'none' };
+  const ids = runs.map((run) => run.id);
+  const [pages, mentions, objectionGroups, praiseGroups, perception] = await Promise.all([
+    runPages(db, scope, ids),
+    runMentions(db, scope, ids),
+    listGroups(db, scope),
+    listPraiseGroups(db, scope),
+    probeObjections(db, scope),
+  ]);
+  const latestPages = pages.filter((page) => page.run_id === latest.id);
+  const latestMentions = mentions.filter((mention) => mention.run_id === latest.id);
+  const aiScores = new Map(
+    perception.state === 'value'
+      ? perception.groups.map((group) => [group.id, group.engines.length ? group.score : null])
+      : [],
+  );
+  const shared = { runs, pages, mentions };
+  const objections = themes({
+    ...shared,
+    groups: objectionGroups,
+    field: 'objection_group_id',
+  }).map((theme) => ({ ...theme, ai_score: aiScores.get(theme.id) ?? null }));
+  return {
+    state: 'value',
+    run: runView(latest),
+    figures: {
+      pages: { total: latestPages.length, by_type: mixOf(latestPages) },
+      objections: {
+        found: objections.length,
+        rising: objections.filter((theme) => theme.trend === 'rising').length,
+      },
+      ai_raised: {
+        raised: objections.filter((theme) => theme.ai_score !== null).length,
+        of: objections.length,
+        probe_created_at: perception.state === 'value' ? perception.probe.created_at : null,
+      },
+      quotes: { verified: latest.quotes_verified, total: latest.quotes_total },
+    },
+    objections,
+    praise: themes({ ...shared, groups: praiseGroups, field: 'praise_group_id' }),
+    phrases: phrasesOf(latestMentions),
+    sources: sourcesOf(latestPages, latestMentions),
+  };
+}
+
+function activeRun(db: Database, scope: Scope) {
+  return db
+    .selectFrom('customer_voice_runs')
+    .selectAll()
+    .where('workspace_id', '=', scope.workspaceId)
+    .where('project_id', '=', scope.projectId)
+    .where('status', 'in', ACTIVE_RUN_STATUSES)
+    .executeTakeFirst();
+}
+
+export async function customerVoiceOverview(
+  db: Database,
+  scope: Scope,
+): Promise<CustomerVoiceOverview> {
+  const [active, schedule, value] = await Promise.all([
+    activeRun(db, scope),
+    readSchedule(db, scope),
+    results(db, scope),
+  ]);
+  return { active: active ? runView(active) : null, schedule, results: value };
+}
+
+export async function customerVoiceRuns(db: Database, scope: Scope): Promise<CustomerVoiceRuns> {
+  const [rows, schedule] = await Promise.all([
+    db
+      .selectFrom('customer_voice_runs')
+      .selectAll()
+      .where('workspace_id', '=', scope.workspaceId)
+      .where('project_id', '=', scope.projectId)
+      .orderBy('created_at', 'desc')
+      .orderBy('id', 'desc')
+      .limit(cv.max_runs)
+      .execute(),
+    readSchedule(db, scope),
+  ]);
+  return { runs: rows.map(runView), schedule };
+}

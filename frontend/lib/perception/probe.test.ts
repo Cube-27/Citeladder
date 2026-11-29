@@ -133,6 +133,7 @@ function group(
     quotes: [],
     sources: 0,
     pages: [],
+    customers: null,
   };
 }
 
@@ -146,6 +147,7 @@ describe('objectionsSummary', () => {
       answers: 6,
       answered_by: ['chatgpt', 'claude'],
       average: 68,
+      customer_voice: null,
       groups: [
         group('Too expensive', 90, ['chatgpt']),
         group('Slow delivery', 45, ['chatgpt', 'claude']),
@@ -168,6 +170,7 @@ describe('objectionsSummary', () => {
       answers: 6,
       answered_by: ['chatgpt', 'claude'],
       average: null,
+      customer_voice: null,
       groups: [group('Fit', 0, [])],
     });
     expect(summary).toMatchObject({
@@ -185,6 +188,7 @@ describe('objectionsSummary', () => {
       answers: 30,
       answered_by: ['chatgpt', 'claude'],
       average: 0,
+      customer_voice: null,
       groups: [group('Fit', 0, ['claude']), group('Slow', 0, [])],
     });
     expect(summary.raised.map((item) => item.name)).toEqual(['Fit']);
@@ -200,6 +204,7 @@ describe('objectionsSummary', () => {
       answers: 0,
       answered_by: [],
       average: null,
+      customer_voice: null,
       groups: [group('Fit', null, [])],
     });
     expect(summary.headline).toBe('No engine answered the objection question');
