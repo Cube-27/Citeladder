@@ -10,7 +10,7 @@ import type {
 } from '@citeladder/contracts/customer-voice';
 import { marketLabel } from '@citeladder/contracts/markets';
 
-import { SourcesEditor } from '@/components/customer-voice/voice-sites';
+import { SourcesEditor, useSitesDraft } from '@/components/customer-voice/voice-sites';
 import { Absence } from '@/components/ui/absence';
 import { Button } from '@/components/ui/button';
 import { Drawer } from '@/components/ui/drawer';
@@ -114,6 +114,7 @@ export function ResearchDrawer({
   const start = useMutation(customerVoiceMutations.start(scope));
   const schedule = useMutation(customerVoiceMutations.schedule(scope));
   const research = useResearchChoice(scope, intent !== null, seedOf(intent));
+  const sites = useSitesDraft(scope, research.defaults.data?.sites);
   const [repeatPick, setRepeat] = useState<Repeat | null>(null);
   const [monthsPick, setMonths] = useState<CustomerVoiceMonths | null>(null);
   const months = monthsPick ?? initialMonths(intent);
@@ -127,11 +128,13 @@ export function ResearchDrawer({
     !choice?.sources.length ||
     estimate === undefined ||
     (short && !scheduling) ||
-    research.unsettled;
+    research.unsettled ||
+    sites.unsaved;
   const close = () => {
     start.reset();
     schedule.reset();
     research.reset();
+    sites.reset();
     setRepeat(null);
     setMonths(null);
     onClose();
@@ -173,6 +176,7 @@ export function ResearchDrawer({
       <ResearchBody
         scope={scope}
         research={research}
+        sites={sites}
         repeat={{ value: repeat, options: mode.repeats, onChange: setRepeat }}
         period={{ value: months, onChange: setMonths }}
       />
@@ -213,11 +217,13 @@ type Research = ReturnType<typeof useResearchChoice>;
 function ResearchBody({
   scope,
   research,
+  sites,
   repeat,
   period,
 }: Readonly<{
   scope: ProjectScope;
   research: Research;
+  sites: ReturnType<typeof useSitesDraft>;
   repeat: Readonly<{
     value: Repeat;
     options: readonly { value: Repeat; label: string }[];
@@ -246,7 +252,7 @@ function ResearchBody({
   };
   return (
     <>
-      <SourcesEditor scope={scope} defaults={base} groups={chosen.groups} onToggle={toggle} />
+      <SourcesEditor sites={sites} defaults={base} groups={chosen.groups} onToggle={toggle} />
       <SettingRows label="Run options">
         <SettingField label="Period" inline="wide">
           {(props) => (

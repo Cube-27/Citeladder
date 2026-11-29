@@ -33,28 +33,48 @@ function groupNote(group: SourceGroup, defaults: CustomerVoiceEstimate | undefin
   return undefined;
 }
 
+const KINDS = ['review_site', 'forum', 'blog'] as const satisfies readonly CustomerVoiceSiteKind[];
+
+const sameSites = (a: CustomerVoiceSites, b: CustomerVoiceSites) =>
+  KINDS.every((kind) => a[kind].join('\n') === b[kind].join('\n'));
+
+export function useSitesDraft(scope: ProjectScope, saved: CustomerVoiceSites | undefined) {
+  const save = useMutation(customerVoiceMutations.sites(scope));
+  const [draft, setDraft] = useState<CustomerVoiceSites | null>(null);
+  const shown = draft ?? saved;
+  return {
+    save,
+    draft,
+    shown,
+    unsaved: draft !== null || save.isPending,
+    change: (kind: CustomerVoiceSiteKind, values: string[]) => {
+      if (!shown || !saved) return;
+      save.reset();
+      const next = { ...shown, [kind]: values };
+      setDraft(sameSites(next, saved) ? null : next);
+    },
+    submit: () => {
+      if (draft) save.mutate(draft, { onSuccess: () => setDraft(null) });
+    },
+    reset: () => {
+      save.reset();
+      setDraft(null);
+    },
+  };
+}
+
 export function SourcesEditor({
-  scope,
+  sites,
   defaults,
   groups,
   onToggle,
 }: Readonly<{
-  scope: ProjectScope;
+  sites: ReturnType<typeof useSitesDraft>;
   defaults: CustomerVoiceEstimate | undefined;
   groups: readonly SourceGroup[];
   onToggle: (group: SourceGroup) => void;
 }>) {
-  const save = useMutation(customerVoiceMutations.sites(scope));
-  const [draft, setDraft] = useState<CustomerVoiceSites | null>(null);
-  const shown = draft ?? defaults?.sites;
-  const change = (kind: CustomerVoiceSiteKind, values: string[]) => {
-    if (!shown) return;
-    save.reset();
-    setDraft({ ...shown, [kind]: values });
-  };
-  const submit = () => {
-    if (draft) save.mutate(draft, { onSuccess: () => setDraft(null) });
-  };
+  const { save, draft, shown, change, submit } = sites;
   return (
     <SettingsGroup
       title="Sources"
