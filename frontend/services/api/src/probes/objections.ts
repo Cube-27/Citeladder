@@ -53,6 +53,22 @@ function distinctQuotes<Quote extends { text: string; logical_engine: string }>(
   });
 }
 
+export async function latestObjectionScores(db: Database, scope: Scope) {
+  const [latest] = await labelledLaunches(db, scope, 1);
+  if (!latest) return null;
+  const current = groupScores(await probeAnswers(db, scope, latest.ids));
+  const raised = new Set(
+    current.asked.flatMap((answer) =>
+      answer.items.flatMap((item) => (item.objection_group_id ? [item.objection_group_id] : [])),
+    ),
+  );
+  return {
+    createdAt: latest.basis.created_at,
+    scoreOf: (groupId: string) =>
+      raised.has(groupId) ? scoreOf(current.scores, groupId, current.asked.length) : null,
+  };
+}
+
 export async function probeObjections(
   db: Database,
   scope: Scope,

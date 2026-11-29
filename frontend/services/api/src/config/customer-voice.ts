@@ -1,4 +1,9 @@
-import { customerVoiceSourceSchema } from '@citeladder/contracts/customer-voice';
+import {
+  customerVoiceCadenceSchema,
+  customerVoiceDepthSchema,
+  customerVoicePeriodSchema,
+  customerVoiceSourceSchema,
+} from '@citeladder/contracts/customer-voice';
 import { z } from 'zod';
 import value from './customer-voice.json' with { type: 'json' };
 import { ConfigError } from './config-error.ts';
@@ -21,11 +26,11 @@ const schema = z.strictObject({
   task_kind: z.literal('customer_voice_run'),
   extraction_version: z.string().trim().min(1).max(64),
   default_sources: z.array(sourceType).min(1),
-  depths: z.strictObject({ quick: depth, standard: depth, deep: depth }),
-  default_depth: z.enum(['quick', 'standard', 'deep']),
+  depths: z.record(customerVoiceDepthSchema, depth),
+  default_depth: customerVoiceDepthSchema,
   reuse_window_days: positive,
+  period_months: z.record(customerVoicePeriodSchema.exclude(['all']), positive),
   quote_max_chars: positive,
-  quote_match_chars: positive,
   quote_min_chars: positive,
   page_text_max_chars: positive,
   pages_per_extraction: positive,
@@ -44,7 +49,7 @@ const schema = z.strictObject({
   max_sources: positive,
   max_runs: positive,
   export_max_rows: positive,
-  cadences: z.strictObject({ monthly: cadence, quarterly: cadence }),
+  cadences: z.record(customerVoiceCadenceSchema, cadence),
   scheduler: z.strictObject({
     claim_batch_size: positive,
     lease_ttl_seconds: positive,
@@ -53,14 +58,7 @@ const schema = z.strictObject({
     max_consecutive_failures: positive,
   }),
   markets: z.object({ default: market }).catchall(market),
-  queries: z.strictObject({
-    review_site: queries,
-    forum: queries,
-    blog: queries,
-    social: queries,
-    video: queries,
-    reddit: queries,
-  }),
+  queries: z.record(sourceType, queries),
   domain_types: z.record(domain, sourceType),
   system_template: template,
   classify_template: template,
@@ -76,6 +74,7 @@ const SLOTS = [
 ] as const;
 
 type Config = z.infer<typeof schema>;
+const SHORTEST_MONTH_DAYS = 28;
 
 function checkTemplates(config: Config) {
   for (const [key, slots] of SLOTS)
@@ -98,8 +97,13 @@ function loadCustomerVoice(input: unknown) {
   if (!result.success)
     throw new ConfigError('Invalid customer voice configuration: ' + result.error.message);
   const config = result.data;
-  if (config.quote_match_chars > config.quote_max_chars)
-    throw new ConfigError('Customer voice quote_match_chars exceeds quote_max_chars');
+  const shortest = Math.min(
+    ...Object.values(config.cadences).map(
+      (every) => every.days + every.months * SHORTEST_MONTH_DAYS,
+    ),
+  );
+  if (config.reuse_window_days >= shortest)
+    throw new ConfigError('Customer voice reuse_window_days must be shorter than every cadence');
   checkTemplates(config);
   checkQueries(config);
   return config;

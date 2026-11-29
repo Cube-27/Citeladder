@@ -1,5 +1,3 @@
-import { createHash } from 'node:crypto';
-
 import {
   customerVoiceSourceSchema,
   type CustomerVoiceSource,
@@ -8,12 +6,13 @@ import { z } from 'zod';
 
 import { requestFeeMicrousd } from '../billing/ai-pricing.ts';
 import { policy } from '../config.ts';
+import { hash } from '../crypto-text.ts';
 import { getLogger } from '../logging.ts';
 import type { ModelGateway } from '../models/gateway.ts';
 import type { ResearchClient } from '../projects/research-evidence.ts';
 import { publicUrl } from '../safe-fetch.ts';
 import { askModel, type Spend } from './model.ts';
-import { hostOf, tableType, type PlannedQuery } from './plan.ts';
+import { covers, hostOf, tableType, type PlannedQuery } from './plan.ts';
 import { normalised } from './quotes.ts';
 
 const cv = policy.customer_voice;
@@ -43,20 +42,42 @@ function settled<Result>(work: Promise<Result>): Promise<PromiseSettledResult<Re
 async function pooled<Item, Result>(
   items: readonly Item[],
   work: (item: Item) => Promise<Result>,
-): Promise<PromiseSettledResult<Result>[]> {
-  const results: PromiseSettledResult<Result>[] = Array.from({ length: items.length });
+  done: () => boolean = () => false,
+): Promise<(PromiseSettledResult<Result> | undefined)[]> {
+  const results: (PromiseSettledResult<Result> | undefined)[] = Array.from({
+    length: items.length,
+  });
   const queue = items.entries();
   const lane = async () => {
-    for (const [index, item] of queue) results[index] = await settled(work(item)); // NOSONAR
+    while (!done()) {
+      const next = queue.next();
+      if (next.done) return;
+      const [index, item] = next.value;
+      results[index] = await settled(work(item)); // NOSONAR
+    }
   };
   await Promise.all(Array.from({ length: Math.min(cv.research_concurrency, items.length) }, lane));
   return results;
 }
 
-function urlHash(url: string) {
-  const canonical = publicUrl(url);
-  canonical.hash = '';
-  return createHash('sha256').update(canonical.href).digest('hex');
+type SearchHit = Awaited<ReturnType<ResearchClient['search']>>[number];
+
+function candidateOf(result: SearchHit, ownDomain: string): Candidate | null {
+  try {
+    const canonical = publicUrl(result.url);
+    canonical.hash = '';
+    const domain = hostOf(result.url);
+    if (covers(domain, ownDomain)) return null;
+    return {
+      url: result.url,
+      urlHash: hash(canonical.href),
+      domain,
+      title: result.title,
+      publishedAt: result.published_at,
+    };
+  } catch {
+    return null;
+  }
 }
 
 export async function searchCandidates(
@@ -64,7 +85,6 @@ export async function searchCandidates(
   input: {
     queries: readonly PlannedQuery[];
     perSearch: number;
-    excluded: ReadonlySet<string>;
     ownDomain: string;
     spend: Spend;
   },
@@ -72,31 +92,21 @@ export async function searchCandidates(
   const outcomes = await pooled(input.queries, (planned) =>
     client.search(planned.query, planned.site, input.perSearch),
   );
-  const succeeded = outcomes.filter((outcome) => outcome.status === 'fulfilled');
+  const succeeded = outcomes.filter((outcome) => outcome?.status === 'fulfilled');
   input.spend.microusd += succeeded.length * KEENABLE_FEE;
   if (succeeded.length < outcomes.length)
     logger.warning('customer_voice.search_failed', {
       failed: outcomes.length - succeeded.length,
       attempted: outcomes.length,
     });
-  const seen = new Set(input.excluded);
+  const seen = new Set<string>();
   const candidates = succeeded
     .flatMap((outcome) => outcome.value)
     .flatMap((result) => {
-      const hash = urlHash(result.url);
-      const domain = hostOf(result.url);
-      if (seen.has(hash) || domain === input.ownDomain || domain.endsWith(`.${input.ownDomain}`))
-        return [];
-      seen.add(hash);
-      return [
-        {
-          url: result.url,
-          urlHash: hash,
-          domain,
-          title: result.title,
-          publishedAt: result.published_at,
-        },
-      ];
+      const candidate = candidateOf(result, input.ownDomain);
+      if (!candidate || seen.has(candidate.urlHash)) return [];
+      seen.add(candidate.urlHash);
+      return [candidate];
     });
   return { candidates, searches: succeeded.length, failed: succeeded.length === 0 };
 }
@@ -159,15 +169,27 @@ export async function typeCandidates(
 
 export async function readPages(
   client: ResearchClient,
-  input: { pages: readonly Typed[]; spend: Spend },
+  input: { pages: readonly Typed[]; limit: number; spend: Spend },
 ): Promise<ReadPage[]> {
-  const outcomes = await pooled(input.pages, (page) =>
-    client.fetch(page.url, cv.page_text_max_chars),
+  let claimed = 0;
+  const outcomes = await pooled(
+    input.pages,
+    async (page) => {
+      claimed++;
+      try {
+        const fetched = await client.fetch(page.url, cv.page_text_max_chars);
+        input.spend.microusd += KEENABLE_FEE;
+        return fetched;
+      } catch (error) {
+        claimed--;
+        throw error;
+      }
+    },
+    () => claimed >= input.limit,
   );
   return input.pages.flatMap((page, index) => {
     const outcome = outcomes[index];
     if (outcome?.status !== 'fulfilled') return [];
-    input.spend.microusd += KEENABLE_FEE;
     const text = outcome.value.text;
     return [
       {

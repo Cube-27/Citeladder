@@ -1,3 +1,5 @@
+import type { CustomerVoiceSource } from '@citeladder/contracts/customer-voice';
+
 import { Absence } from '@/components/ui/absence';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
 import { Inline } from '@/components/ui/layout';
@@ -14,6 +16,15 @@ const COLUMNS: readonly DataTableColumn[] = [
   { key: 'themes', label: 'Themes using it', kind: 'number', width: 'metric' },
   { key: 'latest', label: 'Latest dated page', kind: 'date' },
 ];
+
+export function SourceTypeLabel({ source }: Readonly<{ source: CustomerVoiceSource }>) {
+  return (
+    <Inline as="span" gap="tight">
+      <ShareSwatch tone={sourceTone(source)} />
+      {SOURCE_LABEL[source]}
+    </Inline>
+  );
+}
 
 export function SourcesTable({ data }: Readonly<{ data: CustomerVoiceValue }>) {
   const timeZone = useDisplayTimeZone();
@@ -32,10 +43,7 @@ export function SourcesTable({ data }: Readonly<{ data: CustomerVoiceValue }>) {
         <TableRow key={source.domain}>
           <TableCell>{source.domain}</TableCell>
           <TableCell>
-            <Inline as="span" gap="tight">
-              <ShareSwatch tone={sourceTone(source.source_type)} />
-              {SOURCE_LABEL[source.source_type]}
-            </Inline>
+            <SourceTypeLabel source={source.source_type} />
           </TableCell>
           <TableCell numeric>{source.pages}</TableCell>
           <TableCell numeric>{source.themes}</TableCell>

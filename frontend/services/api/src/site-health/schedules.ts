@@ -1,4 +1,4 @@
-import { sql, type Selectable } from 'kysely';
+import type { Selectable } from 'kysely';
 import { randomUUID } from 'node:crypto';
 import {
   crawlScheduleCadenceSchema,
@@ -95,49 +95,4 @@ export async function updateSchedule(
     .returningAll()
     .executeTakeFirstOrThrow();
   return scheduleProjection(projectId, row);
-}
-
-export function claimDueCrawlSchedules(
-  db: Database,
-  options: { owner: string; at: Date; limit: number; leaseSeconds: number },
-) {
-  return db.transaction().execute(async (trx) => {
-    const due = await trx
-      .selectFrom('crawl_schedules')
-      .select(['id', 'workspace_id', 'project_id', 'next_run_at'])
-      .where('enabled', '=', true)
-      .where('next_run_at', '<=', options.at)
-      .where((eb) =>
-        eb.or([
-          eb('lease_expires_at', 'is', null),
-          eb('lease_expires_at', '<=', sql<Date>`clock_timestamp()`),
-        ]),
-      )
-      .orderBy('next_run_at')
-      .orderBy('id')
-      .limit(options.limit)
-      .forUpdate()
-      .skipLocked()
-      .execute();
-    if (due.length)
-      await trx
-        .updateTable('crawl_schedules')
-        .set({
-          lease_owner: options.owner,
-          lease_expires_at: sql<Date>`clock_timestamp() + ${options.leaseSeconds} * interval '1 second'`,
-          updated_at: options.at,
-        })
-        .where(
-          'id',
-          'in',
-          due.map((row) => row.id),
-        )
-        .execute();
-    return due.map((row) => ({
-      id: row.id,
-      workspaceId: row.workspace_id,
-      projectId: row.project_id,
-      scheduledFor: row.next_run_at ?? options.at,
-    }));
-  });
 }

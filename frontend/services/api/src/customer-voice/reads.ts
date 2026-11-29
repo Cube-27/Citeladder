@@ -1,6 +1,7 @@
 import {
   customerVoiceSourceSchema,
   type CustomerVoiceOverview,
+  type CustomerVoicePeriod,
   type CustomerVoiceResults,
   type CustomerVoiceRuns,
   type CustomerVoiceSource,
@@ -9,10 +10,10 @@ import {
 import { policy } from '../config.ts';
 import type { Database } from '../db/database.ts';
 import { listGroups } from '../probes/objection-groups.ts';
-import { probeObjections } from '../probes/objections.ts';
+import { latestObjectionScores } from '../probes/objections.ts';
 import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
 import { succeededRuns } from './backing.ts';
-import { listPraiseGroups } from './persist.ts';
+import { praiseGroups } from './persist.ts';
 import { normalised } from './quotes.ts';
 import { runView, type RunRow } from './run-views.ts';
 import { ACTIVE_RUN_STATUSES } from './runs.ts';
@@ -49,6 +50,26 @@ export function runMentions(db: Database, scope: Scope, runIds: readonly string[
 
 type PageRow = Awaited<ReturnType<typeof runPages>>[number];
 type MentionRow = Awaited<ReturnType<typeof runMentions>>[number];
+export type ResultsFilter = {
+  sources: readonly CustomerVoiceSource[] | null;
+  period: CustomerVoicePeriod;
+};
+
+function periodStart(period: CustomerVoicePeriod, at: Date) {
+  if (period === 'all') return null;
+  const start = new Date(at);
+  start.setUTCMonth(start.getUTCMonth() - cv.period_months[period]);
+  return start;
+}
+
+function filtered(pages: readonly PageRow[], filter: ResultsFilter, at: Date) {
+  const start = periodStart(filter.period, at);
+  return pages.filter(
+    (page) =>
+      (!filter.sources || filter.sources.includes(sourceOf(page.source_type))) &&
+      (!start || !page.published_at || page.published_at >= start),
+  );
+}
 
 const sourceOf = (value: string): CustomerVoiceSource => customerVoiceSourceSchema.parse(value);
 
@@ -82,23 +103,25 @@ function themes(input: {
   const { latest } = input;
   const ordered = input.runs.toReversed();
   const pageById = new Map(input.pages.map((page) => [`${page.run_id}:${page.id}`, page]));
+  const readIn = Map.groupBy(input.pages, (page) => page.run_id);
+  const byGroup = Map.groupBy(input.mentions, (mention) => mention[input.field]);
   return input.groups
     .flatMap((group) => {
-      const own = input.mentions.filter((mention) => mention[input.field] === group.id);
+      const own = byGroup.get(group.id) ?? [];
+      const byRun = Map.groupBy(own, (mention) => mention.run_id);
       const pagesIn = (runId: string) =>
-        new Set(
-          own.filter((mention) => mention.run_id === runId).map((mention) => mention.page_id),
-        );
-      const counts = ordered.map((run) => ({ pages: pagesIn(run.id).size, read: run.pages_read }));
-      const history = counts.map((count) => count.pages);
-      const shares = counts.map((count) => (count.read ? (count.pages / count.read) * 100 : 0));
-      const current = [...pagesIn(latest.id)].flatMap(
-        (id) => pageById.get(`${latest.id}:${id}`) ?? [],
-      );
+        new Set((byRun.get(runId) ?? []).map((mention) => mention.page_id));
+      const latestPages = pagesIn(latest.id);
+      const counts = ordered.flatMap((run) => {
+        const read = readIn.get(run.id)?.length ?? 0;
+        const pages = run.id === latest.id ? latestPages.size : pagesIn(run.id).size;
+        return read ? [{ pages, read }] : [];
+      });
+      const shares = counts.map((count) => (count.pages / count.read) * 100);
+      const current = [...latestPages].flatMap((id) => pageById.get(`${latest.id}:${id}`) ?? []);
       if (!current.length) return [];
       const seen = new Set<string>();
-      const quotes = own
-        .filter((mention) => mention.run_id === latest.id)
+      const quotes = (byRun.get(latest.id) ?? [])
         .flatMap((mention) => {
           const page = pageById.get(`${latest.id}:${mention.page_id}`);
           const key = normalised(mention.quote);
@@ -121,8 +144,10 @@ function themes(input: {
           name: group.name,
           pages: current.length,
           source_mix: mixOf(current),
-          trend: trendOf(history, shares),
-          history,
+          trend: trendOf(
+            counts.map((count) => count.pages),
+            shares,
+          ),
           quotes,
         },
       ];
@@ -172,31 +197,33 @@ function sourcesOf(pages: readonly PageRow[], mentions: readonly MentionRow[]) {
     .slice(0, cv.max_sources);
 }
 
-async function results(db: Database, scope: Scope): Promise<CustomerVoiceResults> {
+async function results(
+  db: Database,
+  scope: Scope,
+  filter: ResultsFilter,
+): Promise<CustomerVoiceResults> {
   const runs = await succeededRuns(db, scope, cv.history_runs);
   const latest = runs[0];
   if (!latest) return { state: 'none' };
   const ids = runs.map((run) => run.id);
-  const [pages, mentions, objectionGroups, praiseGroups, perception] = await Promise.all([
+  const [allPages, allMentions, objectionGroups, praise, ai] = await Promise.all([
     runPages(db, scope, ids),
     runMentions(db, scope, ids),
     listGroups(db, scope),
-    listPraiseGroups(db, scope),
-    probeObjections(db, scope),
+    listGroups(db, praiseGroups(scope)),
+    latestObjectionScores(db, scope),
   ]);
+  const pages = filtered(allPages, filter, new Date());
+  const kept = new Set(pages.map((page) => page.id));
+  const mentions = allMentions.filter((mention) => kept.has(mention.page_id));
   const latestPages = pages.filter((page) => page.run_id === latest.id);
   const latestMentions = mentions.filter((mention) => mention.run_id === latest.id);
-  const aiScores = new Map(
-    perception.state === 'value'
-      ? perception.groups.map((group) => [group.id, group.engines.length ? group.score : null])
-      : [],
-  );
   const shared = { latest, runs, pages, mentions };
   const objections = themes({
     ...shared,
     groups: objectionGroups,
     field: 'objection_group_id',
-  }).map((theme) => ({ ...theme, ai_score: aiScores.get(theme.id) ?? null }));
+  }).map((theme) => ({ ...theme, ai_score: ai?.scoreOf(theme.id) ?? null }));
   return {
     state: 'value',
     run: runView(latest),
@@ -209,12 +236,12 @@ async function results(db: Database, scope: Scope): Promise<CustomerVoiceResults
       ai_raised: {
         raised: objections.filter((theme) => theme.ai_score !== null).length,
         of: objections.length,
-        probe_created_at: perception.state === 'value' ? perception.probe.created_at : null,
+        probe_created_at: ai?.createdAt ?? null,
       },
       quotes: { verified: latest.quotes_verified, total: latest.quotes_total },
     },
     objections,
-    praise: themes({ ...shared, groups: praiseGroups, field: 'praise_group_id' }),
+    praise: themes({ ...shared, groups: praise, field: 'praise_group_id' }),
     phrases: phrasesOf(latestMentions),
     sources: sourcesOf(latestPages, latestMentions),
   };
@@ -233,11 +260,12 @@ function activeRun(db: Database, scope: Scope) {
 export async function customerVoiceOverview(
   db: Database,
   scope: Scope,
+  filter: ResultsFilter = { sources: null, period: 'all' },
 ): Promise<CustomerVoiceOverview> {
   const [active, schedule, value] = await Promise.all([
     activeRun(db, scope),
     readSchedule(db, scope),
-    results(db, scope),
+    results(db, scope, filter),
   ]);
   return { active: active ? runView(active) : null, schedule, results: value };
 }

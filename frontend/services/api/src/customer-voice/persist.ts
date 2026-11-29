@@ -7,20 +7,14 @@ import { idsByName, nameKey } from '../projects/themes.ts';
 import type { Mention } from './extract.ts';
 import { insertMentions, type MentionRow } from './mentions.ts';
 import type { ReadPage } from './research.ts';
-import { ACTIVE_RUN_STATUSES, endRun, lockRun, recordResults, type reusablePages } from './runs.ts';
+import { ACTIVE_RUN_STATUSES, endRun, lockRun, type reusablePages } from './runs.ts';
 
 type Reused = Awaited<ReturnType<typeof reusablePages>>;
 
-export function listPraiseGroups(db: Database, scope: Scope) {
-  return db
-    .selectFrom('customer_voice_praise_groups')
-    .select(['id', 'name'])
-    .where('workspace_id', '=', scope.workspaceId)
-    .where('project_id', '=', scope.projectId)
-    .orderBy('created_at')
-    .orderBy('id')
-    .execute();
-}
+export const praiseGroups = (scope: Scope) => ({
+  ...scope,
+  table: 'customer_voice_praise_groups' as const,
+});
 
 async function savePraiseGroups(
   db: Database,
@@ -42,7 +36,7 @@ async function savePraiseGroups(
       )
       .onConflict((conflict) => conflict.doNothing())
       .execute();
-  return idsByName(await listPraiseGroups(db, scope));
+  return idsByName(await listGroups(db, praiseGroups(scope)));
 }
 
 async function reusedMentions(db: Database, scope: Scope, pageIds: readonly string[]) {
@@ -184,19 +178,22 @@ export function persistRun(scope: Scope & { runId: string }, result: RunResult) 
     const objections = new Set(
       rows.flatMap((row) => (row.objection_group_id ? [row.objection_group_id] : [])),
     );
-    await recordResults(trx, run, {
-      searches: result.searches,
-      pages_read: pageRows.length + result.reused.length,
-      pages_reused: result.reused.length,
-      objections: objections.size,
-      new_objections: [...objections].filter((id) => !before.has(id)).length,
-      quotes_total: result.quotesTotal + copied.length,
-      quotes_verified: rows.length,
-      model_provider: result.model.provider.slice(0, 64),
-      model: result.model.model.slice(0, 255),
+    await endRun(trx, run, {
+      status: 'succeeded',
+      errorCode: null,
+      at,
+      results: {
+        searches: result.searches,
+        pages_read: pageRows.length + result.reused.length,
+        pages_reused: result.reused.length,
+        objections: objections.size,
+        new_objections: [...objections].filter((id) => !before.has(id)).length,
+        quotes_total: result.quotesTotal + copied.length,
+        quotes_verified: rows.length,
+        model_provider: result.model.provider.slice(0, 64),
+        model: result.model.model.slice(0, 255),
+      },
     });
-    const settled = await lockRun(trx, scope, run.id);
-    if (settled) await endRun(trx, settled, { status: 'succeeded', errorCode: null, at });
   };
 }
 

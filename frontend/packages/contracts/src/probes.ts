@@ -159,7 +159,7 @@ export const probeObjectionsSchema = z.discriminatedUnion('state', [
     answers: z.int().nonnegative(),
     answered_by: z.array(logicalEngineSchema),
     average: score.nullable(),
-    customer_voice: z.object({ run_id: uuid(), completed_at: z.string() }).nullable(),
+    customer_voice: z.object({ completed_at: z.string() }).nullable(),
     groups: z.array(
       z.object({
         id: uuid(),

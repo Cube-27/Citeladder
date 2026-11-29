@@ -38,7 +38,7 @@ export function objectionsSummary(data: ProbeObjectionsValue) {
     undefined,
   );
   const backed = data.customer_voice
-    ? raised.filter((group) => group.customers !== null && group.customers > 0).length
+    ? raised.filter((group) => (group.customers ?? 0) > 0).length
     : null;
   return { raised, widest, backed, headline: objectionsHeadline(data, first?.name) };
 }

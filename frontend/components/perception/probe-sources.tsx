@@ -1,35 +1,14 @@
-import type { ReactNode } from 'react';
-
 import type { ProbePage } from '@citeladder/contracts/probes';
 
 import { Absence } from '@/components/ui/absence';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
 import { useShownSpan } from '@/components/ui/data-table-fit';
-import { Icon } from '@/components/ui/icon';
-import { Inline } from '@/components/ui/layout';
-import { Pressable } from '@/components/ui/pressable';
 import { StatusMark } from '@/components/ui/status-mark';
 import { TableCell, TableCellLines, TableRow, UrlText } from '@/components/ui/table';
 import { TextLink } from '@/components/ui/text-link';
-import { ChevronDown, ChevronRight } from '@/lib/icons';
 import { classificationLabel, standingLabel } from '@citeladder/contracts/page-labels';
 import { classificationBadgeValue } from '@/lib/runs/status';
 import { typeLabel } from '@/lib/visibility/sources';
-
-export function ExpandToggle({
-  open,
-  onToggle,
-  children,
-}: Readonly<{ open: boolean; onToggle: () => void; children: ReactNode }>) {
-  return (
-    <Pressable aria-expanded={open} onClick={onToggle} box="auto">
-      <Inline as="span">
-        <Icon icon={open ? ChevronDown : ChevronRight} tone="ink-2" />
-        {children}
-      </Inline>
-    </Pressable>
-  );
-}
 
 const PAGE_COLUMNS: readonly DataTableColumn[] = [
   { key: 'page', label: 'Page' },

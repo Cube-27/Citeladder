@@ -29,7 +29,7 @@ import { widen } from '../widen.ts';
 const logger = getLogger('api.billing.metering');
 const AI_CREDITS = policy.entitlements.ai_credits;
 
-export type MeterContext = { workspaceId: string; feature: MeteredFeature };
+export type MeterContext = { workspaceId: string; feature: MeteredFeature; held?: boolean };
 type Provider = 'model_gateway' | 'jev' | 'tavily' | 'keenable' | 'dataforseo';
 type CallSpec = {
   provider: Provider;
@@ -104,7 +104,7 @@ async function record(
       ...callRow(context, spec, now),
       status: error ? 'failed' : 'settled',
       ...tokens(usage),
-      cost_microusd: uncharged(spec, usage, error),
+      cost_microusd: context.held ? null : uncharged(spec, usage, error),
       error_code: error ? errorCode(error) : '',
       settled_at: now,
     })
@@ -291,7 +291,8 @@ async function metered<T>(
   const charged = chargeMode(context.feature) === 'credits';
   if (charged && db.isTransaction)
     throw new Error('A charged platform call must not run in a transaction');
-  const callId = charged ? await reserve(db, context, spec) : await assertSpendOpen(db, context);
+  const gate = () => (context.held ? null : assertSpendOpen(db, context));
+  const callId = charged ? await reserve(db, context, spec) : await gate();
   const settleHeld = async (id: string, usage: TokenUsage | null, error: unknown) => {
     try {
       await settleCall(db, id, usage, error !== null, error).catch(() =>
@@ -373,18 +374,19 @@ export async function settleAbandonedCalls(db: Database, now = new Date(), limit
   return stale.length;
 }
 
-export function meterFor(db: Database, workspaceId: string) {
+export function meterFor(db: Database, workspaceId: string, options: { held?: boolean } = {}) {
+  const { held } = options;
   return {
     gateway: (gateway: ModelGateway, feature: MeteredFeature): ModelGateway =>
-      meteredGateway(db, gateway, { workspaceId, feature }),
+      meteredGateway(db, gateway, { workspaceId, feature, held }),
     call: <T>(feature: MeteredFeature, spec: CallSpec, call: () => Promise<Outcome<T>>) =>
-      metered(db, { workspaceId, feature }, spec, call),
+      metered(db, { workspaceId, feature, held }, spec, call),
     jev: (client: JevClient, feature: MeteredFeature): JevClient => ({
       ...client,
       decide: (state, questions, signal) =>
         metered(
           db,
-          { workspaceId, feature },
+          { workspaceId, feature, held },
           { provider: 'jev', model: client.model },
           async () => {
             const result = await client.decide(state, questions, signal);

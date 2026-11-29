@@ -43,6 +43,10 @@ export const projectKeys = {
     projects.read('probes', scope, view, basis),
   markets: (scope: ProjectScope) => projects.read('markets', scope),
   customerVoice: (scope: ProjectScope) => projects.read('customer-voice', scope),
+  customerVoiceOverview: (
+    scope: ProjectScope,
+    filter: { sources: readonly string[]; period: string },
+  ) => projects.read('customer-voice', scope, filter.period, filter.sources),
   customerVoiceRuns: (scope: ProjectScope) => projects.read('customer-voice', scope, 'runs'),
   customerVoiceEstimate: (
     scope: ProjectScope,

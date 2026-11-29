@@ -172,7 +172,6 @@ describe('objectionsSummary', () => {
       answered_by: ['chatgpt', 'claude'],
       average: 68,
       customer_voice: {
-        run_id: '00000000-0000-4000-8000-000000000009',
         completed_at: '2026-11-20T00:00:00Z',
       },
       groups: [

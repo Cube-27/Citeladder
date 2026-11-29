@@ -833,17 +833,19 @@ customer credits. Policy, caps, the project-theme limits and the templates live 
   [`config/customer-voice.json`](../frontend/services/api/src/config/customer-voice.json);
   a model types only domains the table does not know, and Reddit is off unless
   chosen.
-- **Evidence.** Pages and run-page links are append-only. A page fetched by
-  this project inside `reuse_window_days` is reused instead of fetched again,
-  with its mentions copied onto the new run. A quote is kept only when its
-  first `quote_match_chars` normalised characters appear on the fetched page;
-  no full page text is stored.
+- **Evidence.** Pages and run-page links are append-only. Search runs first; a
+  page it finds again that this project fetched inside `reuse_window_days` is
+  reused instead of fetched again, with its mentions copied onto the new run.
+  The window must stay shorter than every cadence (config validation), so a
+  scheduled run always reads fresh pages. A quote is kept only when the whole
+  normalised quote appears on the fetched page; no full page text is stored.
 - **Groups.** Objections map onto the probes' `probe_objection_groups`, so a
   merge moves customer mentions too and Perception › Objections reads its
   customers column from the latest succeeded run; praise has its own groups.
   A run adds only groups a kept quote uses.
 - **Funding.** See [billing](billing-entitlements.md): one credit hold per run,
-  settled when the run ends, fails or is cancelled.
+  settled when the run ends, fails or is cancelled. The run's per-call usage
+  rows carry no cost of their own, so its spend is counted once, on the hold.
 
 ### Fact-checking (pilot)
 

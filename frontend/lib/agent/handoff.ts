@@ -84,6 +84,13 @@ export function agentHandoffHref(input: HandoffInput): string {
   return query ? `/agent?${query}` : '/agent';
 }
 
+export const objectionHandoffHref = (group: Readonly<{ id: string; name: string }>) =>
+  agentHandoffHref({
+    objectionGroupId: group.id,
+    skillId: 'objection_sources',
+    prompt: `Help me answer the objection "${group.name}".`,
+  });
+
 const PAGE_WORKFLOW = 'optimize_page';
 
 type HandoffAction = Readonly<{

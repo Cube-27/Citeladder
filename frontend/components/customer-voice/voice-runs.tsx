@@ -8,12 +8,15 @@ import type {
 import type { SchedulePlan } from '@/components/customer-voice/research-drawer';
 import { Absence } from '@/components/ui/absence';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
+import { DisplayTime } from '@/components/ui/display-time';
+import { Inline } from '@/components/ui/layout';
 import { readErrorProps } from '@/components/ui/notice';
 import { Select } from '@/components/ui/select';
 import { StateBlock } from '@/components/ui/state-block';
 import { StatusMark } from '@/components/ui/status-mark';
 import { TableCell, TableRow, TableTime } from '@/components/ui/table';
 import { useToast } from '@/components/ui/toast';
+import { Text } from '@/components/ui/typography';
 import { customerVoiceMutations, customerVoiceQueries } from '@/lib/api/customer-voice';
 import { mutationNoticeForError } from '@/lib/api/mutation-notice';
 import type { ProjectScope } from '@/lib/api/query-keys/scope';
@@ -62,7 +65,12 @@ export function RunsTable({
     <DataTable
       title="Research runs"
       columns={COLUMNS}
-      actions={<RepeatSelect scope={scope} schedule={schedule} onSchedule={onSchedule} />}
+      actions={
+        <Inline gap="tight">
+          <ScheduleStatus schedule={schedule} />
+          <RepeatSelect scope={scope} schedule={schedule} onSchedule={onSchedule} />
+        </Inline>
+      }
       state={
         runs.data.runs.length ? undefined : { kind: 'empty', inline: true, message: 'No runs yet.' }
       }
@@ -87,6 +95,37 @@ export function RunsTable({
         </TableRow>
       ))}
     </DataTable>
+  );
+}
+
+const OUTCOME_NOTE = {
+  created: null,
+  customer_voice_run_active: 'Skipped: run active',
+  ai_credits_exhausted: 'Skipped: no credits',
+  failed: 'Start failed, retrying',
+} as const satisfies Record<NonNullable<CustomerVoiceSchedule['last_outcome']>, string | null>;
+
+function outcomeNote(schedule: CustomerVoiceSchedule) {
+  if (!schedule.last_outcome) return null;
+  if (schedule.last_outcome === 'failed' && !schedule.enabled) return 'Off after failures';
+  return schedule.enabled ? OUTCOME_NOTE[schedule.last_outcome] : null;
+}
+
+function ScheduleStatus({ schedule }: Readonly<{ schedule: CustomerVoiceSchedule | null }>) {
+  if (!schedule) return null;
+  const next = schedule.enabled ? schedule.next_run_at : null;
+  const note = outcomeNote(schedule);
+  if (!next && !note) return null;
+  return (
+    <Text variant="caption" tone="ink-2">
+      {next ? (
+        <>
+          Next run <DisplayTime value={next} dateOnly />
+        </>
+      ) : null}
+      {next && note ? ' · ' : null}
+      {note}
+    </Text>
   );
 }
 

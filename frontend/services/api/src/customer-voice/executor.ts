@@ -21,7 +21,7 @@ import {
 import type { QueueTask } from '../queue/task-queue.ts';
 import { extractMentions } from './extract.ts';
 import type { Spend } from './model.ts';
-import { listPraiseGroups, persistRun } from './persist.ts';
+import { persistRun, praiseGroups } from './persist.ts';
 import { hostOf, planQueries } from './plan.ts';
 import { readPages, searchCandidates, typeCandidates } from './research.ts';
 import { runSources } from './run-views.ts';
@@ -32,7 +32,6 @@ import {
   lockRun,
   markStage,
   reusablePages,
-  type RunStage,
 } from './runs.ts';
 import { customerVoiceDepthSchema } from '@citeladder/contracts/customer-voice';
 
@@ -90,7 +89,7 @@ export function customerVoiceRun(deps: RunDependencies = LIVE): Executor {
     const depthName = customerVoiceDepthSchema.parse(run.depth);
     const depth = cv.depths[depthName];
     const sources = runSources(run.sources);
-    const meter = meterFor(db, task.workspace_id);
+    const meter = meterFor(db, task.workspace_id, { held: true });
     const gateway = meter.gateway(raw, 'customer_voice_research');
     const client = createResearchClient(
       settings,
@@ -104,17 +103,12 @@ export function customerVoiceRun(deps: RunDependencies = LIVE): Executor {
       spend.microusd = 0;
       await addRunCost(db, scope, microusd);
     };
-    const stage = async (next: RunStage, fields: { searches?: number } = {}) => {
+    const stage = async (update: Parameters<typeof markStage>[2]) => {
       await flush();
-      await markStage(db, scope, { stage: next, ...fields });
+      await markStage(db, scope, update);
     };
     try {
-      await stage('searching');
-      const reused = await reusablePages(db, scope, {
-        depth: depthName,
-        sources,
-        at: run.created_at,
-      });
+      await stage({ stage: 'searching' });
       await checkCancelled('customer_voice_search');
       const found = await searchCandidates(client, {
         queries: planQueries({
@@ -124,46 +118,56 @@ export function customerVoiceRun(deps: RunDependencies = LIVE): Executor {
           depth: depthName,
         }),
         perSearch: depth.results_per_search,
-        excluded: new Set(reused.map((page) => page.url_hash)),
         ownDomain: ownDomain(run.website_url),
         spend,
       });
-      if (found.failed && !reused.length)
-        throw new TerminalExecutorError('customer_voice_search_failed');
-      const typed = await typeCandidates(gateway, {
-        candidates: found.candidates,
-        countryCode: run.country_code,
+      if (found.failed) throw new TerminalExecutorError('customer_voice_search_failed');
+      const stored = await reusablePages(db, scope, {
         sources,
-        spend,
+        hashes: found.candidates.map((candidate) => candidate.urlHash),
+        at: run.created_at,
       });
-      await stage('reading', { searches: found.searches });
+      const reused = stored.slice(0, depth.pages);
+      const known = new Set(stored.map((page) => page.url_hash));
+      const wanted = depth.pages - reused.length;
+      const typed =
+        wanted > 0
+          ? await typeCandidates(gateway, {
+              candidates: found.candidates.filter((candidate) => !known.has(candidate.urlHash)),
+              countryCode: run.country_code,
+              sources,
+              spend,
+            })
+          : [];
+      await stage({
+        stage: 'reading',
+        searches: found.searches,
+        pages_planned: reused.length + Math.min(wanted, typed.length),
+      });
       await checkCancelled('customer_voice_fetch');
-      const pages = await readPages(client, {
-        pages: typed.slice(0, Math.max(0, depth.pages - reused.length)),
-        spend,
-      });
-      await stage('grouping');
-      const [objectionGroups, praiseGroups] = await Promise.all([
+      const read = await readPages(client, { pages: typed, limit: wanted, spend });
+      await stage({ stage: 'grouping', pages_read: reused.length + read.length });
+      const [objectionGroups, praise] = await Promise.all([
         listGroups(db, scope),
-        listPraiseGroups(db, scope),
+        listGroups(db, praiseGroups(scope)),
       ]);
       const extraction = await extractMentions(gateway, {
         brand: run.brand_name,
-        pages,
+        pages: read,
         objectionGroups,
-        praiseGroups,
+        praiseGroups: praise,
         spend,
         beforeCall: () => checkCancelled('customer_voice_extract'),
       });
       if (extraction.unanswered)
         throw new TerminalExecutorError('customer_voice_extraction_failed');
-      await stage('matching');
+      await stage({ stage: 'matching' });
       return {
         error: null,
         persist: persistRun(scope, {
           searches: found.searches,
           reused,
-          pages,
+          pages: extraction.pages,
           mentions: extraction.mentions,
           quotesTotal: extraction.total,
           newObjectionGroups: extraction.newObjectionGroups,

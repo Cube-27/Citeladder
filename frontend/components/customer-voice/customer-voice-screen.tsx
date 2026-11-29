@@ -1,7 +1,12 @@
 import { useMutation, useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import type { CustomerVoiceOverview, CustomerVoiceRun } from '@citeladder/contracts/customer-voice';
+import {
+  customerVoicePeriodSchema,
+  type CustomerVoiceOverview,
+  type CustomerVoicePeriod,
+  type CustomerVoiceRun,
+} from '@citeladder/contracts/customer-voice';
 
 import { ResearchDrawer, type ResearchIntent } from '@/components/customer-voice/research-drawer';
 import {
@@ -14,6 +19,7 @@ import { SourcesTable } from '@/components/customer-voice/voice-sources';
 import { BuyerPhrases, ThemeTable } from '@/components/customer-voice/voice-themes';
 import { PageTabEnd } from '@/components/templates/page-tab-end';
 import { ReportPage } from '@/components/templates/report-page';
+import { rangeFilter, singleFilter } from '@/components/ui/all-filters';
 import { Button } from '@/components/ui/button';
 import { ClampText } from '@/components/ui/clamp-text';
 import { DisplayTime } from '@/components/ui/display-time';
@@ -22,15 +28,38 @@ import { FigureStrip, type FigureSegment } from '@/components/ui/figure-strip';
 import { readErrorProps } from '@/components/ui/notice';
 import { StateBlock } from '@/components/ui/state-block';
 import { TabPanel, TabRow, TabsRoot } from '@/components/ui/tabs';
-import { customerVoiceMutations, customerVoiceQueries, runActive } from '@/lib/api/customer-voice';
+import {
+  DEFAULT_VOICE_FILTER,
+  customerVoiceMutations,
+  customerVoiceQueries,
+} from '@/lib/api/customer-voice';
 import type { ProjectScope } from '@/lib/api/query-keys/scope';
 import { CUSTOMER_VOICE_TABS, type CustomerVoiceTab } from '@/lib/customer-voice/tabs';
-import { failedSince, pagesByTypeLine, type CustomerVoiceValue } from '@/lib/customer-voice/view';
+import {
+  SOURCE_GROUPS,
+  failedSince,
+  pagesByTypeLine,
+  sourcesOf,
+  type CustomerVoiceValue,
+  type SourceGroup,
+} from '@/lib/customer-voice/view';
 import { useDisplayTimeZone } from '@/lib/display-timezone';
 import { formatCount, formatDisplayDate } from '@/lib/format';
 import { stringUrlCodec, useUrlState } from '@/lib/navigation/url-state';
 import { useProjectScope } from '@/lib/project/active-project-scope';
 import { useWorkspaceCapability } from '@/lib/project/project-scope';
+
+const ALL = 'all';
+const GROUP_CODEC = stringUrlCodec<SourceGroup | typeof ALL>(
+  [ALL, ...SOURCE_GROUPS.map((each) => each.value)],
+  ALL,
+);
+const PERIOD_CODEC = stringUrlCodec(customerVoicePeriodSchema.options, DEFAULT_VOICE_FILTER.period);
+const PERIODS = [
+  { value: 'year', label: 'Last 12 months' },
+  { value: 'two_years', label: 'Last 2 years' },
+  { value: 'all', label: 'All time' },
+] as const satisfies readonly { value: CustomerVoicePeriod; label: string }[];
 
 const TAB_CODEC = stringUrlCodec<CustomerVoiceTab>(
   CUSTOMER_VOICE_TABS.map((item) => item.value),
@@ -42,18 +71,42 @@ export function CustomerVoiceScreen() {
   const scope = { workspaceId, projectId };
   const [tab, setTab] = useUrlState('tab', TAB_CODEC);
   const [intent, setIntent] = useState<ResearchIntent | null>(null);
-  const overview = useQuery(customerVoiceQueries.overview(scope));
+  const [group, setGroup] = useUrlState('sources', GROUP_CODEC);
+  const [period, setPeriod] = useUrlState('period', PERIOD_CODEC);
+  const filter = { sources: group === ALL ? [] : sourcesOf([group]), period };
+  const overview = useQuery(customerVoiceQueries.overview(scope, filter));
   const runs = useQuery(customerVoiceQueries.runs(scope));
   const exportCsv = useMutation(customerVoiceMutations.exportCsv(scope));
   const mayRun = useWorkspaceCapability('run');
   const results = overview.data?.results;
   const openRun = () => setIntent({ kind: 'run' });
-  const emptyOffer =
-    results?.state === 'none' && tab !== 'runs' && !runActive(overview.data?.active);
+  const emptyOffer = results?.state === 'none' && tab !== 'runs' && !overview.data?.active;
   return (
     <TabsRoot value={tab} onValueChange={setTab}>
       <ReportPage
         tabs={<TabRow items={CUSTOMER_VOICE_TABS} ariaLabel="Customer voice views" />}
+        filters={
+          tab === 'runs'
+            ? undefined
+            : {
+                filters: [
+                  singleFilter({
+                    id: 'sources',
+                    label: 'Sources',
+                    allLabel: 'All',
+                    value: group === ALL ? null : group,
+                    options: SOURCE_GROUPS,
+                    onChange: (next) => setGroup(GROUP_CODEC.parse(next)),
+                  }),
+                  rangeFilter({
+                    value: period,
+                    defaultValue: DEFAULT_VOICE_FILTER.period,
+                    options: PERIODS,
+                    onChange: setPeriod,
+                  }),
+                ],
+              }
+        }
         actions={
           <>
             {results?.state === 'value' ? (
@@ -66,7 +119,7 @@ export function CustomerVoiceScreen() {
             {mayRun && !emptyOffer ? (
               <Button
                 variant="primary"
-                disabled={!overview.data || runActive(overview.data.active)}
+                disabled={!overview.data || overview.data.active !== null}
                 onClick={openRun}
               >
                 Run research
@@ -131,8 +184,7 @@ function VoiceBody({
   const { active, results } = data;
   const latest = results.state === 'value' ? results.run : null;
   const failed = runs ? failedSince(runs, latest) : null;
-  const progress =
-    active && runActive(active) ? <ResearchProgress scope={scope} run={active} /> : null;
+  const progress = active ? <ResearchProgress scope={scope} run={active} /> : null;
   if (tab === 'runs')
     return (
       <>

@@ -58,6 +58,11 @@ function extractionRequest(input: {
 
 type GroupState = { groups: readonly Named[]; named: string[] };
 
+const GROUPED = [
+  ['objection', 'objections'],
+  ['praise', 'praise'],
+] as const;
+
 function mapGroups(
   output: Extraction,
   pages: readonly ReadPage[],
@@ -88,20 +93,15 @@ function mentionsOf(
 ) {
   const byHash = new Map(pages.map((page) => [page.urlHash, page]));
   const candidates: Mention[] = [
-    ...mapGroups(output, pages, { field: 'objections', state: state.objections }).map((item) => ({
-      kind: 'objection' as const,
-      urlHash: item.taskId,
-      group: item.group,
-      quote: item.quote,
-      rank: item.rank,
-    })),
-    ...mapGroups(output, pages, { field: 'praise', state: state.praise }).map((item) => ({
-      kind: 'praise' as const,
-      urlHash: item.taskId,
-      group: item.group,
-      quote: item.quote,
-      rank: item.rank,
-    })),
+    ...GROUPED.flatMap(([kind, field]) =>
+      mapGroups(output, pages, { field, state: state[field] }).map((item) => ({
+        kind,
+        urlHash: item.taskId,
+        group: item.group,
+        quote: item.quote,
+        rank: item.rank,
+      })),
+    ),
     ...output.pages.flatMap((row) => {
       const page = pages[row.page - 1];
       if (!page) return [];
@@ -138,12 +138,10 @@ export async function extractMentions(
     praise: { groups: input.praiseGroups, named: [] },
   };
   const mentions: Mention[] = [];
+  const answered: ReadPage[] = [];
   let total = 0;
-  let batches = 0;
-  let answered = 0;
   for (let start = 0; start < input.pages.length; start += cv.pages_per_extraction) {
     const pages = input.pages.slice(start, start + cv.pages_per_extraction);
-    batches++;
     await input.beforeCall(); // NOSONAR
     const request = extractionRequest({
       brand: input.brand,
@@ -156,15 +154,16 @@ export async function extractMentions(
       schema: extractionOutput,
     }); // NOSONAR
     if (!output) continue;
-    answered++;
+    answered.push(...pages);
     const found = mentionsOf(output, pages, state);
     mentions.push(...found.kept);
     total += found.total;
   }
   return {
+    pages: answered,
     mentions,
     total,
-    unanswered: batches > 0 && answered === 0,
+    unanswered: input.pages.length > 0 && answered.length === 0,
     newObjectionGroups: state.objections.named,
     newPraiseGroups: state.praise.named,
   };

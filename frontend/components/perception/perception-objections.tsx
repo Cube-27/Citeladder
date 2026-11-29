@@ -8,15 +8,16 @@ import { AnswerLink } from '@/components/runs/answer-link';
 import { Absence } from '@/components/ui/absence';
 import { Button } from '@/components/ui/button';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
+import { ExpandToggle } from '@/components/ui/expand-toggle';
 import { ProbeLede } from '@/components/perception/probe-lede';
-import { ExpandToggle, SourcePagesRow } from '@/components/perception/probe-sources';
+import { SourcePagesRow } from '@/components/perception/probe-sources';
 import type { FigureSegment } from '@/components/ui/figure-strip';
 import { ProjectLink } from '@/components/ui/project-link';
 import { SectionStack, TitledSection } from '@/components/ui/section';
 import { Sparkline } from '@/components/ui/sparkline';
 import { TableActionsCell, TableCell, TableRow } from '@/components/ui/table';
 import { TextLink } from '@/components/ui/text-link';
-import { agentHandoffHref } from '@/lib/agent/handoff';
+import { objectionHandoffHref } from '@/lib/agent/handoff';
 import type { ProjectScope } from '@/lib/api/query-keys/scope';
 import { useDisplayTimeZone } from '@/lib/display-timezone';
 import { formatDisplayDate, pluralCount } from '@/lib/format';
@@ -24,8 +25,6 @@ import { objectionsSummary } from '@/lib/perception/probe';
 import { useWorkspaceCapability } from '@/lib/project/project-scope';
 
 type Group = ProbeObjectionsValue['groups'][number];
-
-const OBJECTION_SKILL = 'objection_sources';
 
 export function PerceptionObjections({
   scope,
@@ -61,7 +60,7 @@ function Lede({ data }: Readonly<{ data: ProbeObjectionsValue }>) {
       value: data.average === null ? null : String(data.average),
       sub: '100 means always raised first',
     },
-    data.customer_voice === null || backed === null
+    data.customer_voice === null
       ? { key: 'customers', label: 'Backed by customers', value: null, missingState: 'not_run' }
       : {
           key: 'customers',
@@ -159,11 +158,7 @@ function ObjectionTable({
                 <TableActionsCell>
                   <Button variant="quiet" asChild>
                     <ProjectLink
-                      href={agentHandoffHref({
-                        objectionGroupId: group.id,
-                        skillId: OBJECTION_SKILL,
-                        prompt: `Help me answer the objection "${group.name}".`,
-                      })}
+                      href={objectionHandoffHref(group)}
                       aria-label={`Ask agent about ${group.name}`}
                     >
                       Ask agent

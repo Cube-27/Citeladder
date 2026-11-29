@@ -4,10 +4,10 @@ import type {
   PerceptionResponse,
 } from '@citeladder/contracts/visibility-perception';
 
-import { ExpandToggle } from '@/components/perception/probe-sources';
 import { AnswerLink } from '@/components/runs/answer-link';
 import { Absence } from '@/components/ui/absence';
 import { DataTable, type DataTableColumn, type DataTableState } from '@/components/ui/data-table';
+import { ExpandToggle } from '@/components/ui/expand-toggle';
 import { useShownSpan } from '@/components/ui/data-table-fit';
 import { EngineCell } from '@/components/ui/engine-mark';
 import { StatusMark } from '@/components/ui/status-mark';
