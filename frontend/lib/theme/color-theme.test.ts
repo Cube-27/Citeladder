@@ -24,6 +24,14 @@ describe('useColorTheme', () => {
     expect(document.cookie).not.toContain(`${COLOR_THEME_COOKIE}=`);
   });
 
+  it('applies a theme saved while nothing was listening as soon as the menu mounts', () => {
+    document.cookie = `${COLOR_THEME_COOKIE}=gruvbox; Path=/`;
+    expect(document.documentElement).not.toHaveAttribute('data-color-theme');
+
+    renderHook(() => useColorTheme());
+    expect(document.documentElement).toHaveAttribute('data-color-theme', 'gruvbox');
+  });
+
   it('picks up a theme another tab chose and ignores an unknown cookie value', () => {
     const { result } = renderHook(() => useColorTheme());
 

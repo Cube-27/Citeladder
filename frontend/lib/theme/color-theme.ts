@@ -55,7 +55,10 @@ export function setColorTheme(theme: ColorTheme) {
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  if (listeners.size === 1) window.addEventListener('focus', apply);
+  if (listeners.size === 1) {
+    previewColorTheme(storedColorTheme());
+    window.addEventListener('focus', apply);
+  }
   return () => {
     listeners.delete(listener);
     if (listeners.size === 0) window.removeEventListener('focus', apply);
