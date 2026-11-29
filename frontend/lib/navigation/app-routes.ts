@@ -11,6 +11,7 @@ import type {
   SidebarGroup,
 } from './route-types';
 import { CONTEXT_FILL_TAB, CONTEXT_TABS } from '../agent/context-tabs.ts';
+import { CUSTOMER_VOICE_TABS } from '../customer-voice/tabs.ts';
 import { TRAFFIC_TABS } from '../ai-traffic/tabs.ts';
 import { PUBLIC_PERCEPTION_TABS } from '../perception/tabs.ts';
 import { SEARCH_INTELLIGENCE_TABS } from '../search-intelligence/tabs.ts';
@@ -95,6 +96,10 @@ const screens = {
   insights: pick(() => import('@/components/brand/insights-screen'), 'InsightsScreen'),
   perception: pick(() => import('@/components/perception/perception-screen'), 'PerceptionScreen'),
   competitors: pick(() => import('@/components/brand/competitors-screen'), 'CompetitorsScreen'),
+  customerVoice: pick(
+    () => import('@/components/customer-voice/customer-voice-screen'),
+    'CustomerVoiceScreen',
+  ),
   competitor: pick(() => import('@/components/brand/competitor-screen'), 'CompetitorScreen'),
   prompts: pick(() => import('@/components/prompts/prompt-library'), 'PromptLibrary'),
   promptBuilder: pick(
@@ -286,6 +291,13 @@ export const APP_ROUTES = [
     collection: '/competitors',
     screen: screens.competitor,
     loading: cards([figures(5), chart, table(3)], { filters: true }),
+  }),
+  page({
+    path: '/customer-voice',
+    title: 'Customer voice',
+    screen: screens.customerVoice,
+    loading: cards([figures(4), table(6)], { tabs: held('tab', CUSTOMER_VOICE_TABS) }),
+    nav: [listed('Customer voice', 'customerVoice', 'brand')],
   }),
   page({
     path: '/agent',

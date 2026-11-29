@@ -15,9 +15,11 @@ import { ProjectLink } from '@/components/ui/project-link';
 import { SectionStack, TitledSection } from '@/components/ui/section';
 import { Sparkline } from '@/components/ui/sparkline';
 import { TableActionsCell, TableCell, TableRow } from '@/components/ui/table';
+import { TextLink } from '@/components/ui/text-link';
 import { agentHandoffHref } from '@/lib/agent/handoff';
 import type { ProjectScope } from '@/lib/api/query-keys/scope';
-import { pluralCount } from '@/lib/format';
+import { useDisplayTimeZone } from '@/lib/display-timezone';
+import { formatDisplayDate, pluralCount } from '@/lib/format';
 import { objectionsSummary } from '@/lib/perception/probe';
 import { useWorkspaceCapability } from '@/lib/project/project-scope';
 
@@ -38,7 +40,8 @@ export function PerceptionObjections({
 }
 
 function Lede({ data }: Readonly<{ data: ProbeObjectionsValue }>) {
-  const { raised, widest, headline } = objectionsSummary(data);
+  const timeZone = useDisplayTimeZone();
+  const { raised, widest, backed, headline } = objectionsSummary(data);
   const segments: FigureSegment[] = [
     {
       key: 'found',
@@ -58,6 +61,14 @@ function Lede({ data }: Readonly<{ data: ProbeObjectionsValue }>) {
       value: data.average === null ? null : String(data.average),
       sub: '100 means always raised first',
     },
+    data.customer_voice === null || backed === null
+      ? { key: 'customers', label: 'Backed by customers', value: null, missingState: 'not_run' }
+      : {
+          key: 'customers',
+          label: 'Backed by customers',
+          value: `${backed} of ${raised.length}`,
+          sub: `Customer voice ${formatDisplayDate(data.customer_voice.completed_at, timeZone)}`,
+        },
   ];
   return (
     <ProbeLede
@@ -81,6 +92,13 @@ const COLUMNS: readonly DataTableColumn[] = [
   { key: 'engines', label: 'Engines', kind: 'number', width: 'shortMetric' },
   { key: 'trend', label: 'Trend', sublabel: 'Recent probes', width: 'metric' },
   { key: 'sources', label: 'Sources', kind: 'number', width: 'shortMetric' },
+  {
+    key: 'customers',
+    label: 'Customers',
+    kind: 'number',
+    width: 'metric',
+    hint: 'Pages in the latest Customer voice run that raise it.',
+  },
   { key: 'actions', label: 'Actions', kind: 'actions' },
 ];
 
@@ -134,6 +152,9 @@ function ObjectionTable({
                 </TableCell>
                 <TableCell numeric>
                   <Sources sources={group.sources} />
+                </TableCell>
+                <TableCell numeric>
+                  <Customers pages={group.customers} />
                 </TableCell>
                 <TableActionsCell>
                   <Button variant="quiet" asChild>
@@ -200,4 +221,14 @@ function QuestionTitle({
 function Sources({ sources }: Readonly<{ sources: Group['sources'] }>) {
   if (sources === null) return <Absence state="not_applicable" label="Not raised" />;
   return sources || <Absence state="none" label="No sources" />;
+}
+
+function Customers({ pages }: Readonly<{ pages: Group['customers'] }>) {
+  if (pages === null) return <Absence state="not_run" />;
+  if (pages === 0) return <Absence state="none" label="None found" />;
+  return (
+    <TextLink href="/customer-voice" text="inherit" underline="hover">
+      {pluralCount(pages, 'page')}
+    </TextLink>
+  );
 }

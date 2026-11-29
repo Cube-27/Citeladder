@@ -159,6 +159,29 @@ describe('objectionsSummary', () => {
       widest: { name: 'Slow delivery' },
     });
     expect(summary.raised.map((item) => item.name)).toEqual(['Too expensive', 'Slow delivery']);
+    expect(summary.backed).toBeNull();
+  });
+
+  it('counts raised objections customers also raise in the latest Customer voice run', () => {
+    const summary = objectionsSummary({
+      state: 'value',
+      probe,
+      brand: 'Acme',
+      question: null,
+      answers: 6,
+      answered_by: ['chatgpt', 'claude'],
+      average: 68,
+      customer_voice: {
+        run_id: '00000000-0000-4000-8000-000000000009',
+        completed_at: '2026-11-20T00:00:00Z',
+      },
+      groups: [
+        { ...group('Too expensive', 90, ['chatgpt']), customers: 4 },
+        { ...group('Slow delivery', 45, ['chatgpt', 'claude']), customers: 0 },
+        { ...group('Fit', 0, []), customers: 3 },
+      ],
+    });
+    expect(summary.backed).toBe(1);
   });
 
   it('names no objection when none was raised', () => {

@@ -12,7 +12,14 @@ export function WorkProgress({
   narration,
   meter,
   action,
-}: Readonly<{ label: string; narration: string; meter?: WorkMeter | null; action?: ReactNode }>) {
+  children,
+}: Readonly<{
+  label: string;
+  narration: string;
+  meter?: WorkMeter | null;
+  action?: ReactNode;
+  children?: ReactNode;
+}>) {
   return (
     <Section aria-label={label}>
       <Stack gap="item">
@@ -26,6 +33,7 @@ export function WorkProgress({
           {action}
         </Inline>
         {meter ? <ProgressMeter label={meter.label} value={meter.value} /> : null}
+        {children}
       </Stack>
     </Section>
   );

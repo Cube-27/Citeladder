@@ -148,6 +148,11 @@ const ROUTE_READS: Readonly<Partial<Record<AppRoutePath, RouteReads>>> = {
   '/visibility': routeReads(visibilitySelection, warmVisibilitySelection),
   '/insights': routeReads(visibilitySelection, warmVisibilitySelection),
   '/competitors': routeReads(visibilitySelection, warmVisibilitySelection),
+  '/customer-voice': routeReads(
+    () => import('@/lib/api/customer-voice'),
+    ({ customerVoiceQueries }, { client, scope }) =>
+      warmQuery(client, customerVoiceQueries.overview(scope)),
+  ),
   '/perception': routeReads(
     () => Promise.all([visibilitySelection(), import('@/lib/visibility/trends')]),
     (
