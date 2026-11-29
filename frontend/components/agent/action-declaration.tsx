@@ -2,13 +2,12 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
 import { DeclarationStatus } from '@/components/agent/declaration-status';
-import { ProjectLink } from '@/components/ui/project-link';
+import { TextLink } from '@/components/ui/text-link';
 import { ActionButton } from '@/components/ui/actions';
 import { Button } from '@/components/ui/button';
 import { DateField } from '@/components/ui/date-field';
 import { Dialog } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
-import { Icon } from '@/components/ui/icon';
 import { Input } from '@/components/ui/input';
 import { Inline, Stack } from '@/components/ui/layout';
 import { Text } from '@/components/ui/typography';
@@ -97,7 +96,7 @@ export function useMarkImplemented({
       description={revision ? `Revision ${revision.number}` : undefined}
       footer={
         <>
-          <Button variant="secondary" onClick={() => setOpen(false)}>
+          <Button variant="quiet" onClick={() => setOpen(false)}>
             Cancel
           </Button>
           <Button
@@ -409,11 +408,8 @@ const SELECT_IMPLEMENTED_LINKS = {
 
 export function ContextualLinkDeclarationRoute() {
   return (
-    <Button asChild variant="secondary">
-      <ProjectLink href={SELECT_IMPLEMENTED_LINKS.href}>
-        <Icon icon={SELECT_IMPLEMENTED_LINKS.icon} />
-        {SELECT_IMPLEMENTED_LINKS.label}
-      </ProjectLink>
-    </Button>
+    <TextLink underline="hover" box="go" href={SELECT_IMPLEMENTED_LINKS.href}>
+      {SELECT_IMPLEMENTED_LINKS.label}
+    </TextLink>
   );
 }

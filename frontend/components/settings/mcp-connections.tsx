@@ -65,7 +65,7 @@ function ConnectionRow({
         )}
       </TableCell>
       <TableActionsCell>
-        <IconButton icon={Trash2} label={revokeLabel(entry)} onClick={onRevoke} />
+        <IconButton icon={Trash2} variant="danger" label={revokeLabel(entry)} onClick={onRevoke} />
       </TableActionsCell>
     </TableRow>
   );

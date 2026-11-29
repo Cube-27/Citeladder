@@ -275,7 +275,7 @@ function CreativeList({
       )}
       {onShowMore ? (
         <SectionFooter>
-          <Button variant="secondary" disabled={loadingMore} onClick={onShowMore}>
+          <Button variant="quiet" disabled={loadingMore} onClick={onShowMore}>
             Show more creatives
           </Button>
         </SectionFooter>

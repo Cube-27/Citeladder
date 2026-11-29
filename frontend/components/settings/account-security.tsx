@@ -271,7 +271,7 @@ export default function AccountSecurity() {
           <SettingRow
             label="Sign out all sessions"
             action={
-              <Button variant="secondary" onClick={() => setConfirm('sign-out')}>
+              <Button variant="danger" onClick={() => setConfirm('sign-out')}>
                 Sign out all sessions
               </Button>
             }

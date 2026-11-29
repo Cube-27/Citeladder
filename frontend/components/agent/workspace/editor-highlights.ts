@@ -70,7 +70,7 @@ class ProposalWidget extends WidgetType {
     for (const { act, text, label, variant } of ACTS) {
       const button = document.createElement('button');
       button.type = 'button';
-      button.className = buttonClasses(variant, 'ms-1', 'sm');
+      button.className = buttonClasses(variant, 'ms-1 min-h-control-sm');
       button.dataset.suggestionAct = act;
       button.setAttribute('aria-label', label);
       button.textContent = text;

@@ -1,7 +1,6 @@
 import { useState } from 'react';
 
-import { ProjectLink } from '@/components/ui/project-link';
-import { Button } from '@/components/ui/button';
+import { TextLink } from '@/components/ui/text-link';
 import { DataTable } from '@/components/ui/data-table';
 import { SearchField } from '@/components/ui/search-field';
 import { Text } from '@/components/ui/typography';
@@ -93,11 +92,13 @@ export function SearchIntelligenceDatasetView({
           <>
             <SearchIntelligenceExport dataset={dataset} params={filters} />
             {rows.length > 0 ? (
-              <Button variant="secondary" asChild>
-                <ProjectLink href={agentHandoffHref(rowsHandoff(dataset.id, rows, title))}>
-                  Ask agent
-                </ProjectLink>
-              </Button>
+              <TextLink
+                underline="hover"
+                box="go"
+                href={agentHandoffHref(rowsHandoff(dataset.id, rows, title))}
+              >
+                Ask agent
+              </TextLink>
             ) : null}
           </>
         ),

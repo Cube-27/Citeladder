@@ -45,7 +45,7 @@ function CancelRun({ scope, runId }: Readonly<{ scope: ProjectScope; runId: stri
   if (!mayWrite) return null;
   return (
     <Button
-      variant="secondary"
+      variant="quiet"
       pending={cancel.isPending}
       onClick={() =>
         cancel.mutate(runId, {

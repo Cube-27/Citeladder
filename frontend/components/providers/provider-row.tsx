@@ -108,7 +108,7 @@ function CredentialForm({ id, state }: Readonly<{ id: string; state: ConnectionS
         {state.connection ? (
           <Button
             type="button"
-            variant="quiet"
+            variant="danger"
             box="push"
             onClick={() => setConfirming(true)}
             disabled={busy}
@@ -118,7 +118,7 @@ function CredentialForm({ id, state }: Readonly<{ id: string; state: ConnectionS
         ) : null}
         <Button
           type="button"
-          variant="secondary"
+          variant="quiet"
           onClick={() => testMutation.mutate()}
           disabled={busy || !state.connection}
         >
@@ -172,7 +172,7 @@ export function ProviderRow({
   const toggleLabel = open ? 'Close' : closedAction;
   return (
     <Stack as="li" gap="compact">
-      <Inline gap="workspace" wrap align="start">
+      <Inline gap="workspace" wrap>
         <Inline gap="compact" align="start" box="fill">
           <BrandMark
             name={group.label}
@@ -195,7 +195,7 @@ export function ProviderRow({
           {canManage ? (
             <Button
               type="button"
-              variant={open ? 'quiet' : 'secondary'}
+              variant="quiet"
               aria-expanded={open}
               aria-controls={formId}
               aria-label={`${toggleLabel} ${group.label}`}

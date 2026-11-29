@@ -116,7 +116,7 @@ function MemberRow({
             {onTransfer ? (
               <Button
                 type="button"
-                variant="secondary"
+                variant="quiet"
                 disabled={busy}
                 onClick={() => onTransfer(member)}
               >
@@ -125,6 +125,7 @@ function MemberRow({
             ) : null}
             <IconButton
               icon={Trash2}
+              variant="danger"
               label={`Remove ${member.email} from this workspace`}
               disabled={busy}
               onClick={() => onRemove(member)}

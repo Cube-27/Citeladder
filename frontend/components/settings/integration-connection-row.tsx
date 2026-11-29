@@ -78,6 +78,7 @@ function SyncButton({
   const reasonId = useId();
   const button = (
     <Button
+      variant="quiet"
       box="action"
       onClick={onSync}
       disabled={disabled}
@@ -129,7 +130,12 @@ function ConnectionActions({
   return (
     <>
       {picker.allowed && !hasProperty ? (
-        <Button onClick={picker.open} disabled={busy || picker.pending} aria-label={picker.label}>
+        <Button
+          variant="quiet"
+          onClick={picker.open}
+          disabled={busy || picker.pending}
+          aria-label={picker.label}
+        >
           {picker.verb}
         </Button>
       ) : null}

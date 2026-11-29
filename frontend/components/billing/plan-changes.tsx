@@ -149,7 +149,7 @@ function ChangeButton({
   if (option.direction === 'upgrade')
     return (
       <Button
-        variant="secondary"
+        variant="quiet"
         disabled={held || !checkoutOpen}
         onClick={() => controls.upgrade(option.key)}
       >
@@ -157,7 +157,7 @@ function ChangeButton({
       </Button>
     );
   return (
-    <Button variant="secondary" disabled={held} onClick={() => onDowngrade(option)}>
+    <Button variant="quiet" disabled={held} onClick={() => onDowngrade(option)}>
       Downgrade to {option.plan.name}
     </Button>
   );

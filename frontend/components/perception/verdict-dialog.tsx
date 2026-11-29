@@ -63,7 +63,7 @@ export function VerdictDialog({
       description={`“${claim.quote}”`}
       footer={
         <>
-          <Button variant="secondary" onClick={onClose}>
+          <Button variant="quiet" onClick={onClose}>
             Cancel
           </Button>
           <Button

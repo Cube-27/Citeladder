@@ -2,10 +2,10 @@ import { useMutation } from '@tanstack/react-query';
 import { useRef } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { TextLink } from '@/components/ui/text-link';
 import { DraftSheet } from '@/components/ui/draft-sheet';
 import { FactList, type Fact } from '@/components/ui/facts';
 import { Notice } from '@/components/ui/notice';
-import { ProjectLink } from '@/components/ui/project-link';
 import { Text } from '@/components/ui/typography';
 import { agentMutations, type AgentMessage } from '@/lib/api/agent';
 import { httpErrorStatus } from '@/lib/api/errors';
@@ -27,9 +27,9 @@ function facts(proposal: ChangeProposal): Fact[] {
 function OpensLink({ opens }: Readonly<{ opens: ChangeProposal['opens'] }>) {
   if (!opens) return null;
   return (
-    <Button asChild variant="secondary">
-      <ProjectLink href={opens.path}>{opens.label}</ProjectLink>
-    </Button>
+    <TextLink underline="hover" box="go" href={opens.path}>
+      {opens.label}
+    </TextLink>
   );
 }
 
@@ -120,7 +120,7 @@ export function ChangeProposalCard({
                   Confirm
                 </Button>
                 <Button
-                  variant="secondary"
+                  variant="quiet"
                   disabled={decide.isPending}
                   pending={pending('dismiss')}
                   pendingLabel="Dismissing…"

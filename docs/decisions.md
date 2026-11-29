@@ -445,8 +445,10 @@ how to add or change an entry.
 - **AR-30 Phone header** (2026-11-27, C18): below 900 the header shows the page
   title and the h1 stays for screen readers only.
 - **AR-31 Control height 32** (2026-11-27): every control is 32 high with 12
-  side padding; small 28 (2026-11-28, #1304), large 40; 44 on phones and
-  coarse pointers stays. Button side padding follows the text, the same
+  side padding, page tabs included; an icon inside another control (close ×,
+  chip or tag remove, field end, date trigger, info hint) is 24
+  (2026-11-29); large 40 only on flow pages; 44 on phones and coarse pointers
+  stays. Button side padding follows the text, the same
   everywhere (2026-11-28, B8).
 - **AR-32 One page spacing** (2026-11-27): page side padding, the gaps between
   sections and cards and the card inset are one 16 role on every page except
@@ -483,6 +485,15 @@ how to add or change an entry.
   Actions tree, Site health issue and action URL rows included (D12); a count
   is a muted number after the title, timestamps share one format and chart
   date ticks read "Sep 5" (D14); the sidebar is 240 wide (D15).
+- **AR-40 Buttons by action** (2026-11-29): a button's look follows what it
+  does. The one main action of a view is a solid accent fill; other weighted
+  actions (Export, Add, Retry, a row's Apply) a solid neutral fill; repeated or
+  low-emphasis actions (row actions, icon tools, overflow, Show more, Close,
+  Clear, Cancel, Skip, Back) no fill until hover. A delete offered beside other
+  options (row delete, Remove, Archive, Disconnect) is red text with a light red
+  wash on hover; only the final confirm is solid red. Text that navigates is a link;
+  tabs and segments keep their own look. Shared components build no raw action
+  buttons.
 
 ## Audit remediation (owner 2026-11-12)
 

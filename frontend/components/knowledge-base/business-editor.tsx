@@ -67,7 +67,7 @@ export function SuggestionsNotice({ draft, onChange, disabled }: Omit<EditorProp
   return (
     <Notice
       action={
-        <Button variant="secondary" disabled={disabled} onClick={() => onChange(acceptAll(draft))}>
+        <Button variant="quiet" disabled={disabled} onClick={() => onChange(acceptAll(draft))}>
           <Icon icon={Check} />
           Accept all
         </Button>
@@ -96,6 +96,7 @@ function OfferingRow({
       <MapGridLead label={map.offering}>
         <IconButton
           icon={Trash2}
+          variant="danger"
           label={`Remove ${map.offering}`}
           disabled={disabled}
           onClick={onRemove}
@@ -119,6 +120,7 @@ function OfferingRow({
       <MapGridEnd>
         <IconButton
           icon={Trash2}
+          variant="danger"
           label={`Remove ${map.offering}`}
           disabled={disabled}
           onClick={onRemove}

@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useId, useMemo, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { TextLink } from '@/components/ui/text-link';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
 import { Icon } from '@/components/ui/icon';
 import { TableCell, TableCellLines, TableRow, TableSelectCell } from '@/components/ui/table';
@@ -15,7 +16,6 @@ import { StateBlock } from '@/components/ui/state-block';
 import { Notice } from '@/components/ui/notice';
 import { pluralCount } from '@/lib/format';
 import { PROMPT_BUILDER_REVIEW_HREF } from '@/lib/prompts/routes';
-import { ProjectLink } from '@/components/ui/project-link';
 import { Text } from '@/components/ui/typography';
 
 const COLUMNS: readonly DataTableColumn[] = [{ key: 'suggestion', label: 'Suggestion' }];
@@ -204,9 +204,9 @@ export function PendingReviewNotice({ count, shown }: Readonly<{ count: number; 
     <Notice
       tone="info"
       action={
-        <Button asChild variant="secondary">
-          <ProjectLink href={PROMPT_BUILDER_REVIEW_HREF}>Review suggestions</ProjectLink>
-        </Button>
+        <TextLink underline="hover" box="go" href={PROMPT_BUILDER_REVIEW_HREF}>
+          Review suggestions
+        </TextLink>
       }
     >
       {count === 1

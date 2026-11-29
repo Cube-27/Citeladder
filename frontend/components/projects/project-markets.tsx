@@ -51,6 +51,7 @@ export function ProjectMarkets({
               </Text>
               <IconButton
                 icon={X}
+                variant="danger"
                 label={`Remove ${market.label}`}
                 disabled={remove.isPending}
                 onClick={() => market.id && remove.mutate(market.id)}

@@ -32,7 +32,7 @@ function CancelProbe({ scope }: Readonly<{ scope: ProjectScope }>) {
   if (!mayWrite) return null;
   return (
     <Button
-      variant="secondary"
+      variant="quiet"
       pending={cancel.isPending}
       onClick={() =>
         cancel.mutate(undefined, {

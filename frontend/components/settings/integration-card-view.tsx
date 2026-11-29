@@ -127,6 +127,7 @@ function ReconnectButton({
   const meta = FAMILY_META[family];
   return (
     <Button
+      variant="quiet"
       onClick={() => hardNavigate(integrationsApi.oauthStartUrl(meta.connectProvider, workspaceId))}
     >
       Reconnect

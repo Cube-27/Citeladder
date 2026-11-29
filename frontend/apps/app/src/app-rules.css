@@ -651,10 +651,6 @@ label {
   --color-state-hover: var(--color-state-fill);
   --color-state-pressed: var(--color-state-fill);
 }
-:root:not([data-public-surface]) [data-button-variant='danger'] {
-  --color-raised: var(--color-danger-face);
-  --color-raised-2: var(--color-danger-face-hover);
-}
 :root:not([data-public-surface]) kbd {
   height: var(--kbd-height);
   padding-inline: calc(var(--spacing) * 1.5);

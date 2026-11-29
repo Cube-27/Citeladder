@@ -370,7 +370,7 @@ function RotateToken({ source, projectId, workspaceId, onClose }: RotateTokenPro
           </Button>
         ) : (
           <>
-            <Button variant="secondary" onClick={onClose} disabled={rotate.isPending}>
+            <Button variant="quiet" onClick={onClose} disabled={rotate.isPending}>
               Cancel
             </Button>
             <Button

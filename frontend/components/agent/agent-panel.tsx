@@ -10,7 +10,7 @@ import { useComposerCommands } from '@/components/agent/use-composer-commands';
 import { useFollowLatest } from '@/components/agent/use-follow-latest';
 import { useChatDetail, useCreateChat } from '@/components/agent/use-chat-turns';
 import { isAgentPath } from '@/lib/navigation/app-routes';
-import { ProjectLink } from '@/components/ui/project-link';
+import { TextLink } from '@/components/ui/text-link';
 import { Button } from '@/components/ui/button';
 import { DockedThread } from '@/components/ui/chat-dock';
 import { Drawer } from '@/components/ui/drawer';
@@ -65,11 +65,9 @@ export function AgentPanel() {
                 <Icon icon={ICONS.newChat} />
                 New chat
               </Button>
-              <Button asChild variant="secondary">
-                <ProjectLink href={`/agent/chats/${chatId}`} onClick={close}>
-                  Open in Agent
-                </ProjectLink>
-              </Button>
+              <TextLink underline="hover" box="go" href={`/agent/chats/${chatId}`} onClick={close}>
+                Open in Agent
+              </TextLink>
             </Inline>
           }
         />

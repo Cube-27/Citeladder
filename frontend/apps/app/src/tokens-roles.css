@@ -23,8 +23,6 @@
   --color-control-line: var(--ramp-neutral-61_7);
   --color-control-edge: var(--color-control-line);
   --color-control-edge-hover: var(--color-rule);
-  --color-danger-face: var(--color-negative-wash);
-  --color-danger-face-hover: var(--ramp-red-92_8);
   --text-color-ink: var(--ramp-neutral-17_8);
   --text-color-ink-2: var(--ramp-neutral-43_9);
   --text-color-ink-placeholder: var(--text-color-ink-2);
@@ -37,6 +35,7 @@
   --color-positive-wash: var(--ramp-teal-94);
   --color-negative: var(--ramp-red-52_4);
   --color-negative-wash: var(--ramp-red-93_8);
+  --color-negative-hover: color-mix(in oklch, var(--color-negative), var(--ramp-black) 12%);
   --color-warning: var(--ramp-amber-48_8);
   --color-warning-wash: var(--ramp-amber-95_9-h85);
   --color-score-low: var(--ramp-red-62_6);
@@ -158,7 +157,6 @@
   --spacing-control-x: 12px;
   --spacing-tag: 24px;
   --spacing-check: 16px;
-  --spacing-close: 24px;
   --spacing-target: 24px;
   --spacing-nav-row: 32px;
   --spacing-rail-button: 40px;

@@ -1,5 +1,6 @@
 import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 
+import { IconButton } from '@/components/ui/button';
 import { UrlCutParts } from '@/components/ui/clamp-text';
 import { TAG_FACE } from '@/components/ui/link-look';
 import { ProjectLink } from '@/components/ui/project-link';
@@ -57,14 +58,13 @@ export function Tag(props: TagProps) {
         {...span}
         kind={kind}
         end={
-          <button
-            type="button"
-            aria-label={`Remove ${removeLabel ?? text ?? 'tag'}`}
+          <IconButton
+            icon={X}
+            label={`Remove ${removeLabel ?? text ?? 'tag'}`}
+            tooltip={false}
+            shape="close"
             onClick={onRemove}
-            className="focus-ring text-ink-2 hover:overlay-hover hover:text-ink rounded-mark hit-area grid size-4 place-items-center transition-colors"
-          >
-            <X className="size-3" aria-hidden />
-          </button>
+          />
         }
       />
     );

@@ -45,13 +45,13 @@ function BuyButton({
 }>) {
   if (!reason)
     return (
-      <Button variant="secondary" disabled={disabled} onClick={onBuy}>
+      <Button variant="quiet" disabled={disabled} onClick={onBuy}>
         Buy {name}
       </Button>
     );
   return (
     <Tooltip content={reason} describe={reasonId === null}>
-      <Button variant="secondary" aria-disabled="true" aria-describedby={reasonId ?? undefined}>
+      <Button variant="quiet" aria-disabled="true" aria-describedby={reasonId ?? undefined}>
         Buy {name}
       </Button>
     </Tooltip>

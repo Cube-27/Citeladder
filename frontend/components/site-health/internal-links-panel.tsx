@@ -273,7 +273,7 @@ function LinksTable({
           </TableCell>
           <TableCell>
             <Button
-              variant="secondary"
+              variant="quiet"
               onClick={() => onSelect(link.id)}
               aria-label={`Review link from ${link.source.title || link.source.url} to ${link.target.title || link.target.url}`}
             >

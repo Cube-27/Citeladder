@@ -142,7 +142,7 @@ function Actions({
   if (suggestion.status !== 'open')
     return (
       <Button
-        variant="secondary"
+        variant="quiet"
         disabled={disabled}
         aria-describedby={textId}
         onClick={() => onChange(suggestion, 'revert')}
@@ -154,7 +154,7 @@ function Actions({
     <Inline wrap>
       {suggestion.readiness === 'ready' ? (
         <Button
-          variant="primary"
+          variant="secondary"
           disabled={disabled}
           aria-describedby={textId}
           onClick={() => onChange(suggestion, 'apply')}
@@ -164,7 +164,7 @@ function Actions({
       ) : null}
       {suggestion.readiness === 'needs_input' ? (
         <Button
-          variant="secondary"
+          variant="quiet"
           aria-describedby={textId}
           onClick={() => onAddToContext(suggestionReference(suggestion))}
         >
@@ -280,7 +280,7 @@ function CoverageGaps({
             </Disclosure>
             {onAddToContext ? (
               <Button
-                variant="secondary"
+                variant="quiet"
                 box="start"
                 aria-label={`Add to context: ${evidence.angle_label}`}
                 onClick={() =>
@@ -357,7 +357,7 @@ function BulkActions({
   if (open === 0) return null;
   return (
     <Inline wrap>
-      <Button variant="secondary" disabled={disabled || !ready} onClick={changes.applyAll}>
+      <Button variant="quiet" disabled={disabled || !ready} onClick={changes.applyAll}>
         Apply all
       </Button>
       <Button variant="quiet" disabled={disabled} onClick={changes.dismissAll}>

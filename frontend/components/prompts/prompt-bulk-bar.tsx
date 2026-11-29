@@ -133,6 +133,7 @@ export function PromptBulkBar({
         Activate
       </HeldButton>
       <HeldButton
+        variant="danger"
         hold={held ?? archiveHold(selected)}
         onClick={() => onChange({ kind: 'status', status: 'archived' })}
       >

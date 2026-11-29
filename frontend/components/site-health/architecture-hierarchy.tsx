@@ -94,7 +94,7 @@ export function HierarchyCard({
             </section>
             {cut ? (
               <Inline>
-                <Button variant="secondary" onClick={() => setExpanded(true)}>
+                <Button variant="quiet" onClick={() => setExpanded(true)}>
                   <Icon icon={ChevronDown} />
                   {`Show all ${formatCount(nodes.length)}`}
                 </Button>

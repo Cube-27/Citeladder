@@ -77,7 +77,7 @@ function Proposal({
       {actionable ? (
         <Inline wrap>
           <Button
-            variant="primary"
+            variant="quiet"
             aria-label={`Accept suggestion: ${label}`}
             onClick={() => onAct(suggestion.id, 'apply')}
           >

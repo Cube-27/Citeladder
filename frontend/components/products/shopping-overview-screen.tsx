@@ -424,9 +424,9 @@ export function ShoppingOverviewScreen() {
     <ReportPage
       actions={
         query.data?.executions === 0 ? null : (
-          <Button asChild variant="secondary">
-            <ProjectLink href="/products">Open Products</ProjectLink>
-          </Button>
+          <TextLink underline="hover" box="go" href="/products">
+            Open Products
+          </TextLink>
         )
       }
       filters={

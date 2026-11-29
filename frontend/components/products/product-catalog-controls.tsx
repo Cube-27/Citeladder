@@ -144,6 +144,7 @@ function AddToTrackingButton({
   return (
     <Stack gap="tight">
       <Button
+        variant="quiet"
         aria-label={`Add ${name} to tracking`}
         disabled={approve.isPending}
         onClick={() => approve.mutate({ id: candidateId, decision: 'approved' })}
@@ -199,7 +200,7 @@ export function ProductCatalogControls({
             tone="warning"
             title="Archived"
             action={
-              <Button onClick={toggle} disabled={lifecycle.isPending}>
+              <Button variant="quiet" onClick={toggle} disabled={lifecycle.isPending}>
                 Restore
               </Button>
             }
@@ -216,11 +217,11 @@ export function ProductCatalogControls({
     ) : null;
   const actions = (
     <>
-      <Button variant="secondary" onClick={() => setEditing(true)}>
+      <Button variant="quiet" onClick={() => setEditing(true)}>
         Edit product
       </Button>
       {archived ? null : (
-        <Button variant="secondary" onClick={toggle} disabled={lifecycle.isPending}>
+        <Button variant="danger" onClick={toggle} disabled={lifecycle.isPending}>
           {lifecycle.isPending ? 'Archiving…' : 'Archive'}
         </Button>
       )}

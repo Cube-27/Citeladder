@@ -117,7 +117,6 @@ export function Dialog({
                   icon={X}
                   label="Close dialog"
                   tooltip={false}
-                  variant="secondary"
                   shape="close"
                   box="corner"
                 />
@@ -201,7 +200,9 @@ export function ConfirmDialog({
       description={request?.body}
       footer={
         <>
-          <Button onClick={onCancel}>Cancel</Button>
+          <Button variant="quiet" onClick={onCancel}>
+            Cancel
+          </Button>
           <Button
             variant={request?.destructive ? 'danger-confirm' : 'primary'}
             onClick={request?.onConfirm}

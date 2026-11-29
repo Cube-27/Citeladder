@@ -250,9 +250,6 @@
     border-color: var(--color-primary-to);
     color: var(--text-color-on-primary);
   }
-  .face-danger {
-    --face-to: var(--color-face-from);
-  }
   .face-filled {
     --face-from: var(--ramp-white-a6);
     --face-to: transparent;

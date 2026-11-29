@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { Button, type ButtonProps, type ButtonVariant } from '@/components/ui/button';
 import { Icon } from '@/components/ui/icon';
-import { ProjectLink } from '@/components/ui/project-link';
+import { TextLink } from '@/components/ui/text-link';
 import {
   CheckCircle2,
   Copy,
@@ -56,11 +56,9 @@ export function ActionButton({
   );
   if (href !== undefined) {
     return (
-      <Button asChild variant={preset.variant} size={props.size} box={props.box}>
-        <ProjectLink href={href} aria-label={props['aria-label']}>
-          {content}
-        </ProjectLink>
-      </Button>
+      <TextLink underline="hover" box="go" href={href} aria-label={props['aria-label']}>
+        {preset.label}
+      </TextLink>
     );
   }
   return (

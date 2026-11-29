@@ -1,13 +1,12 @@
 import { Fragment, useState } from 'react';
 import { choiceFilter, type FilterDefinition } from '@/components/ui/all-filters';
+import { TextLink } from '@/components/ui/text-link';
 import { Tag } from '@/components/ui/tag';
-import { Button } from '@/components/ui/button';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
 import { Disclosure } from '@/components/ui/disclosure';
 import { Inline } from '@/components/ui/layout';
 import { ClampText } from '@/components/ui/clamp-text';
 import { TableCell, TableHead, TableRow } from '@/components/ui/table';
-import { ProjectLink } from '@/components/ui/project-link';
 import type { SiteCrawl, SiteHealthDashboard } from '@citeladder/contracts';
 import { agentHandoffHref } from '@/lib/agent/handoff';
 import { formatCount, pluralCount } from '@/lib/format';
@@ -56,17 +55,17 @@ function SiteFactsViewPanel({ crawl, view }: Readonly<{ crawl: SiteCrawl; view: 
     <Section>
       <SectionHeader
         actions={
-          <Button variant="secondary" asChild>
-            <ProjectLink
-              projectId={crawl.project_id}
-              href={agentHandoffHref({
-                siteFacts: { crawlId: crawl.id },
-                prompt: `Explain the AI crawlability and robots policy for crawl ${crawl.id}. Use read_ai_crawlability and distinguish robots permission from observed retrieval.`,
-              })}
-            >
-              Ask agent
-            </ProjectLink>
-          </Button>
+          <TextLink
+            underline="hover"
+            box="go"
+            projectId={crawl.project_id}
+            href={agentHandoffHref({
+              siteFacts: { crawlId: crawl.id },
+              prompt: `Explain the AI crawlability and robots policy for crawl ${crawl.id}. Use read_ai_crawlability and distinguish robots permission from observed retrieval.`,
+            })}
+          >
+            Ask agent
+          </TextLink>
         }
       >
         <SectionTitle>AI crawler robots policy</SectionTitle>

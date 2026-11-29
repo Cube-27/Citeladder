@@ -34,7 +34,7 @@ export function WidgetFrame({
 }>) {
   const figure = fill === 'figure';
   const linkElement = link ? (
-    <TextLink href={link.href} underline="hover">
+    <TextLink href={link.href} underline="hover" box="go">
       {link.name ? <span className="sr-only">{link.name}: </span> : null}
       {link.label}
     </TextLink>

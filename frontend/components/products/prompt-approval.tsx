@@ -8,7 +8,7 @@ export function PromptApproval({
 }: Readonly<{ enabled: boolean; disabled: boolean; onDecide?: (approved: boolean) => void }>) {
   if (!onDecide) return <Tag>{enabled ? 'Approved' : 'Not approved'}</Tag>;
   return (
-    <Button variant="secondary" disabled={disabled} onClick={() => onDecide(!enabled)}>
+    <Button variant="quiet" disabled={disabled} onClick={() => onDecide(!enabled)}>
       {enabled ? 'Disable' : 'Approve'}
     </Button>
   );

@@ -272,10 +272,10 @@ export function ItemRow({
             {caption}
           </div>
         </div>
-        <div className="text-caption text-ink-2 phone:col-start-2 flex min-h-5 min-w-0 items-center gap-2">
+        <div className="text-caption text-ink-2 phone:col-start-2 @row-wide:self-center flex min-h-5 min-w-0 items-center gap-2">
           {status}
         </div>
-        <div className="@row-wide:col-auto @row-wide:h-5 col-start-2 -col-end-1 flex flex-wrap items-center gap-2">
+        <div className="@row-wide:col-auto @row-wide:self-center col-start-2 -col-end-1 flex flex-wrap items-center gap-2">
           {actions}
         </div>
       </div>

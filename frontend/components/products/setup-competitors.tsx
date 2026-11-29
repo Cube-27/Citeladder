@@ -165,14 +165,14 @@ function CompetitorRows({
             row.state === 'pending' && onDecide ? (
               <>
                 <Button
-                  variant="secondary"
+                  variant="quiet"
                   disabled={pending}
                   onClick={() => onDecide(row.id, 'approved')}
                 >
                   Approve
                 </Button>
                 <Button
-                  variant="secondary"
+                  variant="quiet"
                   disabled={pending}
                   onClick={() => onDecide(row.id, 'rejected')}
                 >

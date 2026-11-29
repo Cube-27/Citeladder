@@ -15,7 +15,7 @@ import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
 import { ClampText } from '@/components/ui/clamp-text';
 import { TableActionsCell, TableCell, TableRow } from '@/components/ui/table';
 import type { ApiKey, ApiKeyList } from '@citeladder/contracts/api-keys';
-import { KeyRound, MoreHorizontal, Trash2, XCircle } from '@/lib/icons';
+import { KeyRound, MoreHorizontal, Plus, Trash2, XCircle } from '@/lib/icons';
 import { apiKeyMutations, apiKeyQueries } from '@/lib/api/api-keys';
 import { formatCount } from '@/lib/format';
 import { API_HOST_ORIGIN } from '@/lib/config/api-host';
@@ -57,7 +57,7 @@ function KeyMenu({
       </MenuTrigger>
       <MenuContent align="end">
         {apiKey.state === 'active' ? (
-          <MenuItem icon={<Icon icon={XCircle} />} onSelect={() => onRequest('revoke')}>
+          <MenuItem icon={<Icon icon={XCircle} />} danger onSelect={() => onRequest('revoke')}>
             Revoke
           </MenuItem>
         ) : null}
@@ -151,6 +151,7 @@ function KeysHeadActions({
     <>
       <Text variant="caption">{`${formatCount(live)} of ${formatCount(limit)} keys in use`}</Text>
       <Button onClick={onCreate} disabled={live >= limit}>
+        <Icon icon={Plus} />
         Create key
       </Button>
     </>
