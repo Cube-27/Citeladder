@@ -10,15 +10,13 @@ import type {
 } from '@citeladder/contracts/customer-voice';
 import { marketLabel } from '@citeladder/contracts/markets';
 
-import { SitesEditor } from '@/components/customer-voice/voice-sites';
+import { SourcesEditor } from '@/components/customer-voice/voice-sites';
 import { Absence } from '@/components/ui/absence';
 import { Button } from '@/components/ui/button';
-import { ChecklistField } from '@/components/ui/checklist-field';
 import { Drawer } from '@/components/ui/drawer';
 import { FactList } from '@/components/ui/facts';
-import { Field } from '@/components/ui/field';
 import { Notice, readErrorProps } from '@/components/ui/notice';
-import { ShareSwatch } from '@/components/ui/share-bar';
+import { SettingField, SettingRows } from '@/components/ui/setting-row';
 import { StateBlock } from '@/components/ui/state-block';
 import { SegmentedControl } from '@/components/ui/tabs';
 import { TextLink } from '@/components/ui/text-link';
@@ -29,13 +27,7 @@ import {
 } from '@/lib/api/customer-voice';
 import type { ProjectScope } from '@/lib/api/query-keys/scope';
 import { PLANS_HREF } from '@/lib/billing/plan-limit';
-import {
-  GROUP_TONE,
-  SOURCE_GROUPS,
-  groupsOf,
-  sourcesOf,
-  type SourceGroup,
-} from '@/lib/customer-voice/view';
+import { groupsOf, sourcesOf, type SourceGroup } from '@/lib/customer-voice/view';
 import { formatCount } from '@/lib/format';
 import { useProjectMarkets } from '@/lib/project/use-project-markets';
 
@@ -246,66 +238,53 @@ function ResearchBody({
     );
   if (!chosen)
     return <StateBlock kind="loading" label="Loading estimate" shape={{ kind: 'facts' }} />;
-  const toggle = (id: string) => {
-    const group = SOURCE_GROUPS.find((each) => each.value === id);
-    if (!group) return;
-    const groups = chosen.groups.includes(group.value)
-      ? chosen.groups.filter((each) => each !== group.value)
-      : groupsOf(sourcesOf([...chosen.groups, group.value]));
+  const toggle = (group: SourceGroup) => {
+    const groups = chosen.groups.includes(group)
+      ? chosen.groups.filter((each) => each !== group)
+      : groupsOf(sourcesOf([...chosen.groups, group]));
     research.pick({ depth: chosen.depth, groups });
   };
   return (
     <>
-      <ChecklistField
-        label="Sources"
-        items={SOURCE_GROUPS.map((group) => ({
-          id: group.value,
-          label: group.label,
-          leading: <ShareSwatch tone={GROUP_TONE[group.value]} />,
-          checked: chosen.groups.includes(group.value),
-          meta: base ? groupMeta(group.value, base) : undefined,
-        }))}
-        onToggle={toggle}
-        note={chosen.groups.length ? undefined : 'Pick at least one source.'}
-        empty={null}
-      />
-      {base ? <SitesEditor scope={scope} sites={base.sites} /> : null}
-      <Field label="Period">
-        {(props) => (
-          <SegmentedControl<PeriodValue>
-            id={props.id}
-            aria-describedby={props['aria-describedby']}
-            ariaLabel="Period"
-            value={periodValue(period.value)}
-            options={PERIODS}
-            onChange={(value) => period.onChange(monthsOf(value))}
-          />
-        )}
-      </Field>
-      <Field label="Depth">
-        {(props) => (
-          <SegmentedControl
-            id={props.id}
-            aria-describedby={props['aria-describedby']}
-            ariaLabel="Depth"
-            value={chosen.depth}
-            options={DEPTHS}
-            onChange={(depth) => research.pick({ depth, groups: chosen.groups })}
-          />
-        )}
-      </Field>
-      <Field label="Repeat">
-        {(props) => (
-          <SegmentedControl<Repeat>
-            id={props.id}
-            aria-describedby={props['aria-describedby']}
-            ariaLabel="Repeat"
-            value={repeat.value}
-            options={repeat.options}
-            onChange={repeat.onChange}
-          />
-        )}
-      </Field>
+      <SourcesEditor scope={scope} defaults={base} groups={chosen.groups} onToggle={toggle} />
+      <SettingRows label="Run options">
+        <SettingField label="Period" inline="wide">
+          {(props) => (
+            <SegmentedControl<PeriodValue>
+              id={props.id}
+              aria-describedby={props['aria-describedby']}
+              ariaLabel="Period"
+              value={periodValue(period.value)}
+              options={PERIODS}
+              onChange={(value) => period.onChange(monthsOf(value))}
+            />
+          )}
+        </SettingField>
+        <SettingField label="Depth" inline="wide">
+          {(props) => (
+            <SegmentedControl
+              id={props.id}
+              aria-describedby={props['aria-describedby']}
+              ariaLabel="Depth"
+              value={chosen.depth}
+              options={DEPTHS}
+              onChange={(depth) => research.pick({ depth, groups: chosen.groups })}
+            />
+          )}
+        </SettingField>
+        <SettingField label="Repeat" inline="wide">
+          {(props) => (
+            <SegmentedControl<Repeat>
+              id={props.id}
+              aria-describedby={props['aria-describedby']}
+              ariaLabel="Repeat"
+              value={repeat.value}
+              options={repeat.options}
+              onChange={repeat.onChange}
+            />
+          )}
+        </SettingField>
+      </SettingRows>
       {research.live?.isError ? (
         <Notice
           kind="read"
@@ -354,30 +333,6 @@ function EstimateFacts({
       ]}
     />
   );
-}
-
-const SITES_SHOWN = 3;
-
-const siteList = (sites: readonly string[]) =>
-  sites.length > SITES_SHOWN ? `${sites.slice(0, SITES_SHOWN).join(', ')}…` : sites.join(', ');
-
-function groupMeta(group: SourceGroup, base: CustomerVoiceEstimate): string | undefined {
-  switch (group) {
-    case 'review':
-      return siteList(base.sites.review_site);
-    case 'forum':
-      return siteList(base.sites.forum);
-    case 'blog':
-      return base.sites.blog.length ? siteList(base.sites.blog) : 'Independent reviews';
-    case 'social':
-      return 'Public posts';
-    case 'reddit':
-      return base.sources.includes('reddit') ? undefined : 'Off by default';
-    default: {
-      const unreachable: never = group;
-      return unreachable;
-    }
-  }
 }
 
 function balanceValue(estimate: CustomerVoiceEstimate | null) {

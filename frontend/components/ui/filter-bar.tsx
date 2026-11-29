@@ -217,8 +217,8 @@ function StripMeta({
   const row = (
     <div
       className={cn(
-        afterView && 'rail:-order-1',
-        'rail:grow rail:basis-0 rail:justify-end rail:overflow-hidden flex min-w-0 items-center gap-1 whitespace-nowrap',
+        afterView ? 'rail:-order-1 rail:grow rail:basis-0' : 'rail:ms-auto',
+        'rail:justify-end rail:overflow-hidden flex min-w-0 items-center gap-1 whitespace-nowrap',
         hidden,
       )}
     >
