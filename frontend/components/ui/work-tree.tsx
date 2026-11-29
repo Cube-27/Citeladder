@@ -12,7 +12,7 @@ function TreeChevron({ open }: Readonly<{ open: boolean }>) {
   return (
     <ChevronDown
       aria-hidden
-      className={cn('text-ink-2 size-3.5 shrink-0 turn', !open && '-rotate-90')}
+      className={cn('text-ink-2 pointer-events-none size-3.5 shrink-0 turn', !open && '-rotate-90')}
     />
   );
 }
