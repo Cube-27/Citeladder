@@ -114,9 +114,9 @@ export function PagesTable({
   const { page, table } = useCursorTableQuery({
     workspaceId,
     scopeId: projectId,
-    scope: filters,
+    scope: { ...filters, sort },
     query: (request) =>
-      aiTrafficQueries.pages({ workspaceId, projectId }, { ...filters, ...request }),
+      aiTrafficQueries.pages({ workspaceId, projectId }, { ...filters, sort, ...request }),
     noun: 'pages',
     loading: 'Loading pages…',
     subject: 'the pages',
@@ -200,7 +200,13 @@ const CELLS: Readonly<Record<string, (row: PageRow) => ReactNode>> = {
   position: (r) => (
     <TableCell numeric>
       {r.search_position === null ? (
-        <Unavailable reason="No average position in this window." />
+        <Unavailable
+          reason={
+            r.search_clicks.value === null
+              ? trafficLegExplanation(r.search_clicks, 'Search Console')
+              : 'No average position in this window.'
+          }
+        />
       ) : (
         formatMean(r.search_position)
       )}

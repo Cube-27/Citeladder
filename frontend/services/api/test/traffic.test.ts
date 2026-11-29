@@ -45,6 +45,11 @@ describe('traffic projections and Performance', () => {
       metric(db, seed, { date, values: ['https://example.test/guide', date], metrics });
     await page('2026-07-20', { clicks: 3, impressions: 100, position: 2 });
     await page('2026-07-21', { clicks: 1, impressions: 300, position: 6 });
+    await metric(db, seed, {
+      date: '2026-07-20',
+      values: ['https://example.test/reset/abc123', '2026-07-20'],
+      metrics: { clicks: 9, impressions: 9, position: 1 },
+    });
     const landing = (source: string, medium: string, sessions: number) =>
       metric(db, seed, {
         dataset: 'ga4_landing_daily',

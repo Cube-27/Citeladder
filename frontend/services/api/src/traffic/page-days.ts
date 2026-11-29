@@ -3,7 +3,7 @@ import { sql } from 'kysely';
 import { policy } from '../config.ts';
 import type { Database } from '../db/database.ts';
 import { hash } from '../crypto-text.ts';
-import { canonicalPage, landingPage } from '../page-identity.ts';
+import { canonicalPage, landingPage, pathIdentity } from '../page-identity.ts';
 import { dimensionValues, metricCount, numberOrNull, type MetricRow } from './accumulators.ts';
 
 const p = policy.traffic;
@@ -74,7 +74,7 @@ export class PageDays {
 
   private addSearch(row: MetricRow, raw: string) {
     const page = canonicalPage(raw, this.origin);
-    if (!page) return;
+    if (!page || pathIdentity(page, new URL(page).origin)?.identity !== 'exact') return;
     const day = pageDay({
       map: this.search,
       row,

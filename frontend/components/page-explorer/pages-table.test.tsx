@@ -263,10 +263,14 @@ it('lists each count with its qualifiers when the drawer opens from outside the 
 });
 
 it('keeps the drawer’s crawler when a path is opened from it', async () => {
-  let detailParams: URLSearchParams | null = null;
+  let detailParams: URLSearchParams | null = null,
+    listSort: string | null = null;
   const row = pathRow('guide');
   mswServer.use(
-    http.get(PAGES, () => HttpResponse.json(pagesBody([row]))),
+    http.get(PAGES, ({ request }) => {
+      listSort = new URL(request.url).searchParams.get('sort');
+      return HttpResponse.json(pagesBody([row]));
+    }),
     http.get(`${PAGES}/${row.url_hash}`, ({ request }) => {
       detailParams = new URL(request.url).searchParams;
       return HttpResponse.json({
@@ -294,6 +298,7 @@ it('keeps the drawer’s crawler when a path is opened from it', async () => {
     await screen.findByRole('button', { name: 'View signals for https://example.test/guide' }),
   );
   await waitFor(() => expect(detailParams).not.toBeNull());
+  expect(listSort).toBe('clicks_desc');
   expect(Object.fromEntries(detailParams!)).toEqual({
     range: '30d',
     bot_id: 'openai_oai_searchbot',

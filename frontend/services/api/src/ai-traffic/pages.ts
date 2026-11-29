@@ -102,6 +102,7 @@ export async function pageContext(db: Database, scope: CrawlScope, input: CrawlR
     providerMapped(db, scope, 'gsc'),
   ]);
   const reportedSearchDays = searchDays.filter((q) => !q.not_yet_reported);
+  const searchComplete = reportedSearchDays.length > 0 && reportedSearchDays.every(observesZero);
   const saved = record(record(snapshot?.metrics).analytics_quality).ga4_landing_daily;
   const quality = partitions.map((q) => {
     const match = Array.isArray(saved) ? saved.find((v) => record(v).day === q.day) : null;
@@ -120,7 +121,9 @@ export async function pageContext(db: Database, scope: CrawlScope, input: CrawlR
     ga4Connected: mapping,
     citations: citationCoverage(runs),
     searchConnected: searchMapped,
-    searchComplete: reportedSearchDays.length > 0 && reportedSearchDays.every(observesZero),
+    searchComplete,
+    searchCoverage:
+      searchComplete && reportedSearchDays.length === searchDays.length ? 'complete' : 'partial',
     ga4Complete: quality.every((q) => observesZero(q) && q.reporting_timezone !== null),
     crawlComplete: ['complete', 'declared_complete'].includes(crawl.coverage),
   };
@@ -159,6 +162,24 @@ function citationLeg(value: number | null, coverage: CitationCoverage): Leg {
       return _exhaustive;
     }
   }
+}
+type PageLeg = (
+  value: number | null,
+  available: boolean,
+  connected: boolean,
+  coverage: string | null,
+) => Leg;
+function searchSignals(
+  r: JoinedPage,
+  context: Awaited<ReturnType<typeof pageContext>>,
+  leg: PageLeg,
+) {
+  const { searchComplete, searchConnected, searchCoverage } = context;
+  return {
+    search_clicks: leg(r.clicks, searchComplete, searchConnected, searchCoverage),
+    search_impressions: r.impressions ?? (searchComplete ? 0 : null),
+    search_position: r.position,
+  };
 }
 function pageRow(
   r: JoinedPage,
@@ -231,14 +252,7 @@ function pageRow(
     ),
     citations: citationLeg(r.citations, context.citations),
     findings: leg(r.findings, r.findings !== null, hasInventory, null),
-    search_clicks: leg(
-      r.clicks,
-      context.searchComplete,
-      context.searchConnected,
-      context.searchComplete ? 'complete' : 'partial',
-    ),
-    search_impressions: r.impressions ?? (context.searchComplete ? 0 : null),
-    search_position: r.position,
+    ...searchSignals(r, context, leg),
     organic_sessions: leg(
       r.organic_sessions,
       context.ga4Complete,
