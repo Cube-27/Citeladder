@@ -26,6 +26,8 @@ in [the documentation index](../README.md) describe what shipped.
 
 ## Queued
 
+- [AI credits for every AI and provider feature](credits-plan.md): the plan
+  for after billing is enabled; not authorized (owner, 2026-11-29).
 - [Backlog](backlog.md): tier 2 (before launch: compliance, hardening, billing
   and release acceptance) and tier 3 (low priority, future reference only).
   Neither tier is an execution assignment.
