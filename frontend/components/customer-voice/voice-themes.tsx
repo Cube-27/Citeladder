@@ -27,7 +27,7 @@ import {
 } from '@/lib/customer-voice/view';
 import { ArrowDown, ArrowUp, Minus } from '@/lib/icons';
 
-type Theme = CustomerVoiceValue['praise'][number] & { ai_score?: number | null };
+type Theme = CustomerVoiceValue['objections'][number] | CustomerVoiceValue['praise'][number];
 type Quote = Theme['quotes'][number];
 
 const OBJECTION_SKILL = 'objection_sources';
@@ -113,7 +113,7 @@ export function ThemeTable({
               </TableCell>
               {kind === 'objection' ? (
                 <TableCell numeric>
-                  <AiScore score={theme.ai_score ?? null} probed={probed} />
+                  <AiScore score={'ai_score' in theme ? theme.ai_score : null} probed={probed} />
                 </TableCell>
               ) : null}
               <TableActionsCell>

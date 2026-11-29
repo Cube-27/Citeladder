@@ -59,6 +59,27 @@ const REPEATS = [{ value: 'once', label: 'Once' }, ...CADENCES] as const satisfi
   label: string;
 }[];
 
+const MODE = {
+  run: {
+    title: 'Run research',
+    confirm: 'Run research',
+    act: 'start the research',
+    repeats: REPEATS,
+  },
+  schedule: {
+    title: 'Schedule research',
+    confirm: 'Save schedule',
+    act: 'save the schedule',
+    repeats: CADENCES,
+  },
+} as const;
+
+const creditsShort = (estimate: CustomerVoiceEstimate | undefined) =>
+  estimate !== undefined && estimate.balance !== null && estimate.credits > estimate.balance;
+
+const initialRepeat = (intent: ResearchIntent | null): Repeat =>
+  intent?.kind === 'schedule' ? intent.cadence : 'once';
+
 type Picked = Readonly<{ depth: CustomerVoiceDepth; groups: readonly SourceGroup[] }>;
 
 export function ResearchDrawer({
@@ -71,11 +92,12 @@ export function ResearchDrawer({
   const research = useResearchChoice(scope, intent !== null);
   const [repeatPick, setRepeat] = useState<Repeat | null>(null);
   const scheduling = intent?.kind === 'schedule';
-  const repeat = repeatPick ?? (intent?.kind === 'schedule' ? intent.cadence : 'once');
+  const mode = MODE[scheduling ? 'schedule' : 'run'];
+  const repeat = repeatPick ?? initialRepeat(intent);
   const pending = scheduling ? schedule : start;
   const { choice, estimate } = research;
-  const short = estimate ? estimate.balance !== null && estimate.credits > estimate.balance : false;
-  const ready = choice !== null && choice.sources.length > 0 && estimate !== undefined;
+  const short = creditsShort(estimate);
+  const blocked = !choice?.sources.length || estimate === undefined || short || research.unsettled;
   const close = () => {
     start.reset();
     schedule.reset();
@@ -94,7 +116,7 @@ export function ResearchDrawer({
     <Drawer
       open={intent !== null}
       onOpenChange={(next) => (next ? undefined : close())}
-      title={scheduling ? 'Schedule research' : 'Run research'}
+      title={mode.title}
       footer={
         <>
           <Button variant="quiet" onClick={close}>
@@ -102,20 +124,16 @@ export function ResearchDrawer({
           </Button>
           <Button
             variant="primary"
-            disabled={!ready || short || research.unsettled}
+            disabled={blocked}
             pending={pending.isPending}
             onClick={confirm}
           >
-            {scheduling ? 'Save schedule' : 'Run research'}
+            {mode.confirm}
           </Button>
         </>
       }
     >
-      <Notice
-        kind="mutation"
-        error={pending.error}
-        act={scheduling ? 'save the schedule' : 'start the research'}
-      />
+      <Notice kind="mutation" error={pending.error} act={mode.act} />
       {short ? (
         <Notice tone="warning" action={<TextLink href={PLANS_HREF}>See plans</TextLink>}>
           Not enough AI credits.
@@ -124,7 +142,7 @@ export function ResearchDrawer({
       <ResearchBody
         scope={scope}
         research={research}
-        repeat={{ value: repeat, options: scheduling ? CADENCES : REPEATS, onChange: setRepeat }}
+        repeat={{ value: repeat, options: mode.repeats, onChange: setRepeat }}
       />
     </Drawer>
   );
@@ -144,13 +162,14 @@ function useResearchChoice(scope: ProjectScope, open: boolean) {
     ...customerVoiceQueries.estimate(scope, choice),
     enabled: narrowing,
   });
-  const narrowedEstimate = narrowing ? narrowed.data : undefined;
+  const live = narrowing ? narrowed : null;
   return {
     defaults,
     chosen,
     choice,
-    estimate: picked === null ? base : narrowedEstimate,
-    unsettled: narrowing && (narrowed.isPlaceholderData || narrowed.isFetching),
+    estimate: picked === null ? base : live?.data,
+    unsettled: live !== null && (live.isPlaceholderData || live.isFetching),
+    live,
     pick: setPicked,
     reset: () => setPicked(null),
   };
@@ -229,6 +248,14 @@ function ResearchBody({
           />
         )}
       </Field>
+      {research.live?.isError ? (
+        <Notice
+          kind="read"
+          {...readErrorProps(research.live)}
+          title="Couldn't update the estimate"
+          fallback="The request failed or timed out."
+        />
+      ) : null}
       <EstimateFacts scope={scope} estimate={research.estimate ?? null} />
     </>
   );
@@ -252,31 +279,36 @@ function EstimateFacts({
         { label: 'Market', value: market ? marketLabel(market) : <Absence state="not_set" /> },
         {
           label: 'Searches',
-          value: estimate ? formatCount(estimate.searches) : <Absence state="none" />,
+          value: estimate ? formatCount(estimate.searches) : <Absence state="unavailable" />,
         },
         {
           label: 'Pages read',
-          value: estimate ? `Up to ${formatCount(estimate.pages_max)}` : <Absence state="none" />,
+          value: estimate ? (
+            `Up to ${formatCount(estimate.pages_max)}`
+          ) : (
+            <Absence state="unavailable" />
+          ),
         },
         {
           key: 'reused',
           label: reused,
-          value: estimate ? formatCount(estimate.reused_pages) : <Absence state="none" />,
+          value: estimate ? formatCount(estimate.reused_pages) : <Absence state="unavailable" />,
         },
         {
           label: 'AI credits',
-          value: estimate ? formatCount(estimate.credits) : <Absence state="none" />,
+          value: estimate ? formatCount(estimate.credits) : <Absence state="unavailable" />,
         },
         {
           label: 'Balance',
-          value:
-            estimate?.balance == null ? (
-              <Absence state="not_applicable" />
-            ) : (
-              formatCount(estimate.balance)
-            ),
+          value: balanceValue(estimate),
         },
       ]}
     />
   );
+}
+
+function balanceValue(estimate: CustomerVoiceEstimate | null) {
+  if (!estimate) return <Absence state="unavailable" />;
+  if (estimate.balance === null) return <Absence state="not_applicable" />;
+  return formatCount(estimate.balance);
 }
