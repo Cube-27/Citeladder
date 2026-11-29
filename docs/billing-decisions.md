@@ -172,7 +172,7 @@ failed and whose settlement then also failed is released and never charged; it
 does not settle at the 10-credit crash fallback. The change is in the pre-launch
 tier of the [backlog](plans/backlog.md) and lands before payments are enabled.
 
-**B76 — Owner, 2026-11-29 (not built).** After billing is enabled, AI credits
+**B77 — Owner, 2026-11-29 (not built).** After billing is enabled, AI credits
 cover every feature that calls a model or a paid third-party provider, one credit
 is one US cent (public; the 30% markup stays internal), and the smallest charge
 is one credit per call. Only calls a customer can see and run are charged:
@@ -183,6 +183,6 @@ Health and project add-ons stay, provider add-ons and top-ups retire. Current
 rules (B4, B8, B12, B13, B31, B61) hold until the
 [plan](plans/credits-plan.md) ships.
 
-**B77 — Owner, 2026-11-29 (not built).** Managed plans will hold more credits
+**B78 — Owner, 2026-11-29 (not built).** Managed plans will hold more credits
 than BYOK; the numbers are decided after billing launches (B55). Pricing and
 legal copy change only after billing is enabled.

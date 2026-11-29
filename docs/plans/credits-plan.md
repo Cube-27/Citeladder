@@ -3,7 +3,7 @@
 **Status: queued, not authorized.** This is a plan for after billing is enabled.
 Nothing here is built, and today's behaviour (prompt runs, AI credits at
 $0.001, the funded budget) holds until a later owner go ships it. Decisions are
-[B76 and B77](../billing-decisions.md#decided-not-built).
+[B77 and B78](../billing-decisions.md#decided-not-built).
 
 ## Direction (owner, 2026-11-29)
 
