@@ -27,6 +27,7 @@ import {
 import { hardNavigate } from '@/lib/navigation/hard-navigate';
 import { useWorkspaceCapability } from '@/lib/project/project-context';
 import { Notice } from '@/components/ui/notice';
+import { Inline } from '@/components/ui/layout';
 
 type GrantStatus = IntegrationConnection['grant_status'];
 const GRANT_STATUS_TONE: Record<GrantStatus, StatusTone> = {
@@ -73,10 +74,10 @@ function GrantStatus({
 
 function GrantTitle({ family }: Readonly<{ family: GrantFamily }>) {
   return (
-    <>
+    <Inline as="span" gap="tight">
       {family === 'google' ? <GlyphMark glyph="google" placement="row" /> : null}
       {FAMILY_META[family].title}
-    </>
+    </Inline>
   );
 }
 

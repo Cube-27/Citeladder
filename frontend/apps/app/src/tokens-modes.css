@@ -185,3 +185,27 @@
   :is([data-app-surface] > aside, [data-steps-nav], [role='tablist'][aria-orientation='vertical']) {
   --color-nav-current: var(--ramp-grey-24_4);
 }
+
+:root:not([data-public-surface]):not([data-theme='dark']) {
+  --grey-dim: 1.2;
+  --color-ground: oklch(from var(--ramp-grey-97_6) calc(1 - (1 - l) * var(--grey-dim)) c h);
+  --color-raised-2: oklch(from var(--ramp-grey-97) calc(1 - (1 - l) * var(--grey-dim)) c h);
+  --color-well: oklch(from var(--ramp-grey-97) calc(1 - (1 - l) * var(--grey-dim)) c h);
+  --color-rule: oklch(from var(--ramp-grey-92_5) calc(1 - (1 - l) * var(--grey-dim)) c h);
+  --color-rule-strong: oklch(from var(--ramp-neutral-87) calc(1 - (1 - l) * var(--grey-dim)) c h);
+  --color-field-hover: oklch(from var(--ramp-grey-98_5) calc(1 - (1 - l) * var(--grey-dim)) c h);
+  --color-well-hover: oklch(from var(--ramp-grey-94_3) calc(1 - (1 - l) * var(--grey-dim)) c h);
+  --color-edge-card: oklch(from var(--ramp-grey-91_6) calc(1 - (1 - l) * var(--grey-dim)) c h);
+  --color-edge-cell: oklch(from var(--ramp-grey-94_3) calc(1 - (1 - l) * var(--grey-dim)) c h);
+  --color-edge-field: oklch(from var(--ramp-grey-90_1) calc(1 - (1 - l) * var(--grey-dim)) c h);
+  --color-edge-control: oklch(from var(--ramp-grey-89_4) calc(1 - (1 - l) * var(--grey-dim)) c h);
+  --color-tray: oklch(from var(--ramp-grey-97_3) calc(1 - (1 - l) * var(--grey-dim)) c h);
+  --color-chart-grid: oklch(from var(--ramp-neutral-94_3) calc(1 - (1 - l) * var(--grey-dim)) c h);
+  --color-data-other: oklch(from var(--ramp-neutral-81_4) calc(1 - (1 - l) * var(--grey-dim)) c h);
+  --color-button-edge: oklch(from var(--ramp-stone-87_3) calc(1 - (1 - l) * var(--grey-dim)) c h);
+  --color-control-edge: oklch(
+    from var(--ramp-neutral-61_7) calc(1 - (1 - l) * var(--grey-dim)) c h
+  );
+  --text-color-ink-2: oklch(from var(--ramp-neutral-43_9) calc(1 - (1 - l) * var(--grey-dim)) c h);
+  --text-color-ink-soft: oklch(from var(--ramp-grey-36) calc(1 - (1 - l) * var(--grey-dim)) c h);
+}

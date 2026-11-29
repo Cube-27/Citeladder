@@ -162,10 +162,14 @@ export function SettingsScreen() {
         </TabPanel>
 
         <TabPanel value="integrations">
-          <IntegrationSettings />
+          <SectionStack>
+            <IntegrationSettings />
+          </SectionStack>
         </TabPanel>
         <TabPanel value="connections">
-          <McpConnections />
+          <SectionStack>
+            <McpConnections />
+          </SectionStack>
         </TabPanel>
         <TabPanel value="api-keys">
           <ApiKeys />

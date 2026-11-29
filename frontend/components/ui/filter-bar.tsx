@@ -97,7 +97,9 @@ export function HeadControls({ view, filters = [], status, actions }: FilterBarP
 }
 
 function ViewSlot({ view }: Readonly<{ view: ReactNode }>) {
-  return view ? <div className="flex max-w-full min-w-0 shrink-0">{view}</div> : null;
+  return view ? (
+    <div className="flex max-w-full min-w-0 shrink-0 flex-wrap items-center gap-2">{view}</div>
+  ) : null;
 }
 
 function StatusLine({ status }: Readonly<{ status: ReactNode }>) {

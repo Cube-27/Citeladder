@@ -3,7 +3,7 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { FilterChoice } from '@/components/ui/filter-bar';
 import { useDisplayTimeZone } from '@/lib/display-timezone';
 import { Delta } from '@/components/ui/delta';
-import { Stack } from '@/components/ui/layout';
+import { Inline, Stack } from '@/components/ui/layout';
 import { InfoHint } from '@/components/ui/info-hint';
 import { StateBlock } from '@/components/ui/state-block';
 import { AreaChart } from '@/components/ui/area-chart';
@@ -61,14 +61,16 @@ export function InsightsLede({ selected }: Readonly<{ selected: Visibility }>) {
   return (
     <Section aria-labelledby="insights-headline">
       <SectionHeader>
-        <Text as="h2" variant="heading" id="insights-headline">
-          {headline}
-        </Text>
-        {sub ? (
-          <Text as="p" variant="body" tone="ink-2">
-            {sub}
+        <Inline align="baseline" wrap>
+          <Text as="h2" variant="heading" id="insights-headline">
+            {headline}
           </Text>
-        ) : null}
+          {sub ? (
+            <Text as="p" variant="body" tone="ink-2">
+              {sub}
+            </Text>
+          ) : null}
+        </Inline>
       </SectionHeader>
       <PooledSelectionNote selected={selected} />
       <HeadlineMetrics selected={selected} />
