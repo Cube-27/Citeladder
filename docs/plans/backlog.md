@@ -138,6 +138,12 @@ Build these before enabling them:
   `billing/metering.ts` charge it the B35 fallback today).
 - Review the entitlement registry's plan bundles, trial and add-on shape as a
   whole.
+- **Audit the JEV internal-link judge** (owner 2026-11-29: hardly used,
+  probably incorrect).
+- **Onboarding is charged today** (research and prompt generation spend AI
+  credits, B31); owner 2026-11-29 says onboarding must not be charged. Unbuilt
+  until the owner's go (it needs no billing launch); the fix belongs to the
+  [credits plan](credits-plan.md).
 - Settle the funded monthly reservation to recorded spend once every paid path,
   including search-surface submissions, records its attempt cost.
 - A billing `nextDue`, a due-work probe before a request wake, and a persisted
