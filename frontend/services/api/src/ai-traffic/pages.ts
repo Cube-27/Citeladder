@@ -408,6 +408,21 @@ export async function pagesExport(db: Database, scope: CrawlScope, input: PageOp
       );
   })();
 }
+async function sitePage(
+  db: Database,
+  scope: CrawlScope,
+  { urlHash, lineage }: Readonly<{ urlHash: string; lineage: string[] }>,
+) {
+  const result = await sql<{
+    crawl_id: string;
+    site_url_id: string;
+  }>`select o.crawl_id,u.id as site_url_id
+    from site_urls u join site_url_observations o on o.site_url_id=u.id and o.workspace_id=u.workspace_id and o.project_id=u.project_id
+    where u.workspace_id=${scope.workspaceId}::uuid and u.project_id=${scope.projectId}::uuid and u.url_hash=${urlHash}
+      and o.crawl_id=any(${lineage}::uuid[])
+    order by array_position(${lineage}::uuid[],o.crawl_id),u.id limit 1`.execute(db);
+  return result.rows[0] ?? null;
+}
 export async function urlRead(
   db: Database,
   scope: CrawlScope,
@@ -435,14 +450,20 @@ export async function urlRead(
       where workspace_id=${scope.workspaceId}::uuid and project_id=${scope.projectId}::uuid and url_hash=${urlHash}
       and reporting_date between ${w.start}::date and ${w.end}::date
       group by ai_source order by sum(sessions) desc,ai_source asc limit ${cap + 1}`.execute(db),
-    sql`select to_char(r.created_at at time zone ${options.reporting_timezone},'YYYY-MM-DD') as date,c.id as citation_id,r.audit_id
+    sql`select to_char(r.created_at at time zone ${options.reporting_timezone},'YYYY-MM-DD') as date,r.audit_id,
+      count(*)::integer as citations,jsonb_agg(c.id order by c.id) as citation_ids
       from (${citationRuns(db, scope, bounds).select('m.owned_citation_pages')}) r
       cross join lateral jsonb_to_recordset(r.owned_citation_pages) as p(url_hash text,citation_ids jsonb)
       cross join lateral jsonb_array_elements_text(p.citation_ids) as c(id)
-      where p.url_hash=${urlHash} order by r.created_at,c.id limit ${cap + 1}`.execute(db),
+      where p.url_hash=${urlHash} group by r.audit_id,r.created_at order by r.created_at,r.audit_id limit ${cap + 1}`.execute(
+      db,
+    ),
   ]);
   return aiTrafficUrlSchema.parse({
     page: data.rows[0] ? pageRow(data.rows[0], context, !!data.crawl) : null,
+    site_page: data.crawl
+      ? await sitePage(db, scope, { urlHash, lineage: inventoryCrawlIds(data.crawl) })
+      : null,
     window_start: w.start,
     window_end: w.end,
     crawls: crawls.rows.slice(0, cap),

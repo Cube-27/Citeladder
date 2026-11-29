@@ -60,58 +60,91 @@ export function PageDrawerView({
     ...(traffic ? [{ value: 'traffic', label: 'AI traffic' } as const] : []),
   ] as const satisfies readonly { value: Pane; label: string; count?: number }[];
   return (
-    <TabsRoot value={pane} onValueChange={setPane} orientation="vertical" layout="drawer-split">
+    <Sections value={pane} onValueChange={setPane} items={items}>
+      <Stack gap="item" box="shrink" hideEmpty>
+        {actions ? (
+          <Inline wrap justify="end">
+            {actions}
+          </Inline>
+        ) : null}
+        {children}
+      </Stack>
+      <TabPanel value="overview">
+        <Figures detail={detail} />
+        <FactSection title="URL" facts={urlFacts(detail, useDisplayTimeZone())} />
+        <FactSection title="Server HTML" facts={htmlFacts(detail)} />
+        <FactSection title="Delivery" facts={deliveryFacts(detail)} />
+      </TabPanel>
+      <TabPanel value="issues">
+        <PageIssues
+          issues={detail.issues}
+          audited={detail.analysis_status === 'completed'}
+          crawlId={detail.crawl_id}
+        />
+      </TabPanel>
+      <TabPanel value="actions">{work.list}</TabPanel>
+      <TabPanel value="checks">
+        <PageChecks evaluations={detail.evaluations} />
+      </TabPanel>
+      <TabPanel value="in">
+        <LinkTable
+          label="Linked from"
+          first="Source page"
+          rows={links?.top_inbound}
+          total={links?.inbound_count}
+          crawlId={detail.crawl_id}
+        />
+      </TabPanel>
+      <TabPanel value="out">
+        <LinkTable
+          label="Links out"
+          first="Destination"
+          rows={links?.top_outbound}
+          total={links?.outbound_count}
+          crawlId={detail.crawl_id}
+        />
+      </TabPanel>
+      <TabPanel value="history">{history}</TabPanel>
+      <TabPanel value="traffic">{traffic}</TabPanel>
+    </Sections>
+  );
+}
+
+export function TrafficOnlyView({ traffic }: Readonly<{ traffic: ReactNode }>) {
+  return (
+    <Sections
+      value="traffic"
+      onValueChange={() => undefined}
+      items={[{ value: 'traffic', label: 'AI traffic' }]}
+    >
+      <TabPanel value="traffic">{traffic}</TabPanel>
+    </Sections>
+  );
+}
+
+function Sections<T extends Pane>({
+  value,
+  onValueChange,
+  items,
+  children,
+}: Readonly<{
+  value: T;
+  onValueChange: (value: T) => void;
+  items: readonly { value: T; label: string; count?: number }[];
+  children: ReactNode;
+}>) {
+  return (
+    <TabsRoot
+      value={value}
+      onValueChange={onValueChange}
+      orientation="vertical"
+      layout="drawer-split"
+    >
       <DrawerNav>
         <TabRail items={items} ariaLabel="Page sections" />
       </DrawerNav>
       <DrawerPane>
-        <SectionTitleRoleContext value="label">
-          <Stack gap="item" box="shrink" hideEmpty>
-            {actions ? (
-              <Inline wrap justify="end">
-                {actions}
-              </Inline>
-            ) : null}
-            {children}
-          </Stack>
-          <TabPanel value="overview">
-            <Figures detail={detail} />
-            <FactSection title="URL" facts={urlFacts(detail, useDisplayTimeZone())} />
-            <FactSection title="Server HTML" facts={htmlFacts(detail)} />
-            <FactSection title="Delivery" facts={deliveryFacts(detail)} />
-          </TabPanel>
-          <TabPanel value="issues">
-            <PageIssues
-              issues={detail.issues}
-              audited={detail.analysis_status === 'completed'}
-              crawlId={detail.crawl_id}
-            />
-          </TabPanel>
-          <TabPanel value="actions">{work.list}</TabPanel>
-          <TabPanel value="checks">
-            <PageChecks evaluations={detail.evaluations} />
-          </TabPanel>
-          <TabPanel value="in">
-            <LinkTable
-              label="Linked from"
-              first="Source page"
-              rows={links?.top_inbound}
-              total={links?.inbound_count}
-              crawlId={detail.crawl_id}
-            />
-          </TabPanel>
-          <TabPanel value="out">
-            <LinkTable
-              label="Links out"
-              first="Destination"
-              rows={links?.top_outbound}
-              total={links?.outbound_count}
-              crawlId={detail.crawl_id}
-            />
-          </TabPanel>
-          <TabPanel value="history">{history}</TabPanel>
-          <TabPanel value="traffic">{traffic}</TabPanel>
-        </SectionTitleRoleContext>
+        <SectionTitleRoleContext value="label">{children}</SectionTitleRoleContext>
       </DrawerPane>
     </TabsRoot>
   );

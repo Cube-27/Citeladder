@@ -7,7 +7,7 @@ import { formatCount, formatPercent } from '@/lib/format';
 import { aiSourceLabel } from '@/lib/ai-traffic/series';
 import { reasonLabel } from '@/lib/ai-traffic/vocabulary';
 import { Absence } from '@/components/ui/absence';
-import { TrafficUrlButton } from './url-panel';
+import { TrafficUrlButton } from './traffic-page-drawer';
 import { Notice } from '@/components/ui/notice';
 import { Text } from '@/components/ui/typography';
 

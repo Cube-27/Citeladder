@@ -34,7 +34,7 @@ const day = new Date(Date.now() - 86400000 * 2).toISOString().slice(0, 10),
   now = new Date();
 const filters = { start_date: day, end_date: day },
   context = { db, maxAttempts: 3, checkCancelled: async () => {} };
-let seed: SiteSeed, sourceId: string, artifactId: string;
+let seed: SiteSeed, sourceId: string, artifactId: string, guideId: string;
 const scope = () => ({ workspaceId: seed.workspaceId, projectId: seed.projectId });
 const guide = hash('https://example.test/guide');
 type LandingSet = { sessions?: number; analytics_quality?: string; reporting_timezone?: string };
@@ -48,7 +48,7 @@ const setLanding = (sources: string[], values: LandingSet) =>
 beforeAll(async () => {
   crawlLogs.ingestion_enabled = true;
   seed = await fixtures.crawl();
-  await fixtures.page(seed, '/guide', {}, { observed: true });
+  guideId = (await fixtures.page(seed, '/guide', {}, { observed: true })).id;
   await fixtures.page(seed, '/quiet', {}, { observed: true });
   const source = await createSource(db, scope(), seed.userId, {
     setup: 'custom',
@@ -286,6 +286,8 @@ describe('A3 persisted Pages join', () => {
     expect(detail.referrals.reduce((sum, r) => sum + r.sessions, 0)).toBe(8);
     expect(detail.page?.crawl).toMatchObject({ state: 'value', value: 6 });
     expect(detail.citations).toEqual([]);
+    expect(detail.site_page).toEqual({ crawl_id: seed.crawlId, site_url_id: guideId });
+    expect((await urlRead(db, scope(), hash('x'), filters)).site_page).toBeNull();
     expect(result.items.some((r) => r.display_path.includes('secret-value'))).toBe(false);
     await db
       .updateTable('crawl_log_coverage_daily')

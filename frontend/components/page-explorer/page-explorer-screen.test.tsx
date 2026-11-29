@@ -79,6 +79,7 @@ it('narrows Page explorer by signal, folder and resource and exports the same vi
         crawls: [],
         referrals: [],
         citations: [],
+        site_page: null,
         provenance: { crawl_id: null, formula_version: '1', bounded: false },
       }),
     ),
@@ -116,7 +117,8 @@ it('narrows Page explorer by signal, folder and resource and exports the same vi
     screen.getByRole('button', { name: 'View signals for https://example.test/page' }),
   );
   const panel = await screen.findByRole('dialog', { name: '/page' });
-  expect(within(panel).getByText(/^Sources:/)).toHaveTextContent(
-    'Sources: Performance · Crawlers · Referrals · Visibility · Site health',
-  );
+  expect(
+    (await within(panel).findByText('Key events (GA4)', { selector: 'dt' })).nextElementSibling
+      ?.textContent,
+  ).toBe('2Flagged by a data-quality check · Partial coverage · Thresholding');
 }, 20_000);
