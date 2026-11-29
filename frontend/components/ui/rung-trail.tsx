@@ -164,7 +164,7 @@ function RungRow({
           )}
         />
         <span className={cn('relative flex items-center', geometry.line)}>
-          <span className={cn('rounded-mark block h-1 w-3', rungFace(step.status))} />
+          <span className={cn('block size-2 rounded-full', rungFace(step.status))} />
         </span>
       </span>
       <span aria-hidden className={cn('flex items-center', geometry.line)}>
