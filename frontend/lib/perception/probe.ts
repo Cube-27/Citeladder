@@ -37,7 +37,10 @@ export function objectionsSummary(data: ProbeObjectionsValue) {
       most === undefined || group.engines.length > most.engines.length ? group : most,
     undefined,
   );
-  return { raised, widest, headline: objectionsHeadline(data, first?.name) };
+  const backed = data.customer_voice
+    ? raised.filter((group) => group.customers !== null && group.customers > 0).length
+    : null;
+  return { raised, widest, backed, headline: objectionsHeadline(data, first?.name) };
 }
 
 function objectionsHeadline(data: ProbeObjectionsValue, first: string | undefined) {

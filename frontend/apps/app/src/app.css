@@ -9,6 +9,7 @@
 @source '../../../components/auth';
 @source '../../../components/billing';
 @source '../../../components/brand';
+@source '../../../components/customer-voice';
 @source '../../../components/demand';
 @source '../../../components/integrations';
 @source '../../../components/knowledge-base';

@@ -42,6 +42,12 @@ export const projectKeys = {
   probeRead: (scope: ProjectScope, view: 'market' | 'objections', basis: string) =>
     projects.read('probes', scope, view, basis),
   markets: (scope: ProjectScope) => projects.read('markets', scope),
+  customerVoice: (scope: ProjectScope) => projects.read('customer-voice', scope),
+  customerVoiceRuns: (scope: ProjectScope) => projects.read('customer-voice', scope, 'runs'),
+  customerVoiceEstimate: (
+    scope: ProjectScope,
+    choice: { depth: string; sources: readonly string[] } | null,
+  ) => projects.read('customer-voice', scope, 'estimate', choice?.depth ?? null, choice?.sources),
 };
 
 const prompts = scopedKeys('prompts');
