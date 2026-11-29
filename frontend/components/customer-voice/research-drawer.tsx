@@ -5,10 +5,12 @@ import type {
   CustomerVoiceCadence,
   CustomerVoiceDepth,
   CustomerVoiceEstimate,
+  CustomerVoiceMonths,
   CustomerVoiceSchedule,
 } from '@citeladder/contracts/customer-voice';
 import { marketLabel } from '@citeladder/contracts/markets';
 
+import { SitesEditor } from '@/components/customer-voice/voice-sites';
 import { Absence } from '@/components/ui/absence';
 import { Button } from '@/components/ui/button';
 import { ChecklistField } from '@/components/ui/checklist-field';
@@ -65,6 +67,25 @@ const REPEATS = [{ value: 'once', label: 'Once' }, ...CADENCES] as const satisfi
   label: string;
 }[];
 
+const PERIODS = [
+  { value: '1', label: '1 mo', months: 1 },
+  { value: '3', label: '3 mo', months: 3 },
+  { value: '6', label: '6 mo', months: 6 },
+  { value: '12', label: '12 mo', months: 12 },
+  { value: '24', label: '2 yr', months: 24 },
+] as const satisfies readonly { value: string; label: string; months: CustomerVoiceMonths }[];
+
+type PeriodValue = (typeof PERIODS)[number]['value'];
+
+const DEFAULT_MONTHS = 12;
+
+const periodValue = (months: CustomerVoiceMonths): PeriodValue => `${months}`;
+const monthsOf = (value: PeriodValue) =>
+  PERIODS.find((each) => each.value === value)?.months ?? DEFAULT_MONTHS;
+
+const initialMonths = (intent: ResearchIntent | null): CustomerVoiceMonths =>
+  intent?.kind === 'schedule' && intent.current ? intent.current.months : DEFAULT_MONTHS;
+
 const MODE = {
   run: {
     title: 'Run research',
@@ -102,6 +123,8 @@ export function ResearchDrawer({
   const schedule = useMutation(customerVoiceMutations.schedule(scope));
   const research = useResearchChoice(scope, intent !== null, seedOf(intent));
   const [repeatPick, setRepeat] = useState<Repeat | null>(null);
+  const [monthsPick, setMonths] = useState<CustomerVoiceMonths | null>(null);
+  const months = monthsPick ?? initialMonths(intent);
   const scheduling = intent?.kind === 'schedule';
   const mode = MODE[scheduling ? 'schedule' : 'run'];
   const repeat = repeatPick ?? initialRepeat(intent);
@@ -118,11 +141,12 @@ export function ResearchDrawer({
     schedule.reset();
     research.reset();
     setRepeat(null);
+    setMonths(null);
     onClose();
   };
   const confirm = () => {
     if (!choice) return;
-    const request = { depth: choice.depth, sources: [...choice.sources] };
+    const request = { depth: choice.depth, sources: [...choice.sources], months };
     if (scheduling && repeat !== 'once')
       schedule.mutate({ cadence: repeat, ...request }, { onSuccess: close });
     else start.mutate({ repeat, ...request }, { onSuccess: close });
@@ -158,6 +182,7 @@ export function ResearchDrawer({
         scope={scope}
         research={research}
         repeat={{ value: repeat, options: mode.repeats, onChange: setRepeat }}
+        period={{ value: months, onChange: setMonths }}
       />
     </Drawer>
   );
@@ -197,6 +222,7 @@ function ResearchBody({
   scope,
   research,
   repeat,
+  period,
 }: Readonly<{
   scope: ProjectScope;
   research: Research;
@@ -205,6 +231,7 @@ function ResearchBody({
     options: readonly { value: Repeat; label: string }[];
     onChange: (repeat: Repeat) => void;
   }>;
+  period: Readonly<{ value: CustomerVoiceMonths; onChange: (months: CustomerVoiceMonths) => void }>;
 }>) {
   const { defaults, chosen } = research;
   const base = defaults.data;
@@ -242,6 +269,19 @@ function ResearchBody({
         note={chosen.groups.length ? undefined : 'Pick at least one source.'}
         empty={null}
       />
+      {base ? <SitesEditor scope={scope} sites={base.sites} /> : null}
+      <Field label="Period">
+        {(props) => (
+          <SegmentedControl<PeriodValue>
+            id={props.id}
+            aria-describedby={props['aria-describedby']}
+            ariaLabel="Period"
+            value={periodValue(period.value)}
+            options={PERIODS}
+            onChange={(value) => period.onChange(monthsOf(value))}
+          />
+        )}
+      </Field>
       <Field label="Depth">
         {(props) => (
           <SegmentedControl
@@ -328,7 +368,7 @@ function groupMeta(group: SourceGroup, base: CustomerVoiceEstimate): string | un
     case 'forum':
       return siteList(base.sites.forum);
     case 'blog':
-      return 'Independent reviews';
+      return base.sites.blog.length ? siteList(base.sites.blog) : 'Independent reviews';
     case 'social':
       return 'Public posts';
     case 'reddit':

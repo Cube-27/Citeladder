@@ -647,4 +647,10 @@ IDs from the 2026-11-12 codebase audit; "AR" here predates the app design's.
   shares the objection groups, Perception › Objections gains a customers
   column, and its themes show the Perception position score as "AI raises it".
   No personas; competitors are backlogged; the UI and backend ship as separate
-  pull requests (owner, 2026-11-29).
+  pull requests (owner, 2026-11-29). A run reads only pages from the period
+  chosen before it starts: 12 months by default, also 1, 3 or 6 months, at most
+  2 years. Review sites, forums and blogs are a per-project list the user edits
+  in the run drawer, seeded with the market defaults; a mistyped or unreachable
+  site is refused, not saved. Praise themes have no Ask agent action. The
+  Sources table pages at 10 rows and expands each site into its pages (owner,
+  2026-11-29).

@@ -12,9 +12,11 @@ import {
   customerVoiceRunSchema,
   customerVoiceRunsSchema,
   customerVoiceScheduleSchema,
+  customerVoiceSitesSchema,
   type CustomerVoiceDepth,
   type CustomerVoicePeriod,
   type CustomerVoiceRun,
+  type CustomerVoiceSites,
   type CustomerVoiceSource,
   type customerVoiceRunRequestSchema,
   type customerVoiceScheduleRequestSchema,
@@ -89,6 +91,12 @@ const customerVoiceApi = {
       await apiClient.put(`${root(projectId)}/schedule`, input, options),
       'customerVoice.schedule',
     ),
+  sites: async (projectId: string, input: CustomerVoiceSites, options?: ApiRequestOptions) =>
+    strictValidate(
+      customerVoiceSitesSchema,
+      await apiClient.put(`${root(projectId)}/sites`, input, options),
+      'customerVoice.sites',
+    ),
   exportCsv: (projectId: string, options?: ApiRequestOptions) =>
     apiClient.getBlob(`${root(projectId)}/export`, options),
 };
@@ -159,6 +167,12 @@ export const customerVoiceMutations = {
     mutationOptions({
       mutationFn: refreshing(scope, (input: ScheduleRequest) =>
         customerVoiceApi.schedule(scope.projectId, input, scoped(scope)),
+      ),
+    }),
+  sites: (scope: ProjectScope) =>
+    mutationOptions({
+      mutationFn: refreshing(scope, (input: CustomerVoiceSites) =>
+        customerVoiceApi.sites(scope.projectId, input, scoped(scope)),
       ),
     }),
   exportCsv: (scope: ProjectScope) =>
