@@ -69,7 +69,7 @@ export const MEASURE_PAGES: readonly PlatformPage[] = [
       },
       {
         title: 'Hear what customers say, beside what AI says',
-        body: 'Customer voice reads review sites, forums, blogs, social posts and videos about your brand and groups what customers say into objections and praise. Each objection shows how often AI answers raise the same point, so you can see which complaints AI repeats.',
+        body: 'Customer voice reads review sites, forums, blogs, social posts and videos about your brand and groups what customers say into objections and praise. Each objection shows its position score in AI answers, so you can see which complaints AI repeats and how early.',
         points: [
           'Quotes kept only when found on the page, with a link',
           'Source mix and trend for every objection',
