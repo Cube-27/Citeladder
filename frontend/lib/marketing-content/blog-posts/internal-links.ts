@@ -7,12 +7,13 @@ export const POST_INTERNAL_LINKS: BlogPost = {
   title: 'Internal linking with Jev: how CiteLadder finds contextual link opportunities',
   seoTitle: 'Internal Link Suggestions: How CiteLadder Uses Jev',
   seoDescription:
-    "How CiteLadder combines deterministic page retrieval with TypeSafe's Jev to suggest contextual internal links, with anchor text taken from the destination page itself.",
+    "How CiteLadder pairs deterministic page retrieval with TypeSafe's Jev to suggest contextual internal links, with anchor text from the destination page.",
   excerpt:
     'Internal linking is a decision problem before it is a writing problem: which related page would help this reader next?',
   image: '/blog/editorial/article-internal-links.png',
   cardImage: '/blog/editorial/article-internal-links.svg',
   date: '2026-09-28',
+  dateModified: '2026-11-30',
   readTime: '7 min read',
   author: PRODUCT_HEAD.name,
   authorRole: PRODUCT_HEAD.role,
@@ -27,7 +28,7 @@ export const POST_INTERNAL_LINKS: BlogPost = {
   body: [
     {
       type: 'paragraph',
-      text: 'Internal-link recommendations look simple until a site has hundreds of product, category, service and editorial pages. A useful system has to tell a helpful link from two pages that only share vocabulary. That is why CiteLadder treats internal linking as retrieval followed by a bounded judgment, rather than asking a generative model to invent links across the site.',
+      text: "CiteLadder suggests internal links in two stages. Code shortlists related pages without AI, then TypeSafe's Jev judges whether each page pair deserves a contextual link, with anchor text taken from the destination page. A person reviews every suggestion. The split matters once a site has hundreds of product, category, service and editorial pages, because a useful system has to tell a helpful link from two pages that only share vocabulary.",
     },
     { type: 'heading', text: 'Why internal linking is a decision problem' },
     {

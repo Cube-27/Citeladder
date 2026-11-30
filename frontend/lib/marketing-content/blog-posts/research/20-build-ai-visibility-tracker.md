@@ -32,7 +32,7 @@ This guide walks through each part as logic, with short pseudo-code. The setting
 
 If you only want to check your own brand by hand, the guide to [checking AI visibility](/blog/verify-improve-ai-search-visibility) is shorter. If you want definitions of citations and how to read them, see [AI citation tracking](/ai-citation-tracking).
 
-## Two ways to collect an answer
+## How do you collect AI answers for tracking?
 
 There are two kinds of source, and they measure different things:
 
@@ -194,7 +194,7 @@ citations = [overview, ...answerElements].flatMap((e) => e.references).uniqueBy(
 
 **ChatGPT and Gemini app answers.** The result has `markdown` (the answer), `sources` (what the answer cited, also on nested `items`), `search_results` (everything the search returned, including pages the answer did not use), `fan_out_queries` (the searches the model ran) and `brand_entities`.[\[8\]](#source-8) Take citations from `sources`, walking nested items. Store `search_results` as sources retrieved, kept apart from citations. When a response has no `search_results` array, record sources retrieved as unavailable, not as an empty list. DataForSEO documents the field for ChatGPT; check the Gemini response before you rely on it. Skip any item of type `chat_gpt_ad` in all of them, because it is a paid placement. CiteLadder keeps `brand_entities` as raw evidence and runs its own matcher, so every engine is counted by the same rule.
 
-## Mention and citation detection
+## How do you detect brand mentions and citations?
 
 ### Brand mentions
 
@@ -253,7 +253,7 @@ Failed, unavailable and observed-zero must stay three different states. A timed-
 
 **Monitoring.** Log every attempt with its error class (timeout, rate limit, server error, auth failure, parse error). A parser error after a provider changes its response shape should alert you, not count as zero mentions.
 
-## Or use a tool
+## Should you build or buy an AI visibility tracker?
 
 A home-built tracker needs ongoing maintenance, because providers change their APIs and response shapes. If you prefer not to maintain one:
 

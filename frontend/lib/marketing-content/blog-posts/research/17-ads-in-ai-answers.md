@@ -2,7 +2,7 @@
 title: 'Ads in AI Answers: ChatGPT Ads and Google AI Mode Ads'
 slug: '/blog/ads-in-ai-answers'
 meta_title: 'Ads in AI Answers: ChatGPT Ads and Google AI Mode Ads'
-meta_description: 'Where ads appear in ChatGPT, AI Overviews and AI Mode in 2026, how often they show, why estimates differ, and how to keep paid and organic visibility apart.'
+meta_description: 'Where ads appear in ChatGPT, AI Overviews and AI Mode in 2026, how often they show, why estimates differ and how to keep paid and organic visibility apart.'
 primary_keyword: 'ChatGPT ads'
 secondary_keywords:
   [
@@ -33,7 +33,7 @@ Ad availability changes month to month. Everything below is dated to the source,
 
 **Disclosure:** This article is published by CiteLadder, which sells an AI visibility product. All figures come from third-party sources, read on the dates stated. CiteLadder did not collect or contribute any of the numbers here.
 
-## What is live where
+## Which AI products show ads?
 
 | Surface             | Ad status in the source                                                                                                                        | Source and date                                                                                |
 | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
@@ -60,7 +60,7 @@ OpenAI's main announcement page has been updated several times, so search snippe
 
 Two country counts circulate, and they measure different things. OpenAI's 31 August post says ChatGPT Ads are "available in over 40 countries."[\[4\]](#source-4) The Ads Manager availability page listed 63 countries as available for self-service on 20 October 2026, but that list describes where an advertiser's legal entity can be based and billed, not where users see ads.[\[7\]](#source-7)
 
-## How ChatGPT ads work
+## How do ChatGPT ads work?
 
 OpenAI's help center describes the current format and rules:[\[6\]](#source-6)
 
@@ -104,7 +104,7 @@ Seer's data adds the most useful finding for visibility teams. Across ads from 3
 
 **What this means:** the brand ChatGPT recommends and the brand in the ad below it are usually different. A team that only watches organic [brand mentions in ChatGPT](/track-brand-mentions-chatgpt) will miss a competitor sitting directly under its best answer. A team that only watches its ad dashboard will miss whether the answer itself names it. These are two separate measurements.
 
-## Google: ads around and inside AI answers
+## Are there ads in Google AI Overviews and AI Mode?
 
 ### AI Overviews
 
@@ -131,7 +131,7 @@ Similarweb's August release says "nearly 30% of ad-eligible Google AI Mode queri
 
 Google's Nick Fox told WIRED that "there are no ads in the Gemini app at this point," and, asked whether Google was ruling them out: "No, we're not ruling them out."[\[18\]](#source-18) That is the latest primary statement we could open. Ads in AI Overviews and AI Mode are Google Search products, not ads in the Gemini app.
 
-## What the revenue and advertiser claims show
+## How much revenue do ChatGPT ads make?
 
 OpenAI reports a $1 billion annualized revenue run rate in under 200 days, "tens of thousands of advertisers," and more than 50 technology and measurement partners.[\[4\]](#source-4) These are company-reported figures, not audited results.
 

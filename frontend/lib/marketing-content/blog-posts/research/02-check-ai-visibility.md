@@ -2,7 +2,7 @@
 title: "How to Check Your Brand's AI Visibility"
 slug: '/blog/verify-improve-ai-search-visibility'
 meta_title: 'How to Check AI Visibility for Your Brand'
-meta_description: 'Check whether AI answers mention, cite or recommend your brand. Follow a repeatable audit with prompt examples, metric definitions and a reporting template.'
+meta_description: 'Check whether AI answers mention, cite or recommend your brand with a repeatable audit: prompt examples, metric definitions and a reporting template.'
 primary_keyword: 'how to check AI visibility'
 secondary_keywords:
   ['AI visibility checker', 'check brand visibility in ChatGPT', 'AI visibility metrics']
@@ -94,7 +94,7 @@ Count a brand at most once per answer for these rates. Track raw citation occurr
 
 Also report scheduled checks, successful checks, missing answers and technical failures. If one engine had more failed runs, the remaining sample may be systematically different. A rate based only on successful answers should disclose that limitation.
 
-## One dataset can produce several different scores
+## Why can one dataset produce several AI visibility scores?
 
 Here is a constructed example, not CiteLadder customer data:
 

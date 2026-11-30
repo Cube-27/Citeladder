@@ -46,7 +46,7 @@ This article lines up the primary datasets, puts each method next to its number,
 | Organic search 13% more likely to convert than ChatGPT referrals | Regression comparing channels within the same websites    | Kaiser and Schulze[\[7\]](#source-7)                    |
 | Anthropic about 38,000 crawls per referral; Perplexity 194       | Crawler HTML requests divided by referred HTML requests   | Cloudflare Radar, Jul 2025[\[13\]](#source-13)          |
 
-## Five datasets, five answers on size
+## What share of website traffic comes from AI?
 
 ### Ahrefs: 0.43% in September 2026
 
@@ -74,7 +74,7 @@ Adobe Analytics covers more than 1 trillion visits to US retail sites. Its publi
 
 The spread is a method story, not a contradiction. The panels differ: sites running Ahrefs' script, Semrush's traffic estimates, StatCounter's tracker, e-commerce Google Analytics accounts and US retailers on Adobe. The denominators differ: all visits, three referral types, or e-commerce sessions only. The periods differ by up to a year in a channel that moves month to month. Every dataset that reports both channels agrees on one thing: AI referrals are dozens to hundreds of times smaller than search.
 
-## Growth is steep, from a small base, and volatile
+## How fast is AI referral traffic growing?
 
 Semrush found that AI traffic grew 66.02% in 2025, from 462 million to 767 million monthly visits, faster than any other channel. Organic search grew 2.38% and declined in 13 of the 17 industries. AI traffic grew in 16 of 17 industries; computer software and development fell 26%. Semrush tracks Google AI Mode as a separate channel: it went from 1,600 visits in January 2025 to 38.2 million in December, still 0.01% of total traffic.[\[3\]](#source-3)
 
@@ -86,7 +86,7 @@ Month to month, the line is not smooth. In Ahrefs' benchmark, visitors from Chat
 
 Triple-digit growth rates from a base under half a percent still produce a small channel. Plan around the absolute number of AI visits your own site receives, and expect single months to swing.
 
-## Which assistants send the clicks
+## Which AI assistants send the most traffic?
 
 Every dataset puts ChatGPT first by a wide margin. The order behind it changes with the panel and the month.
 
@@ -123,7 +123,7 @@ The peer-reviewed study compared channels within the same websites, with website
 
 The three answers come from different periods and methods. The academic data ends in July 2025, and Adobe's own figures show AI converting worse in March 2025, so the two do not clash on timing. Adobe compares AI with all non-AI retail traffic in aggregate; Kaiser and Schulze compare channels within each site. Semrush's multiplier has no published denominator. A conversion advantage for AI visitors is plausible and appears to be growing in US retail. A universal 4.4x is not supported by the data we could inspect. Measure it on your own site.
 
-## How much AI crawlers take versus send back
+## How much do AI crawlers take versus send back?
 
 Cloudflare computes a crawl-to-referral ratio by dividing HTML page requests from a platform's crawlers by HTML page requests whose referrer is that platform's hostname.[\[12\]](#source-12)
 
@@ -138,14 +138,14 @@ Cloudflare adds an important caveat. Traffic referred by Claude's native app car
 
 These are 2025 snapshots across Cloudflare's network; Cloudflare Radar publishes the current table. Your own ratio depends on what you publish and which bots you allow. A high ratio is a reason to look at your logs, not proof that a crawler is worthless to you.
 
-## Why every count misses some AI traffic
+## Why do analytics tools undercount AI traffic?
 
 1. **App clicks often lack a referrer.** Cloudflare found Claude's native app sends none.[\[12\]](#source-12) Ahrefs warns that some AI visits, especially from mobile apps, will appear as direct.[\[2\]](#source-2) Semrush's projections explicitly model AI clicks without referrer data.[\[11\]](#source-11)
 2. **Google's AI features count as search.** GA4's AI Assistant channel covers sources such as ChatGPT, Gemini, Deepseek, Copilot and Grok, and excludes Google's AI Overviews and AI Mode, which fall under Organic Search.[\[16\]](#source-16) Semrush, by contrast, tracks AI Mode as its own channel.[\[3\]](#source-3) Two "AI share" numbers can differ simply because one includes Google's AI features.
 3. **Influence without a click is invisible.** An answer can shape a purchase that later arrives through branded search or direct. Last-click measurement, used in the academic study, does not credit that.[\[7\]](#source-7)
 4. **Each panel represents its own customers.** Sites using Ahrefs' script, US retailers on Adobe and e-commerce stores in a Google Analytics sample are not the whole web.
 
-## What to measure on your own site
+## How to measure AI referral traffic on your own site
 
 Benchmarks tell you the channel is small and growing. They cannot tell you what it is worth to you. Four measurements can:
 

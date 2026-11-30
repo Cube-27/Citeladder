@@ -31,7 +31,7 @@ This guide gives the dated facts about what changed at Profound, a criteria tabl
 
 **Disclosure:** This comparison is published by CiteLadder, which sells a product in this category. We read official product and pricing pages on 20 October 2026. We did not run paid trials or benchmark collection accuracy. Where a vendor's page did not show a price, we say so instead of repeating a third-party figure. Reconfirm plan details before purchase.
 
-## What changed at Profound
+## Why are teams looking for Profound alternatives?
 
 Three dated facts explain the current interest in alternatives:
 
@@ -43,7 +43,7 @@ Profound's homepage positions it as "The AI marketing platform to win in AI sear
 
 We did not find an Enterprise price on any official page. Figures circulating on third-party blogs are estimates, and we have not repeated them.
 
-## Criteria for comparing alternatives
+## How to compare Profound alternatives
 
 Use the same brief for every vendor: 50 unbranded prompts, three named engines, one country, daily for 30 days, with raw answers and cited URLs exported.
 
@@ -120,7 +120,7 @@ CiteLadder tracks what ChatGPT, Claude, Gemini, Google AI Overviews and Google A
 
 **Where it does not fit:** CiteLadder covers five engines. If your contract requires Perplexity, Copilot, DeepSeek or Grok, Profound Enterprise or one of the tools above covers more. CiteLadder also does not advertise SOC 2, SSO or HIPAA; if those are procurement requirements, raise them before a pilot. The [enterprise AEO](/enterprise) page describes what the hosted service does provide for a security review.
 
-## Which alternative for which reason
+## Which Profound alternative should you pick?
 
 | If you are leaving Profound because...     | Start with                                                               |
 | ------------------------------------------ | ------------------------------------------------------------------------ |
