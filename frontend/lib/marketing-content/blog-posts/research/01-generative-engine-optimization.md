@@ -173,7 +173,7 @@ For Google's current reporting options, consult its dedicated [Generative AI per
 
 Our [AI visibility measurement guide](/blog/verify-improve-ai-search-visibility) provides a repeatable workflow. The [AI citation tracking guide](/ai-citation-tracking) explains how to keep source links separate from mentions. Teams that repeat the same prompts across engines can read the [LLM rank tracker guide](/llm-rank-tracker), and the [ChatGPT brand mention guide](/track-brand-mentions-chatgpt) covers manual and API routes. To compare tools, see [AI visibility platforms compared](/best-ai-visibility-platforms).
 
-## A practical first month of GEO work
+## What should the first month of GEO work look like?
 
 **Week 1: establish the baseline.** Select one business area and a manageable set of real buyer questions. Record what appears and which pages support the answers.
 

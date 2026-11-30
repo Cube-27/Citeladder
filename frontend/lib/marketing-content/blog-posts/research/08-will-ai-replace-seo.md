@@ -35,7 +35,7 @@ For a website owner, the useful question is how customers discover information a
 
 A study about one row cannot settle the others. A citation-error benchmark does not measure search adoption, and a traffic decline does not by itself prove that an entire profession is obsolete.
 
-## What the click data shows
+## Do AI summaries reduce clicks to websites?
 
 Pew Research Center's 2025 analysis of browsing from 900 US adults reported traditional-result clicks on 8% of visits with an AI summary versus 15% without one. Search-result content was collected after the March browsing period, which limits interpretation.[\[1\]](#source-1) Our [Google AI Overviews statistics](/blog/google-ai-overviews-statistics-2026) compare the other published click studies.
 
@@ -144,7 +144,7 @@ It would also need to distinguish adoption from substitution. A person starting 
 
 For staffing claims, the evidence would need to measure completed work, quality, oversight and costs. Demonstrating that a tool can generate a draft is not the same as demonstrating that it can own a search programme.
 
-## The practical answer
+## Will AI replace SEO?
 
 Plan for a search environment where answers, citations, websites and agents coexist. Invest in information and experiences that remain useful throughout that journey.
 

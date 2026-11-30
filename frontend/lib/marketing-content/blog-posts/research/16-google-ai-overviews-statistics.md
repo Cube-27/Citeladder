@@ -47,7 +47,7 @@ None of these numbers is wrong. They answer different questions: how often real 
 | AI Overview sources that also rank in the organic top 10       | ~17%                                    | BrightEdge, Feb to Jul 2025 [\[5\]](#source-5)                       |
 | AI Overviews monthly users                                     | over 2 billion                          | Alphabet, Q2 2025 earnings remarks [\[11\]](#source-11)              |
 
-## Study by study: why prevalence numbers disagree
+## Why do AI Overview prevalence numbers disagree?
 
 Each study draws a different denominator. That one choice explains most of the gap.
 
@@ -78,7 +78,7 @@ Both sets come from the vendor's own index or tracking. Neither page says its se
 
 The highest figure comes from a vendor's tracked keyword set, and the lowest from a broad keyword database. Pew shows that query length alone moves the rate from 8% to 53% (see the next section). So a portfolio heavy in long, question-style keywords will report a much higher rate than one heavy in short head terms. Treat any single "percentage of searches" as a property of that study's query mix, not of Google.
 
-## Which queries trigger AI Overviews
+## Which queries trigger AI Overviews?
 
 ### Longer queries and questions trigger them far more often
 
@@ -98,7 +98,7 @@ These two Semrush figures describe different things. The first is the intent mix
 
 Conductor found the highest AI Overview rate in Health Care (48.7%) and the lowest in Real Estate (4.4%) and Consumer Staples (6.8%).[\[4\]](#source-4) Semrush's November 2025 data put Science highest (25.96%), with Real Estate, Shopping, and Arts and Entertainment under 3%.[\[2\]](#source-2)
 
-## What happens to clicks
+## How do AI Overviews affect click-through rates?
 
 This is where the evidence disagrees most. The three main datasets use different methods and reach different conclusions.
 
@@ -128,7 +128,7 @@ Google says it is sending "billions of clicks to websites every week" through AI
 
 The studies agree on one point: being cited in an Overview beats being on the same results page without a citation. They disagree on whether Overviews reduce clicks overall, and the methods explain why. Pew compares different searches. Semrush compares the same keywords before and after. Seer tracks one client cohort with a static label. Read your own data before applying any of these to forecasts.
 
-## Who gets cited in AI Overviews
+## Who gets cited in AI Overviews?
 
 ### Overlap with top-10 rankings: two studies, very different answers
 
@@ -146,7 +146,7 @@ Pew found Wikipedia, YouTube and Reddit were the most cited sources, together 15
 
 If ranking well no longer predicts a citation reliably, rank tracking alone will miss part of your exposure. [Citation tracking](/ai-citation-tracking) at the URL level shows which of your pages, and which third-party pages, Google actually uses for your queries.
 
-## How big is the audience?
+## How many people use AI Overviews?
 
 Alphabet said in July 2025 that AI Overviews had over 2 billion monthly users across more than 200 countries and territories and 40 languages. It also said Overviews were driving over 10% more queries for the types of queries that show them.[\[11\]](#source-11)
 

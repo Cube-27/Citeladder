@@ -2,7 +2,7 @@
 title: 'Can ChatGPT Find Citations? How AI Citation Discovery Actually Works'
 slug: '/blog/can-chatgpt-find-citations'
 meta_title: 'Can ChatGPT Find Citations? A Verified-Source Workflow'
-meta_description: 'Use ChatGPT to discover sources without trusting invented references. Learn when to use search, how to verify a DOI, and how discovery differs from tracking.'
+meta_description: 'Use ChatGPT to discover sources without trusting invented references. Learn when to use search, how to verify a DOI and how discovery differs from tracking.'
 primary_keyword: 'can ChatGPT find citations'
 secondary_keywords:
   [
@@ -52,7 +52,7 @@ Choose the tool for the task:
 
 No tool removes the need to check whether the cited material says what you claim.
 
-## Why asking for “five references” can go wrong
+## Why does ChatGPT make up references?
 
 A language model can produce text that resembles a bibliography. Plausible formatting is not evidence of retrieval.
 
@@ -65,7 +65,7 @@ There are therefore two checks:
 
 Formatting the reference in APA or another style comes after those checks, not before them.
 
-## A practical workflow for finding credible citations
+## How to find credible citations with ChatGPT
 
 ### Step 1: turn your claim into a research question
 

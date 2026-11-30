@@ -7,13 +7,13 @@ export const POST_PLAYBOOK: BlogPost = {
   title: 'How to turn AI citation findings into useful website improvements',
   seoTitle: 'How to Investigate and Improve AI Citation Opportunities | CiteLadder',
   seoDescription:
-    'Investigate cited sources, check content gaps and choose focused website improvements. A practical AI citation workflow without promises of guaranteed inclusion.',
+    'Investigate cited sources, check content gaps and choose focused website improvements: an AI citation workflow with no promise of guaranteed inclusion.',
   excerpt:
     'Read the source, identify the missing answer and choose a defensible next step. A practical workflow for investigating AI citation opportunities.',
   image: '/blog/editorial/article-playbook.png',
   cardImage: '/blog/editorial/article-playbook.svg',
   date: '2026-09-03',
-  dateModified: '2026-09-09',
+  dateModified: '2026-11-30',
   author: PRODUCT_HEAD.name,
   authorRole: PRODUCT_HEAD.role,
   authorUrl: PRODUCT_HEAD.linkedin,
@@ -28,6 +28,10 @@ export const POST_PLAYBOOK: BlogPost = {
     body: 'See how CiteLadder connects recorded answers with cited domains, URLs and website findings.',
   },
   body: [
+    {
+      type: 'paragraph',
+      text: "To turn an AI citation finding into a website improvement, save the answer and the cited URL, read what the cited page says about the buyer's question, pick one gap your own page can close with facts a reader can verify, and check that the page is reachable before polishing the copy.",
+    },
     {
       type: 'paragraph',
       text: "When an AI answer cites another website, the useful next question is what information that source provides. The citation may point to a comparison, an official product page, a review or material that addresses a narrow part of the buyer's question.",

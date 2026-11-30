@@ -7,13 +7,13 @@ export const POST_BUYER_PROMPTS: BlogPost = {
   title: 'From keywords to buyer questions: how CiteLadder builds prompt portfolios',
   seoTitle: 'AI Search Prompt Generation: Buyer Questions Worth Tracking',
   seoDescription:
-    'How the CiteLadder Prompt Builder turns your offerings, topics and chosen mix into short, reviewable buyer questions instead of a noisy auto-generated keyword list.',
+    'How the CiteLadder Prompt Builder turns your offerings, topics and chosen mix into short, reviewable buyer questions instead of a noisy keyword list.',
   excerpt:
     'A useful AI-search prompt portfolio represents real buying decisions, not every question a model can invent.',
   image: '/blog/editorial/article-prompts.png',
   cardImage: '/blog/editorial/article-prompts.svg',
   date: '2026-09-28',
-  dateModified: '2026-11-11',
+  dateModified: '2026-11-30',
   readTime: '9 min read',
   author: PRODUCT_HEAD.name,
   authorRole: PRODUCT_HEAD.role,
@@ -24,11 +24,11 @@ export const POST_BUYER_PROMPTS: BlogPost = {
   body: [
     {
       type: 'paragraph',
-      text: 'Prompt tracking is easy to get wrong. Give a language model a company URL and ask for 100 questions, and it will produce 100 questions. That does not make them a useful market, a stable measurement portfolio or the decisions real buyers make.',
+      text: 'A prompt portfolio for AI search tracking is a short, fixed set of questions buyers would actually type, measured repeatedly. CiteLadder builds it with you in the Prompt Builder on Prompts: you confirm what you sell, choose the topics, set the mix of questions, and accept only the suggestions worth tracking. A new project starts with no prompts.',
     },
     {
       type: 'paragraph',
-      text: 'CiteLadder takes the opposite approach. A new project starts with no prompts. You build the first portfolio in the Prompt Builder on Prompts: you confirm what you sell, choose the topics, set the mix of questions, and accept only the suggestions worth tracking.',
+      text: 'The shortcut is easy to get wrong. Give a language model a company URL and ask for 100 questions, and it will produce 100 questions. That does not make them a useful market, a stable measurement portfolio or the decisions real buyers make.',
     },
     { type: 'heading', text: 'A portfolio, not a prompt universe' },
     {

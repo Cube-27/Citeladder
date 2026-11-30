@@ -7,13 +7,13 @@ export const POST_AUDIT: BlogPost = {
   title: 'How to audit a website for AI search readiness',
   seoTitle: 'AI Website Readiness Audit and Crawlability Checklist | CiteLadder',
   seoDescription:
-    'Check crawl access, indexing controls, public content, factual clarity and internal links. A practical website audit for teams investigating AI search visibility.',
+    'Check crawl access, indexing controls, public content, factual clarity and internal links: a website audit for teams investigating AI search visibility.',
   excerpt:
     'Check the page a visitor or crawler can access before changing the copy. Work through technical and content evidence in a clear order.',
   image: '/blog/editorial/article-audit.png',
   cardImage: '/blog/editorial/article-audit.svg',
   date: '2026-09-03',
-  dateModified: '2026-09-09',
+  dateModified: '2026-11-30',
   author: PRODUCT_HEAD.name,
   authorRole: PRODUCT_HEAD.role,
   authorUrl: PRODUCT_HEAD.linkedin,
@@ -35,7 +35,7 @@ export const POST_AUDIT: BlogPost = {
   body: [
     {
       type: 'paragraph',
-      text: 'A website readiness audit should identify observable problems and the next useful test. It should not imply that one score certifies how every AI system will treat the website.',
+      text: 'To audit a website for AI search readiness, check in order what a signed-out request returns, what robots.txt and the indexing controls allow, whether the content is in the delivered HTML, and whether each page answers its buyer question with facts a reader can verify. The audit ends with observable problems and the next useful test. No single score certifies how every AI system will treat the website.',
     },
     {
       type: 'paragraph',

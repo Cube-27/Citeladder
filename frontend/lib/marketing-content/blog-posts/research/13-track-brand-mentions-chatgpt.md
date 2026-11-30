@@ -76,7 +76,7 @@ Use this template. One row is one answer, never one prompt.
 
 Keep the raw answer. Scores can be recomputed from text; they cannot be recomputed from a score. Record refusals and errors as their own status so they never count as "not named".
 
-## Mentions, citations and recommendations are different
+## What is the difference between a mention, a citation and a recommendation?
 
 An answer can name you without linking to your site, link to your site without naming you, or do both. It can also name you as the option that does not fit the question. Keep three labels apart:
 
@@ -114,7 +114,7 @@ Mentions and clicks are different measurements. Most answers send no click at al
 
 Report [referral sessions](/blog/ai-referral-traffic-statistics-2026) next to your mention rate, never as a substitute for it.
 
-## Make sure ChatGPT can read your site
+## Can ChatGPT read your site?
 
 OpenAI runs separate crawlers, each with its own purpose and robots.txt token.[\[13\]](#source-13)
 
@@ -143,7 +143,7 @@ Before exposing it beyond your machine, put an authenticating reverse proxy in f
 
 The tracker reports observed change between like-for-like runs. It does not tell you why an answer changed.
 
-## Common mistakes
+## Common mistakes when tracking ChatGPT mentions
 
 - **Your brand name in the prompt.** You measure recall, not recommendation.
 - **One draw per prompt.** A single answer is one sample from a distribution.
