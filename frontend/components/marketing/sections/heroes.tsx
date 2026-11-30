@@ -15,6 +15,7 @@ export function PageHero({
   meta,
   size = 'lg',
   entrance = false,
+  stack = false,
   children,
 }: Readonly<{
   crumbs?: readonly Crumb[];
@@ -24,11 +25,17 @@ export function PageHero({
   meta?: ReactNode;
   size?: 'lg' | '2xl';
   entrance?: boolean;
+  stack?: boolean;
   children?: ReactNode;
 }>) {
   return (
     <section
-      className={cn('cl-phero', HERO_SIZE[size], children && 'cl-phero--split')}
+      className={cn(
+        'cl-phero',
+        HERO_SIZE[size],
+        children && 'cl-phero--split',
+        stack && 'cl-phero--stack',
+      )}
       data-cta-placement="hero"
     >
       <div className="cl-container">

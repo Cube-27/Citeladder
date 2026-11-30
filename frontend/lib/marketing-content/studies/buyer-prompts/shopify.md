@@ -2,7 +2,7 @@
 title: 'Buyer questions for Shopify, drafted by four Claude models'
 slug: '/buyer-prompts/shopify'
 meta_title: 'Buyer questions for Shopify, drafted by four Claude models'
-meta_description: 'The same CiteLadder Prompt Builder step for Shopify, run on four Claude models at three effort levels, twice each. What the questions look like and what the code measured.'
+meta_description: 'One CiteLadder Prompt Builder step for Shopify, run on four Claude models at three effort levels. See the drafted buyer questions and what the code measured.'
 primary_keyword: 'Shopify buyer prompts'
 secondary_keywords:
   ['ecommerce platform prompts', 'AI visibility prompts', 'buyer questions for AI search']

@@ -2,7 +2,7 @@
 title: 'Buyer questions for HubSpot, drafted by four Claude models'
 slug: '/buyer-prompts/hubspot'
 meta_title: 'Buyer questions for HubSpot, drafted by four Claude models'
-meta_description: "The same CiteLadder Prompt Builder step, run on four Claude models at three effort levels, twice each, for HubSpot's 12 planned question slots. What the questions look like and what the code measured."
+meta_description: 'One CiteLadder Prompt Builder step for HubSpot, run on four Claude models at three effort levels. See the drafted buyer questions and what the code measured.'
 primary_keyword: 'HubSpot buyer prompts'
 secondary_keywords:
   ['CRM platform prompts', 'AI visibility prompts', 'buyer questions for AI search']

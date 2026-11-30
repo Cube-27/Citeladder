@@ -2,7 +2,7 @@
 title: 'Which video editing software Claude recommends'
 slug: '/claude-recommendations/video-editing-software'
 meta_title: 'Which video editing software Claude recommends'
-meta_description: 'We asked Claude Sonnet 5.5 20 video editing questions, three times each, from memory and with search. See which brands it named and which sites its searches returned.'
+meta_description: 'We asked Claude 20 video editing questions, three times each, from memory and with search. See which brands it named and which sites its searches returned.'
 primary_keyword: 'best video editing software according to Claude'
 secondary_keywords:
   [

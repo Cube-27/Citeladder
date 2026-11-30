@@ -2,7 +2,7 @@
 title: 'OAI-SearchBot'
 slug: '/ai-crawlers/oai-searchbot'
 meta_title: "OAI-SearchBot: OpenAI's ChatGPT search crawler"
-meta_description: 'What OAI-SearchBot does, what blocking it changes for ChatGPT search answers, how to verify its requests, and how the 10,000 most popular sites treat it in robots.txt.'
+meta_description: 'What OAI-SearchBot does, what blocking it changes for ChatGPT search answers, how to verify its requests, and how the top 10,000 sites treat it in robots.txt.'
 primary_keyword: 'OAI-SearchBot'
 secondary_keywords: ['OAI-SearchBot robots.txt', 'block OAI-SearchBot', 'OAI-SearchBot user agent']
 search_intent: 'Understand what OAI-SearchBot does and decide whether to allow or block it'

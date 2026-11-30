@@ -1,8 +1,11 @@
 @import '../../apps/marketing/src/marketing.css';
 @import '../../apps/marketing/src/site-base.css';
 @import '../../apps/marketing/src/site-backdrop.css';
+@import '../../components/marketing/content/article-cards.css';
+@import '../../components/marketing/content/table-chart.css';
 @import '../../components/marketing/content/reading.css';
 @import '../../components/marketing/art/art.css';
+@import '../../components/marketing/art/article-art.css';
 @import '../../components/marketing/art/art-app.css';
 @import '../../components/marketing/chrome/announcement-pill.css';
 @import '../../components/marketing/chrome/breadcrumbs.css';

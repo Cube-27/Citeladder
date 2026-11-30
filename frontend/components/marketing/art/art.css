@@ -72,6 +72,19 @@
   --art-swatch-ratio: 2 / 1;
   --art-muted-col: 2.2em;
   --art-link-opacity: 0.6;
+  --aart-item-pad: 0.45em 0.8em;
+  --aart-items-gap: 0.35em;
+  --aart-bars-gap: 0.9em;
+  --aart-bar-gap: 0.3em;
+  --aart-bar-radius: 0.4em;
+  --aart-tree-gap: 1em;
+  --aart-branch-gap: 0.45em;
+  --aart-branch-pad: 0.9em 0.6em 0;
+  --aart-chip-gap: 0.4em;
+  --aart-chip-pad: 0.35em 0.7em;
+  --aart-chip-radius: 0.6em;
+  --aart-chip-icon: 1.1em;
+  --aart-root-pad: 0.5em 0.9em;
 }
 
 .cl-art {

@@ -2,7 +2,7 @@
 title: 'How many of the 10,000 most popular websites publish llms.txt'
 slug: '/research/llms-txt-adoption-2026'
 meta_title: 'How many of the top 10,000 websites publish llms.txt'
-meta_description: 'CiteLadder requested /llms.txt from the top 10,000 websites. 12.4% of sites that answered served a valid Markdown file. See results by rank, industry, file shape and GPTBot policy.'
+meta_description: 'CiteLadder requested /llms.txt from the top 10,000 websites. 12.4% of sites that answered served a valid file. Results by rank, industry and GPTBot policy.'
 primary_keyword: 'llms.txt adoption'
 secondary_keywords: ['llms.txt', 'how many sites use llms.txt', 'llms.txt examples']
 search_intent: 'Learn how many popular websites publish llms.txt and what the files contain'

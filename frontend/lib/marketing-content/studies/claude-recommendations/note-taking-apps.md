@@ -2,7 +2,7 @@
 title: 'Which note-taking apps Claude recommends'
 slug: '/claude-recommendations/note-taking-apps'
 meta_title: 'Which note-taking apps Claude recommends'
-meta_description: 'We asked Claude Sonnet 5.5 20 note-taking app questions, three times each, from memory and with search. See which brands it named and which sites its searches returned.'
+meta_description: 'We asked Claude 20 note-taking app questions, three times each, from memory and with search. See which brands it named and which sites its searches returned.'
 primary_keyword: 'best note-taking apps according to Claude'
 secondary_keywords:
   [

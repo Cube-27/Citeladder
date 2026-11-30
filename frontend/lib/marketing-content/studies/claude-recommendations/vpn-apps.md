@@ -2,7 +2,7 @@
 title: 'Which VPN apps Claude recommends'
 slug: '/claude-recommendations/vpn-apps'
 meta_title: 'Which VPN apps Claude recommends'
-meta_description: 'We asked Claude Sonnet 5.5 20 VPN buyer questions, three times each, from memory and with search. See which VPN brands it named and which sites its searches returned.'
+meta_description: 'We asked Claude 20 VPN buyer questions, three times each, from memory and with search. See which VPN brands it named and which sites its searches returned.'
 primary_keyword: 'best vpn apps according to Claude'
 secondary_keywords:
   [

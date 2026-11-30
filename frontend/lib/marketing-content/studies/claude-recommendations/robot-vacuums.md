@@ -2,7 +2,7 @@
 title: 'Which robot vacuums Claude recommends'
 slug: '/claude-recommendations/robot-vacuums'
 meta_title: 'Which robot vacuums Claude recommends'
-meta_description: 'We asked Claude 20 robot vacuum buyer questions three times each, from memory and with search. See which brands it named, what it searched for and which sites it found.'
+meta_description: 'We asked Claude 20 robot vacuum questions, three times each, from memory and with search. See which brands it named, what it searched for and which sites it found.'
 primary_keyword: 'best robot vacuums according to Claude'
 secondary_keywords:
   [

@@ -1,7 +1,7 @@
 ---
 title: 'Perplexity-User'
 slug: '/ai-crawlers/perplexity-user'
-meta_title: 'Perplexity-User crawler: what it does and how sites handle it'
+meta_title: 'Perplexity-User: what it does and how sites handle it'
 meta_description: 'Perplexity-User fetches pages when Perplexity users ask questions. Learn what it does, how robots.txt applies to it, how to verify requests, and what top sites do.'
 primary_keyword: 'Perplexity-User'
 secondary_keywords:

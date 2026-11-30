@@ -2,7 +2,7 @@
 title: 'Buyer questions for Notion, drafted by four Claude models'
 slug: '/buyer-prompts/notion'
 meta_title: 'Buyer questions for Notion, drafted by four Claude models'
-meta_description: 'The same 12 buyer question slots for Notion, drafted by Claude Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.1 at three effort levels. Wording, length and what the code measured.'
+meta_description: 'One CiteLadder Prompt Builder step for Notion, run on four Claude models at three effort levels. See the drafted buyer questions and what the code measured.'
 primary_keyword: 'Notion buyer prompts'
 secondary_keywords:
   ['AI workspace software prompts', 'AI visibility prompts', 'buyer questions for AI search']

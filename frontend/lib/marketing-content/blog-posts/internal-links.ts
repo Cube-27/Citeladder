@@ -5,7 +5,7 @@ import { BLOG_SOURCES } from '../blog-sources';
 export const POST_INTERNAL_LINKS: BlogPost = {
   slug: 'jev-internal-linking-citeladder',
   title: 'Internal linking with Jev: how CiteLadder finds contextual link opportunities',
-  seoTitle: 'Internal Link Suggestions: How CiteLadder Uses Jev to Find Contextual Links',
+  seoTitle: 'Internal Link Suggestions: How CiteLadder Uses Jev',
   seoDescription:
     "How CiteLadder combines deterministic page retrieval with TypeSafe's Jev to suggest contextual internal links, with anchor text taken from the destination page itself.",
   excerpt:

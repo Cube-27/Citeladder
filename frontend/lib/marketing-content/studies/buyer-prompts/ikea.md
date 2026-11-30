@@ -2,7 +2,7 @@
 title: 'Buyer questions for IKEA, drafted by four Claude models'
 slug: '/buyer-prompts/ikea'
 meta_title: 'Buyer questions for IKEA, drafted by four Claude models'
-meta_description: "The same CiteLadder Prompt Builder step, run on four Claude models at low, medium and high effort, twice each, for IKEA's 12 planned question slots. What changed and what the code measured."
+meta_description: 'One CiteLadder Prompt Builder step for IKEA, run on four Claude models at three effort levels. See the drafted buyer questions and what the code measured.'
 primary_keyword: 'IKEA buyer prompts'
 secondary_keywords:
   [

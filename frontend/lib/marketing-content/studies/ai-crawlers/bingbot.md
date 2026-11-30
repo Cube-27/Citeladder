@@ -1,7 +1,7 @@
 ---
 title: 'Bingbot'
 slug: '/ai-crawlers/bingbot'
-meta_title: "Bingbot: Microsoft's crawler, robots.txt choices and verification"
+meta_title: "Bingbot: Microsoft's crawler, robots.txt and verification"
 meta_description: "Bingbot is Microsoft's search engine crawler. How to allow or block it in robots.txt, how to verify real requests, and what the 10,000 most popular sites do with it."
 primary_keyword: 'Bingbot'
 secondary_keywords: ['Bingbot robots.txt', 'block Bingbot', 'Bingbot user agent']

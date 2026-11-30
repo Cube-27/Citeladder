@@ -350,16 +350,21 @@ test.describe('marketing routes', () => {
     page,
   }) => {
     await page.goto('/blog');
-    const [newest, ...rest] = newestFirst(POSTS).map((post) => `/blog/${post.slug}`);
-    const featured = page.getByRole('region', { name: 'Featured article' });
-    await expect(featured.getByRole('link')).toHaveAttribute('href', newest!);
-    const archive = page.getByRole('region', { name: 'Blog articles' });
-    const rows = archive.getByRole('link');
-    await expect(rows).toHaveCount(rest.length);
-    expect(
-      await rows.evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
-    ).toEqual(rest);
-    await archive.locator('a[href="/blog/auditing-content-for-llms-ai-search"]').click();
+    const posts = newestFirst(POSTS).map((post) => `/blog/${post.slug}`);
+    const archive = page.getByRole('region', { name: 'Articles' });
+    const listed = await archive
+      .getByRole('link')
+      .evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    expect(listed.filter((href) => href !== null && posts.includes(href))).toEqual(posts);
+    const post = archive.locator('a[href="/blog/auditing-content-for-llms-ai-search"]');
+    const crawler = archive.locator('a[href="/ai-crawlers/gptbot"]');
+    await archive.getByRole('button', { name: 'AI crawlers' }).click();
+    await expect(crawler).toBeVisible();
+    await expect(post).toBeHidden();
+    await expect(page).toHaveURL(/\/blog\?category=ai-crawlers$/);
+    await archive.getByRole('button', { name: 'Guides' }).click();
+    await expect(crawler).toBeHidden();
+    await post.click();
     await expect(page).toHaveURL(/\/blog\/auditing-content-for-llms-ai-search$/);
     await expect(
       page.getByRole('navigation', { name: 'Previous and next articles' }),

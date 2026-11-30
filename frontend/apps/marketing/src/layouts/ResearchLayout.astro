@@ -1,8 +1,9 @@
 ---
 import ArticleHeader from '@/components/content/ArticleHeader.astro';
+import ArticlePager from '@/components/content/ArticlePager.astro';
+import { ArticleCardList } from '@/components/marketing/content/article-cards';
 import Prose from '@/components/content/Prose.astro';
 import '@/components/marketing/content/reading.css';
-import AuthorCard from '@/components/marketing/content/AuthorCard.astro';
 import { Breadcrumbs } from '@/components/marketing/chrome/breadcrumbs';
 import ContentArticle from '@/components/marketing/content/ContentArticle.astro';
 import { headingId } from '@/components/marketing/content/heading-id';
@@ -14,14 +15,13 @@ import {
 } from '@/components/marketing/content/prose-markdown';
 import SourceRow from '@/components/marketing/content/SourceRow.astro';
 import SourcesList from '@/components/marketing/content/SourcesList.astro';
-import { RelatedCards } from '@/components/marketing/sections/cards';
 import { PageSection } from '@/components/marketing/sections/page-section';
 import { formatSiteDate } from '@/lib/marketing-content/site-date';
 import { platformLabel } from '@/lib/marketing-content/nav';
 import { breadcrumbJsonLd, faqPageJsonLd, researchArticleJsonLd } from '@/lib/seo/json-ld';
+import { articleLinks } from '../article-catalog';
 import type { ResearchArticle } from '../research-articles';
 import {
-  moreGuides,
   researchAuthor,
   researchFaqs,
   researchParent,
@@ -55,7 +55,7 @@ const toc = [
   ...researchHeadings(parts.after),
   ...(product ? [{ id: headingId(product.heading), label: product.heading, level: 2 }] : []),
 ];
-const more = moreGuides(article);
+const links = articleLinks(meta.slug);
 ---
 
 <MarketingLayout
@@ -67,7 +67,7 @@ const more = moreGuides(article);
   jsonLd={jsonLd}
 >
   <main id="main">
-    <ContentArticle toc={toc}>
+    <ContentArticle toc={toc} back={{ label: 'All articles', href: '/blog' }} progress headline="wide">
       <ArticleHeader
         slot="header"
         title={meta.title}
@@ -79,6 +79,10 @@ const more = moreGuides(article);
             dateTime: meta.reviewed_at,
           },
         ]}
+        category={{
+          label: links.article.category.label,
+          href: `/blog?category=${links.article.category.id}`,
+        }}
       >
         <Breadcrumbs
           slot="crumbs"
@@ -136,26 +140,20 @@ const more = moreGuides(article);
         )
       }
       {
-        author && (
-          <AuthorCard
+        (links.previous || links.next) && (
+          <ArticlePager
             slot="end"
-            name={author.name}
-            role={author.role}
-            links={[{ label: 'LinkedIn', href: author.linkedin }]}
+            previous={links.previous}
+            next={links.next}
+            label="Previous and next articles"
           />
         )
       }
     </ContentArticle>
     {
-      more.length > 0 && (
-        <PageSection title="More guides" layout="aside" spacing="compact">
-          <RelatedCards
-            items={more.map((guide) => ({
-              href: guide.frontmatter.slug,
-              title: guide.frontmatter.title,
-              body: guide.frontmatter.meta_description,
-            }))}
-          />
+      links.related.length > 0 && (
+        <PageSection title="More guides" spacing="compact">
+          <ArticleCardList articles={links.related} />
         </PageSection>
       )
     }

@@ -2,7 +2,7 @@
 title: 'Which AI writing tools for marketing Claude recommends'
 slug: '/claude-recommendations/ai-writing-tools-for-marketing'
 meta_title: 'Which AI writing tools for marketing Claude recommends'
-meta_description: 'We asked Claude Sonnet 5.5 400 buyer questions, 20 about AI writing tools for marketing. See which brands it named from memory, when it searched, and which sites its searches returned.'
+meta_description: 'We asked Claude 20 questions about AI writing tools for marketing, three times each. See which brands it named from memory and which sites its searches returned.'
 primary_keyword: 'best ai writing tools for marketing according to Claude'
 secondary_keywords:
   [

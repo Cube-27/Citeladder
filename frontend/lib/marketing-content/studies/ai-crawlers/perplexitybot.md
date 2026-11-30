@@ -1,7 +1,7 @@
 ---
 title: 'PerplexityBot'
 slug: '/ai-crawlers/perplexitybot'
-meta_title: 'PerplexityBot crawler: what it does and how to allow or block it'
+meta_title: 'PerplexityBot: what it does and how to allow or block it'
 meta_description: "PerplexityBot is Perplexity's search crawler. Learn what it is for, what blocking it changes, how to verify real requests, and how the top 10,000 sites handle it."
 primary_keyword: 'PerplexityBot'
 secondary_keywords: ['PerplexityBot robots.txt', 'block PerplexityBot', 'PerplexityBot user agent']

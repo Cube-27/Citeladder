@@ -1,7 +1,7 @@
 ---
 title: 'Claude-User'
 slug: '/ai-crawlers/claude-user'
-meta_title: "Claude-User: Anthropic's user fetcher, robots.txt and verification"
+meta_title: "Claude-User: Anthropic's user fetcher and robots.txt"
 meta_description: "Learn what Anthropic's Claude-User fetcher does, what blocking it changes, how to verify real requests, and how the 10,000 most popular sites treat it in robots.txt."
 primary_keyword: 'Claude-User'
 secondary_keywords: ['Claude-User robots.txt', 'block Claude-User', 'Claude-User user agent']

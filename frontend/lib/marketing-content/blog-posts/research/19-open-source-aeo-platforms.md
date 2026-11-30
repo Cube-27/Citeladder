@@ -1,5 +1,5 @@
 ---
-title: 'Best Open Source AEO Platforms 2026: OpenSEO, Elmo, CiteLadder and Ansvisor Compared'
+title: 'Best Open Source AEO Platforms 2026: OpenSEO, Elmo, CiteLadder, Ansvisor'
 slug: '/blog/best-open-source-aeo-platforms'
 meta_title: 'Best Open Source AEO Platforms 2026, Compared'
 meta_description: 'OpenSEO, Elmo, CiteLadder and Ansvisor compared on engines, citations, sentiment, site audits, crawler logs, agents, API, stack and licence, from their source code.'

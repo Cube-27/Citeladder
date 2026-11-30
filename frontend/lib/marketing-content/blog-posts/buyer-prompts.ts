@@ -4,8 +4,8 @@ import { BLOG_SOURCES } from '../blog-sources';
 
 export const POST_BUYER_PROMPTS: BlogPost = {
   slug: 'ai-search-buyer-prompt-generation',
-  title: 'From keywords to buyer questions: how CiteLadder builds AI search prompt portfolios',
-  seoTitle: 'AI Search Prompt Generation: Build Buyer Questions Worth Tracking',
+  title: 'From keywords to buyer questions: how CiteLadder builds prompt portfolios',
+  seoTitle: 'AI Search Prompt Generation: Buyer Questions Worth Tracking',
   seoDescription:
     'How the CiteLadder Prompt Builder turns your offerings, topics and chosen mix into short, reviewable buyer questions instead of a noisy auto-generated keyword list.',
   excerpt:

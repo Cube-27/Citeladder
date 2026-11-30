@@ -35,7 +35,7 @@
   }
 
   .cl-lhero-copy,
-  .cl-phero:not(.cl-phero--split) .cl-phero-inner {
+  .cl-phero:not(.cl-phero--split, .cl-phero--stack) .cl-phero-inner {
     display: grid;
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     column-gap: var(--site-space-16);

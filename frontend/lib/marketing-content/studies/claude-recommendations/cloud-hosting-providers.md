@@ -2,7 +2,7 @@
 title: 'Which cloud hosting providers Claude recommends'
 slug: '/claude-recommendations/cloud-hosting-providers'
 meta_title: 'Which cloud hosting providers Claude recommends'
-meta_description: 'We asked Claude Sonnet 5.5 20 cloud hosting questions, three times each, from memory and with search. See which providers it named and which sites its searches returned.'
+meta_description: 'We asked Claude 20 cloud hosting questions, three times each, from memory and with search. See which providers it named and which sites its searches returned.'
 primary_keyword: 'best cloud hosting providers according to Claude'
 secondary_keywords:
   [

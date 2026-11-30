@@ -162,10 +162,12 @@ export function Tag({
   );
 }
 
+export const sharePercent = (share: number) => `${Math.min(1, Math.max(0, share)) * 100}%`;
+
 export function Meter({ share }: Readonly<{ share: number }>) {
   return (
     <span className="cl-art-meter">
-      <span style={{ '--art-width': `${Math.min(1, Math.max(0, share)) * 100}%` }} />
+      <span style={{ '--art-width': sharePercent(share) }} />
     </span>
   );
 }

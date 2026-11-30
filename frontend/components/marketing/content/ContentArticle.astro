@@ -1,25 +1,52 @@
 ---
 import JumpMenu from '@/components/content/JumpMenu.astro';
 import Toc, { type TocItem } from '@/components/content/Toc.astro';
+import { ArrowLeft } from '@/lib/icons';
 import './reading.css';
 
 interface Props {
   toc?: readonly TocItem[];
   tocTitle?: string;
+  back?: Readonly<{ label: string; href: string }>;
+  progress?: boolean;
+  headline?: 'column' | 'wide';
 }
-const { toc = [], tocTitle = 'On this page' } = Astro.props;
+const {
+  toc = [],
+  tocTitle = 'On this page',
+  back,
+  progress = false,
+  headline = 'column',
+} = Astro.props;
 const hasToc = toc.length > 0;
 const hasEnd = Astro.slots.has('end');
 ---
 
-<div class:list={['cl-cpage-article', hasToc ? 'cl-cpage-article--toc' : 'cl-cpage-article--centred']}>
+{progress && <div class="cl-cpage-progress" aria-hidden="true" />}
+<div class:list={['cl-cpage-article', hasToc ? 'cl-cpage-article--toc' : 'cl-cpage-article--centred', { 'cl-cpage-article--wide-head': headline === 'wide' }]}>
   <div class="cl-container">
     <div class="cl-cpage-article-grid">
-      <div class="cl-cpage-article-head"><slot name="header" /></div>
+      <div class="cl-cpage-article-head">
+        {
+          back && (
+            <a class="cl-cpage-back cl-cpage-back--narrow focus-ring" href={back.href}>
+              <ArrowLeft className="size-4" aria-hidden />
+              {back.label}
+            </a>
+          )
+        }
+        <slot name="header" />
+      </div>
       {
         hasToc && (
           <>
             <div class="cl-cpage-article-toc" data-toc-scroll>
+              {back && (
+                <a class="cl-cpage-back focus-ring" href={back.href}>
+                  <ArrowLeft className="size-4" aria-hidden />
+                  {back.label}
+                </a>
+              )}
               <Toc items={toc} title={tocTitle} />
             </div>
             <div class="cl-cpage-article-jump">
@@ -44,7 +71,7 @@ const hasEnd = Astro.slots.has('end');
 
 <style is:global>
   :root {
-    --cpage-toc-width: 280px;
+    --cpage-toc-width: 340px;
   }
   .cl-cpage-article {
     --cpage-article-width: var(--site-measure-lg);
@@ -68,6 +95,52 @@ const hasEnd = Astro.slots.has('end');
   }
   .cl-cpage-article-toc {
     display: none;
+  }
+  .cl-cpage-article--wide-head .cl-cpage-article-head .cl-ahead {
+    max-width: none;
+  }
+  .cl-cpage-article--wide-head .cl-cpage-article-head .cl-ahead-title {
+    font-weight: var(--weight-medium);
+  }
+  .cl-cpage-back {
+    display: inline-flex;
+    align-items: center;
+    align-self: flex-start;
+    gap: var(--site-space-2);
+    margin-bottom: var(--site-space-6);
+    color: var(--text-color-ink-2);
+    font-size: var(--text-body);
+    line-height: var(--text-body--line-height);
+    text-decoration: none;
+  }
+  .cl-cpage-back:hover {
+    color: var(--text-color-ink);
+  }
+  .cl-cpage-progress {
+    display: none;
+  }
+  @supports (animation-timeline: scroll()) {
+    .cl-cpage-progress {
+      display: block;
+      position: fixed;
+      z-index: var(--z-index-sticky);
+      top: var(--nav-height);
+      right: 0;
+      left: 0;
+      height: var(--site-space-0_5);
+      background: var(--color-accent);
+      transform-origin: left;
+      animation: cl-cpage-progress linear both;
+      animation-timeline: scroll(root);
+    }
+  }
+  @keyframes cl-cpage-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
   }
   .cl-cpage-article-body > .cl-prose {
     max-width: none;
@@ -114,6 +187,20 @@ const hasEnd = Astro.slots.has('end');
     .cl-cpage-article--toc .cl-cpage-article-head :is(.cl-ahead-title, .cl-ahead-lead, .cl-ahead-byline, .cl-crumbs) {
       max-width: var(--cpage-article-width);
     }
+    .cl-cpage-article--toc.cl-cpage-article--wide-head .cl-cpage-article-head {
+      grid-column: 1 / -1;
+    }
+    .cl-cpage-article--toc.cl-cpage-article--wide-head
+      .cl-cpage-article-head
+      :is(.cl-ahead-byline, .cl-crumbs) {
+      max-width: none;
+    }
+    .cl-cpage-article--toc.cl-cpage-article--wide-head .cl-cpage-article-head .cl-ahead-title {
+      max-width: none;
+    }
+    .cl-cpage-article--toc.cl-cpage-article--wide-head .cl-cpage-article-head .cl-ahead-lead {
+      max-width: var(--site-measure-xl);
+    }
     .cl-site .cl-cpage-article-toc .cl-toc-link {
       color: var(--text-color-ink-2);
       text-wrap: pretty;
@@ -137,29 +224,8 @@ const hasEnd = Astro.slots.has('end');
       grid-column: 1;
       grid-row: 2 / span 2;
       align-self: start;
-      max-height: calc(100dvh - var(--nav-height) - var(--site-space-20));
     }
-    .cl-site .cl-cpage-article-toc .cl-toc {
-      min-height: 0;
-    }
-    .cl-site .cl-cpage-article-toc .cl-toc-list {
-      min-height: 0;
-      padding-left: var(--site-rule);
-      overflow-y: auto;
-      overscroll-behavior: contain;
-      border-left: 0;
-      background:
-        linear-gradient(var(--color-rule), var(--color-rule)) left / var(--site-rule) 100% no-repeat,
-        linear-gradient(var(--site-page) 40%, transparent) top / 100% var(--site-space-8) no-repeat local,
-        linear-gradient(transparent, var(--site-page) 60%) bottom / 100% var(--site-space-8) no-repeat local,
-        linear-gradient(var(--color-site-scroll-shade), transparent) top /
-          100% var(--site-space-4) no-repeat scroll,
-        linear-gradient(transparent, var(--color-site-scroll-shade)) bottom /
-          100% var(--site-space-4) no-repeat scroll;
-      scrollbar-width: thin;
-      scrollbar-color: var(--color-rule-strong) transparent;
-    }
-    .cl-cpage-article--toc .cl-cpage-article-jump {
+    .cl-cpage-article--toc :is(.cl-cpage-article-jump, .cl-cpage-back--narrow) {
       display: none;
     }
     .cl-cpage-article--toc .cl-cpage-article-body {

@@ -2,7 +2,7 @@
 title: 'Buyer questions for Duolingo, drafted by four Claude models'
 slug: '/buyer-prompts/duolingo'
 meta_title: 'Buyer questions for Duolingo from four Claude models'
-meta_description: 'The same CiteLadder Prompt Builder step, run on four Claude models at three effort levels, twice each, for Duolingo. What the questions look like and what the code measured.'
+meta_description: 'One CiteLadder Prompt Builder step for Duolingo, run on four Claude models at three effort levels. See the drafted buyer questions and what the code measured.'
 primary_keyword: 'Duolingo buyer prompts'
 secondary_keywords:
   ['language learning app prompts', 'AI visibility prompts', 'buyer questions for AI search']

@@ -13,8 +13,9 @@ interface Props {
   tags?: readonly string[];
   author?: Readonly<{ name: string; role?: string }>;
   meta?: readonly ArticleMeta[];
+  category?: Readonly<{ label: string; href: string }>;
 }
-const { title, eyebrow, tags = [], author, meta = [] } = Astro.props;
+const { title, eyebrow, tags = [], author, meta = [], category } = Astro.props;
 const initials = author?.name
   .split(/\s+/)
   .filter(Boolean)
@@ -42,7 +43,7 @@ const initials = author?.name
   {Astro.slots.has('default') && <p class="cl-ahead-lead"><slot /></p>}
   {
     (author || meta.length > 0) && (
-      <div class="cl-ahead-byline">
+      <div class:list={['cl-ahead-byline', { 'cl-ahead-byline--ruled': category }]}>
         {author && (
           <div class="cl-byline">
             <span class="cl-ahead-avatar" aria-hidden="true">
@@ -63,6 +64,11 @@ const initials = author?.name
                 {item.dateTime ? <time datetime={item.dateTime}>{item.text}</time> : item.text}
               </span>
             ))}
+            {category && (
+              <a class="cl-ahead-chip focus-ring" href={category.href}>
+                {category.label}
+              </a>
+            )}
           </p>
         )}
       </div>
@@ -126,6 +132,21 @@ const initials = author?.name
     width: 100%;
     margin-top: var(--site-space-1);
   }
+  .cl-ahead-byline--ruled {
+    margin-top: var(--site-space-3);
+    padding-block: var(--site-space-4);
+    border-block: var(--site-rule) solid var(--color-rule);
+  }
+  .cl-ahead-chip {
+    padding: 0 var(--site-space-2);
+    border-radius: var(--radius-mark);
+    background: var(--site-chip);
+    color: var(--site-chip-ink);
+    text-decoration: none;
+  }
+  .cl-ahead-chip:hover {
+    color: var(--text-color-ink);
+  }
   .cl-byline {
     display: flex;
     align-items: center;
@@ -163,6 +184,7 @@ const initials = author?.name
   .cl-ahead-meta {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     gap: var(--site-space-2);
     margin: 0;
     color: var(--text-color-ink-2);

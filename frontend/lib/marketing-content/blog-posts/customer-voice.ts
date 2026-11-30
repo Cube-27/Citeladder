@@ -4,10 +4,8 @@ import { BLOG_SOURCES } from '../blog-sources';
 
 export const POST_CUSTOMER_VOICE: BlogPost = {
   slug: 'customer-voice-research-ai-answers',
-  title:
-    'Voice of customer research: what customers say about your brand on the sources AI engines cite',
-  seoTitle:
-    'Voice of Customer Research from Public Sources: Reviews, Forums and Blogs | CiteLadder',
+  title: 'Voice of customer research on the sources AI engines cite',
+  seoTitle: 'Voice of Customer Research from Reviews, Forums and Blogs | CiteLadder',
   seoDescription:
     'Research what customers say about your brand on review sites, forums, blogs, social and video, the public sources AI engines cite, with every quote kept with its link.',
   excerpt:
