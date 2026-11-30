@@ -26,7 +26,17 @@ const hasEnd = Astro.slots.has('end');
 <div class:list={['cl-cpage-article', hasToc ? 'cl-cpage-article--toc' : 'cl-cpage-article--centred', { 'cl-cpage-article--wide-head': headline === 'wide' }]}>
   <div class="cl-container">
     <div class="cl-cpage-article-grid">
-      <div class="cl-cpage-article-head"><slot name="header" /></div>
+      <div class="cl-cpage-article-head">
+        {
+          back && (
+            <a class="cl-cpage-back cl-cpage-back--narrow focus-ring" href={back.href}>
+              <ArrowLeft className="size-4" aria-hidden />
+              {back.label}
+            </a>
+          )
+        }
+        <slot name="header" />
+      </div>
       {
         hasToc && (
           <>
@@ -215,7 +225,7 @@ const hasEnd = Astro.slots.has('end');
       grid-row: 2 / span 2;
       align-self: start;
     }
-    .cl-cpage-article--toc .cl-cpage-article-jump {
+    .cl-cpage-article--toc :is(.cl-cpage-article-jump, .cl-cpage-back--narrow) {
       display: none;
     }
     .cl-cpage-article--toc .cl-cpage-article-body {

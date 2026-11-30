@@ -134,14 +134,10 @@ function recommendationArt(
       rows,
     };
   }
-  const question = /^- (.+?)(?: \([^)]*\))?$/m.exec(
-    markdown.slice(markdown.indexOf('## The 20 prompts')),
-  )?.[1];
-  if (!question) throw new Error(`${frontmatter.slug}: prompts missing`);
   return {
     kind: 'answer',
     engine: 'claude',
-    question,
+    question: frontmatter.title,
     chips: rows.slice(0, 3).map((row) => row.label),
   };
 }

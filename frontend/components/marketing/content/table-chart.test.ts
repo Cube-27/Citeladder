@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from 'vite-plus/test';
 
-import { tableChart } from './table-chart';
+import { tableChart, tableRows } from './table-chart';
 
 describe('tableChart', () => {
   it('charts the percent columns of a table and skips the others', () => {
@@ -37,6 +37,46 @@ describe('tableChart', () => {
         { label: 'Sonnet', values: [50, 60, 70, 80] },
       ],
     });
+  });
+
+  it('keeps four percent columns as series when the table has more than four rows', () => {
+    const body = ['Xero', 'Wave', 'Zoho', 'Sage', 'Kashoo'].map((brand) => [
+      brand,
+      '10%',
+      '20%',
+      '30%',
+      '40%',
+    ]);
+    expect(tableChart([['Brand', 'A', 'B', 'C', 'D'], ...body])).toMatchObject({
+      groups: ['Xero', 'Wave', 'Zoho', 'Sage', 'Kashoo'],
+      series: [{ label: 'A' }, { label: 'B' }, { label: 'C' }, { label: 'D' }],
+    });
+  });
+
+  it('reads cell text without the source note folded into the first cell', () => {
+    const text = (value: string) => ({ type: 'text', value });
+    expect(
+      tableRows({
+        type: 'element',
+        tagName: 'tr',
+        children: [
+          {
+            type: 'element',
+            tagName: 'td',
+            children: [
+              text('Xero'),
+              {
+                type: 'element',
+                tagName: 'span',
+                properties: { className: 'cl-cell-source' },
+                children: [text('Source: Pew')],
+              },
+            ],
+          },
+          { type: 'element', tagName: 'td', children: [text('85%')] },
+        ],
+      }),
+    ).toEqual([['Xero', '85%']]);
   });
 
   it('draws nothing for a table without a percent column', () => {

@@ -8,6 +8,7 @@ type TableNode = Readonly<{
   type: string;
   tagName?: string;
   value?: string;
+  properties?: Readonly<{ className?: unknown }>;
   children?: readonly TableNode[];
 }>;
 
@@ -17,7 +18,9 @@ type TableChartData = Readonly<{
 }>;
 
 const textOf = (node: TableNode): string =>
-  node.value ?? (node.children ?? []).map(textOf).join('');
+  node.properties?.className === 'cl-cell-source'
+    ? ''
+    : (node.value ?? (node.children ?? []).map(textOf).join(''));
 
 export function tableRows(node: TableNode): string[][] {
   if (node.tagName === 'tr')
@@ -40,15 +43,14 @@ export function tableChart(rows: readonly (readonly string[])[]): TableChartData
         column > 0 && body.filter((row) => share(row[column]) !== null).length >= body.length * 0.8,
     );
   if (columns.length === 0) return null;
-  if (columns.length < MAX_SERIES && body.length <= MAX_GROUPS) {
-    return {
-      groups: body.map((row) => row[0] ?? ''),
-      series: columns.map((column) => ({
-        label: head[column] ?? '',
-        values: body.map((row) => share(row[column])),
-      })),
-    };
-  }
+  const byRow = (): TableChartData => ({
+    groups: body.map((row) => row[0] ?? ''),
+    series: columns.map((column) => ({
+      label: head[column] ?? '',
+      values: body.map((row) => share(row[column])),
+    })),
+  });
+  if (columns.length < MAX_SERIES && body.length <= MAX_GROUPS) return byRow();
   if (body.length <= MAX_SERIES && columns.length <= MAX_GROUPS) {
     return {
       groups: columns.map((column) => head[column] ?? ''),
@@ -58,7 +60,7 @@ export function tableChart(rows: readonly (readonly string[])[]): TableChartData
       })),
     };
   }
-  return null;
+  return columns.length === MAX_SERIES && body.length <= MAX_GROUPS ? byRow() : null;
 }
 
 export function TableChart({
