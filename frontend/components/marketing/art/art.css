@@ -52,7 +52,6 @@
   --art-glass-pad: 0.8em;
   --art-glass-gap: 0.7em;
   --art-glass-radius: 1.3em;
-  --art-glass-blur: 0.8em;
   --art-head-pad: 0.2em 0.4em 0;
   --art-title-text: 1.15em;
   --art-items-gap: 0.45em;
@@ -262,7 +261,6 @@
   border-radius: var(--art-glass-radius);
   background: var(--stage-glass-fill);
   box-shadow: var(--site-shadow-float);
-  backdrop-filter: blur(var(--art-glass-blur));
 }
 
 .cl-art-head {

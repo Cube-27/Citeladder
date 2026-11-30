@@ -13,7 +13,7 @@ import {
 
 import { Art, Card, Dot, Glass, Item, Meter, Pill, Tag, Trend } from './art-parts';
 
-const RIVAL_TONES = ['ink', 'soft'] as const;
+const rivalTone = (index: number) => (index === 0 ? 'ink' : 'soft');
 
 export function ArtTrend() {
   return (
@@ -30,7 +30,7 @@ export function ArtTrend() {
         {BRANDS.slice(0, 3).map((brand, index) => (
           <Item
             key={brand.name}
-            lead={<Dot tone={brand.own ? 'accent' : RIVAL_TONES[index % RIVAL_TONES.length]} />}
+            lead={<Dot tone={brand.own ? 'accent' : rivalTone(index)} />}
             label={brand.name}
             value={`${brand.visibility.toFixed(1)}%`}
           />
