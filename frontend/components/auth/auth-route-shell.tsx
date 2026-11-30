@@ -2,6 +2,8 @@ import type { ReactNode } from 'react';
 
 import { FlowPage } from '@/components/templates/flow-page';
 import { AuthShowcase } from '@/components/ui/auth-showcase';
+import { HomeLink } from '@/components/ui/flow-chrome';
+import { Stack } from '@/components/ui/layout';
 import { TextLink } from '@/components/ui/text-link';
 import { websiteHref } from '@/lib/config/app-link';
 import { PARENT_COMPANY } from '@/lib/marketing-content/legal';
@@ -13,10 +15,14 @@ export function AuthRouteShell({ children }: Readonly<{ children: ReactNode }>) 
     <FlowPage
       label="Account access"
       kicker={null}
+      brand={false}
       footer={<AuthLegalFooter />}
       aside={<AuthShowcase />}
     >
-      {children}
+      <Stack gap="page-top">
+        <HomeLink size={28} box="justify-self-center" />
+        {children}
+      </Stack>
     </FlowPage>
   );
 }

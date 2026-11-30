@@ -12,6 +12,7 @@ import type { IconGlyph } from '@/lib/icons';
 export function FlowPage({
   label,
   kicker = label,
+  brand = true,
   barEnd,
   footer,
   aside,
@@ -19,6 +20,7 @@ export function FlowPage({
 }: Readonly<{
   label: string;
   kicker?: string | null;
+  brand?: boolean;
   barEnd?: ReactNode;
   footer?: ReactNode;
   aside?: ReactNode;
@@ -27,7 +29,7 @@ export function FlowPage({
   return (
     <PageGround layout="grid" split={Boolean(aside)}>
       <div className="flex min-h-dvh min-w-0 flex-col">
-        <FlowBar end={barEnd} />
+        <FlowBar end={barEnd} brand={brand} />
         <FlowMain id="main" aria-label={label} variant="page">
           {aside ? (
             <Stack gap="loose">
@@ -67,20 +69,17 @@ export function FlowHead({
   title,
   sub,
   icon,
-  mark,
   centered,
 }: Readonly<{
   id: string;
   title: ReactNode;
   sub?: ReactNode;
   icon?: IconGlyph;
-  mark?: ReactNode;
   centered?: boolean;
 }>) {
   useDocumentTitle(typeof title === 'string' ? title : undefined);
   return (
     <Stack as="header" gap="item" align={centered ? 'center' : 'stretch'}>
-      {mark}
       {icon ? <Icon icon={icon} tone="ink-2" /> : null}
       <Text
         as="h1"
@@ -106,7 +105,6 @@ export function FlowBlock({
   titleId,
   sub,
   icon,
-  mark,
   centered,
   after,
   children,
@@ -115,7 +113,6 @@ export function FlowBlock({
   titleId?: string;
   sub?: ReactNode;
   icon?: IconGlyph;
-  mark?: ReactNode;
   centered?: boolean;
   after?: ReactNode;
   children?: ReactNode;
@@ -125,14 +122,7 @@ export function FlowBlock({
   return (
     <Stack gap="page-top">
       <Stack as="section" gap="page-top" aria-labelledby={headingId}>
-        <FlowHead
-          id={headingId}
-          title={title}
-          sub={sub}
-          icon={icon}
-          mark={mark}
-          centered={centered}
-        />
+        <FlowHead id={headingId} title={title} sub={sub} icon={icon} centered={centered} />
         {children}
       </Stack>
       {after ? <Stack gap="loose">{after}</Stack> : null}

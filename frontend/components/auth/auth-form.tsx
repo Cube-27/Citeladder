@@ -14,7 +14,6 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { GlyphMark } from '@/components/ui/engine-mark';
 import { Input } from '@/components/ui/input';
-import { LogoMark } from '@/components/ui/logo-mark';
 import { PasswordField, type PasswordFieldProps } from '@/components/ui/password-field';
 import { TextLink } from '@/components/ui/text-link';
 import { Text } from '@/components/ui/typography';
@@ -183,7 +182,6 @@ export function AuthFormShell({
     <FlowBlock
       title={title}
       sub={description}
-      mark={<LogoMark size={28} />}
       centered
       after={
         <>
