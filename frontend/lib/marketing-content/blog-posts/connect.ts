@@ -13,7 +13,7 @@ export const POST_CONNECT: BlogPost = {
   image: '/blog/editorial/article-connect.png',
   cardImage: '/blog/editorial/article-connect.svg',
   date: '2026-09-03',
-  dateModified: '2026-09-09',
+  dateModified: '2026-11-30',
   readTime: '6 min read',
   author: FOUNDER.name,
   authorRole: FOUNDER.role,
@@ -26,7 +26,11 @@ export const POST_CONNECT: BlogPost = {
   ],
   sources: [BLOG_SOURCES.gaAiAssistant, BLOG_SOURCES.gscAiReport, BLOG_SOURCES.openaiCrawlers],
   body: [
-    { type: 'heading', text: 'Start with evidence boundaries' },
+    {
+      type: 'paragraph',
+      text: 'An AEO data stack joins five kinds of evidence: a crawl of your own site, Search Console search demand, GA4 referral traffic, crawler access policy and saved AI answer observations. Each measures a different thing, so store each with its source and date and keep them distinct.',
+    },
+    { type: 'heading', text: 'What is an AEO data stack?' },
     {
       type: 'paragraph',
       text: 'An AEO data stack is useful only when every signal keeps its meaning. A crawl describes what your site exposed at a moment in time. Search Console describes Google search performance. Analytics describes visits that reached your site. Controlled answer observations describe what a chosen model returned under recorded conditions.',
@@ -37,7 +41,7 @@ export const POST_CONNECT: BlogPost = {
       text: 'Observed evidence is captured directly: a page response, a referral click, a reported impression, or a saved answer. Inferred evidence is an interpretation, such as why a page was cited or whether a change caused a result. Store and label both, but never merge them.',
       tone: 'info',
     },
-    { type: 'heading', text: 'The five evidence layers' },
+    { type: 'heading', text: 'What data does an AEO data stack need?' },
     {
       type: 'checklist',
       items: [
@@ -86,11 +90,11 @@ export const POST_CONNECT: BlogPost = {
     {
       type: 'richParagraph',
       content: [
-        'OpenAI distinguishes OAI-SearchBot, which supports search discovery, from GPTBot, which is used for training controls. A robots rule can allow or disallow access, but it does not prove that a crawler visited a page. CiteLadder evaluates public crawler policy; it does not ingest or monitor server or CDN logs. ',
+        'OpenAI distinguishes OAI-SearchBot, which supports search discovery, from GPTBot, which is used for training controls. A robots rule can allow or disallow access, but it does not prove that a crawler visited a page. CiteLadder evaluates public crawler policy, and on paid plans it reads the server logs you send to show which known crawlers fetched your pages. ',
         { type: 'citation', sourceId: 'openai-crawlers' },
       ],
     },
-    { type: 'heading', text: 'Join evidence without flattening it' },
+    { type: 'heading', text: 'How to join the data without losing its meaning' },
     {
       type: 'list',
       ordered: true,

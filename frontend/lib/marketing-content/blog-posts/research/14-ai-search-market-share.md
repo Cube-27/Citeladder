@@ -48,9 +48,9 @@ ChatGPT is first and Gemini second on every row below, and Claude's share depend
 
 Google's AI search features are reported separately: AI Overviews has over 2.5 billion monthly active users and AI Mode has over 1 billion, according to [Google](https://blog.google/innovation-and-ai/sundar-pichai-io-2026/).[\[15\]](#source-15)
 
-## What do the five yardsticks measure?
+## How is AI chatbot market share measured?
 
-Each yardstick counts a different thing, so name the unit before comparing numbers.
+Five yardsticks are in use and each counts a different thing, so name the unit before comparing numbers.
 
 - **Referral clicks (StatCounter):** how many visits each chatbot sends to websites that run StatCounter's tracker. StatCounter describes its network as over 3 billion page views a month across over 1 million websites. Grok is excluded because it does not pass referral data in its header. ([StatCounter press release](https://gs.statcounter.com/press/google-gemini-overtakes-perplexity-to-become-second-largest-source-of-ai-chatbot-referrals-to-websites))[\[4\]](#source-4)
 - **Prompt volume (Comscore):** each chatbot's share of AI prompts across Comscore's panel. The release does not state the panel size. ([Comscore](https://www.comscore.com/Insights/Press-Releases/2026/9/Comscores-Q2-2026-AI-Intelligence-Report))[\[8\]](#source-8)
@@ -78,15 +78,15 @@ We do not know. StatCounter's press page lists no release that explains the Octo
 
 **Our reading:** a move this large across every engine in one month looks more like a change in how the series is built than a change in behavior. We cannot confirm that. Until StatCounter explains it, we do not compare October with earlier months and we quote the two months side by side, with the date.
 
-### Does the US look different?
+### What is AI chatbot market share in the US?
 
-Yes. The US table for September 2026 had ChatGPT on 75.17% and Gemini on 13.26%, with Copilot at 6.64%, Perplexity at 3.02% and Claude at 1.81%. Copilot is stronger there than in the worldwide table. The US page available when we checked still showed September, so we have no October US figures. ([StatCounter, United States](https://gs.statcounter.com/ai-chatbot-market-share/all/united-states-of-america))[\[2\]](#source-2)
+ChatGPT leads there too. The US table for September 2026 had ChatGPT on 75.17% and Gemini on 13.26%, with Copilot at 6.64%, Perplexity at 3.02% and Claude at 1.81%. Copilot is stronger there than in the worldwide table. The US page available when we checked still showed September, so we have no October US figures. ([StatCounter, United States](https://gs.statcounter.com/ai-chatbot-market-share/all/united-states-of-america))[\[2\]](#source-2)
 
 ### Do referral shares move quickly?
 
 Yes, even before October. StatCounter's April 2026 release put Claude at 2.91% for March 2026, more than double its February share. It also noted that Claude's weekly share peaked at 3.6% in mid-March before falling to 2.49% the next week, and its CEO suggested the jump may have been partly news-driven. ([StatCounter press release](https://gs.statcounter.com/press/google-gemini-overtakes-perplexity-to-become-second-largest-source-of-ai-chatbot-referrals-to-websites))[\[4\]](#source-4) In September, Claude was under 1%.
 
-### How big are AI referrals next to search?
+### How do AI chatbot referrals compare with Google search?
 
 AI chatbots are still a small referral source. StatCounter's September 2026 comparison of referral sources put search at 91%, social at 8.61% and AI chatbots at 0.4%. In its head-to-head view, Google sent 99.61% of the referrals counted between Google and ChatGPT. ([StatCounter, search vs social vs AI](https://gs.statcounter.com/search-vs-social-vs-ai-chatbot-market-share); [Google vs ChatGPT](https://gs.statcounter.com/google-vs-chatgpt-market-share))[\[5\]](#source-5)[\[6\]](#source-6) StatCounter compares only the referral categories it lists, so these are not shares of all traffic. For more datasets on how much traffic AI sends, see our [AI referral traffic statistics](/blog/ai-referral-traffic-statistics-2026).
 
@@ -191,6 +191,10 @@ Go to each primary source and read the period label before copying a figure. We 
 ### What is ChatGPT's market share in 2026?
 
 It depends on the measure and the month. StatCounter put ChatGPT at 80.48% of chatbot referral clicks in September 2026 and 51.58% in October, after a change in its series that it has not explained. Comscore had ChatGPT at 50% of AI prompt volume in June 2026, and Sensor Tower put its app and web audience share at 46.4% at the end of May. Always quote the measure and month with the number.
+
+### Is ChatGPT losing market share?
+
+On prompt volume and audience, yes. Comscore had ChatGPT at 70% of AI prompt volume in January 2026 and 50% in June, and Sensor Tower says its audience share fell below 50% for the first time in March 2026. ChatGPT is still first on every measure we read.
 
 ### Why did StatCounter's ChatGPT share fall in October?
 
