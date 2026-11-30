@@ -29,7 +29,10 @@ export function sessionView(
   };
 }
 
-export function issueSession(config: ServiceConfig, user: User): Promise<string> {
+export function issueSession(
+  config: ServiceConfig,
+  user: Pick<User, 'id' | 'session_version'>,
+): Promise<string> {
   return new SignJWT({ sub: user.id, ver: user.session_version })
     .setProtectedHeader({ alg: config.session.algorithm })
     .setIssuedAt()

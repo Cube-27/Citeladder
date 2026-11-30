@@ -52,7 +52,7 @@
     "jwt_expire_hours": {
       "env": ["JWT_EXPIRE_HOURS"],
       "type": "int",
-      "default": 24
+      "default": 2160
     },
     "frontend_url": {
       "env": ["FRONTEND_URL"],
@@ -139,7 +139,7 @@
     ]
   },
   "privacy_revision": "2026-09-28",
-  "session": { "clock_tolerance_seconds": 30 },
+  "session": { "clock_tolerance_seconds": 30, "renew_after_seconds": 86400 },
   "password": {
     "memoryCost": 19456,
     "timeCost": 2,

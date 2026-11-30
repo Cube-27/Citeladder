@@ -7,7 +7,9 @@ import type { AppEnv } from '../context.ts';
 import type { Database } from '../db/database.ts';
 import { ApiError } from '../errors.ts';
 import { parseUuid } from '../http/uuid.ts';
+import { setSessionCookie } from './cookies.ts';
 import { requiresEmailVerification } from './eligibility.ts';
+import { issueSession } from './service.ts';
 import {
   membershipContext,
   membershipQuery,
@@ -53,6 +55,19 @@ async function decodeSessionToken(
     if (error instanceof joseErrors.JOSEError) return null;
     throw error;
   }
+}
+
+async function renewWhenDue(
+  c: Context<AppEnv>,
+  config: ServiceConfig,
+  session: { claims: SessionClaims | null; user: { id: string; session_version: number } },
+): Promise<void> {
+  const { iat, exp } = session.claims ?? {};
+  if (typeof iat === 'number' && typeof exp === 'number') {
+    const age = Math.floor(Date.now() / 1000) - iat;
+    if (age < Math.min(policy.auth.session.renew_after_seconds, (exp - iat) / 2)) return;
+  }
+  setSessionCookie(c, config, await issueSession(config, session.user));
 }
 
 function unauthorized(message: string): ApiError {
@@ -126,6 +141,7 @@ export function sessionUser(
       ...profile
     } = row;
     c.set('user', { id: row.id, sessionVersion: row.session_version, profile });
+    await renewWhenDue(c, config, { claims, user: row });
     if (membership && target) {
       if (!target.ok) throw target.error;
       const workspace = membershipContext(target.target, {

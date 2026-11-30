@@ -201,7 +201,7 @@ function Teams() {
       <ul className="cl-tiles cl-audience">
         {solutions.map((item) => (
           <li key={item.href}>
-            <FeatureCard href={item.href} linkLabel="Explore" title={item.title} body={item.desc} />
+            <FeatureCard href={item.href} title={item.title} body={item.desc} />
           </li>
         ))}
       </ul>

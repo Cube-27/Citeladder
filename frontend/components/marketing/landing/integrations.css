@@ -50,8 +50,10 @@
   display: grid;
   flex: none;
   place-items: center;
-  width: var(--site-space-9);
-  height: var(--site-space-9);
+  width: var(--site-space-14);
+  height: var(--site-space-14);
+  border-radius: var(--radius-card);
+  background: var(--color-well);
 }
 
 .cl-ifield-name {
@@ -104,7 +106,7 @@
     min-height: 0;
     padding-top: calc(
       (
-          var(--ifield-row) - var(--site-space-9) - var(--site-space-3) -
+          var(--ifield-row) - var(--site-space-14) - var(--site-space-3) -
             var(--text-label--line-height) * 2
         ) /
         2
@@ -155,8 +157,9 @@
   }
 
   .cl-ifield-logo {
-    width: var(--site-space-5);
-    height: var(--site-space-5);
+    width: var(--site-space-8);
+    height: var(--site-space-8);
+    border-radius: var(--radius-control);
   }
 
   .cl-ifield-logo:empty {

@@ -315,13 +315,6 @@
   line-height: var(--text-label--line-height);
 }
 
-@media (pointer: coarse) {
-  .cl-navbar .cl-navbar-end > a {
-    height: var(--spacing-control-coarse);
-    min-height: var(--spacing-control-coarse);
-  }
-}
-
 .cl-navbar-actions {
   display: flex;
   align-items: center;

@@ -1,14 +1,18 @@
 .cl-hero-video {
   margin: 0;
-  overflow: hidden;
-  border-radius: var(--site-radius-stage);
-  aspect-ratio: 2 / 1;
+  padding: var(--site-space-1_5);
+  border-radius: var(--site-radius-frame);
+  background: var(--color-site-frame-strip);
+  box-shadow: inset 0 0 0 var(--site-rule) var(--color-site-frame-edge);
 }
 
 .cl-hero-video-clip {
   display: block;
   width: 100%;
-  height: 100%;
+  height: auto;
+  border-radius: var(--site-radius-frame-inner);
+  background: var(--color-site-frame-card);
+  aspect-ratio: 2 / 1;
   object-fit: cover;
 }
 
