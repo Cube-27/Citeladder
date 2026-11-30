@@ -13,6 +13,7 @@ export function FlowPage({
   label,
   kicker = label,
   brand = true,
+  top = false,
   barEnd,
   footer,
   aside,
@@ -21,6 +22,7 @@ export function FlowPage({
   label: string;
   kicker?: string | null;
   brand?: boolean;
+  top?: boolean;
   barEnd?: ReactNode;
   footer?: ReactNode;
   aside?: ReactNode;
@@ -30,7 +32,7 @@ export function FlowPage({
     <PageGround layout="grid" split={Boolean(aside)}>
       <div className="flex min-h-dvh min-w-0 flex-col">
         <FlowBar end={barEnd} brand={brand} />
-        <FlowMain id="main" aria-label={label} variant="page">
+        <FlowMain id="main" aria-label={label} variant={top ? 'top' : 'page'}>
           {aside ? (
             <Stack gap="loose">
               <FlowCardBody kicker={kicker}>{children}</FlowCardBody>

@@ -16,6 +16,7 @@ export function AuthRouteShell({ children }: Readonly<{ children: ReactNode }>) 
       label="Account access"
       kicker={null}
       brand={false}
+      top
       footer={<AuthLegalFooter />}
       aside={<AuthShowcase />}
     >
