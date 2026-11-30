@@ -57,9 +57,15 @@ async function decodeSessionToken(
   }
 }
 
-function renewalDue(claims: SessionClaims): boolean {
-  if (typeof claims.iat !== 'number') return true;
-  return Math.floor(Date.now() / 1000) - claims.iat >= policy.auth.session.renew_after_seconds;
+async function renewWhenDue(
+  c: Context<AppEnv>,
+  config: ServiceConfig,
+  session: { claims: SessionClaims | null; user: { id: string; session_version: number } },
+): Promise<void> {
+  const issuedAt = session.claims?.iat;
+  const age = typeof issuedAt === 'number' ? Math.floor(Date.now() / 1000) - issuedAt : Infinity;
+  if (age < policy.auth.session.renew_after_seconds) return;
+  setSessionCookie(c, config, await issueSession(config, session.user));
 }
 
 function unauthorized(message: string): ApiError {
@@ -133,7 +139,7 @@ export function sessionUser(
       ...profile
     } = row;
     c.set('user', { id: row.id, sessionVersion: row.session_version, profile });
-    if (claims && renewalDue(claims)) setSessionCookie(c, config, await issueSession(config, row));
+    await renewWhenDue(c, config, { claims, user: row });
     if (membership && target) {
       if (!target.ok) throw target.error;
       const workspace = membershipContext(target.target, {

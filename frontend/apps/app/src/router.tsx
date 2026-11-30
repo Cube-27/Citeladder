@@ -21,6 +21,7 @@ function manifestRoute(route: AppRouteRecord): RouteObject {
   const Screen = lazy(load);
   return {
     path: route.path,
+    ...(SIGNED_OUT_ONLY.has(route.path) && { hydrateFallbackElement: <FirstFrame /> }),
     loader: ({ request }) => {
       void load().catch(() => {});
       return SIGNED_OUT_ONLY.has(route.path) ? leaveWhenSignedIn(request) : null;
