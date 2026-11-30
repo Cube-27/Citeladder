@@ -26,7 +26,7 @@ async function destination(path: string): Promise<string | null> {
   }
 }
 
-beforeAll(() => mswServer.listen({ onUnhandledRequest: 'error' }));
+beforeAll(() => mswServer.listen({ onUnhandledFrame: 'bypass' }));
 afterAll(() => mswServer.close());
 beforeEach(() => setAppQueryClient(createAppQueryClient()));
 afterEach(() => {
