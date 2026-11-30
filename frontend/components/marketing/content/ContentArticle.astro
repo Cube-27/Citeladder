@@ -224,6 +224,27 @@ const hasEnd = Astro.slots.has('end');
       grid-column: 1;
       grid-row: 2 / span 2;
       align-self: start;
+      max-height: calc(100dvh - var(--nav-height) - var(--site-space-20));
+    }
+    .cl-site .cl-cpage-article-toc .cl-toc {
+      min-height: 0;
+    }
+    .cl-site .cl-cpage-article-toc .cl-toc-list {
+      min-height: 0;
+      padding-left: var(--site-rule);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border-left: 0;
+      background:
+        linear-gradient(var(--color-rule), var(--color-rule)) left / var(--site-rule) 100% no-repeat,
+        linear-gradient(var(--site-page) 40%, transparent) top / 100% var(--site-space-8) no-repeat local,
+        linear-gradient(transparent, var(--site-page) 60%) bottom / 100% var(--site-space-8) no-repeat local,
+        linear-gradient(var(--color-site-scroll-shade), transparent) top /
+          100% var(--site-space-4) no-repeat scroll,
+        linear-gradient(transparent, var(--color-site-scroll-shade)) bottom /
+          100% var(--site-space-4) no-repeat scroll;
+      scrollbar-width: thin;
+      scrollbar-color: var(--color-rule-strong) transparent;
     }
     .cl-cpage-article--toc :is(.cl-cpage-article-jump, .cl-cpage-back--narrow) {
       display: none;

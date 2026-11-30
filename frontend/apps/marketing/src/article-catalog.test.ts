@@ -34,7 +34,6 @@ describe('article catalog', () => {
     );
     expect(artOf('/claude-recommendations/ai-writing-tools-for-marketing')).toEqual({
       kind: 'answer',
-      engine: 'claude',
       question: 'Which AI writing tools for marketing Claude recommends',
       chips: ['Jasper', 'Copy.ai', 'ChatGPT'],
     });

@@ -33,9 +33,7 @@
   }
 
   .cl-acard:hover .cl-acard-title {
-    text-decoration: underline;
-    text-decoration-thickness: var(--site-rule);
-    text-underline-offset: var(--site-underline-offset-lg);
+    color: var(--text-color-accent-text);
   }
 }
 
