@@ -62,9 +62,11 @@ async function renewWhenDue(
   config: ServiceConfig,
   session: { claims: SessionClaims | null; user: { id: string; session_version: number } },
 ): Promise<void> {
-  const issuedAt = session.claims?.iat;
-  const age = typeof issuedAt === 'number' ? Math.floor(Date.now() / 1000) - issuedAt : Infinity;
-  if (age < policy.auth.session.renew_after_seconds) return;
+  const { iat, exp } = session.claims ?? {};
+  if (typeof iat === 'number' && typeof exp === 'number') {
+    const age = Math.floor(Date.now() / 1000) - iat;
+    if (age < Math.min(policy.auth.session.renew_after_seconds, (exp - iat) / 2)) return;
+  }
   setSessionCookie(c, config, await issueSession(config, session.user));
 }
 

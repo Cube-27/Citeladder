@@ -414,6 +414,7 @@ describe('password auth routes', () => {
         .getSetCookie()
         .find((value) => value.startsWith(`${config.session.cookieName}=`));
     expect(await read(now - 60)).toBeUndefined();
+    expect(await read(now - 3600)).toContain(`Max-Age=${config.session.expireSeconds}`);
     const renewed = await read(now - policy.auth.session.renew_after_seconds - 60);
     expect(renewed).toContain(`Max-Age=${config.session.expireSeconds}`);
     const token = renewed!.split(';')[0]!.split('=')[1]!;

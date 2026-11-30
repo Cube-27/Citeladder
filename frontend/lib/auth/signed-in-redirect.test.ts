@@ -1,7 +1,8 @@
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vite-plus/test';
 
-import { createAppQueryClient, setAppQueryClient } from '@/lib/api/query-client';
+import { createAppQueryClient, getAppQueryClient, setAppQueryClient } from '@/lib/api/query-client';
+import { queryKeys } from '@/lib/api/query-keys';
 import { mswServer } from '@/test/msw-server';
 
 import { leaveWhenSignedIn } from './signed-in-redirect';
@@ -25,7 +26,7 @@ async function destination(path: string): Promise<string | null> {
   }
 }
 
-beforeAll(() => mswServer.listen({ onUnhandledFrame: 'bypass' }));
+beforeAll(() => mswServer.listen({ onUnhandledRequest: 'error' }));
 afterAll(() => mswServer.close());
 beforeEach(() => setAppQueryClient(createAppQueryClient()));
 afterEach(() => {
@@ -43,7 +44,8 @@ describe('leaveWhenSignedIn', () => {
     expect(await destination('/login?return_to=%2F%2Fevil.example')).toBe('/');
   });
 
-  it('keeps a signed-out visitor on the form', async () => {
+  it('keeps a signed-out visitor on the form even with a stale signed-in read cached', async () => {
+    getAppQueryClient().setQueryData(queryKeys.auth.me(), USER);
     mswServer.use(
       http.get('/api/v1/auth/me', () =>
         HttpResponse.json({ detail: 'Not authenticated' }, { status: 401 }),
