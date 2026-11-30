@@ -28,7 +28,7 @@ export const POST_INTERNAL_LINKS: BlogPost = {
   body: [
     {
       type: 'paragraph',
-      text: "CiteLadder suggests internal links in two stages. Code shortlists related pages without AI, then TypeSafe's Jev judges whether each page pair deserves a contextual link, with anchor text taken from the destination page. A person reviews every suggestion. The split matters once a site has hundreds of product, category, service and editorial pages, because a useful system has to tell a helpful link from two pages that only share vocabulary.",
+      text: "CiteLadder suggests internal links in two stages. Code shortlists related pages without AI, then TypeSafe's Jev judges whether each page pair deserves a contextual link, with anchor text taken from the destination page. A person decides which suggestions to use. The split matters once a site has hundreds of product, category, service and editorial pages, because a useful system has to tell a helpful link from two pages that only share vocabulary.",
     },
     { type: 'heading', text: 'Why internal linking is a decision problem' },
     {
