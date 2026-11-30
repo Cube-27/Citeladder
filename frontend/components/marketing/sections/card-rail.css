@@ -67,6 +67,7 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
+  border: var(--site-space-1_5) solid var(--color-site-frame-strip);
   border-radius: var(--site-radius-frame);
   background: var(--cl-tint);
   color: var(--text-color-ink);
@@ -308,6 +309,7 @@
   .cl-railcard {
     height: auto;
     overflow: visible;
+    border: 0;
     border-radius: 0;
     background: none;
     box-shadow: none;

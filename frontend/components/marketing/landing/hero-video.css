@@ -1,20 +1,27 @@
 .cl-hero-video {
   margin: 0;
+  padding: var(--site-space-1_5);
+  border-radius: var(--site-radius-frame);
+  background: var(--color-site-frame-strip);
 }
 
 .cl-hero-video-clip {
   display: block;
   width: 100%;
   height: auto;
-  border-radius: var(--site-radius-frame);
+  border-radius: var(--site-radius-frame-inner);
   background: var(--color-site-frame-card);
   aspect-ratio: 2 / 1;
   object-fit: cover;
 }
 
 @media (max-width: 767px) {
-  .cl-hero-video-clip {
+  .cl-hero-video {
     border-radius: var(--site-radius-card);
+  }
+
+  .cl-hero-video-clip {
+    border-radius: var(--site-radius-inner);
   }
 }
 
