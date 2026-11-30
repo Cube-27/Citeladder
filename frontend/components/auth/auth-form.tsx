@@ -63,7 +63,7 @@ function TermsNotice({ id, signup }: Readonly<{ id: string; signup: boolean }>) 
 
 function LegalLink({ href, children }: Readonly<{ href: string; children: string }>) {
   return (
-    <TextLink asChild tone="muted" text="inherit">
+    <TextLink asChild text="inherit">
       <a href={href} target="_blank" rel="noreferrer">
         {children}
       </a>
@@ -186,7 +186,7 @@ export function AuthFormShell({
       after={
         <>
           {showFooter ? (
-            <Text as="p" variant="body" tone="ink-2">
+            <Text as="p" variant="body" tone="ink-2" align="center">
               {footerPrompt}{' '}
               <TextLink asChild text="inherit">
                 {switching ? (

@@ -40,13 +40,10 @@
   --ramp-orange-40-a8: oklch(40% 0.1 40 / 8%);
   --ramp-orange-40-a35: oklch(40% 0.12 38 / 35%);
   --ramp-orange-42: oklch(42% 0.125 40);
-  --ramp-orange-45-a10: oklch(45% 0.1 40 / 10%);
   --ramp-orange-55-a55: oklch(55% 0.13 40 / 55%);
-  --ramp-orange-63_4-a30: oklch(63.4% 0.1973 37.5 / 30%);
   --ramp-orange-63_4-a32: oklch(63.4% 0.1973 37.5 / 32%);
   --ramp-orange-63_4-a55: oklch(63.4% 0.1973 37.5 / 55%);
   --ramp-orange-70_3-a10: oklch(70.3% 0.194 39.3 / 10%);
-  --ramp-orange-70_3-a26: oklch(70.3% 0.194 39.3 / 26%);
   --ramp-orange-70_3-a38: oklch(70.3% 0.194 39.3 / 38%);
   --ramp-orange-70_3-a55: oklch(70.3% 0.194 39.3 / 55%);
   --ramp-orange-72_3-a10: oklch(72.3% 0.18 42.6 / 10%);
@@ -65,7 +62,6 @@
   --ramp-amber-91: oklch(91% 0.06 50);
   --ramp-amber-94_4: oklch(94.4% 0.04 58);
   --ramp-amber-96_5: oklch(96.5% 0.022 55);
-  --ramp-blue-91_2: #d3e3fd;
 }
 
 :root[data-theme='dark'] {
@@ -99,7 +95,6 @@
   --color-info-wash: var(--ramp-blue-26);
   --color-data-other: var(--ramp-neutral-41);
   --color-scrim: var(--ramp-black-a64);
-  --color-chart-grid: var(--ramp-neutral-26_9);
   --shadow-button:
     inset 0 1px 0 var(--ramp-white-a5), 0 1px 1px var(--ramp-black-a50),
     0 2px 6px -1px var(--ramp-black-a30);
@@ -121,7 +116,7 @@
   --marketing-nav-offset: calc(var(--nav-height) + env(safe-area-inset-top, 0px));
 }
 
-[data-public-surface] [data-button-variant='secondary']:not(:is(.cl-screen, .cl-vig) *) {
+[data-public-surface] [data-button-variant='secondary']:not(.cl-screen *) {
   border-color: var(--color-secondary-edge);
 }
 
@@ -141,11 +136,9 @@
   --color-site-stage-from: var(--ramp-amber-96_5);
   --color-site-stage-mid: var(--ramp-amber-90);
   --color-site-stage-to: var(--ramp-orange-78);
-  --color-site-stage-dot: var(--ramp-orange-63_4-a30);
   --color-site-stage-line: var(--ramp-orange-63_4-a32);
   --site-shadow-float:
-    0 0 0 1px var(--ramp-orange-45-a10), 0 2px 4px var(--ramp-orange-40-a8),
-    0 18px 40px -12px var(--ramp-orange-40-a35);
+    0 2px 4px var(--ramp-orange-40-a8), 0 18px 40px -12px var(--ramp-orange-40-a35);
   --color-site-well-edge: var(--ramp-neutral-25-a0);
   --color-site-vignette: var(--ramp-orange-72_3-a10);
   --color-site-hero-base: var(--ramp-white);
@@ -180,7 +173,6 @@
   --color-panel: var(--ramp-white);
   --color-raised: var(--ramp-white);
   --color-raised-2: var(--ramp-slate-94_8);
-  --screen-nav-current: var(--ramp-blue-91_2);
 }
 
 :root[data-theme='dark'] .cl-screen--app {
@@ -189,7 +181,6 @@
   --color-panel: var(--ramp-neutral-22_2);
   --color-raised: var(--ramp-neutral-25_6);
   --color-raised-2: var(--ramp-neutral-30_1);
-  --screen-nav-current: var(--ramp-white-a11);
 }
 
 :root[data-marketing-surface][data-theme='dark'] {
@@ -211,9 +202,8 @@
   --color-site-stage-from: var(--ramp-amber-23);
   --color-site-stage-mid: var(--ramp-orange-29);
   --color-site-stage-to: var(--ramp-orange-42);
-  --color-site-stage-dot: var(--ramp-orange-70_3-a26);
   --color-site-stage-line: var(--ramp-orange-70_3-a38);
-  --site-shadow-float: 0 0 0 1px var(--ramp-white-a8), 0 18px 40px -12px var(--ramp-black-a60);
+  --site-shadow-float: 0 18px 40px -12px var(--ramp-black-a60);
   --color-site-well-edge: var(--ramp-white-a0);
   --color-site-vignette: var(--ramp-orange-70_3-a10);
   --color-site-hero-base: var(--ramp-stone-11_6);

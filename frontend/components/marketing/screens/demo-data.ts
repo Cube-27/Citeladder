@@ -1,4 +1,3 @@
-import type { BadgeTone } from '@/components/marketing/primitives/badge';
 import type { DeltaPolicy } from '@/components/ui/delta';
 import type { EngineKey } from '@/components/ui/engine-mark';
 
@@ -17,11 +16,8 @@ export const ENGINE_NAMES: Readonly<Record<EngineKey, string>> = {
   gemini: 'Gemini',
   google: 'Google AI Overviews',
 };
-export const ENGINE_KEYS: readonly EngineKey[] = ['chatgpt', 'claude', 'gemini', 'google'];
 
 export const WEEKS = ['8 Sep', '15 Sep', '22 Sep', '29 Sep', '6 Oct', '13 Oct', '20 Oct', '27 Oct'];
-export const CHECKED = 'Checked today, 06:00 UTC';
-
 export const TREND = {
   acme: [27.9, 29.6, 30.2, 31.8, 32.5, 33.1, 34.2, 38.3],
   northwind: [46.0, 45.2, 45.8, 44.6, 44.1, 43.5, 42.9, 41.7],
@@ -271,11 +267,6 @@ export const FAILED_CHECKS: readonly Readonly<{
 ];
 
 export type RobotsPolicy = 'All allowed' | 'Restricted';
-export const POLICY_TONE: Readonly<Record<RobotsPolicy, BadgeTone>> = {
-  'All allowed': 'positive',
-  Restricted: 'warning',
-};
-
 export const BOTS: readonly Readonly<{
   bot: string;
   operator: string;
@@ -377,14 +368,6 @@ export const THEMES = (
 ).map(([theme, positive, negative, tone, quote]) => ({ theme, positive, negative, tone, quote }));
 
 export type ActionStatus = 'Open' | 'In progress' | 'Measuring' | 'Done' | 'Dismissed';
-export const ACTION_STATUS_TONE: Readonly<Record<ActionStatus, BadgeTone>> = {
-  Open: 'neutral',
-  'In progress': 'neutral',
-  Measuring: 'warning',
-  Done: 'positive',
-  Dismissed: 'neutral',
-};
-
 type ActionKind = 'Page' | 'Earned page' | 'Prompt' | 'Search query';
 
 export const ACTIONS: readonly Readonly<{

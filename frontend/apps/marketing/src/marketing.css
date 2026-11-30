@@ -23,7 +23,7 @@
   transition-property: transform, background-color, color, border-color, box-shadow;
 }
 
-[data-public-surface] .face-primary:not(:is(.cl-screen, .cl-vig) *) {
+[data-public-surface] .face-primary:not(.cl-screen *) {
   border-color: var(--color-primary-edge);
 }
 

@@ -432,7 +432,3 @@
   padding: var(--frame-pad);
   border: 0;
 }
-
-.cl-fcard > .cl-frame .cl-vig {
-  border-color: transparent;
-}

@@ -96,7 +96,6 @@
   --color-link: var(--ramp-zinc-47-a50);
   --scrollbar-thumb: var(--ramp-zinc-21-a15);
   --color-scrim: var(--ramp-black-a50);
-  --color-chart-grid: var(--color-rule);
   --color-rule-strong: var(--color-control-line);
   --radius-mark: 5px;
   --radius-control: 4px;
@@ -200,7 +199,6 @@
   --color-edge-field: oklch(from var(--ramp-grey-90_1) calc(1 - (1 - l) * var(--grey-dim)) c h);
   --color-edge-control: oklch(from var(--ramp-grey-89_4) calc(1 - (1 - l) * var(--grey-dim)) c h);
   --color-tray: oklch(from var(--ramp-grey-97_3) calc(1 - (1 - l) * var(--grey-dim)) c h);
-  --color-chart-grid: oklch(from var(--ramp-neutral-94_3) calc(1 - (1 - l) * var(--grey-dim)) c h);
   --color-data-other: oklch(from var(--ramp-neutral-81_4) calc(1 - (1 - l) * var(--grey-dim)) c h);
   --color-button-edge: oklch(from var(--ramp-stone-87_3) calc(1 - (1 - l) * var(--grey-dim)) c h);
   --color-control-edge: oklch(

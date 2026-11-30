@@ -52,7 +52,7 @@ export function AuthHumanCheck({
 
 export function AuthLegal({ id, children }: Readonly<{ id?: string; children: ReactNode }>) {
   return (
-    <p id={id} className="text-caption text-ink-2 text-balance">
+    <p id={id} className="text-caption text-ink-2 text-center text-balance">
       {children}
     </p>
   );

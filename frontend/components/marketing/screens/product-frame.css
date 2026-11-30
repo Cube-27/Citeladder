@@ -1,9 +1,3 @@
-:root {
-  --frame-dot: 1px;
-  --frame-dot-edge: 1.5px;
-  --frame-dot-pitch: 10px;
-}
-
 .cl-frame {
   --frame-pad: var(--site-space-1_5);
 
@@ -144,6 +138,12 @@
 
 .cl-frame--stage {
   --frame-pad: var(--site-space-6);
+  --stage-glass-fill: color-mix(in oklch, var(--color-panel) 40%, transparent);
+}
+
+.cl-frame--stage > .cl-frame-card > .cl-frame-well > .cl-frame-screen {
+  overflow: visible;
+  background: none;
 }
 
 @media (max-width: 767px) {
@@ -154,24 +154,11 @@
 
 .cl-frame--stage > .cl-frame-card {
   overflow: hidden;
+  box-shadow: none;
   background: linear-gradient(
     155deg,
     var(--color-site-stage-from),
     var(--color-site-stage-mid) 48%,
     var(--color-site-stage-to)
   );
-}
-
-.cl-frame--stage > .cl-frame-card::before {
-  position: absolute;
-  inset: 0;
-  z-index: var(--z-index-behind);
-  background: radial-gradient(
-      circle,
-      var(--color-site-stage-dot) var(--frame-dot),
-      transparent var(--frame-dot-edge)
-    )
-    0 0 / var(--frame-dot-pitch) var(--frame-dot-pitch);
-  content: '';
-  mask-image: linear-gradient(155deg, transparent 8%, black 55%, transparent 96%);
 }

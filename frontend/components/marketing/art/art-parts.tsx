@@ -1,6 +1,10 @@
 import type { ReactNode } from 'react';
 
+import { chartPath } from '@/components/ui/chart';
+
 import './art.css';
+
+export const count = (value: number) => value.toLocaleString('en-US');
 
 export type ArtPlace = Readonly<
   Partial<Record<'top' | 'right' | 'bottom' | 'left' | 'width' | 'height', number>>
@@ -8,10 +12,8 @@ export type ArtPlace = Readonly<
 
 const PLACED = {
   card: 'div',
+  glass: 'div',
   bubble: 'div',
-  chips: 'div',
-  bars: 'div',
-  shelf: 'div',
   pill: 'span',
   link: 'span',
   node: 'span',
@@ -31,8 +33,6 @@ export function Placed({
   kind: keyof typeof PLACED;
   at?: ArtPlace;
   children?: ReactNode;
-  'data-ghost'?: true;
-  'data-picked'?: true;
   'data-ring'?: true;
   'data-align'?: 'center';
   'data-centre'?: 'x' | 'both';
@@ -65,42 +65,13 @@ export function Art({ children }: Readonly<{ children: ReactNode }>) {
   );
 }
 
-export function Line({
-  width,
-  tone = 'soft',
-  trail = false,
-}: Readonly<{ width: number; tone?: 'soft' | 'strong' | 'wash'; trail?: boolean }>) {
-  return (
-    <span
-      className="cl-art-line"
-      data-tone={tone}
-      data-trail={trail || undefined}
-      style={{ '--art-width': `${width}%` }}
-    />
-  );
-}
-
 export function Card({
   at,
-  ghost = false,
-  picked = false,
   align,
   children,
-}: Readonly<{
-  at?: ArtPlace;
-  ghost?: boolean;
-  picked?: boolean;
-  align?: 'center';
-  children: ReactNode;
-}>) {
+}: Readonly<{ at?: ArtPlace; align?: 'center'; children: ReactNode }>) {
   return (
-    <Placed
-      kind="card"
-      at={at}
-      data-ghost={ghost || undefined}
-      data-picked={picked || undefined}
-      data-align={align}
-    >
+    <Placed kind="card" at={at} data-align={align}>
       {children}
     </Placed>
   );
@@ -119,22 +90,148 @@ export function Pill({
   );
 }
 
-export function Chips({
+export function Glass({
   at,
-  count,
+  title,
+  meta,
+  labelCol,
+  flow,
   children,
-}: Readonly<{ at: ArtPlace; count: 2 | 4; children?: ReactNode }>) {
-  const half = count / 2;
-  const chip = (key: number) => (
-    <span key={key} className="cl-art-chip">
-      <Line width={100} tone={children ? 'strong' : 'soft'} />
+}: Readonly<{
+  at?: ArtPlace;
+  title: string;
+  meta?: ReactNode;
+  labelCol?: number;
+  flow?: 'row';
+  children: ReactNode;
+}>) {
+  return (
+    <Placed kind="glass" at={at}>
+      <div className="cl-art-head">
+        <span className="cl-art-title">{title}</span>
+        {meta && <span className="cl-art-muted">{meta}</span>}
+      </div>
+      <div
+        className="cl-art-items"
+        data-flow={flow}
+        style={{ '--art-label-col': labelCol === undefined ? undefined : `${labelCol}em` }}
+      >
+        {children}
+      </div>
+    </Placed>
+  );
+}
+
+export function Item({
+  lead,
+  label,
+  mono = false,
+  children,
+  value,
+}: Readonly<{
+  lead?: ReactNode;
+  label: ReactNode;
+  mono?: boolean;
+  children?: ReactNode;
+  value?: ReactNode;
+}>) {
+  return (
+    <div className="cl-art-item">
+      {lead}
+      <span className="cl-art-label" data-mono={mono || undefined}>
+        {label}
+      </span>
+      {children}
+      {value !== undefined && <span className="cl-art-value">{value}</span>}
+    </div>
+  );
+}
+
+export function Dot({ tone }: Readonly<{ tone: 'accent' | 'soft' | 'ink' }>) {
+  return <span className="cl-art-dot" data-tone={tone} />;
+}
+
+export function Tag({
+  tone = 'plain',
+  children,
+}: Readonly<{ tone?: 'plain' | 'accent' | 'warning'; children: ReactNode }>) {
+  return (
+    <span className="cl-art-badge" data-tone={tone}>
+      {children}
     </span>
   );
+}
+
+export function Meter({ share }: Readonly<{ share: number }>) {
   return (
-    <Placed kind="chips" at={at}>
-      {Array.from({ length: half }, (_, index) => chip(index))}
-      {children}
-      {Array.from({ length: half }, (_, index) => chip(half + index))}
-    </Placed>
+    <span className="cl-art-meter">
+      <span style={{ '--art-width': `${Math.min(1, Math.max(0, share)) * 100}%` }} />
+    </span>
+  );
+}
+
+const TREND_W = 100;
+const TREND_H = 40;
+
+export function Trend({
+  values,
+  others = [],
+  fill = false,
+}: Readonly<{
+  values: readonly number[];
+  others?: readonly (readonly number[])[];
+  fill?: boolean;
+}>) {
+  const all = [values, ...others].flat();
+  const low = Math.min(...all);
+  const span = Math.max(...all) - low || 1;
+  const path = (series: readonly number[]) =>
+    chartPath(
+      series.map(
+        (value, index) =>
+          [
+            series.length > 1 ? (index / (series.length - 1)) * TREND_W : 0,
+            (1 - (value - low) / span) * TREND_H,
+          ] as const,
+      ),
+    );
+  const line = path(values);
+  return (
+    <svg
+      aria-hidden
+      focusable="false"
+      viewBox={`0 -2 ${TREND_W} ${TREND_H + 4}`}
+      preserveAspectRatio="none"
+      className="cl-art-trend"
+      data-fill={fill || undefined}
+    >
+      {others.length === 0 && (
+        <path
+          d={`${line}L${TREND_W} ${TREND_H + 2}L0 ${TREND_H + 2}Z`}
+          className="cl-art-fill-wash"
+        />
+      )}
+      {others.map((series, index) => (
+        <path
+          key={series.join(',')}
+          d={path(series)}
+          fill="none"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          vectorEffect="non-scaling-stroke"
+          className={index === 0 ? 'cl-art-stroke-ink' : 'cl-art-stroke-soft'}
+        />
+      ))}
+      <path
+        d={line}
+        fill="none"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        vectorEffect="non-scaling-stroke"
+        className="cl-art-stroke"
+      />
+    </svg>
   );
 }

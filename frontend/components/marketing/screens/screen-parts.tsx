@@ -1,10 +1,7 @@
 import type { ReactNode } from 'react';
 
-import { Button, type ButtonVariant } from '@/components/ui/button';
 import { Card, CardHeader } from '@/components/marketing/screens/card';
 import { Delta } from '@/components/ui/delta';
-import { EngineMark, type EngineKey } from '@/components/ui/engine-mark';
-import { Icon } from '@/components/ui/icon';
 import {
   Table,
   TableBody,
@@ -14,30 +11,13 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { TabTrackFace } from '@/components/marketing/screens/tab-track-face';
-import type { IconGlyph } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
-import { ENGINE_KEYS, ENGINE_NAMES, type Change } from './demo-data';
+import type { Change } from './demo-data';
 import './screen-parts.css';
 
 function CardEyebrow({ children }: Readonly<{ children: ReactNode }>) {
   return <span className="cl-screen-label">{children}</span>;
-}
-
-export function ScreenButton({
-  variant = 'secondary',
-  icon,
-  label,
-  children,
-}: Readonly<{ variant?: ButtonVariant; icon?: IconGlyph; label?: string; children?: ReactNode }>) {
-  return (
-    <Button asChild variant={variant}>
-      <span aria-label={label}>
-        {icon && <Icon icon={icon} />}
-        {children}
-      </span>
-    </Button>
-  );
 }
 
 export function ScreenTabs({
@@ -45,22 +25,6 @@ export function ScreenTabs({
   selected,
 }: Readonly<{ items: readonly Readonly<{ label: string; count?: number }>[]; selected: string }>) {
   return <TabTrackFace items={items} selected={selected} />;
-}
-
-export function ScreenEngineMarks({ on }: Readonly<{ on: readonly EngineKey[] }>) {
-  return (
-    <span className="cl-screen-marks">
-      {ENGINE_KEYS.map((engine) => {
-        const named = on.includes(engine);
-        return (
-          <span key={engine} className={cn('cl-screen-mark', !named && 'is-off')}>
-            <EngineMark engine={engine} placement="inline" />
-            <span className="sr-only">{`${ENGINE_NAMES[engine]}, ${named ? 'named' : 'not named'}`}</span>
-          </span>
-        );
-      })}
-    </span>
-  );
 }
 
 export function ScreenSite({ label, mono = false }: Readonly<{ label: string; mono?: boolean }>) {

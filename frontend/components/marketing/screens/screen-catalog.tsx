@@ -2,36 +2,14 @@ import type { ComponentType } from 'react';
 
 import type { PlatformScreen } from '@/lib/marketing-content/platform-pages';
 
+import { ArtAgent, ArtMcp } from '../art/art-agent';
+import { ArtAnswer, ArtCitedUrl, ArtPerception, ArtPrompts, ArtTrend } from '../art/art-answers';
+import { ArtActions, ArtBrief, ArtCrawlers, ArtIntegrations } from '../art/art-site';
+import { ArtCommerce, ArtReferrals, ArtSources, ArtVisibility } from '../art/art-visibility';
+import { ArtContent, ArtDemand, ArtKeywords, ArtSiteHealth } from '../art/art-work';
+
 import { ProductFrame, type FrameFit } from './product-frame';
-import type { AppPageHead, NavLabel } from './screen-app';
-import {
-  ScreenActions,
-  ScreenAgentBrief,
-  ScreenAgentChat,
-  ScreenCommerce,
-  ScreenContentOptimization,
-} from './screens-agent';
-import {
-  ScreenDemand,
-  ScreenEngines,
-  ScreenKeywords,
-  ScreenPerception,
-  ScreenReferrals,
-} from './screens-search';
-import {
-  ScreenCrawlerAccess,
-  ScreenIntegrations,
-  ScreenMcp,
-  ScreenSiteHealth,
-} from './screens-site';
-import {
-  ScreenAnswer,
-  ScreenCitedUrl,
-  ScreenPrompts,
-  ScreenSources,
-  ScreenTrend,
-  ScreenVisibility,
-} from './screens-visibility';
+import { ScreenVisibility } from './screens-visibility';
 
 type CatalogEntry = Readonly<{
   View: ComponentType;
@@ -52,104 +30,61 @@ export const SCREEN_CATALOG: Readonly<Record<PlatformScreen, CatalogEntry>> = {
     label: 'The Visibility page for Acme Analytics',
   },
   trend: vignette(
-    ScreenTrend,
+    ArtTrend,
     'Acme Analytics visibility over eight weeks against Northwind and Lumen',
   ),
-  prompts: vignette(ScreenPrompts, 'The tracked prompts for Acme Analytics'),
-  keywords: vignette(ScreenKeywords, 'Keyword research for acme.com'),
-  actions: vignette(ScreenActions, 'Actions for acme.com, highest priority first'),
+  prompts: vignette(ArtPrompts, 'The tracked prompts for Acme Analytics'),
+  keywords: vignette(ArtKeywords, 'Keyword research for acme.com'),
+  actions: vignette(ArtActions, 'Actions for acme.com, highest priority first'),
   'content-optimization': vignette(
-    ScreenContentOptimization,
+    ArtContent,
     'Content-gap Actions for acme.com: content pages to improve and pages to write, each with its lead angle',
   ),
-  answer: vignette(ScreenAnswer, 'A ChatGPT answer that names Acme Analytics first'),
-  sources: vignette(ScreenSources, 'Domains cited in answers about Acme Analytics'),
-  'cited-url': vignette(ScreenCitedUrl, 'acme.com/pricing: which engines retrieve and cite it'),
-  'site-health': vignette(ScreenSiteHealth, 'Site health for acme.com: score 82, 7 failed checks'),
-  'crawler-access': vignette(ScreenCrawlerAccess, 'AI crawler access to acme.com from robots.txt'),
+  answer: vignette(ArtAnswer, 'A ChatGPT answer that names Acme Analytics first'),
+  sources: vignette(ArtSources, 'Domains cited in answers about Acme Analytics'),
+  'cited-url': vignette(ArtCitedUrl, 'acme.com/pricing: which engines retrieve and cite it'),
+  'site-health': vignette(ArtSiteHealth, 'Site health for acme.com: score 82, 7 failed checks'),
+  'crawler-access': vignette(ArtCrawlers, 'AI crawler access to acme.com from robots.txt'),
   demand: vignette(
-    ScreenDemand,
+    ArtDemand,
     'Demand signals in Keyword research for acme.com: a query in striking distance, a CTR gap, two pages on one query and an emerging query',
   ),
-  referrals: vignette(ScreenReferrals, 'Sessions referred to acme.com by AI assistants'),
-  perception: vignette(ScreenPerception, 'How AI engines describe Acme Analytics'),
-  engines: vignette(ScreenEngines, 'Acme Analytics visibility on each engine'),
-  'agent-chat': vignette(ScreenAgentChat, 'The Agent answering why Acme dropped on Gemini'),
+  referrals: vignette(ArtReferrals, 'Sessions referred to acme.com by AI assistants'),
+  perception: vignette(ArtPerception, 'How AI engines describe Acme Analytics'),
+  engines: vignette(ArtVisibility, 'Acme Analytics visibility on each engine'),
+  'agent-chat': vignette(ArtAgent, 'The Agent answering why Acme dropped on Gemini'),
   'agent-brief': vignette(
-    ScreenAgentBrief,
+    ArtBrief,
     'A content brief the Agent drafted for a session replay pricing page',
   ),
-  mcp: vignette(ScreenMcp, 'Read-only tool calls an assistant made to the CiteLadder MCP server'),
-  integrations: vignette(ScreenIntegrations, 'Data sources connected to acme.com'),
-  commerce: vignette(ScreenCommerce, 'Which products AI answers recommended for Acme Startup'),
+  mcp: vignette(ArtMcp, 'Read-only tool calls an assistant made to the CiteLadder MCP server'),
+  integrations: vignette(ArtIntegrations, 'Data sources connected to acme.com'),
+  commerce: vignette(ArtCommerce, 'Which products AI answers recommended for Acme Startup'),
 };
 
-type AppPlace = AppPageHead & Readonly<{ mode?: 'Agent' }>;
-
-type ModuleScreen = Readonly<{ screen: PlatformScreen; page: AppPlace }>;
-
-const onPage = (
-  screen: PlatformScreen,
-  page: NavLabel,
-  head: Omit<AppPageHead, 'title' | 'active'> = {},
-): ModuleScreen => ({ screen, page: { title: page, active: page, ...head } });
-
-const tab = (items: readonly string[], selected: string) => ({ tabs: { items, selected } });
-const SOURCES_TABS = ['Domains', 'URLs', 'Read, not cited', 'Query fanouts', 'Ads'];
-const KEYWORD_TABS = ['Demand', 'Overview', 'Keywords', 'Organic competitors', 'Backlinks'];
-const SITE_TABS = [
-  'Overview',
-  'Pages',
-  'Architecture',
-  'AEO readiness',
-  'Internal links',
-  'Changes',
-];
-const TRAFFIC_TABS = ['Overview', 'Crawlers', 'Referrals', 'Pages', 'Activity'];
-const inAgent = (screen: PlatformScreen) => ({
-  screen,
-  page: { title: 'Agent', mode: 'Agent' as const },
-});
-
 export const MODULE_SCREENS = {
-  '/platform/ai-visibility': onPage('engines', 'Insights'),
-  '/platform/cited-sources': onPage('sources', 'Sources', {
-    ...tab(SOURCES_TABS, 'Domains'),
-    actions: 'launch',
-  }),
-  '/platform/ai-referral-analytics': onPage(
-    'referrals',
-    'AI traffic',
-    tab(TRAFFIC_TABS, 'Referrals'),
-  ),
-  '/platform/product-visibility': onPage('commerce', 'Shopping'),
-  '/platform/site-health': onPage('site-health', 'Site health', {
-    ...tab(SITE_TABS, 'Overview'),
-    actions: 'crawl',
-  }),
-  '/platform/search-demand': onPage('demand', 'Keyword research', {
-    ...tab(KEYWORD_TABS, 'Demand'),
-    actions: 'analysis',
-  }),
-  '/platform/keyword-research': onPage('keywords', 'Keyword research', {
-    ...tab(KEYWORD_TABS, 'Keywords'),
-    actions: 'analysis',
-  }),
-  '/platform/content-optimization': onPage('content-optimization', 'Actions'),
-  '/platform/agents': inAgent('agent-chat'),
-  '/platform/mcp': inAgent('mcp'),
-} satisfies Record<string, ModuleScreen>;
+  '/platform/ai-visibility': 'engines',
+  '/platform/cited-sources': 'sources',
+  '/platform/ai-referral-analytics': 'referrals',
+  '/platform/product-visibility': 'commerce',
+  '/platform/site-health': 'site-health',
+  '/platform/search-demand': 'demand',
+  '/platform/keyword-research': 'keywords',
+  '/platform/content-optimization': 'content-optimization',
+  '/platform/agents': 'agent-chat',
+  '/platform/mcp': 'mcp',
+} satisfies Record<string, PlatformScreen>;
 
-const MODULE_SCREEN_BY_HREF = new Map<string, ModuleScreen>(Object.entries(MODULE_SCREENS));
+const MODULE_SCREEN_BY_HREF = new Map<string, PlatformScreen>(Object.entries(MODULE_SCREENS));
 
-export function moduleScreen(href: string): ModuleScreen | undefined {
+export function moduleScreen(href: string): PlatformScreen | undefined {
   return MODULE_SCREEN_BY_HREF.get(href);
 }
 
 export function CatalogFrame({ screen }: Readonly<{ screen: PlatformScreen }>) {
   const { View, label, fit } = SCREEN_CATALOG[screen];
   return (
-    <ProductFrame label={label} fit={fit}>
+    <ProductFrame label={label} fit={fit} stage={fit === 'fluid'}>
       <View />
     </ProductFrame>
   );
