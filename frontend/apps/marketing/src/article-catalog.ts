@@ -126,7 +126,13 @@ function recommendationArt(
     .filter((row) => Number.isFinite(row.share));
   if (rows.length === 0) throw new Error(`${frontmatter.slug}: brand shares missing`);
   if (!alternate) {
-    return { kind: 'ranking', title: 'Named by Claude', meta: 'From memory', rows };
+    return {
+      kind: 'ranking',
+      title: 'Named by Claude',
+      meta: 'From memory',
+      layout: 'meters',
+      rows,
+    };
   }
   const question = /^- (.+?)(?: \([^)]*\))?$/m.exec(
     markdown.slice(markdown.indexOf('## The 20 prompts')),

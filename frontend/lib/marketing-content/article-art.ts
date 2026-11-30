@@ -19,11 +19,10 @@ export type ArticleArt =
       kind: 'ranking';
       title: string;
       meta: string;
+      layout: 'meters' | 'bars';
       rows: readonly ArtMeasure[];
     }>
-  | Readonly<{ kind: 'bars'; title: string; meta: string; bars: readonly ArtMeasure[] }>
-  | Readonly<{ kind: 'stat'; caption: string; stat: string; note: string }>
-  | Readonly<{ kind: 'ring'; caption: string; stat: string; note: string; share: number }>
+  | Readonly<{ kind: 'stat'; caption: string; stat: string; note: string; share?: number }>
   | Readonly<{ kind: 'tree'; root: ArtNode; rows: readonly (readonly ArtNode[])[] }>
   | Readonly<{ kind: 'questions'; brand: string; items: readonly string[] }>
   | Readonly<{ kind: 'versus'; left: ArtColumn; right: ArtColumn }>
@@ -46,14 +45,11 @@ export function articleArtAlt(art: ArticleArt): string {
       return `${art.title}: ${art.steps.join('; ')}.`;
     case 'ranking':
       return `${art.title}, ${art.meta}: ${art.rows.map((row) => `${row.label} ${row.value}`).join('; ')}.`;
-    case 'bars':
-      return `${art.title}, ${art.meta}: ${art.bars.map((bar) => `${bar.label} ${bar.value}`).join('; ')}.`;
     case 'tree':
       return `${art.root.label}: ${art.rows.map((row) => row.map((node) => node.label).join(', ')).join('; ')}.`;
     case 'questions':
       return `Buyer questions for ${art.brand}: ${art.items.join('; ')}.`;
     case 'stat':
-    case 'ring':
       return `${art.caption}: ${art.stat}. ${art.note}.`;
     case 'versus':
       return [art.left, art.right]

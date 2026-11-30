@@ -183,10 +183,11 @@ export const ARTICLE_ART: Readonly<Record<string, ArticleArt>> = {
     note: 'By yardstick and month',
   },
   '/blog/ai-referral-traffic-statistics-2026': {
-    kind: 'bars',
+    kind: 'ranking',
+    layout: 'bars',
     title: 'AI share of traffic',
     meta: 'By dataset',
-    bars: [
+    rows: [
       { label: 'Ahrefs', value: '0.43%', share: 1 },
       { label: 'StatCounter', value: '0.24%', share: 0.56 },
       { label: 'Semrush', value: '0.14%', share: 0.33 },
@@ -239,10 +240,11 @@ export const ARTICLE_ART: Readonly<Record<string, ArticleArt>> = {
     ],
   },
   '/research/ai-crawlers-robots-txt-2026': {
-    kind: 'bars',
+    kind: 'ranking',
+    layout: 'bars',
     title: 'Blocked in robots.txt',
     meta: '6,130 sites',
-    bars: [
+    rows: [
       { label: 'GPTBot', value: '15.5%', share: 1 },
       { label: 'Googlebot', value: '1.5%', share: 0.1 },
     ],
@@ -260,7 +262,7 @@ export const ARTICLE_ART: Readonly<Record<string, ArticleArt>> = {
     note: '400 buyer questions',
   },
   '/research/llms-txt-adoption-2026': {
-    kind: 'ring',
+    kind: 'stat',
     caption: 'Serve a valid llms.txt',
     stat: '12.4%',
     note: '6,943 sites checked',

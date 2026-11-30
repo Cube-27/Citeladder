@@ -26,7 +26,7 @@ function initialsOf(name: string) {
     .toUpperCase();
 }
 
-export function ArticleCard({
+function ArticleCard({
   article,
   chip = article.category.label,
 }: Readonly<{ article: ArticleCardData; chip?: string }>) {

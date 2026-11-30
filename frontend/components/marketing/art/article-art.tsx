@@ -69,18 +69,17 @@ function StepsArt({ art }: Readonly<{ art: ArtOf<'steps'> }>) {
 }
 
 function RankingArt({ art }: Readonly<{ art: ArtOf<'ranking'> }>) {
-  return (
-    <Glass title={art.title} meta={art.meta} labelCol={8.5}>
-      {art.rows.map((row) => (
-        <Item key={row.label} label={row.label} value={row.value}>
-          <Meter share={row.share} />
-        </Item>
-      ))}
-    </Glass>
-  );
-}
-
-function BarsArt({ art }: Readonly<{ art: ArtOf<'bars'> }>) {
+  if (art.layout === 'meters') {
+    return (
+      <Glass title={art.title} meta={art.meta} labelCol={8.5}>
+        {art.rows.map((row) => (
+          <Item key={row.label} label={row.label} value={row.value}>
+            <Meter share={row.share} />
+          </Item>
+        ))}
+      </Glass>
+    );
+  }
   return (
     <Card>
       <div className="cl-art-row" data-spread>
@@ -88,34 +87,17 @@ function BarsArt({ art }: Readonly<{ art: ArtOf<'bars'> }>) {
         <span className="cl-art-muted">{art.meta}</span>
       </div>
       <div className="cl-aart-bars">
-        {art.bars.map((bar) => (
-          <div key={bar.label} className="cl-aart-bar">
-            <span className="cl-art-value">{bar.value}</span>
+        {art.rows.map((row) => (
+          <div key={row.label} className="cl-aart-bar">
+            <span className="cl-art-value">{row.value}</span>
             <span className="cl-aart-bar-track">
-              <span style={{ '--art-height': sharePercent(bar.share) }} />
+              <span style={{ '--art-height': sharePercent(row.share) }} />
             </span>
-            <span className="cl-art-muted">{bar.label}</span>
+            <span className="cl-art-muted">{row.label}</span>
           </div>
         ))}
       </div>
     </Card>
-  );
-}
-
-function RingArt({ art }: Readonly<{ art: ArtOf<'ring'> }>) {
-  return (
-    <>
-      <Card>
-        <div className="cl-art-row">
-          <span className="cl-aart-ring" style={{ '--art-width': sharePercent(art.share) }} />
-          <div className="cl-aart-stack">
-            <span className="cl-art-caption">{art.caption}</span>
-            <span className="cl-art-stat">{art.stat}</span>
-          </div>
-        </div>
-      </Card>
-      <Pill ring>{art.note}</Pill>
-    </>
   );
 }
 
@@ -164,8 +146,15 @@ function StatArt({ art }: Readonly<{ art: ArtOf<'stat'> }>) {
   return (
     <>
       <Card>
-        <span className="cl-art-caption">{art.caption}</span>
-        <span className="cl-art-stat">{art.stat}</span>
+        <div className="cl-art-row">
+          {art.share !== undefined && (
+            <span className="cl-aart-ring" style={{ '--art-width': sharePercent(art.share) }} />
+          )}
+          <div className="cl-aart-stack">
+            <span className="cl-art-caption">{art.caption}</span>
+            <span className="cl-art-stat">{art.stat}</span>
+          </div>
+        </div>
       </Card>
       <Pill ring>{art.note}</Pill>
     </>
@@ -216,12 +205,8 @@ function ArtBody({ art }: Readonly<{ art: ArticleArt }>) {
       return <StepsArt art={art} />;
     case 'ranking':
       return <RankingArt art={art} />;
-    case 'bars':
-      return <BarsArt art={art} />;
     case 'stat':
       return <StatArt art={art} />;
-    case 'ring':
-      return <RingArt art={art} />;
     case 'tree':
       return <TreeArt art={art} />;
     case 'questions':
@@ -239,30 +224,16 @@ function ArtBody({ art }: Readonly<{ art: ArticleArt }>) {
 
 const FADE_ROWS = 4;
 
+function fadedRows(art: ArticleArt): readonly unknown[] {
+  if (art.kind === 'steps') return art.steps;
+  if (art.kind === 'list') return art.items;
+  if (art.kind === 'ranking' && art.layout === 'meters') return art.rows;
+  return [];
+}
+
 function fade(art: ArticleArt): 'bottom' | 'right' | undefined {
-  switch (art.kind) {
-    case 'questions':
-      return 'right';
-    case 'steps':
-      return art.steps.length >= FADE_ROWS ? 'bottom' : undefined;
-    case 'list':
-      return art.items.length >= FADE_ROWS ? 'bottom' : undefined;
-    case 'ranking':
-      return art.rows.length >= FADE_ROWS ? 'bottom' : undefined;
-    case 'robots':
-    case 'blocked':
-    case 'bars':
-    case 'stat':
-    case 'ring':
-    case 'tree':
-    case 'versus':
-    case 'answer':
-      return undefined;
-    default: {
-      const unknown: never = art;
-      return unknown;
-    }
-  }
+  if (art.kind === 'questions') return 'right';
+  return fadedRows(art).length >= FADE_ROWS ? 'bottom' : undefined;
 }
 
 export function ArticleArtView({ art }: Readonly<{ art: ArticleArt }>) {

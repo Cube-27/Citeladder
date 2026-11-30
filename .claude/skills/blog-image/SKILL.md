@@ -25,10 +25,10 @@ A derived page that throws at build is missing the table its section reads; fix 
 2. Pick the kind from the `ArticleArt` union (`frontend/lib/marketing-content/article-art.ts`) that shows it:
    - `steps`: a method in order (up to 4 steps)
    - `list`: named things with no order (up to 4), `meta` is a short count or scope
-   - `ranking`: 2 to 4 measured shares as horizontal meters, `share` between 0 and 1
-   - `bars`: 2 to 4 measured values as vertical bars, the first one highlighted
-   - `stat`: one figure, its caption and a short scope note
-   - `ring`: a `stat` whose figure is a share of a whole, drawn as a ring
+   - `ranking`: 2 to 4 measured values, `share` between 0 and 1; `layout` is `meters` (rows) or
+     `bars` (vertical bars, the first one highlighted)
+   - `stat`: one figure, its caption and a short scope note; give `share` when the figure is a
+     share of a whole and it is drawn as a ring
    - `tree`: one root and up to 4 short chips per row, joined by lines; a chip can carry an engine mark
    - `versus`: two columns, up to 3 items each
    - `answer`: a question put to one engine with up to 3 short chips
@@ -43,7 +43,7 @@ A derived page that throws at build is missing the table its section reads; fix 
 
 - Only words and figures that appear in the article. Never invent a number, a brand or a result.
 - Short labels: a title of 2 to 4 words, items of up to about 30 characters. Longer text is cut off.
-- Prefer a drawing (`bars`, `ring`, `tree`, `ranking`) over a text panel. A `steps`, `list` or
+- Prefer a drawing (`ranking`, a `stat` ring, `tree`) over a text panel. A `steps`, `list` or
   `ranking` with 4 rows fades out at the bottom edge on purpose.
 - An image differs from its neighbours on the index by its content, and by its kind where the article allows.
 - Alt text is generated from the same data by `articleArtAlt`; never write it by hand. If it reads badly,
