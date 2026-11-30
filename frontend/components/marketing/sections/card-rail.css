@@ -1,10 +1,7 @@
 :root {
-  --rail-card-height: 460px;
   --rail-open-max: 720px;
-  --rail-page-width: 1000px;
-  --rail-page-zoom: 0.7;
   --rail-page-top: calc(var(--site-space) * 25);
-  --rail-page-trim: calc(var(--site-space) * 31);
+  --rail-copy-share: 0.44;
 }
 
 .cl-rail {
@@ -64,7 +61,6 @@
 
 .cl-railcard {
   --cl-tint: var(--color-site-frame-card);
-  --cl-card-h: var(--rail-card-height);
 
   position: relative;
   display: flex;
@@ -194,20 +190,16 @@
 
 .cl-railcard-page {
   top: var(--rail-page-top);
-  bottom: var(--site-space-6);
-  left: calc(var(--cl-open-w) / 2 + var(--site-space-4));
-  width: var(--rail-page-width);
-  overflow: hidden;
+  right: var(--site-space-2);
+  bottom: var(--site-space-2);
+  left: calc(var(--cl-open-w) * var(--rail-copy-share));
+  display: flex;
 }
 
 .cl-railcard-page .cl-frame {
+  flex: 1;
   max-width: none;
   margin-inline: 0;
-}
-
-.cl-railcard-page .cl-screen {
-  height: calc((var(--cl-card-h) - var(--rail-page-trim)) / var(--rail-page-zoom));
-  zoom: var(--rail-page-zoom);
 }
 
 .cl-railcard-more {
@@ -217,7 +209,10 @@
   flex-direction: column;
   align-items: flex-start;
   gap: var(--site-space-6);
-  width: min(var(--site-measure-2xs), calc(var(--cl-open-w) / 2 - var(--site-space-14)));
+  width: min(
+    var(--site-measure-2xs),
+    calc(var(--cl-open-w) * var(--rail-copy-share) - var(--site-space-10))
+  );
 }
 
 .cl-railcard .cl-railcard-more > a {
@@ -232,13 +227,7 @@
   line-height: var(--text-site-body--line-height);
 }
 
-.cl-railcard-page :is(.cl-frame, .cl-frame-card) {
-  padding: 0;
-  border-radius: 0;
-  background: none;
-}
-
-.cl-railcard-shot .cl-frame-card {
+:is(.cl-railcard-shot, .cl-railcard-page) .cl-frame-card {
   border-radius: var(--site-radius-stage);
 }
 

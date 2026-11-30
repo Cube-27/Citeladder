@@ -13,22 +13,6 @@
   vertical-align: middle;
 }
 
-.cl-screen-marks {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--site-space-2);
-  vertical-align: middle;
-}
-
-.cl-screen-mark {
-  display: inline-flex;
-  color: var(--text-color-ink);
-}
-
-.cl-screen-mark.is-off {
-  color: var(--text-color-ink-2);
-}
-
 .cl-screen-site-text {
   overflow: hidden;
   text-overflow: ellipsis;

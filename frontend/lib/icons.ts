@@ -135,7 +135,6 @@ export {
   IconPlus as Plus,
   IconPower as Power,
   IconQuote as Quote,
-  IconReceipt as Receipt,
   IconRefresh as RefreshCw,
   IconRocket as Rocket,
   IconRotate as RotateCcw,

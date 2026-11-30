@@ -57,9 +57,7 @@ it('renders the hero screen alone and the highlights, steps, questions and FAQ a
   expect(
     screen.getByRole('img', { name: 'Site health for acme.com: score 82, 7 failed checks' })
       .textContent,
-  ).toMatch(/^Site healthacme\.com · 7 failed checksScore 82/);
-  expect(screen.getAllByText('Score 82')).toHaveLength(1);
-  expect(screen.queryByText('Pages blocked')).not.toBeInTheDocument();
+  ).toMatch(/^82Health scoreFailed checks7 open/);
   expect(
     screen.getByRole('img', { name: 'AI crawler access to acme.com from robots.txt' }),
   ).toBeInTheDocument();

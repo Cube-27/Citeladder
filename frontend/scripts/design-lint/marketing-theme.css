@@ -3,6 +3,7 @@
 @import '../../apps/marketing/src/site-backdrop.css';
 @import '../../components/marketing/content/reading.css';
 @import '../../components/marketing/art/art.css';
+@import '../../components/marketing/art/art-app.css';
 @import '../../components/marketing/chrome/announcement-pill.css';
 @import '../../components/marketing/chrome/breadcrumbs.css';
 @import '../../components/marketing/chrome/cookie-banner.css';
@@ -19,7 +20,6 @@
 @import '../../components/marketing/screens/rungs.css';
 @import '../../components/marketing/screens/screen-app.css';
 @import '../../components/marketing/screens/screen-parts.css';
-@import '../../components/marketing/screens/screen-vignette.css';
 @import '../../components/marketing/screens/tab-track-face.css';
 @import '../../components/marketing/sections/card-rail.css';
 @import '../../components/marketing/sections/cards.css';

@@ -24,7 +24,7 @@ export function CommercialEntryPage({
   product,
 }: Readonly<{ page: CommercialPage; product: CommercialProduct }>) {
   const HeroScreen = SCREEN_CATALOG.visibility.View;
-  const ProductScreen = SCREEN_CATALOG[MODULE_SCREENS[product.href].screen].View;
+  const ProductScreen = SCREEN_CATALOG[MODULE_SCREENS[product.href]].View;
   return (
     <>
       <PageHero
@@ -71,7 +71,7 @@ export function CommercialEntryPage({
           body={product.body}
           links={[{ href: product.href, label: `Explore ${platformLabel(product.href)}` }]}
           media={
-            <ProductFrame label="Answer engines">
+            <ProductFrame label="Answer engines" stage>
               <ProductScreen />
             </ProductFrame>
           }
