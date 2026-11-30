@@ -2,7 +2,7 @@
 title: 'Which wireless earbuds Claude recommends'
 slug: '/claude-recommendations/wireless-earbuds'
 meta_title: 'Which wireless earbuds Claude recommends'
-meta_description: 'We asked Claude Sonnet 5.5 20 wireless earbud questions, three times each, from memory and with search. See which brands it named and which sites its searches returned.'
+meta_description: 'We asked Claude 20 wireless earbud questions, three times each, from memory and with search. See which brands it named and which sites its searches returned.'
 primary_keyword: 'best wireless earbuds according to Claude'
 secondary_keywords:
   [

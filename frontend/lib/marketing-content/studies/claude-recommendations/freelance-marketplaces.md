@@ -2,7 +2,7 @@
 title: 'Which freelance marketplaces Claude recommends'
 slug: '/claude-recommendations/freelance-marketplaces'
 meta_title: 'Which freelance marketplaces Claude recommends'
-meta_description: 'We asked Claude Sonnet 5.5 20 buyer questions about freelance marketplaces, three times each, from memory and with search. See which brands it named and which sites its searches returned.'
+meta_description: 'We asked Claude 20 freelance marketplace questions, three times each, from memory and with search. See which brands it named and which sites its searches returned.'
 primary_keyword: 'best freelance marketplaces according to Claude'
 secondary_keywords:
   [

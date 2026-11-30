@@ -2,7 +2,7 @@
 title: 'Buyer questions for Airbnb, drafted by four Claude models'
 slug: '/buyer-prompts/airbnb'
 meta_title: 'Buyer questions for Airbnb, drafted by four Claude models'
-meta_description: 'The same CiteLadder Prompt Builder step, run on four Claude models at three effort levels, twice each, for Airbnb. Every question for the same 12 slots, with what the code measured.'
+meta_description: 'One CiteLadder Prompt Builder step for Airbnb, run on four Claude models at three effort levels. See the drafted buyer questions and what the code measured.'
 primary_keyword: 'Airbnb buyer prompts'
 secondary_keywords:
   ['vacation rental marketplace prompts', 'AI visibility prompts', 'buyer questions for AI search']

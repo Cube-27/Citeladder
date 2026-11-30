@@ -2,7 +2,7 @@
 title: 'Which ecommerce platforms Claude recommends'
 slug: '/claude-recommendations/ecommerce-platforms'
 meta_title: 'Which ecommerce platforms Claude recommends'
-meta_description: 'CiteLadder asked Claude 20 ecommerce platform questions three times each, from memory and with search. See which brands it named and which sites its searches returned.'
+meta_description: 'We asked Claude 20 ecommerce platform questions, three times each, from memory and with search. See which brands it named and which sites its searches returned.'
 primary_keyword: 'best ecommerce platforms according to Claude'
 secondary_keywords:
   [

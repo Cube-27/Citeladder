@@ -1,5 +1,5 @@
 :root {
-  --site-container: 1320px;
+  --site-container: 1200px;
 }
 
 .cl-site {
@@ -287,7 +287,7 @@
   }
 }
 
-.cl-site .cl-kicker:not(dt, :is(.cl-screen, .cl-featured-post) *) {
+.cl-site .cl-kicker:not(dt, .cl-screen *) {
   position: relative;
   width: fit-content;
   padding: 0 var(--site-space-2);
@@ -296,7 +296,7 @@
   color: var(--site-chip-ink);
 }
 
-.cl-site .cl-kicker:not(dt, :is(.cl-screen, .cl-featured-post) *)::after {
+.cl-site .cl-kicker:not(dt, .cl-screen *)::after {
   position: absolute;
   top: calc(-1 * var(--site-space-1));
   right: calc(-1 * var(--site-space-1));

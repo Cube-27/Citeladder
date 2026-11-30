@@ -3,20 +3,20 @@ import type { GetStaticPaths } from 'astro';
 import ArticleHeader from '@/components/content/ArticleHeader.astro';
 import ArticlePager from '@/components/content/ArticlePager.astro';
 import Prose from '@/components/content/Prose.astro';
+import { ArticleCardList } from '@/components/marketing/content/article-cards';
 import '@/components/marketing/content/reading.css';
 import { Breadcrumbs } from '@/components/marketing/chrome/breadcrumbs';
-import AuthorCard from '@/components/marketing/content/AuthorCard.astro';
 import ContentArticle from '@/components/marketing/content/ContentArticle.astro';
 import { headingId } from '@/components/marketing/content/heading-id';
 import { PostBody } from '@/components/marketing/content/post-blocks';
 import SourceRow from '@/components/marketing/content/SourceRow.astro';
 import SourcesList from '@/components/marketing/content/SourcesList.astro';
 import { ContentCta } from '@/components/marketing/content/content-cta';
-import { RelatedCards } from '@/components/marketing/sections/cards';
 import { PageSection } from '@/components/marketing/sections/page-section';
 import { POSTS, type BlogPost } from '@/lib/marketing-content/blog';
 import { formatSiteDate } from '@/lib/marketing-content/site-date';
 import { blogPostingJsonLd, breadcrumbJsonLd } from '@/lib/seo/json-ld';
+import { articleLinks } from '../../article-catalog';
 import MarketingLayout from '../../layouts/MarketingLayout.astro';
 import ResearchLayout from '../../layouts/ResearchLayout.astro';
 import { RESEARCH_ARTICLES } from '../../research-articles';
@@ -35,10 +35,8 @@ const route = Astro.props;
 
 function postView(post: BlogPost) {
   const updated = post.dateModified && post.dateModified !== post.date ? post.dateModified : null;
-  const index = POSTS.findIndex((candidate) => candidate.slug === post.slug);
-  const link = (candidate: BlogPost | undefined) =>
-    candidate && { title: candidate.title, href: `/blog/${candidate.slug}` };
   return {
+    links: articleLinks(`/blog/${post.slug}`),
     breadcrumb: breadcrumbJsonLd([
       { name: 'Home', path: '/' },
       { name: 'Blog', path: '/blog' },
@@ -52,11 +50,6 @@ function postView(post: BlogPost) {
       ...(updated ? [{ prefix: 'Updated', text: formatSiteDate(updated), dateTime: updated }] : []),
       ...(post.readTime ? [{ text: post.readTime }] : []),
     ],
-    related: post.relatedSlugs
-      .map((slug) => POSTS.find((candidate) => candidate.slug === slug))
-      .filter((candidate): candidate is BlogPost => candidate !== undefined),
-    previous: link(index > 0 ? POSTS[index - 1] : undefined),
-    next: link(index >= 0 ? POSTS[index + 1] : undefined),
     toc: post.body.flatMap((block) =>
       block.type === 'heading' ? [{ id: headingId(block.text), label: block.text, level: 2 }] : [],
     ),
@@ -89,7 +82,12 @@ const view = route.kind === 'post' ? postView(route.post) : null;
         jsonLd={[view.posting, ...(view.breadcrumb ? [view.breadcrumb] : [])]}
       >
         <main id="main">
-          <ContentArticle toc={view.toc}>
+          <ContentArticle
+            toc={view.toc}
+            back={{ label: 'All articles', href: '/blog' }}
+            progress
+            headline="wide"
+          >
             <ArticleHeader
               slot="header"
               title={route.post.title}
@@ -100,6 +98,10 @@ const view = route.kind === 'post' ? postView(route.post) : null;
                   : undefined
               }
               meta={view.meta}
+              category={{
+                label: view.links.article.category.label,
+                href: `/blog?category=${view.links.article.category.id}`,
+              }}
             >
               <Breadcrumbs
                 slot="crumbs"
@@ -135,32 +137,18 @@ const view = route.kind === 'post' ? postView(route.post) : null;
                   ))}
                 </SourcesList>
               )}
-              {route.post.author && (
-                <AuthorCard
-                  name={route.post.author}
-                  role={route.post.authorRole}
-                  links={route.post.authorUrl ? [{ label: 'LinkedIn', href: route.post.authorUrl }] : []}
-                />
-              )}
-              {(view.previous || view.next) && (
+              {(view.links.previous || view.links.next) && (
                 <ArticlePager
-                  previous={view.previous}
-                  next={view.next}
+                  previous={view.links.previous}
+                  next={view.links.next}
                   label="Previous and next articles"
                 />
               )}
             </Fragment>
           </ContentArticle>
-          {view.related.length > 0 && (
+          {view.links.related.length > 0 && (
             <PageSection title="Related reading" spacing="compact">
-              <RelatedCards
-                items={view.related.map((post) => ({
-                  href: `/blog/${post.slug}`,
-                  eyebrow: post.tags[0],
-                  title: post.title,
-                  body: post.excerpt,
-                }))}
-              />
+              <ArticleCardList articles={view.links.related} />
             </PageSection>
           )}
           <ContentCta

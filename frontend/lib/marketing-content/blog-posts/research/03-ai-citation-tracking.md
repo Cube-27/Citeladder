@@ -1,5 +1,5 @@
 ---
-title: 'AI Citation Tracking: How to Track and Analyse Citations in ChatGPT, Gemini and Claude'
+title: 'AI Citation Tracking: How to Track Citations in ChatGPT, Gemini and Claude'
 slug: '/ai-citation-tracking'
 meta_title: 'AI Citation Tracking & Monitoring for ChatGPT'
 meta_description: 'How to track, measure and monitor AI citations in ChatGPT, Gemini, Claude and AI Overviews, with a tracker checklist and data from 249 real citations.'

@@ -1,7 +1,7 @@
 ---
-title: 'Does wording change which brands Claude recommends? 20 questions, 10 rewrites each'
+title: 'Does wording change which brands Claude recommends?'
 slug: '/research/claude-prompt-wording-2026'
-meta_title: 'Does wording change which brands Claude recommends? 20 questions tested'
+meta_title: 'Does wording change which brands Claude recommends?'
 meta_description: 'CiteLadder asked Claude 20 buyer questions in 10 wording styles, three runs each. See which rewrites moved the brand list and which were noise.'
 primary_keyword: 'prompt wording AI recommendations'
 secondary_keywords:

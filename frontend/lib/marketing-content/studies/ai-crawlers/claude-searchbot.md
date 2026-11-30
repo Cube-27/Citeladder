@@ -1,8 +1,8 @@
 ---
 title: 'Claude-SearchBot'
 slug: '/ai-crawlers/claude-searchbot'
-meta_title: "Claude-SearchBot: Anthropic's search crawler, robots.txt and verification"
-meta_description: 'What Claude-SearchBot does, what blocking it changes according to Anthropic, how to verify real requests, and how the 10,000 most popular sites handle it in robots.txt.'
+meta_title: "Claude-SearchBot: Anthropic's search crawler and robots.txt"
+meta_description: 'What Claude-SearchBot does, what blocking it changes according to Anthropic, how to verify real requests, and how the top 10,000 sites handle it in robots.txt.'
 primary_keyword: 'Claude-SearchBot'
 secondary_keywords:
   ['Claude-SearchBot robots.txt', 'block Claude-SearchBot', 'Claude-SearchBot user agent']

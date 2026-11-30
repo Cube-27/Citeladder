@@ -1,8 +1,8 @@
 ---
-title: 'Four Claude models, one Prompt Builder: how model and effort change drafted buyer questions'
+title: 'Four Claude models, one Prompt Builder: what changes in the buyer questions'
 slug: '/research/prompt-builder-model-comparison-2026'
-meta_title: 'Four Claude models, one Prompt Builder: model, effort and drafted buyer questions'
-meta_description: 'CiteLadder ran the same Prompt Builder step on four Claude models at three effort levels. What the code measured: question length, openings, question marks, output tokens.'
+meta_title: 'Four Claude models, one Prompt Builder, compared'
+meta_description: 'CiteLadder ran one Prompt Builder step on four Claude models at three effort levels. See question length, openings, question marks and output tokens.'
 primary_keyword: 'AI model comparison for prompt generation'
 secondary_keywords: ['buyer prompts', 'AI visibility prompt list', 'Claude model comparison']
 search_intent: 'Learn how model and effort change the buyer questions an AI drafts for visibility tracking'

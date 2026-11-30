@@ -1,5 +1,5 @@
 ---
-import ContentIndex from '@/components/marketing/content/ContentIndex.astro';
+import { ArticleCardList } from '@/components/marketing/content/article-cards';
 import { PageHero } from '@/components/marketing/sections/heroes';
 import { PageSection } from '@/components/marketing/sections/page-section';
 import { STUDY_INDEXES } from '@/lib/marketing-content/studies/indexes';
@@ -21,9 +21,13 @@ const breadcrumb = breadcrumbJsonLd([
   jsonLd={breadcrumb ? [breadcrumb] : []}
 >
   <main id="main">
-    <PageHero title={index.heroTitle} lead={index.lead} />
-    <PageSection label={index.title}>
-      <ContentIndex groups={studyGroups(index, '/research/')} />
-    </PageSection>
+    <PageHero title={index.heroTitle} lead={index.lead} stack />
+    {
+      studyGroups(index, '/research/').map((group) => (
+        <PageSection title={group.title} lead={group.description} spacing="compact">
+          <ArticleCardList articles={group.items} chip="note" />
+        </PageSection>
+      ))
+    }
   </main>
 </MarketingLayout>

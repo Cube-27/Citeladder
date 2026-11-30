@@ -7,7 +7,7 @@ export const POST_CHATGPT_SHOPPING: BlogPost = {
   title: 'How to track your products in ChatGPT shopping answers',
   seoTitle: 'How to Track Your Products in ChatGPT Shopping Answers | CiteLadder',
   seoDescription:
-    'What a ChatGPT shopping carousel card carries, why its price and merchant are sometimes missing, and how to measure product visibility, win rate, position and quoted price.',
+    'What a ChatGPT shopping carousel card carries, why price and merchant go missing, and how to measure product visibility, win rate and position.',
   excerpt:
     'ChatGPT answers shopping questions with product carousels. Here is what each card carries, why fields go missing, and how CiteLadder turns cards and answer text into per-product metrics.',
   image: '/blog/editorial/article-citations.png',

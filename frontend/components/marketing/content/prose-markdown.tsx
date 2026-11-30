@@ -6,6 +6,7 @@ import { rehypeProseBlocks } from '@/components/content/prose-blocks';
 import { FaqList } from '../sections/steps-faq-cta';
 import { headingId, headingIds } from './heading-id';
 import { endAlignedColumn, fitColumns, isNumericCell } from './post-blocks';
+import { TableChart, tableChart, tableRows } from './table-chart';
 import { isSourceHeader, wholeRuns } from './table-dates';
 import './reading.css';
 
@@ -271,14 +272,19 @@ const markdownComponents: Components = {
   ...components,
   table: ({ children, node }) => {
     const heading = node?.properties.dataHeading;
+    const labelledBy = typeof heading === 'string' ? heading : undefined;
+    const chart = node ? tableChart(tableRows(node)) : null;
     return (
-      <section
-        aria-labelledby={typeof heading === 'string' ? heading : undefined}
-        aria-label={typeof heading === 'string' ? undefined : 'Research table'}
-        className="cl-prose-table"
-      >
-        <table>{children}</table>
-      </section>
+      <>
+        {chart && <TableChart chart={chart} labelledBy={labelledBy} />}
+        <section
+          aria-labelledby={labelledBy}
+          aria-label={labelledBy ? undefined : 'Research table'}
+          className="cl-prose-table"
+        >
+          <table>{children}</table>
+        </section>
+      </>
     );
   },
 };

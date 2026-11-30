@@ -2,7 +2,7 @@
 title: 'Which CRM for small businesses Claude recommends'
 slug: '/claude-recommendations/crm-for-small-businesses'
 meta_title: 'Which CRM for small businesses Claude recommends'
-meta_description: 'We asked Claude Sonnet 5.5 20 small business CRM questions, three times each, from memory and with search. See which brands it named and which sites its searches returned.'
+meta_description: 'We asked Claude 20 small business CRM questions, three times each, from memory and with search. See which brands it named and which sites its searches returned.'
 primary_keyword: 'best crm for small businesses according to Claude'
 secondary_keywords:
   [

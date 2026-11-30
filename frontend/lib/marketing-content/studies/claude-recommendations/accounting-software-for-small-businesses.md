@@ -2,7 +2,7 @@
 title: 'Which accounting software for small businesses Claude recommends'
 slug: '/claude-recommendations/accounting-software-for-small-businesses'
 meta_title: 'Which accounting software for small businesses Claude recommends'
-meta_description: 'We asked Claude 20 small business accounting questions, three times each, from memory and with search. See which brands it named and which sites its searches returned.'
+meta_description: 'We asked Claude 20 small business accounting questions, three times each, from memory and with search. See the brands it named and the sites it found.'
 primary_keyword: 'best accounting software for small businesses according to Claude'
 secondary_keywords:
   [

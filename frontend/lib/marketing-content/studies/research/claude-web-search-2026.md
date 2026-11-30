@@ -1,5 +1,5 @@
 ---
-title: 'What Claude searches for, and what it finds, when buyers ask for recommendations'
+title: 'What Claude searches for when buyers ask for recommendations'
 slug: '/research/claude-web-search-2026'
 meta_title: 'What Claude Searches For When Buyers Ask for Recommendations'
 meta_description: 'We asked Claude Sonnet 5.5 400 buyer questions three ways. It ran 5261 searches when told to search and cited inline in 2 answers. Here is what it found.'

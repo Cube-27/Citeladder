@@ -1,5 +1,5 @@
 ---
-title: 'LLM Rank Tracker: Track Brand Position in ChatGPT, Claude, Gemini and AI Overviews'
+title: 'LLM Rank Tracker: Track Brand Position in ChatGPT, Claude and Gemini'
 slug: '/llm-rank-tracker'
 meta_title: 'LLM Rank Tracker for ChatGPT, Claude and Gemini'
 meta_description: 'What an LLM rank tracker measures, how position inside an AI answer is defined, why one answer is not a rank, and how to set up tracking you can defend.'

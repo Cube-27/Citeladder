@@ -2,7 +2,7 @@
 title: 'Which project management software Claude recommends'
 slug: '/claude-recommendations/project-management-software'
 meta_title: 'Which project management software Claude recommends'
-meta_description: 'We asked Claude Sonnet 5.5 20 project management buyer questions, three times each, from memory and with search. See which brands it named and which sites its searches returned.'
+meta_description: 'We asked Claude 20 project management questions, three times each, from memory and with search. See which brands it named and which sites its searches returned.'
 primary_keyword: 'best project management software according to Claude'
 secondary_keywords:
   [

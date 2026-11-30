@@ -1,8 +1,8 @@
 ---
-title: 'How to Build an AI Visibility Tracker: Engine APIs, DataForSEO Settings and Detection Logic'
+title: 'How to Build an AI Visibility Tracker: APIs, Settings and Detection Logic'
 slug: '/blog/build-ai-visibility-tracker'
 meta_title: 'Build an AI Visibility Tracker: APIs and Logic'
-meta_description: 'A developer guide to collecting AI answers: web search settings for OpenAI, Claude and Gemini, DataForSEO AI Overview and LLM scraper settings, citation parsing and mention logic.'
+meta_description: 'A developer guide to collecting AI answers: web search settings for OpenAI, Claude and Gemini, DataForSEO settings, citation parsing and mention logic.'
 primary_keyword: 'build an AI visibility tracker'
 secondary_keywords:
   [

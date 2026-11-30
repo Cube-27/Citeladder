@@ -2,7 +2,7 @@
 title: 'Which language learning apps Claude recommends'
 slug: '/claude-recommendations/language-learning-apps'
 meta_title: 'Which language learning apps Claude recommends'
-meta_description: 'We asked Claude Sonnet 5.5 20 buyer questions about language learning apps, three times each. See which brands it named from memory, when told to search, and which sites its searches returned.'
+meta_description: 'We asked Claude 20 language learning app questions, three times each, from memory and with search. See which brands it named and which sites its searches returned.'
 primary_keyword: 'best language learning apps according to Claude'
 secondary_keywords:
   [

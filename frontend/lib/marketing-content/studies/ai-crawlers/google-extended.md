@@ -2,7 +2,7 @@
 title: 'Google-Extended'
 slug: '/ai-crawlers/google-extended'
 meta_title: 'Google-Extended: what it controls and who blocks it'
-meta_description: 'Google-Extended is a robots.txt token from Google covering Gemini training and grounding. Learn what blocking it changes, how to verify requests and what top sites do.'
+meta_description: 'Google-Extended is the robots.txt token from Google for Gemini training and grounding. Learn what blocking it changes, how to verify requests and what top sites do.'
 primary_keyword: 'Google-Extended'
 secondary_keywords:
   ['Google-Extended robots.txt', 'block Google-Extended', 'Google-Extended user agent']

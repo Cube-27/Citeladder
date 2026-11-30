@@ -1,0 +1,127 @@
+@property --tchart-share {
+  syntax: '*';
+  inherits: false;
+}
+
+.cl-site .cl-tchart {
+  --tchart-label: 11rem;
+  --tchart-value: 3.5rem;
+  --tchart-bar: var(--site-space-2);
+
+  display: flex;
+  flex-direction: column;
+  gap: var(--site-space-5);
+  margin: var(--site-space-6) 0;
+  padding: var(--site-space-6);
+  border-radius: var(--site-radius-card);
+  background: var(--color-panel);
+  box-shadow: inset 0 0 0 var(--site-rule) var(--color-rule);
+}
+
+.cl-tchart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--site-space-2) var(--site-space-5);
+  margin: 0;
+  padding: 0;
+  color: var(--text-color-ink-2);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  list-style: none;
+}
+
+.cl-site .cl-tchart .cl-tchart-legend > li {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--site-space-2);
+  margin: 0;
+  padding: 0;
+}
+
+.cl-tchart-key {
+  width: var(--site-space-3);
+  height: var(--site-space-3);
+  border-radius: var(--radius-mark);
+}
+
+.cl-tchart-rows {
+  display: flex;
+  flex-direction: column;
+  gap: var(--site-space-4);
+  margin: 0;
+}
+
+.cl-tchart-row {
+  display: grid;
+  grid-template-columns: var(--tchart-label) minmax(0, 1fr);
+  align-items: center;
+  gap: var(--site-space-1) var(--site-space-4);
+}
+
+.cl-tchart-row > dt {
+  grid-row: 1 / span 4;
+  overflow: hidden;
+  color: var(--text-color-ink);
+  font-size: var(--text-body);
+  font-weight: var(--weight-medium);
+  line-height: var(--text-body--line-height);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl-tchart-row > dd {
+  display: grid;
+  grid-column: 2;
+  grid-template-columns: minmax(0, 1fr) var(--tchart-value);
+  align-items: center;
+  gap: var(--site-space-3);
+  margin: 0;
+}
+
+.cl-tchart-bar {
+  width: max(var(--tchart-share), var(--site-space-1));
+  height: var(--tchart-bar);
+  border-radius: var(--radius-full);
+}
+
+.cl-tchart-value {
+  color: var(--text-color-ink-2);
+  font-size: var(--text-body);
+  font-variant-numeric: tabular-nums;
+  line-height: var(--text-body--line-height);
+  text-align: right;
+}
+
+.cl-tchart [data-tone='0'] {
+  background: var(--color-accent);
+}
+
+.cl-tchart [data-tone='1'] {
+  background: var(--color-data-rival-2);
+}
+
+.cl-tchart [data-tone='2'] {
+  background: var(--color-data-rival-3);
+}
+
+.cl-tchart [data-tone='3'] {
+  background: var(--color-data-rival-4);
+}
+
+@media (max-width: 767px) {
+  .cl-site .cl-tchart {
+    padding: var(--site-space-4);
+  }
+
+  .cl-tchart-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cl-tchart-row > dt {
+    grid-row: auto;
+  }
+
+  .cl-tchart-row > dd {
+    grid-column: 1;
+  }
+}

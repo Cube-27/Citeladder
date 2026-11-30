@@ -2,7 +2,7 @@
 title: 'Which email marketing software Claude recommends'
 slug: '/claude-recommendations/email-marketing-software'
 meta_title: 'Which email marketing software Claude recommends'
-meta_description: 'We asked Claude Sonnet 5.5 buyer questions about email marketing software, from memory and with search. See which brands it named, what it searched for and which sites came back.'
+meta_description: 'We asked Claude buyer questions about email marketing software, from memory and with search. See which brands it named and which sites came back.'
 primary_keyword: 'best email marketing software according to Claude'
 secondary_keywords:
   [

@@ -2,7 +2,7 @@
 title: 'Which web analytics tools Claude recommends'
 slug: '/claude-recommendations/web-analytics-tools'
 meta_title: 'Which web analytics tools Claude recommends'
-meta_description: 'We asked Claude 20 web analytics questions, three times each, from memory and with web search. See which brands it named, what it searched for and which sites came back.'
+meta_description: 'We asked Claude 20 web analytics questions, three times each, from memory and with search. See which brands it named and which sites came back.'
 primary_keyword: 'best web analytics tools according to Claude'
 secondary_keywords:
   [
