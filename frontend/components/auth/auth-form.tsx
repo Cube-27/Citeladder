@@ -14,6 +14,7 @@ import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
 import { GlyphMark } from '@/components/ui/engine-mark';
 import { Input } from '@/components/ui/input';
+import { LogoMark } from '@/components/ui/logo-mark';
 import { PasswordField, type PasswordFieldProps } from '@/components/ui/password-field';
 import { TextLink } from '@/components/ui/text-link';
 import { Text } from '@/components/ui/typography';
@@ -63,7 +64,7 @@ function TermsNotice({ id, signup }: Readonly<{ id: string; signup: boolean }>) 
 
 function LegalLink({ href, children }: Readonly<{ href: string; children: string }>) {
   return (
-    <TextLink asChild tone="muted" text="inherit">
+    <TextLink asChild text="inherit">
       <a href={href} target="_blank" rel="noreferrer">
         {children}
       </a>
@@ -182,11 +183,12 @@ export function AuthFormShell({
     <FlowBlock
       title={title}
       sub={description}
+      mark={<LogoMark size={28} />}
       centered
       after={
         <>
           {showFooter ? (
-            <Text as="p" variant="body" tone="ink-2">
+            <Text as="p" variant="body" tone="ink-2" align="center">
               {footerPrompt}{' '}
               <TextLink asChild text="inherit">
                 {switching ? (

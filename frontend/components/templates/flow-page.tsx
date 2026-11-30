@@ -67,17 +67,20 @@ export function FlowHead({
   title,
   sub,
   icon,
+  mark,
   centered,
 }: Readonly<{
   id: string;
   title: ReactNode;
   sub?: ReactNode;
   icon?: IconGlyph;
+  mark?: ReactNode;
   centered?: boolean;
 }>) {
   useDocumentTitle(typeof title === 'string' ? title : undefined);
   return (
     <Stack as="header" gap="item" align={centered ? 'center' : 'stretch'}>
+      {mark}
       {icon ? <Icon icon={icon} tone="ink-2" /> : null}
       <Text
         as="h1"
@@ -103,6 +106,7 @@ export function FlowBlock({
   titleId,
   sub,
   icon,
+  mark,
   centered,
   after,
   children,
@@ -111,6 +115,7 @@ export function FlowBlock({
   titleId?: string;
   sub?: ReactNode;
   icon?: IconGlyph;
+  mark?: ReactNode;
   centered?: boolean;
   after?: ReactNode;
   children?: ReactNode;
@@ -120,7 +125,14 @@ export function FlowBlock({
   return (
     <Stack gap="page-top">
       <Stack as="section" gap="page-top" aria-labelledby={headingId}>
-        <FlowHead id={headingId} title={title} sub={sub} icon={icon} centered={centered} />
+        <FlowHead
+          id={headingId}
+          title={title}
+          sub={sub}
+          icon={icon}
+          mark={mark}
+          centered={centered}
+        />
         {children}
       </Stack>
       {after ? <Stack gap="loose">{after}</Stack> : null}
