@@ -12,6 +12,7 @@ vi.mock('@/lib/project/bootstrap-loader', () => ({
     return null;
   },
 }));
+vi.mock('@/lib/auth/signed-in-redirect', () => ({ leaveWhenSignedIn: () => null }));
 vi.mock('@/components/auth/auth-routes', () => ({
   LoginRoute: () => <h1>Sign in</h1>,
   RegisterRoute: () => <h1>Register</h1>,

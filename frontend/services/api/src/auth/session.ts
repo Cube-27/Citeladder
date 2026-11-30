@@ -7,7 +7,9 @@ import type { AppEnv } from '../context.ts';
 import type { Database } from '../db/database.ts';
 import { ApiError } from '../errors.ts';
 import { parseUuid } from '../http/uuid.ts';
+import { setSessionCookie } from './cookies.ts';
 import { requiresEmailVerification } from './eligibility.ts';
+import { issueSession } from './service.ts';
 import {
   membershipContext,
   membershipQuery,
@@ -53,6 +55,11 @@ async function decodeSessionToken(
     if (error instanceof joseErrors.JOSEError) return null;
     throw error;
   }
+}
+
+function renewalDue(claims: SessionClaims): boolean {
+  if (typeof claims.iat !== 'number') return true;
+  return Math.floor(Date.now() / 1000) - claims.iat >= policy.auth.session.renew_after_seconds;
 }
 
 function unauthorized(message: string): ApiError {
@@ -126,6 +133,7 @@ export function sessionUser(
       ...profile
     } = row;
     c.set('user', { id: row.id, sessionVersion: row.session_version, profile });
+    if (claims && renewalDue(claims)) setSessionCookie(c, config, await issueSession(config, row));
     if (membership && target) {
       if (!target.ok) throw target.error;
       const workspace = membershipContext(target.target, {

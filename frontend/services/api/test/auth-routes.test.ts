@@ -400,6 +400,28 @@ describe('password auth routes', () => {
     ).toEqual([]);
   });
 
+  it('renews a session cookie once a day of use so an active user stays signed in', async () => {
+    const member = await fixtures.user();
+    const now = Math.floor(Date.now() / 1000);
+    const read = async (iat: number) =>
+      (
+        await call(
+          '/auth/me',
+          undefined,
+          `${config.session.cookieName}=${await sessionToken({ sub: member, ver: 0, iat })}`,
+        )
+      ).headers
+        .getSetCookie()
+        .find((value) => value.startsWith(`${config.session.cookieName}=`));
+    expect(await read(now - 60)).toBeUndefined();
+    const renewed = await read(now - policy.auth.session.renew_after_seconds - 60);
+    expect(renewed).toContain(`Max-Age=${config.session.expireSeconds}`);
+    const token = renewed!.split(';')[0]!.split('=')[1]!;
+    const { payload } = await jwtVerify(token, new TextEncoder().encode(config.session.secretKey));
+    expect(payload).toMatchObject({ sub: member, ver: 0 });
+    expect(payload.iat).toBeGreaterThanOrEqual(now);
+  });
+
   it('refuses a sign-in another site submits from the browser', async () => {
     await clearClientBudget();
     const forged = await app.request('/api/v1/auth/login', {

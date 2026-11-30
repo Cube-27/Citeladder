@@ -6,7 +6,7 @@ import { CheckList, Eyebrow, SiteArrowLink } from './site-parts';
 import './features.css';
 
 type FeatureCardLink =
-  | Readonly<{ href: string; linkLabel: string }>
+  | Readonly<{ href: string; linkLabel?: string }>
   | Readonly<{ href?: undefined; linkLabel?: undefined }>;
 
 export function FeatureCard({
@@ -40,7 +40,7 @@ export function FeatureCard({
         <Heading className="cl-fcard-title">{title}</Heading>
         {body && <p className="cl-fcard-text">{body}</p>}
         {points && points.length > 0 && <CheckList items={points} small={text === 'body'} />}
-        {href && <SiteArrowLink inCard>{linkLabel}</SiteArrowLink>}
+        {linkLabel && <SiteArrowLink inCard>{linkLabel}</SiteArrowLink>}
       </div>
     </>
   );

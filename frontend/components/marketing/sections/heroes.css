@@ -66,6 +66,14 @@
   line-height: var(--text-body--line-height);
 }
 
+@media (min-width: 960px) {
+  .cl-lhero .cl-lhero-lead,
+  .cl-lhero .cl-lhero-note {
+    font-size: var(--text-site-body);
+    line-height: var(--text-site-body--line-height);
+  }
+}
+
 .cl-lhero-title .cl-mark {
   padding: 0 var(--hero-mark-bleed);
 }
