@@ -127,7 +127,7 @@ export const DATA_PROCESSING_AGREEMENT: LegalDocument = {
 export const SUBPROCESSORS: LegalDocument = {
   path: '/subprocessors',
   metaTitle: 'Subprocessors · CiteLadder',
-  updated: '2026-10-12',
+  updated: '2026-11-30',
   title: 'Subprocessors',
   description: 'The service providers that process data for CiteLadder, and why.',
   sections: [
@@ -156,13 +156,13 @@ export const SUBPROCESSORS: LegalDocument = {
           [
             'Anthropic',
             'AI models for the Agent and other platform-provided AI assistance, and the Claude answer engine when CiteLadder supplies the keys',
-            'Your instructions, the prompts you run and the relevant project context',
+            'Your instructions, the prompts you run and the relevant project context, which can include imported Google Search Console and Google Analytics data when you ask the Agent about it',
             'United States',
           ],
           [
             'OpenAI',
             'AI models for the Agent and other platform-provided AI assistance, and the ChatGPT answer engine when CiteLadder supplies the keys',
-            'Your instructions, the prompts you run and the relevant project context',
+            'Your instructions, the prompts you run and the relevant project context, which can include imported Google Search Console and Google Analytics data when you ask the Agent about it',
             'United States',
           ],
           [
