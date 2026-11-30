@@ -1,6 +1,6 @@
 import { Bubble, Spark, Star, Tick, type Point } from './drawing-parts';
 
-export function Shoe({ x, y }: Point) {
+function Shoe({ x, y }: Point) {
   return (
     <g transform={`translate(${x} ${y})`}>
       <path d="M12 30V20l9-5 6 7 16 5q5 1.5 5 6v3H12Z" />

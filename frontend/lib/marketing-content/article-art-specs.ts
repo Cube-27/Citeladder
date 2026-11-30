@@ -120,7 +120,7 @@ export const ARTICLE_ART: Readonly<Record<string, ArticleArt>> = {
     kind: 'drawing',
     subject: 'overview-clicks',
     label:
-      'A search page with an AI summary beside two bars: 15% of visits click a result link without a summary and 8% with one.',
+      'A search page with an AI summary beside two bars from Pew data for March 2025: 15% of visits click a result link without a summary and 8% with one.',
   },
   '/blog/ads-in-ai-answers': {
     kind: 'drawing',
