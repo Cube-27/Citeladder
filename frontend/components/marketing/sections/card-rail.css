@@ -67,11 +67,8 @@
   flex-direction: column;
   height: 100%;
   overflow: hidden;
-  border: var(--site-space-1_5) solid var(--color-site-frame-strip);
   border-radius: var(--site-radius-frame);
   background: var(--cl-tint);
-  outline: var(--site-rule) solid var(--color-site-frame-edge);
-  outline-offset: calc(-1 * var(--site-rule));
   color: var(--text-color-ink);
   text-decoration: none;
   transition: background-color var(--transition-duration-fast) var(--ease-standard);
@@ -311,10 +308,8 @@
   .cl-railcard {
     height: auto;
     overflow: visible;
-    border: 0;
     border-radius: 0;
     background: none;
-    outline: none;
     box-shadow: none;
   }
 
