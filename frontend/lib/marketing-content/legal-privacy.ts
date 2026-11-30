@@ -4,7 +4,7 @@ import { legalSections } from './legal-text';
 export const PRIVACY_POLICY: LegalDocument = {
   path: '/privacy',
   metaTitle: 'Privacy Policy · CiteLadder',
-  updated: '2026-11-28',
+  updated: '2026-11-30',
   title: 'Privacy Policy',
   description: 'What personal data CiteLadder processes, why, and the choices you have.',
   sections: legalSections(`
@@ -44,17 +44,19 @@ We do not sell Customer Data or use it to train third-party foundation models, a
 ## connected-accounts | Connected Google and other accounts
 We access only the permissions and properties you authorise for an integration. Depending on what you connect, this may include search queries, pages, impressions, clicks, analytics events and associated reporting data. We may retain imported data and derived reports to provide the requested features.
 When you connect Google Search Console or Google Analytics, we ask Google for read-only access to that product and never change anything in your Google account. We list the properties you can access so you can choose the one for your website, then import daily aggregate reports for it: search clicks, impressions, click-through rate and average position by query, page, country and date; and sessions, engaged sessions, key events and, for online stores, transactions and revenue by channel, source, referrer and landing page. Google Analytics reports are aggregates and contain no individual visitor records. We use this data only to show search and AI traffic reports in your workspace and to answer your questions about it through the Agent, the AI assistant connections you authorise and the exports you request.
-CiteLadder’s use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy (https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements. We use Google user data only to provide or improve the user-facing features described here. We do not transfer it except as needed to provide those features (for example, to the AI provider that answers your request), to comply with the law, or as part of a merger, acquisition or sale of assets. We do not sell it, use it for advertising, or use it to develop, improve or train generalised AI or machine-learning models. Our staff do not read it unless you permit it, it is needed for security, the law requires it, or it has been aggregated and anonymised for internal operations.
+CiteLadder’s use and transfer of information received from Google APIs adheres to the Google API Services User Data Policy (https://developers.google.com/terms/api-services-user-data-policy), including the Limited Use requirements. We use Google user data only to provide or improve the user-facing features described here. We do not transfer it except to provide those features at your request (for example, to the AI provider that answers your question), for security purposes such as investigating abuse, to comply with applicable law, or as part of a merger, acquisition or sale of assets, and then only after obtaining your explicit prior consent. We do not sell it, use it for advertising, or use it to develop, improve or train generalised AI or machine-learning models. Our staff do not read it unless you permit it, it is needed for security, the law requires it, or it has been aggregated and anonymised for internal operations.
 You may disconnect an integration in Settings or revoke permissions through the provider. Disconnecting revokes our access and stops future imports; it does not automatically erase imported history. You can request deletion of that history separately.
 
 ## google-recipients | Who receives Google user data
-We share, transfer or disclose data received from Google APIs only with the recipients below, and with no one else, including advertisers, data brokers or other customers.
-- Google Cloud (United States), which hosts and stores CiteLadder’s database and servers on our behalf.
-- Cloudflare, which carries the pages of your workspace to your browser.
-- Anthropic or OpenAI, only when you ask the in-app Agent a question that needs that data, to produce the answer for you.
-- AI assistants and API clients you connect, and the members of your workspace, within the access you or your administrators grant.
+We do not sell Google user data, and we do not share, transfer or disclose it to third parties for purposes other than the ones described in this Policy. We share, transfer or disclose data received from Google APIs only with the recipients below, each only for the purpose stated, and with no one else, including advertisers, data brokers, information resellers or other customers.
+- Google Cloud (United States), our hosting provider, which stores the imported data in CiteLadder’s database and runs our servers on our behalf.
+- Cloudflare, our network provider, which delivers your workspace pages, including your search and traffic reports, to your browser.
+- Anthropic or OpenAI (United States), our AI model providers, only when you ask the in-app Agent a question about your search or traffic data. We send them the relevant imported data with your question to produce the answer for you.
+- AI assistants and API clients you connect, which receive only the data their requests return within the access you grant.
+- Members of your workspace, according to the roles you or your administrators assign.
 - You, in the exports you request.
-- Authorities or advisers where the law requires it, and a successor in a merger, acquisition or sale of assets.
+- Authorities, where needed to comply with applicable law or for security purposes such as investigating abuse.
+- A successor in a merger, acquisition or sale of assets, only after obtaining your explicit prior consent.
 
 ## recipients | Recipients of other data and external clients
 This section covers data other than Google user data. Google user data goes only to the recipients listed under Who receives Google user data, never to the other providers named here.
@@ -78,7 +80,7 @@ When you reject a suggested prompt that was quality-checked, we keep the check�
 We may keep limited billing, tax, accounting, consent, security, fraud or dispute records for the period the law requires. Third-party providers and external clients you authorised may retain their own copies under their terms.
 
 ## security | Security and international processing
-We use safeguards appropriate to the data and risks, including controlled workspace access, protected credentials, encrypted transport and operational security measures. No online service provides absolute security.
+We protect personal data, including Google user data, with encryption in transit (TLS) and encryption at rest on Google Cloud. Workspace data is available only to members of that workspace according to their roles and to authorised Cube27 personnel. Access and refresh tokens for connected accounts, including Google accounts, are stored encrypted. We also apply rate limiting and log security events such as sign-ins and changes made through connected assistants. No online service provides absolute security.
 We operate from India. The Service is hosted on Google Cloud in the United States (us-central1), with Cloudflare delivering the website and app from its global network. Our other providers may process information in other countries; our subprocessor list at /subprocessors gives each provider’s location.
 
 ## rights | Your choices and requests
