@@ -1,12 +1,14 @@
 ---
 name: blog-image
-description: Create the image for a CiteLadder article - the drawn UI snapshot shown on its blog card and as its article hero, with alt text. Use when adding a blog post, research guide or study page, when an article's image is missing or wrong, or when a new image composition is needed.
+description: Create the image for a CiteLadder article - the line drawing shown on its blog card, with alt text. Use when adding a blog post, research guide or study page, when an article's image is missing or wrong, or when a new drawing is needed.
 ---
 
 # Article images
 
-Every article on the marketing site has one image: a small UI snapshot drawn in code, never a picture
-file. It is shown on the article's card on `/blog`, the study indexes and related-article cards, not on the article itself. The build fails when an article
+Every article on the marketing site has one image, drawn in code, never a picture file. Blog posts,
+guides and studies get a line drawing of the article's subject (owner, 2026-11-30); derived pages get
+a drawing filled with their own data. It is shown on the article's card on `/blog`, the
+study indexes and related-article cards, not on the article itself. The build fails when an article
 has none.
 
 ## Where an image comes from
@@ -18,40 +20,40 @@ has none.
 
 A derived page that throws at build is missing the table its section reads; fix the page, not the reader.
 
-## Adding an image
+## Adding a drawing
 
-1. Read the article. Pick the one thing it is about: its steps, the things it compares, its headline
-   figure, a ranking, or the question it answers.
-2. Pick the kind from the `ArticleArt` union (`frontend/lib/marketing-content/article-art.ts`) that shows it:
-   - `steps`: a method in order (up to 4 steps)
-   - `list`: named things with no order (up to 4), `meta` is a short count or scope
-   - `ranking`: 2 to 4 measured values, `share` between 0 and 1; `layout` is `meters` (rows) or
-     `bars` (vertical bars, the first one highlighted)
-   - `stat`: one figure, its caption and a short scope note; give `share` when the figure is a
-     share of a whole and it is drawn as a ring
-   - `tree`: one root and up to 4 short chips per row, joined by lines; a chip can carry an engine mark
-   - `versus`: two columns, up to 3 items each
-   - `answer`: a question put to one engine with up to 3 short chips
-   - `robots`, `blocked`, `questions`: derived pages only
-3. Add the entry to `ARTICLE_ART` under the article's path, and the card's short title and one-line
-   summary to `ARTICLE_CARD_COPY` (`article-card-copy.ts`): a title of about 30 to 45 characters and
-   a summary of up to about 65, each at most two rows on the card. The article keeps its own H1 and
-   meta description.
-4. Check it on `/blog` at desktop and phone width: nothing clipped, nothing outside the frame.
+1. Read the article. Pick the one thing it is about and a picture of it a reader gets at a glance:
+   the objects involved (a page, an answer, a cart, a crawler) and what happens between them, or
+   the shape of its headline figure (two bars, a ring, a rising line).
+2. Reuse a subject from `ArtDrawing` (`frontend/lib/marketing-content/article-art.ts`) only when no
+   other article on the same index uses it. Otherwise draw a new one:
+   - Add the subject name to `ArtDrawing`, the component to one of the `drawings-*.tsx` files in
+     `frontend/components/marketing/art/` (`answers`, `charts`, `flows`; start a new file before one
+     passes the size limit) and its line in `DRAWINGS` (`article-drawing.tsx`).
+   - Draw on the 320 by 180 canvas with `rect`, `circle`, `path` and the shared glyphs in
+     `drawing-parts.tsx`. Keep shapes at least 10 units from the edge and gaps of 8 or more.
+3. Add `{ kind: 'drawing', subject, label }` to `ARTICLE_ART` under the article's path. `label` is
+   the alt text: one sentence saying what the drawing shows. Add the card's short title and
+   one-line summary to `ARTICLE_CARD_COPY` (`article-card-copy.ts`): a title of about 30 to 45
+   characters and a summary of up to about 65, each at most two rows on the card. The article keeps
+   its own H1 and meta description.
+4. Check it on `/blog` at desktop and phone width: nothing clipped, nothing touching.
 
-## What goes in it
+## The drawing style
 
-- Only words and figures that appear in the article. Never invent a number, a brand or a result.
-- Short labels: a title of 2 to 4 words, items of up to about 30 characters. Longer text is cut off.
-- Prefer a drawing (`ranking`, a `stat` ring, `tree`) over a text panel. A `steps`, `list` or
-  `ranking` with 4 rows fades out at the bottom edge on purpose.
-- An image differs from its neighbours on the index by its content, and by its kind where the article allows.
-- Alt text is generated from the same data by `articleArtAlt`; never write it by hand. If it reads badly,
-  the labels are wrong.
+- Thin ink outlines with no fill. Lines stand in for text; nothing is written out.
+- One accent per drawing marks the point of the article: `data-tone="wash"` (accent outline with a
+  soft fill) on the shape that matters, `accent` for a line, `dot` for a filled mark, `on-dot` for a
+  stroke on top of a dot. `faint` is for grid lines, connectors and secondary text lines.
+- At most two short `<text>` labels, and only words or figures from the article ("15%", "llms.txt").
+  Never invent a number, a brand or a result. Derived drawings may label more, from the page's data.
+- No colours, stroke widths or font sizes in the component; `.cl-adraw` in `article-art.css` owns them.
+- The drawing sits centred at about two thirds of the frame; do not scale it up to fill.
+- An image differs from its neighbours on the index: no two articles share a subject there.
 
-## A new composition
+## Derived pages
 
-When no kind fits, add a variant to the `ArticleArt` union, its sentence in `articleArtAlt` and its
-renderer in `frontend/components/marketing/art/article-art.tsx`, built only from the parts in `art-parts.tsx`.
-The parts sit in a centred column, so a composition never needs coordinates; placement rules for a kind
-go in `article-art.css`. The exhaustive `never` checks name every place to extend. Do not add image files.
+`robots`, `blocked`, `questions`, `ranking` and `answer` are drawings in the same style, filled with
+the page's own data by `article-catalog.ts` and drawn in `drawings-derived.tsx` (a crawler's token and
+block rate, a brand and its prompts, brand shares as bars or a starred list). Their alt text comes
+from `articleArtAlt`. Do not use them for an authored article, and do not add image files.

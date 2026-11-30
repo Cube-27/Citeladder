@@ -163,6 +163,7 @@
     var(--color-site-frame-card)
   );
   --color-site-form-rule: color-mix(in oklch, var(--color-mark-ink) 10%, transparent);
+  --color-site-scroll-shade: color-mix(in oklch, var(--color-mark-ink) 14%, transparent);
   --color-site-scroll-shade-strong: color-mix(in oklch, var(--color-mark-ink) 20%, transparent);
 }
 

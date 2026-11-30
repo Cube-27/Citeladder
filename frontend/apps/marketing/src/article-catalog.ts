@@ -130,13 +130,11 @@ function recommendationArt(
       kind: 'ranking',
       title: 'Named by Claude',
       meta: 'From memory',
-      layout: 'meters',
       rows,
     };
   }
   return {
     kind: 'answer',
-    engine: 'claude',
     question: frontmatter.title,
     chips: rows.slice(0, 3).map((row) => row.label),
   };

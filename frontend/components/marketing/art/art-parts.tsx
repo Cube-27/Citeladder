@@ -162,7 +162,7 @@ export function Tag({
   );
 }
 
-export const sharePercent = (share: number) => `${Math.min(1, Math.max(0, share)) * 100}%`;
+const sharePercent = (share: number) => `${Math.min(1, Math.max(0, share)) * 100}%`;
 
 export function Meter({ share }: Readonly<{ share: number }>) {
   return (
