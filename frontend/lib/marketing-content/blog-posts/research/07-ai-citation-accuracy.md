@@ -43,7 +43,7 @@ The safest habit is to verify the claim-source relationship before reusing an an
 
 These failures require different remedies. Fixing a broken URL will not repair a claim that the underlying study never supported.
 
-## What public studies measured
+## What do studies say about AI citation accuracy?
 
 We compared three research designs rather than combining their percentages into a misleading engine league table.
 
@@ -157,6 +157,10 @@ Prioritise material errors: unavailable features, incorrect pricing, wrong marke
 AI citation tracking helps preserve the source and answer context. It does not replace the human judgement needed to decide whether a claim is supported.
 
 ## Frequently asked questions
+
+### Does ChatGPT make up fake citations?
+
+Any AI assistant can return a reference that does not exist. A fabricated reference, a convincing title with no matching publication, is one of the five failure types above. Check the publisher record, DOI or an authoritative catalogue before relying on a reference, and keep "not found after a documented search" separate from "could not access".
 
 ### Does a DOI prove that a citation is correct?
 

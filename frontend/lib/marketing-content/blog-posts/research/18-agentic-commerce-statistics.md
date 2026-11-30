@@ -116,7 +116,7 @@ In March 2026, Google added optional cart, real-time catalog and identity-linkin
 
 The Google posts we read report no conversion or adoption figures for in-surface checkout.
 
-## What shoppers say about buying inside AI tools
+## Do shoppers buy inside AI tools?
 
 The surveys seem to disagree, mostly because they ask different people different questions.
 
@@ -126,9 +126,9 @@ The surveys seem to disagree, mostly because they ask different people different
 
 **Our reading:** Semrush asked AI users whether they had ever bought inside an AI tool. Forrester ranked use cases. Adobe asked about buying through links, which ends on the merchant's site. All three can be true at once. None of them shows buying inside the chat as a common habit.
 
-## Projections are not measurements
+## How big is the agentic commerce market?
 
-McKinsey projects that by 2030, agentic commerce could orchestrate $900 billion to $1 trillion of US B2C retail revenue, and $3 trillion to $5 trillion globally.[\[17\]](#source-17) McKinsey says the estimate assumes moderate merchant readiness, covers goods only, and excludes services and B2B. The page we read does not define "orchestrated revenue." Treat it as a scenario, not a forecast of sales completed inside AI tools.
+No measured market size exists yet, only projections. McKinsey projects that by 2030, agentic commerce could orchestrate $900 billion to $1 trillion of US B2C retail revenue, and $3 trillion to $5 trillion globally.[\[17\]](#source-17) McKinsey says the estimate assumes moderate merchant readiness, covers goods only, and excludes services and B2B. The page we read does not define "orchestrated revenue." Treat it as a scenario, not a forecast of sales completed inside AI tools.
 
 Many 2026 statistics roundups repeat other large figures, including a Salesforce estimate of holiday revenue driven by AI and agents. We could not open a primary source for those figures, so we left them out.
 

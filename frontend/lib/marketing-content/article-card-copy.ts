@@ -22,7 +22,7 @@ export const ARTICLE_CARD_COPY: Readonly<Record<string, ArticleCardCopy>> = {
     summary: 'Start from the pages AI answers already cite.',
   },
   '/blog/customer-voice-research-ai-answers': {
-    title: 'Voice of customer research for AI answers',
+    title: 'How to do voice of customer research',
     summary: 'Read what customers write on the sources AI engines cite.',
   },
   '/blog/jev-internal-linking-citeladder': {

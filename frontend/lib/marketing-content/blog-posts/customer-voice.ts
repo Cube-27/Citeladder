@@ -4,14 +4,15 @@ import { BLOG_SOURCES } from '../blog-sources';
 
 export const POST_CUSTOMER_VOICE: BlogPost = {
   slug: 'customer-voice-research-ai-answers',
-  title: 'Voice of customer research on the sources AI engines cite',
-  seoTitle: 'Voice of Customer Research from Reviews, Forums and Blogs | CiteLadder',
+  title: 'How to do voice of customer research from public reviews and forums',
+  seoTitle: 'How to Do Voice of Customer Research from Reviews and Forums',
   seoDescription:
-    'Research what customers say about your brand on review sites, forums, blogs, social and video, the public sources AI engines cite, with every quote kept with its link.',
+    'How to do voice of customer research from public reviews, forums, blogs and video, the sources AI engines cite, with every quote kept with its link.',
   excerpt:
     'Customers write down why they hesitate on public review sites, forums and blogs, the same sources AI engines cite. A practical method for researching them.',
   image: '/blog/editorial/article-citations.png',
   date: '2026-11-29',
+  dateModified: '2026-11-30',
   readTime: '8 min read',
   author: PRODUCT_HEAD.name,
   authorRole: PRODUCT_HEAD.role,
@@ -43,13 +44,13 @@ export const POST_CUSTOMER_VOICE: BlogPost = {
   body: [
     {
       type: 'paragraph',
-      text: 'Long before a buyer talks to your sales team, other customers have written down why they hesitated, in reviews, forum threads, blog posts, comment sections and video reviews. Voice of customer research means reading those words, sorting them into groups and acting on what they say.',
+      text: 'Voice of customer research means reading what customers say about you in their own words, sorting it into groups and acting on what it says. Much of it is already public: long before a buyer talks to your sales team, other customers have written down why they hesitated, in reviews, forum threads, blog posts, comment sections and video reviews.',
     },
     {
       type: 'paragraph',
       text: 'Those pages are public, and many are the sources AI engines cite when buyers ask about a brand. Researching them shows you what customers say about you, where they say it, and how that changes over time.',
     },
-    { type: 'heading', text: 'What voice of customer research is' },
+    { type: 'heading', text: 'What is voice of customer research?' },
     {
       type: 'richParagraph',
       content: [
@@ -73,7 +74,7 @@ export const POST_CUSTOMER_VOICE: BlogPost = {
       type: 'paragraph',
       text: 'The first three need access to your customers. The fourth is public, so you can start it today, and it is the evidence buyers and AI answers can also read.',
     },
-    { type: 'heading', text: 'How teams do it today' },
+    { type: 'heading', text: 'Review mining and voice of customer tools' },
     {
       type: 'richParagraph',
       content: [
@@ -135,7 +136,7 @@ export const POST_CUSTOMER_VOICE: BlogPost = {
     {
       type: 'richParagraph',
       content: [
-        "The descriptions in the table come from each vendor's own pages",
+        'The descriptions in the table come from the vendor pages and tool roundups cited here',
         ' ',
         { type: 'citation', sourceId: 'thematic' },
         ' ',
@@ -168,7 +169,7 @@ export const POST_CUSTOMER_VOICE: BlogPost = {
         '.',
       ],
     },
-    { type: 'heading', text: 'Why public sources matter' },
+    { type: 'heading', text: 'Why public reviews and forums matter for AI answers' },
     {
       type: 'richParagraph',
       content: [
@@ -197,11 +198,11 @@ export const POST_CUSTOMER_VOICE: BlogPost = {
         'Whether AI answers raise it when buyers ask about your brand.',
       ],
     },
-    { type: 'heading', text: 'A method you can run' },
+    { type: 'heading', text: 'How to do voice of customer research in 8 steps' },
     { type: 'subheading', text: '1. Decide where to look' },
     {
       type: 'paragraph',
-      text: 'Pick the source types that matter in your market: review sites, forums, blogs, social and video. Review sites vary by country, so include the ones your buyers use. Decide on Reddit separately; it is a large source, and some teams keep it out of their research.',
+      text: 'Pick the source types that matter in your market: review sites, forums, blogs, social and video. Review sites vary by country, so include the ones your buyers use.',
     },
     { type: 'subheading', text: '2. Search with buyer wording' },
     {
@@ -217,6 +218,19 @@ export const POST_CUSTOMER_VOICE: BlogPost = {
     {
       type: 'paragraph',
       text: 'Sort quotes into short groups: "setup takes too long", "pricing is unclear", "support is slow to reply". Reuse an existing group when a new quote fits, and add a group only for a new reason. Keep praise in its own groups; it tells you which claims customers already back.',
+    },
+    { type: 'paragraph', text: 'A sheet with these columns is enough:' },
+    {
+      type: 'table',
+      headers: ['Column', 'What goes in it'],
+      rows: [
+        ['Quote', "The customer's exact words"],
+        ['Link', 'The page the quote is on'],
+        ['Source type', 'Review site, forum, blog, social or video'],
+        ['Kind', 'Objection or praise'],
+        ['Group', 'The short reason, such as "pricing is unclear"'],
+        ['Run', 'The date of the research round'],
+      ],
     },
     { type: 'subheading', text: '5. Count pages and watch the trend' },
     {
@@ -240,13 +254,16 @@ export const POST_CUSTOMER_VOICE: BlogPost = {
     },
     { type: 'heading', text: 'How CiteLadder does it' },
     {
-      type: 'paragraph',
-      text: 'Customer voice in CiteLadder runs this method for you. Open Brand › Customer voice and choose:',
+      type: 'richParagraph',
+      content: [
+        { type: 'link', text: 'Customer voice', href: '/platform/ai-visibility' },
+        ' in CiteLadder runs this method for you. Open Brand › Customer voice and choose:',
+      ],
     },
     {
       type: 'list',
       items: [
-        'Sources: review sites, forums, blogs, social and video. Reddit is off by default and you can turn it on.',
+        'Sources: review sites, forums, blogs, social and video.',
         'Depth: Quick reads up to 30 pages, Standard up to 80 and Deep up to 150.',
         'Repeat: once, monthly or quarterly.',
       ],
@@ -266,8 +283,16 @@ export const POST_CUSTOMER_VOICE: BlogPost = {
       ],
     },
     {
-      type: 'paragraph',
-      text: 'A quote is kept only when its exact words are found on the page it came from. You can filter by source type and by period.',
+      type: 'richParagraph',
+      content: [
+        'A quote is kept only when its exact words are found on the page it came from. You can filter by source type and by period. The ',
+        {
+          type: 'link',
+          text: 'Customer voice documentation',
+          href: 'https://docs.citeladder.com/customer-voice/',
+        },
+        ' covers each setting.',
+      ],
     },
     {
       type: 'richParagraph',
