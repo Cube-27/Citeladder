@@ -243,6 +243,10 @@
     --spacing-control-coarse: var(--site-target);
   }
 
+  [data-marketing-surface] :is(input, textarea, select) {
+    font-size: var(--type-base);
+  }
+
   .cl-arrowlink {
     position: relative;
   }

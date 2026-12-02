@@ -281,6 +281,12 @@
   padding-block: var(--site-space-0_5);
 }
 
+@media (pointer: coarse) {
+  .cl-tool-bots > label {
+    min-height: var(--site-target);
+  }
+}
+
 .cl-tool-bots button[data-state='unchecked'] {
   border-color: var(--color-control-line);
 }
