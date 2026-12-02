@@ -75,7 +75,7 @@ const hasEnd = Astro.slots.has('end');
   }
   .cl-cpage-article {
     --cpage-article-width: var(--site-measure-lg);
-    padding-top: var(--site-space-16);
+    padding-top: var(--site-section-gap);
   }
   .cl-cpage-article-grid {
     display: grid;
@@ -254,9 +254,6 @@ const hasEnd = Astro.slots.has('end');
     }
   }
   @media (max-width: 767px) {
-    .cl-cpage-article {
-      padding-top: var(--site-space-12);
-    }
     .cl-cpage-article-head {
       padding-bottom: var(--site-space-10);
     }
