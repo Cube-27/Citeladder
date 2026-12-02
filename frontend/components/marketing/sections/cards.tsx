@@ -107,17 +107,23 @@ export function EngineStrip({
   engines?: readonly ListedEngine[];
   names?: Readonly<Partial<Record<ListedEngine, string>>>;
 }>) {
+  const items = engines.map((engine) => (
+    <li key={engine} className="cl-engine">
+      <EngineMark engine={markOf(engine)} brand />
+      <span>{names[engine] ?? ENGINE_NAMES[engine]}</span>
+    </li>
+  ));
   return (
     <div className="cl-engines">
       <p className="cl-note">{label}</p>
-      <ul className="cl-engines-list" aria-label={label}>
-        {engines.map((engine) => (
-          <li key={engine} className="cl-engine">
-            <EngineMark engine={markOf(engine)} brand />
-            <span>{names[engine] ?? ENGINE_NAMES[engine]}</span>
-          </li>
-        ))}
-      </ul>
+      <div className="cl-engines-track">
+        <ul className="cl-engines-list" aria-label={label}>
+          {items}
+        </ul>
+        <ul className="cl-engines-list" aria-hidden>
+          {items}
+        </ul>
+      </div>
     </div>
   );
 }
