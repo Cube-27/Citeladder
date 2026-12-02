@@ -46,10 +46,6 @@
 
 .cl-plan-desc {
   min-height: calc(2 * var(--text-site-body--line-height));
-  margin: 0;
-  color: var(--text-color-ink-2);
-  font-size: var(--text-site-body);
-  line-height: var(--text-site-body--line-height);
 }
 
 .cl-plan-pricing {
@@ -74,18 +70,8 @@
   letter-spacing: var(--text-stat--letter-spacing);
 }
 
-.cl-plan-period {
-  color: var(--text-color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
-}
-
 .cl-plan-note {
   min-height: var(--site-space-5);
-  margin: 0;
-  color: var(--text-color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
 }
 
 .cl-plan-cta > * {

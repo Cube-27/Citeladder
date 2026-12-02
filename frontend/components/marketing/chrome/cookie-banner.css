@@ -49,11 +49,7 @@
   flex: 1;
   min-width: 0;
   max-height: 100%;
-  margin: 0;
   overflow-y: auto;
-  color: var(--text-color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
 }
 
 .cl-cookie-text a {

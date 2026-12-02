@@ -76,7 +76,7 @@ export function ToolPanel({
             )}
           </div>
         </div>
-        <div className="cl-tool-output">{result ?? <p className="cl-tool-empty">{empty}</p>}</div>
+        <div className="cl-tool-output">{result ?? <p className="cl-note cl-tool-empty">{empty}</p>}</div>
       </div>
     </section>
   );

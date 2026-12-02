@@ -35,7 +35,7 @@ const { groups, as: Heading = 'h2' } = Astro.props;
         {group.title && (
           <div class="cl-cpage-index-head">
             <Heading class="cl-cpage-index-title">{group.title}</Heading>
-            {group.description && <p class="cl-cpage-index-desc">{group.description}</p>}
+            {group.description && <p class="cl-body cl-cpage-index-desc">{group.description}</p>}
             {group.count && <p class="cl-cpage-index-count">{group.count}</p>}
           </div>
         )}
@@ -44,8 +44,8 @@ const { groups, as: Heading = 'h2' } = Astro.props;
             <li>
               <a href={item.href} class="cl-cpage-index-link focus-ring">
                 {item.eyebrow && <span class="cl-kicker">{item.eyebrow}</span>}
-                <span class="cl-cpage-index-name">{item.title}</span>
-                {item.body && <span class="cl-cpage-index-body">{item.body}</span>}
+                <span class="cl-heading cl-cpage-index-name">{item.title}</span>
+                {item.body && <span class="cl-body cl-cpage-index-body">{item.body}</span>}
                 {item.meta && (
                   <span class="cl-cpage-index-meta">
                     {item.meta.split(' · ').map((part, index) => (
@@ -93,12 +93,6 @@ const { groups, as: Heading = 'h2' } = Astro.props;
     line-height: var(--text-site-feature--line-height);
     font-weight: var(--weight-regular);
   }
-  .cl-cpage-index-desc {
-    margin: 0;
-    color: var(--text-color-ink-2);
-    font-size: var(--text-site-body);
-    line-height: var(--text-site-body--line-height);
-  }
   .cl-cpage-index-count {
     margin: var(--site-space-1) 0 0;
     color: var(--text-color-ink-2);
@@ -128,11 +122,6 @@ const { groups, as: Heading = 'h2' } = Astro.props;
     max-width: var(--container-prose);
   }
   .cl-cpage-index-name {
-    color: var(--text-color-ink);
-    font-size: var(--text-heading-lg);
-    line-height: var(--text-heading-lg--line-height);
-    font-weight: var(--weight-medium);
-    letter-spacing: var(--text-heading-lg--letter-spacing);
     text-wrap: pretty;
   }
   @media (hover: hover) and (pointer: fine) {
@@ -149,9 +138,6 @@ const { groups, as: Heading = 'h2' } = Astro.props;
     display: -webkit-box;
     max-width: var(--site-measure-lg);
     overflow: hidden;
-    color: var(--text-color-ink-2);
-    font-size: var(--text-site-body);
-    line-height: var(--text-site-body--line-height);
     -webkit-box-orient: vertical;
     -webkit-line-clamp: 3;
   }

@@ -82,14 +82,6 @@
   padding: var(--site-space-6) var(--site-space-4);
 }
 
-.cl-acard-title {
-  margin: 0;
-  font-size: var(--text-heading-lg);
-  font-weight: var(--weight-medium);
-  line-height: var(--text-heading-lg--line-height);
-  letter-spacing: var(--text-heading-lg--letter-spacing);
-}
-
 .cl-acard-title,
 .cl-acard-text {
   display: -webkit-box;
@@ -135,13 +127,6 @@
 .cl-acard-name {
   font-size: var(--text-label);
   line-height: var(--text-label--line-height);
-}
-
-.cl-acard-role,
-.cl-acard-meta {
-  color: var(--text-color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
 }
 
 .cl-acard-meta {

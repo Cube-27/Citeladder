@@ -50,7 +50,7 @@ export function RailCard({
         {page}
       </div>
       <div id={moreId} className="cl-railcard-more" aria-hidden inert>
-        <p className="cl-railcard-body">{body}</p>
+        <p className="cl-body cl-railcard-body">{body}</p>
         <ButtonLink href={href}>Explore {label}</ButtonLink>
       </div>
     </article>

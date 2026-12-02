@@ -22,11 +22,7 @@
   display: flex;
   flex-wrap: wrap;
   gap: var(--site-space-2) var(--site-space-5);
-  margin: 0;
   padding: 0;
-  color: var(--text-color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
   list-style: none;
 }
 
@@ -85,10 +81,7 @@
 }
 
 .cl-tchart-value {
-  color: var(--text-color-ink-2);
-  font-size: var(--text-body);
   font-variant-numeric: tabular-nums;
-  line-height: var(--text-body--line-height);
   text-align: right;
 }
 

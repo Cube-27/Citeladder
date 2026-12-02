@@ -27,12 +27,6 @@
 }
 
 .cl-related-title {
-  margin: 0;
-  color: var(--text-color-ink);
-  font-size: var(--text-heading-lg);
-  font-weight: var(--weight-medium);
-  line-height: var(--text-heading-lg--line-height);
-  letter-spacing: var(--text-heading-lg--letter-spacing);
   text-wrap: pretty;
 }
 
@@ -40,10 +34,6 @@
   grid-row: 2;
   grid-column: 1;
   max-width: var(--site-measure-lg);
-  color: var(--text-color-ink-2);
-  font-size: var(--text-site-body);
-  line-height: var(--text-site-body--line-height);
-  text-wrap: pretty;
 }
 
 .cl-related-arrow {
@@ -235,10 +225,4 @@
   font-weight: var(--weight-medium);
   line-height: var(--text-heading-lg--line-height);
   letter-spacing: var(--text-heading-lg--letter-spacing);
-}
-
-.cl-logotile-caption {
-  color: var(--text-color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
 }

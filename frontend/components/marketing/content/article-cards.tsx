@@ -34,7 +34,7 @@ function ArticleCard({
     <a href={article.href} className="cl-acard focus-ring">
       <ArticleArtView art={article.art} />
       <div className="cl-acard-body">
-        <h3 className="cl-acard-title">{article.title}</h3>
+        <h3 className="cl-heading cl-acard-title">{article.title}</h3>
         <p className="cl-body cl-acard-text">{article.excerpt}</p>
       </div>
       <div className="cl-acard-foot">
@@ -45,11 +45,11 @@ function ArticleCard({
             </span>
             <p>
               <span className="cl-acard-name">{article.author.name}</span>
-              {article.author.role && <span className="cl-acard-role">{article.author.role}</span>}
+              {article.author.role && <span className="cl-note">{article.author.role}</span>}
             </p>
           </div>
         )}
-        <p className="cl-acard-meta">
+        <p className="cl-note cl-acard-meta">
           {article.date && <time dateTime={article.date}>{formatSiteDate(article.date)}</time>}
           <span className="cl-acard-chip">{chip}</span>
         </p>
