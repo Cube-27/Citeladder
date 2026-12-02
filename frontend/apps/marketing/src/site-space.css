@@ -21,6 +21,7 @@
   --site-space-30: calc(var(--site-space) * 30);
   --site-space-32: calc(var(--site-space) * 32);
 
+  --site-section-gap: var(--site-space-32);
   --nav-height: var(--site-space-16);
   --site-gutter: var(--site-space-5);
 
@@ -52,6 +53,12 @@
   --site-radius-stage: 16px;
   --site-radius-frame: 20px;
   --site-radius-frame-inner: 14px;
+}
+
+@media (max-width: 1023px) {
+  :root {
+    --site-section-gap: var(--site-space-20);
+  }
 }
 
 @media (min-width: 768px) {

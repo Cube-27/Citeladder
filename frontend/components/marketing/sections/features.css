@@ -34,7 +34,7 @@
 
 .cl-fcard:not(a):not(:has(> .cl-frame)) {
   padding: 0;
-  border-top: var(--site-rule) solid var(--color-rule-strong);
+  border-top: var(--site-rule) solid var(--color-rule);
   border-radius: 0;
   background: none;
   box-shadow: none;
@@ -69,7 +69,7 @@
 }
 
 .cl-fcard:not(a):not(:has(> .cl-frame)) > .cl-fcard-body {
-  padding: var(--site-space-5) 0 0;
+  padding: var(--site-space-6) 0 0;
 }
 
 .cl-fcard-body .cl-eyebrow + .cl-fcard-title {
@@ -134,6 +134,21 @@
   align-content: start;
 }
 
+.cl-audience .cl-fcard,
+.cl-audience a.cl-fcard:hover {
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cl-audience a.cl-fcard:hover .cl-fcard-title {
+    text-decoration: underline;
+    text-decoration-thickness: var(--site-rule);
+    text-underline-offset: var(--site-underline-offset-lg);
+  }
+}
+
 @media (min-width: 1280px) {
   .cl-audience {
     grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -148,9 +163,6 @@
   .cl-audience .cl-fcard,
   .cl-audience a.cl-fcard:hover {
     padding: var(--site-space-6) var(--site-space-6) var(--site-space-5);
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
   }
 
   .cl-audience > li:first-child .cl-fcard {
@@ -159,14 +171,6 @@
 
   .cl-audience .cl-fcard-body {
     padding: 0;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .cl-audience a.cl-fcard:hover .cl-fcard-title {
-      text-decoration: underline;
-      text-decoration-thickness: var(--site-rule);
-      text-underline-offset: var(--site-underline-offset-lg);
-    }
   }
 }
 
@@ -183,9 +187,6 @@
   .cl-audience .cl-fcard,
   .cl-audience a.cl-fcard:hover {
     padding: 0;
-    border-radius: 0;
-    background: none;
-    box-shadow: none;
   }
 
   .cl-audience .cl-fcard-body {
@@ -200,14 +201,6 @@
     margin-top: 0;
     padding-top: 0;
     justify-self: end;
-  }
-
-  @media (hover: hover) and (pointer: fine) {
-    .cl-audience a.cl-fcard:hover .cl-fcard-title {
-      text-decoration: underline;
-      text-decoration-thickness: var(--site-rule);
-      text-underline-offset: var(--site-underline-offset-lg);
-    }
   }
 }
 
@@ -316,7 +309,7 @@
 }
 
 .cl-split + .cl-split {
-  margin-top: var(--site-space-24);
+  margin-top: var(--site-section-gap);
 }
 
 .cl-split-copy {
@@ -360,10 +353,6 @@
 
   .cl-split--reverse .cl-split-copy {
     order: 0;
-  }
-
-  .cl-split + .cl-split {
-    margin-top: var(--site-space-24);
   }
 }
 

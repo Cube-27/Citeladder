@@ -40,7 +40,7 @@
 .cl-agrid-list {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  gap: var(--site-space-3);
+  gap: var(--site-space-6);
   margin: 0;
   padding: 0;
   list-style: none;

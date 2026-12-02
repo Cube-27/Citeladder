@@ -30,7 +30,7 @@
 }
 
 .cl-section {
-  padding-top: var(--site-space-32);
+  padding-top: var(--site-section-gap);
   background-repeat: no-repeat;
   background-position: 50% var(--site-space-16);
   background-size: min(var(--site-container), calc(100% - 2 * var(--site-gutter)))
@@ -50,7 +50,6 @@
 
 @media (max-width: 1023px) {
   .cl-section {
-    padding-top: var(--site-space-20);
     background-position: 50% var(--site-space-10);
   }
 }
@@ -335,7 +334,7 @@
 }
 
 .cl-tiles {
-  --cl-list-gap: var(--site-space-4);
+  --cl-list-gap: var(--site-space-6);
 
   display: grid;
   gap: var(--cl-list-gap);
