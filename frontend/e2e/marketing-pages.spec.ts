@@ -466,8 +466,9 @@ test.describe('marketing routes', () => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/');
     const roster = page.getByRole('region', { name: 'Monitored answer engines' });
+    const engines = roster.getByRole('list', { name: 'Answers collected from' });
     for (const name of ['OpenAI API', 'Gemini API', 'Claude API', 'Google AI Overviews']) {
-      await expect(roster.getByText(name, { exact: true })).toBeVisible();
+      await expect(engines.getByText(name, { exact: true })).toBeVisible();
     }
     await expect(roster.getByText('DataForSEO')).toHaveCount(0);
   });
