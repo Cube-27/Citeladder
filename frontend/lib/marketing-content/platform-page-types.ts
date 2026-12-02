@@ -1,7 +1,6 @@
 import type { FaqItem } from './faq';
 
 export type PlatformScreen =
-  | 'visibility'
   | 'trend'
   | 'prompts'
   | 'engines'
@@ -23,10 +22,7 @@ export type PlatformScreen =
   | 'mcp-brief'
   | 'integrations';
 
-type PlatformFeatureMedia =
-  | { kind: 'split'; screen: PlatformScreen }
-  | { kind: 'full'; screen: PlatformScreen }
-  | { kind: 'card' };
+type PlatformFeatureMedia = { kind: 'split'; screen: PlatformScreen } | { kind: 'card' };
 
 export type PlatformCta = 'trial' | 'demo' | 'mcp' | 'setup';
 

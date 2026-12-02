@@ -4,27 +4,21 @@ import { cn } from '@/lib/utils';
 
 import './product-frame.css';
 
-const FRAME_FIT = { fluid: 'cl-frame--fluid', scale: 'cl-frame--scale' } as const;
-
-export type FrameFit = keyof typeof FRAME_FIT;
-
 export function ProductFrame({
   children,
   label,
-  fit = 'fluid',
   stage = false,
   title,
   caption,
 }: Readonly<{
   children: ReactNode;
   label?: string;
-  fit?: FrameFit;
   stage?: boolean;
   title?: ReactNode;
   caption?: ReactNode;
 }>) {
   return (
-    <figure className={cn('cl-frame', FRAME_FIT[fit], stage && 'cl-frame--stage')}>
+    <figure className={cn('cl-frame cl-frame--fluid', stage && 'cl-frame--stage')}>
       <div className="cl-frame-card">
         <div // NOSONAR
           className="cl-frame-well"

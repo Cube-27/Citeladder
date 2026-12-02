@@ -282,7 +282,7 @@ export const IMPROVE_PAGES: readonly PlatformPage[] = [
           'Weekly AI visibility brief across engines and competitors',
           'Site fix brief from the latest Site Health crawl',
         ],
-        media: { kind: 'full', screen: 'mcp-brief' },
+        media: { kind: 'split', screen: 'mcp-brief' },
       },
     ],
     steps: [

@@ -35,7 +35,7 @@ export const MEASURE_PAGES: readonly PlatformPage[] = [
           'Unbranded discovery prompts never name you or a competitor',
           'Branded and comparison prompts tracked separately',
         ],
-        media: { kind: 'full', screen: 'prompts' },
+        media: { kind: 'split', screen: 'prompts' },
       },
       {
         title: 'Run the same prompts on every engine',

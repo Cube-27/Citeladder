@@ -5,7 +5,7 @@ import { platformLabel } from '@/lib/marketing-content/nav';
 
 import { ButtonLink, DemoButtonLink } from '../primitives/button';
 import { ProductFrame } from '../screens/product-frame';
-import { MODULE_SCREENS, SCREEN_CATALOG } from '../screens/screen-catalog';
+import { CatalogFrame, MODULE_SCREENS, SCREEN_CATALOG } from '../screens/screen-catalog';
 import { RelatedCards } from '../sections/cards';
 import { Bento, FeatureCard, FeatureSplit } from '../sections/features';
 import { PageHero } from '../sections/heroes';
@@ -23,7 +23,6 @@ export function CommercialEntryPage({
   page,
   product,
 }: Readonly<{ page: CommercialPage; product: CommercialProduct }>) {
-  const HeroScreen = SCREEN_CATALOG.visibility.View;
   const ProductScreen = SCREEN_CATALOG[MODULE_SCREENS[product.href]].View;
   return (
     <>
@@ -42,9 +41,7 @@ export function CommercialEntryPage({
           </>
         }
       >
-        <ProductFrame label="AI Visibility" fit="scale">
-          <HeroScreen />
-        </ProductFrame>
+        <CatalogFrame screen="trend" />
       </PageHero>
 
       <PageSection id="definitions" title={page.overview.heading} lead={page.overview.lead}>
