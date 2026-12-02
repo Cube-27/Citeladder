@@ -1,8 +1,8 @@
 import './hero-video.css';
 
 const VIDEOS = [
-  { theme: 'light', src: '/marketing/hero-light.mp4' },
-  { theme: 'dark', src: '/marketing/hero-dark.mp4' },
+  { theme: 'light', src: '/marketing/hero-light.mp4', poster: '/marketing/hero-light.webp' },
+  { theme: 'dark', src: '/marketing/hero-dark.mp4', poster: '/marketing/hero-dark.webp' },
 ] as const;
 
 export function HeroVideo() {
@@ -14,6 +14,7 @@ export function HeroVideo() {
           className="cl-hero-video-clip"
           data-theme-clip={video.theme}
           src={video.src}
+          poster={video.poster}
           width={1440}
           height={720}
           muted

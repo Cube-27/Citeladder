@@ -235,7 +235,7 @@ export const APP_ROUTES = [
     width: 'narrow',
     title: 'Actions',
     screen: screens.actions,
-    loading: cards([figures(4), table(3)], { filters: true, intro: true, stacked: true }),
+    loading: cards([figures(4), table(3)], { filters: true }),
     nav: [
       {
         label: 'Actions',

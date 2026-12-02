@@ -125,7 +125,7 @@ describe('RouteLoadingScreen', () => {
       title: 'Actions',
       tabs: [],
       filters: true,
-      shapes: ['intro', 'figures', 'table'],
+      shapes: ['figures', 'table'],
     },
     {
       path: '/agent/context?tab=instructions',
