@@ -26,14 +26,18 @@ function useScrollEdges(ref: RefObject<HTMLElement | null>): ScrollEdges {
         current.start === next.start && current.end === next.end ? current : next,
       );
     };
-    update();
     node.addEventListener('scroll', update, { passive: true });
-    const observer = new ResizeObserver(update);
-    observer.observe(node);
-    if (node.firstElementChild) observer.observe(node.firstElementChild);
+    const resized = new ResizeObserver(update);
+    resized.observe(node);
+    if (node.firstElementChild) resized.observe(node.firstElementChild);
+    const shown = new IntersectionObserver((entries) => {
+      if (entries.some((entry) => entry.isIntersecting)) update();
+    });
+    shown.observe(node);
     return () => {
       node.removeEventListener('scroll', update);
-      observer.disconnect();
+      resized.disconnect();
+      shown.disconnect();
     };
   }, [ref]);
   return edges;
