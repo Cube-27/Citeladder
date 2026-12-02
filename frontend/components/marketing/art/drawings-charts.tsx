@@ -73,16 +73,15 @@ const TRAFFIC_POINTS = [
   { x: 284, y: 40 },
 ];
 
+const TRAFFIC_PATH = ['M30 148', ...TRAFFIC_POINTS.map(({ x, y }) => `L${x} ${y}`)].join('');
+
 export function Traffic() {
   return (
     <>
       <path data-tone="faint" d="M30 64H296M30 109H296" />
       <path d="M30 20V154H296" />
       <path d="M30 128L80 122L130 126L180 116L230 120L284 110" />
-      <path
-        data-tone="accent"
-        d={`M30 148${TRAFFIC_POINTS.map(({ x, y }) => `L${x} ${y}`).join('')}`}
-      />
+      <path data-tone="accent" d={TRAFFIC_PATH} />
       {TRAFFIC_POINTS.map(({ x, y }) => (
         <circle key={x} data-tone="dot" cx={x} cy={y} r="3.5" />
       ))}

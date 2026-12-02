@@ -66,7 +66,7 @@ export function articleArtAlt(art: ArticleArt): string {
     case 'blocked':
       return `${art.token}, ${art.purpose} run by ${art.operator}. ${art.blocked} of top sites block it.`;
     case 'ranking':
-      return `${art.title}, ${art.meta}: ${art.rows.map((row) => `${row.label} ${row.value}`).join('; ')}.`;
+      return `${art.title}, ${art.meta}: ${art.rows.map((row) => [row.label, row.value].join(' ')).join('; ')}.`;
     case 'questions':
       return `Buyer questions for ${art.brand}: ${art.items.join('; ')}.`;
     case 'answer':
