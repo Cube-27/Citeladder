@@ -71,7 +71,6 @@
   --color-thumb-checked: var(--text-color-on-primary);
   --fill-ink: var(--text-color-ink);
   --fill-ink-2: var(--text-color-ink-2);
-  --fill-accent-text: var(--text-color-accent-text);
   --color-metric-clicks: var(--ramp-blue-68);
   --color-metric-impressions: var(--ramp-violet-58);
   --color-metric-ctr: var(--ramp-teal-62);

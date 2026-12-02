@@ -261,15 +261,6 @@ a.focus-ring:active .text-caption.text-ink-2 {
   box-shadow: none;
 }
 
-.surface-inset {
-  border: var(--rule-width) solid var(--color-rule);
-  background: var(--color-panel);
-}
-:root:not([data-public-surface]) .surface-inset {
-  border-color: transparent;
-  background: var(--color-well);
-}
-
 :where(.surface-card, .surface-well, [data-panel]) .surface-card {
   background: var(--color-well);
   box-shadow: none;
