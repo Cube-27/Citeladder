@@ -24,7 +24,7 @@ export function SectionHeader({
   return (
     <header className="cl-shead">
       <div className="cl-shead-main">
-        <Heading id={titleId} className="cl-shead-title">
+        <Heading id={titleId} className="cl-section-title cl-shead-title">
           {title}
         </Heading>
       </div>

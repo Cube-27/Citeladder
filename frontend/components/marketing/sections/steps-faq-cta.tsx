@@ -22,7 +22,7 @@ export function Steps({
       {items.map((step) => (
         <li key={step.title} className="cl-step">
           <div className="cl-step-body">
-            <h3 className="cl-step-title">{step.title}</h3>
+            <h3 className="cl-heading">{step.title}</h3>
             {step.body && <p className="cl-step-text">{step.body}</p>}
             {step.meta && <p className="cl-step-meta">{step.meta}</p>}
           </div>
@@ -77,12 +77,12 @@ export function CtaBand({
   return (
     <div className="cl-cta" data-cta-placement="closing">
       <div className="cl-cta-copy">
-        <Heading className="cl-cta-title">{title}</Heading>
+        <Heading className="cl-section-title">{title}</Heading>
         {lead && <p className="cl-lead cl-cta-lead">{lead}</p>}
       </div>
       <div className="cl-cta-side">
         <div className="cl-cta-actions">{actions}</div>
-        {note && <p className="cl-cta-note">{note}</p>}
+        {note && <p className="cl-note">{note}</p>}
       </div>
     </div>
   );

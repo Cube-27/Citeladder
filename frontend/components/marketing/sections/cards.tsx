@@ -109,7 +109,7 @@ export function EngineStrip({
 }>) {
   return (
     <div className="cl-engines">
-      <p className="cl-engines-label">{label}</p>
+      <p className="cl-note">{label}</p>
       <ul className="cl-engines-list" aria-label={label}>
         {engines.map((engine) => (
           <li key={engine} className="cl-engine">

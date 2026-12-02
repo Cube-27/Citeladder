@@ -114,15 +114,6 @@
   min-width: 0;
 }
 
-.cl-railcard-title {
-  margin: 0;
-  color: var(--text-color-ink);
-  font-size: var(--text-heading-lg);
-  font-weight: var(--weight-medium);
-  line-height: var(--text-heading-lg--line-height);
-  letter-spacing: var(--text-heading-lg--letter-spacing);
-}
-
 .cl-railcard-toggle {
   display: inline-flex;
   flex: none;
