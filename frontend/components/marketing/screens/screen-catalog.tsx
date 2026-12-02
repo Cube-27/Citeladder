@@ -2,33 +2,22 @@ import type { ComponentType } from 'react';
 
 import type { PlatformScreen } from '@/lib/marketing-content/platform-pages';
 
-import { ArtAgent, ArtMcp } from '../art/art-agent';
+import { ArtAgent, ArtMcp, ArtMcpBrief } from '../art/art-agent';
 import { ArtAnswer, ArtCitedUrl, ArtPerception, ArtPrompts, ArtTrend } from '../art/art-answers';
 import { ArtActions, ArtBrief, ArtCrawlers, ArtIntegrations } from '../art/art-site';
 import { ArtCommerce, ArtReferrals, ArtSources, ArtVisibility } from '../art/art-visibility';
 import { ArtContent, ArtDemand, ArtKeywords, ArtSiteHealth } from '../art/art-work';
 
-import { ProductFrame, type FrameFit } from './product-frame';
-import { ScreenVisibility } from './screens-visibility';
+import { ProductFrame } from './product-frame';
 
 type CatalogEntry = Readonly<{
   View: ComponentType;
-  fit: FrameFit;
   label: string;
 }>;
 
-const vignette = (View: ComponentType, label: string): CatalogEntry => ({
-  View,
-  fit: 'fluid',
-  label,
-});
+const vignette = (View: ComponentType, label: string): CatalogEntry => ({ View, label });
 
 export const SCREEN_CATALOG: Readonly<Record<PlatformScreen, CatalogEntry>> = {
-  visibility: {
-    View: ScreenVisibility,
-    fit: 'scale',
-    label: 'The Visibility page for Acme Analytics',
-  },
   trend: vignette(
     ArtTrend,
     'Acme Analytics visibility over eight weeks against Northwind and Lumen',
@@ -58,6 +47,10 @@ export const SCREEN_CATALOG: Readonly<Record<PlatformScreen, CatalogEntry>> = {
     'A content brief the Agent drafted for a session replay pricing page',
   ),
   mcp: vignette(ArtMcp, 'Read-only tool calls an assistant made to the CiteLadder MCP server'),
+  'mcp-brief': vignette(
+    ArtMcpBrief,
+    'Claude calling CiteLadder MCP tools to prepare a weekly AI visibility brief and fix list',
+  ),
   integrations: vignette(ArtIntegrations, 'Data sources connected to acme.com'),
   commerce: vignette(ArtCommerce, 'Which products AI answers recommended for Acme Startup'),
 };
@@ -82,9 +75,9 @@ export function moduleScreen(href: string): PlatformScreen | undefined {
 }
 
 export function CatalogFrame({ screen }: Readonly<{ screen: PlatformScreen }>) {
-  const { View, label, fit } = SCREEN_CATALOG[screen];
+  const { View, label } = SCREEN_CATALOG[screen];
   return (
-    <ProductFrame label={label} fit={fit} stage={fit === 'fluid'}>
+    <ProductFrame label={label} stage>
       <View />
     </ProductFrame>
   );

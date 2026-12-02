@@ -54,32 +54,6 @@
   flex-direction: column;
 }
 
-.cl-frame--scale .cl-frame-screen {
-  display: flex;
-  justify-content: center;
-  container-type: inline-size;
-}
-
-.cl-frame--scale .cl-frame-screen > .cl-screen {
-  --screen-fit: min(1, tan(atan2(100cqi, var(--screen-w))));
-
-  flex: none;
-  margin-right: calc(var(--screen-w) * (var(--screen-fit) - 1));
-  margin-bottom: calc(var(--screen-h) * (var(--screen-fit) - 1));
-  transform: scale(var(--screen-fit));
-  transform-origin: 0 0;
-}
-
-@media (min-width: 1280px) {
-  .cl-frame--scale .cl-frame-screen > .cl-screen {
-    --screen-w: min(var(--screen-natural), calc(100cqi / 0.9));
-  }
-
-  .cl-phero-media .cl-frame--scale .cl-frame-screen > .cl-screen {
-    --screen-w: var(--screen-natural);
-  }
-}
-
 .cl-frame-caption {
   display: flex;
   flex-direction: column;
@@ -108,29 +82,6 @@
   overflow: hidden;
   border-radius: var(--site-radius-frame-inner);
   background: var(--color-site-frame-card);
-}
-
-.cl-frame--scale > .cl-frame-card {
-  overflow: hidden;
-}
-
-.cl-frame--scale > .cl-frame-card > .cl-frame-well {
-  overflow: hidden;
-  border-bottom: 0;
-  border-radius: var(--site-radius-frame-inner) var(--site-radius-frame-inner) 0 0;
-}
-
-.cl-frame--scale > .cl-frame-card > .cl-frame-well > .cl-frame-screen {
-  border-radius: var(--site-radius-frame-inner) var(--site-radius-frame-inner) 0 0;
-  background: none;
-  box-shadow: none;
-}
-
-.cl-frame--scale
-  > .cl-frame-card
-  > .cl-frame-well
-  > .cl-frame-screen:has(> .cl-screen--visibility) {
-  background: var(--color-ground);
 }
 
 .cl-frame--stage {

@@ -199,7 +199,7 @@ export const DIAGNOSE_PAGES: readonly PlatformPage[] = [
           'The handoff includes the evidence',
           'Changes measured against the earlier window',
         ],
-        media: { kind: 'full', screen: 'actions' },
+        media: { kind: 'split', screen: 'actions' },
       },
     ],
     steps: [

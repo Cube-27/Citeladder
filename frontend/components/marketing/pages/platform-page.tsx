@@ -13,9 +13,9 @@ import { EngineStrip, QuestionCards, RelatedCards } from '../sections/cards';
 import { Bento, FeatureCard, FeatureSplit, type BentoSpan } from '../sections/features';
 import { PageHero } from '../sections/heroes';
 import { PageSection } from '../sections/page-section';
-import { CheckList, SiteArrowLink, columnsFor } from '../sections/site-parts';
+import { SiteArrowLink, columnsFor } from '../sections/site-parts';
 import { CtaBand, FaqList, Steps } from '../sections/steps-faq-cta';
-import { CatalogFrame, SCREEN_CATALOG } from '../screens/screen-catalog';
+import { CatalogFrame } from '../screens/screen-catalog';
 
 export function PlatformActions({ cta }: Readonly<{ cta: PlatformCta }>) {
   if (cta !== 'mcp') return <SiteActions />;
@@ -32,13 +32,7 @@ type ScreenedFeature = Readonly<{ feature: Feature; screen: PlatformScreen }>;
 
 type FeatureGroup =
   | { kind: 'splits'; items: ScreenedFeature[] }
-  | { kind: 'cards'; features: Feature[] }
-  | { kind: 'full'; item: ScreenedFeature };
-
-function featureLayout(media: Feature['media']): Feature['media']['kind'] {
-  if (media.kind === 'full' && SCREEN_CATALOG[media.screen].fit === 'fluid') return 'split';
-  return media.kind;
-}
+  | { kind: 'cards'; features: Feature[] };
 
 function pushSplit(groups: FeatureGroup[], item: ScreenedFeature) {
   const last = groups.at(-1);
@@ -57,10 +51,6 @@ function groupFeatures(features: readonly Feature[]): FeatureGroup[] {
   for (const feature of features) {
     const { media } = feature;
     switch (media.kind) {
-      case 'full':
-        if (featureLayout(media) === 'split') pushSplit(groups, { feature, screen: media.screen });
-        else groups.push({ kind: 'full', item: { feature, screen: media.screen } });
-        break;
       case 'split':
         pushSplit(groups, { feature, screen: media.screen });
         break;
@@ -110,26 +100,13 @@ function Features({ page }: Readonly<{ page: PlatformPage }>) {
   const cardsHeading = `${platformLabel(page.path) ?? 'Platform'} features`;
   const splitSide = new Map(
     page.features
-      .filter((feature) => featureLayout(feature.media) === 'split')
+      .filter((feature) => feature.media.kind === 'split')
       .map((feature, index) => [feature.title, index % 2 === 1]),
   );
   return (
     <>
       {groupFeatures(page.features).map((group) => {
         switch (group.kind) {
-          case 'full': {
-            const { feature, screen } = group.item;
-            return (
-              <PageSection
-                key={feature.title}
-                title={feature.title}
-                lead={feature.body}
-                action={<CheckList items={feature.points} />}
-              >
-                <CatalogFrame screen={screen} />
-              </PageSection>
-            );
-          }
           case 'splits':
             return (
               <PageSection

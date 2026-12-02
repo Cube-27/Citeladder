@@ -201,7 +201,7 @@ export const OUTCOME_PAGES: readonly PlatformPage[] = [
           'Every answer opens the recorded evidence',
           'Work with the Agent from any product Action',
         ],
-        media: { kind: 'full', screen: 'actions' },
+        media: { kind: 'split', screen: 'actions' },
       },
     ],
     steps: [

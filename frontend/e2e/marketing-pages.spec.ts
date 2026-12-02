@@ -496,25 +496,6 @@ test.describe('marketing routes', () => {
         expect(overflow, `${path} at ${width}px overflow`).toBeLessThanOrEqual(1);
       }
     }
-
-    await page.setViewportSize({ width: 390, height: 900 });
-    for (const { path, part } of [
-      { path: '/ai-search-share-of-voice', part: '.cl-screen-cols > :nth-child(2)' },
-    ]) {
-      await page.goto(path);
-      const screen = page.locator('main .cl-frame--scale .cl-screen').first();
-      await expect(screen.locator(part).first()).toBeVisible();
-      const geometry = await screen.evaluate((element: HTMLElement) => ({
-        laidOut: element.offsetWidth,
-        natural: Number.parseFloat(getComputedStyle(element).getPropertyValue('--screen-natural')),
-        drawn: element.getBoundingClientRect().height,
-        well: element.closest('.cl-frame-well')?.getBoundingClientRect().height ?? 0,
-      }));
-      expect(geometry.laidOut, `${path} layout width`).toBe(geometry.natural);
-      expect(Math.abs(geometry.well - geometry.drawn), `${path} well height`).toBeLessThanOrEqual(
-        1,
-      );
-    }
   });
 
   test('published content slugs return 200 and unknown slugs return 404', async ({ page }) => {

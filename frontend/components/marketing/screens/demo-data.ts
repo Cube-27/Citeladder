@@ -1,7 +1,7 @@
 import type { DeltaPolicy } from '@/components/ui/delta';
 import type { EngineKey } from '@/components/ui/engine-mark';
 
-export type Change = Readonly<{
+type Change = Readonly<{
   value: number;
   unit?: string;
   precision?: number;
@@ -17,7 +17,6 @@ export const ENGINE_NAMES: Readonly<Record<EngineKey, string>> = {
   google: 'Google AI Overviews',
 };
 
-export const WEEKS = ['8 Sep', '15 Sep', '22 Sep', '29 Sep', '6 Oct', '13 Oct', '20 Oct', '27 Oct'];
 export const TREND = {
   acme: [27.9, 29.6, 30.2, 31.8, 32.5, 33.1, 34.2, 38.3],
   northwind: [46.0, 45.2, 45.8, 44.6, 44.1, 43.5, 42.9, 41.7],
@@ -87,37 +86,6 @@ export const BRANDS: readonly Brand[] = [
     wins: 30,
     mentions: 70,
     sentiment: { kind: 'too_few', classified: 14 },
-  },
-];
-
-export type Kpi = Readonly<{
-  label: string;
-  value: string;
-  unit?: string;
-  change: Change;
-  spark: readonly number[];
-}>;
-
-export const KPIS: readonly Kpi[] = [
-  { label: 'Visibility', value: '38.3', unit: '%', change: pts(4.1), spark: TREND.acme },
-  {
-    label: 'Share of voice',
-    value: '30.8',
-    unit: '%',
-    change: pts(1.9),
-    spark: [26.0, 26.9, 27.3, 27.8, 28.2, 28.5, 28.9, 30.8],
-  },
-  {
-    label: 'Citations',
-    value: '212',
-    change: { value: 18, precision: 0 },
-    spark: [151, 160, 166, 171, 178, 186, 194, 212],
-  },
-  {
-    label: 'Position',
-    value: '1.7',
-    change: { value: -0.3, policy: 'lower-is-better' },
-    spark: [2.5, 2.4, 2.3, 2.2, 2.2, 2.1, 2.0, 1.7],
   },
 ];
 
