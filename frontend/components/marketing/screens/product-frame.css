@@ -67,7 +67,7 @@
 
 .cl-frame--stage {
   --frame-pad: var(--site-space-6);
-  --stage-glass-fill: color-mix(in oklch, var(--color-panel) 40%, transparent);
+  --stage-glass-fill: color-mix(in oklch, var(--color-site-screen) 55%, transparent);
 }
 
 .cl-frame--stage > .cl-frame-card > .cl-frame-well > .cl-frame-screen {

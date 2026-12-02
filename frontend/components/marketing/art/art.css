@@ -256,7 +256,16 @@
   padding: var(--art-glass-pad);
   border-radius: var(--art-glass-radius);
   background: var(--stage-glass-fill);
-  box-shadow: var(--site-shadow-float);
+  box-shadow:
+    inset 0 0 0 var(--site-rule) var(--color-site-frame-edge),
+    inset 0 var(--site-rule) 0 var(--color-site-frame-edge),
+    var(--site-shadow-float);
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  [data-art='glass'] {
+    backdrop-filter: blur(var(--site-space-3));
+  }
 }
 
 .cl-art-head {

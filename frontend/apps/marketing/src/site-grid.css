@@ -1,0 +1,575 @@
+.cl-wire {
+  --wire-pad: var(--site-space-6);
+  --wire-gap: var(--site-space-12);
+  --wire-line: var(--site-rule) solid color-mix(in oklab, var(--color-rule) 60%, transparent);
+  --wire-edge: calc(max(var(--site-gutter), (100% - var(--site-container)) / 2) - var(--wire-pad));
+}
+
+.cl-wire > .cl-site-backdrop {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .cl-wire {
+    position: relative;
+    border-bottom: var(--wire-line);
+  }
+
+  .cl-wire::before,
+  .cl-wire::after {
+    position: absolute;
+    z-index: var(--z-index-base);
+    inset-block: 0;
+    width: 0;
+    border-left: var(--wire-line);
+    pointer-events: none;
+    content: '';
+  }
+
+  .cl-wire::before {
+    left: var(--wire-edge);
+  }
+
+  .cl-wire::after {
+    right: var(--wire-edge);
+  }
+
+  .cl-wire .cl-section {
+    padding-block: var(--wire-gap);
+    border-top: var(--wire-line);
+    background: none;
+  }
+
+  .cl-wire .cl-lhero {
+    padding-block: 0;
+  }
+
+  .cl-wire .cl-lhero-copy {
+    position: relative;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: start;
+    gap: var(--site-space-6) calc(var(--wire-pad) * 2);
+    padding-block: var(--site-space-24) var(--wire-gap);
+  }
+
+  .cl-wire .cl-lhero-head {
+    display: contents;
+  }
+
+  .cl-wire .cl-lhero-head > * {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .cl-wire .cl-lhero-side {
+    grid-area: 2 / 2;
+    align-self: last baseline;
+  }
+
+  .cl-wire .cl-lhero-copy::after {
+    position: absolute;
+    transform: translateX(-50%);
+    bottom: 0;
+    left: 50%;
+    width: 100vw;
+    border-top: var(--wire-line);
+    pointer-events: none;
+    content: '';
+  }
+
+  .cl-wire .cl-lhero .cl-lhero-frame {
+    margin: 0 calc(-1 * var(--wire-pad));
+  }
+
+  .cl-wire .cl-hero-video {
+    padding: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .cl-wire .cl-hero-video-clip {
+    border-radius: 0;
+  }
+
+  .cl-wire .cl-phero {
+    padding-block: var(--site-space-24) var(--wire-gap);
+  }
+
+  .cl-wire .cl-section:has(.cl-cta) {
+    padding-block: 0;
+  }
+
+  .cl-wire .cl-section:has(.cl-engines) {
+    padding-block: var(--site-space-8);
+  }
+
+  .cl-wire
+    .cl-section:has(
+      .cl-page-section-body
+        > :is(
+          .cl-steps--horizontal,
+          .cl-tiles,
+          .cl-qlist,
+          .cl-related,
+          .cl-bento,
+          .cl-agrid-list,
+          .cl-faq,
+          .cl-split,
+          .cl-ifield
+        ):last-child
+    ),
+  .cl-wire .cl-section:has(.cl-page-section-grid .cl-faq) {
+    padding-bottom: 0;
+  }
+
+  .cl-wire
+    .cl-section:has(
+      > .cl-container
+        > .cl-page-section-body:first-child
+        > :is(
+          .cl-steps--horizontal,
+          .cl-tiles,
+          .cl-qlist,
+          .cl-related,
+          .cl-bento,
+          .cl-agrid-list,
+          .cl-faq,
+          .cl-split,
+          .cl-ifield
+        ):first-child
+    ),
+  .cl-wire
+    .cl-section:has(
+      > .cl-container
+        > :not(.cl-shead)
+        + .cl-page-section-body
+        > :is(
+          .cl-steps--horizontal,
+          .cl-tiles,
+          .cl-qlist,
+          .cl-related,
+          .cl-bento,
+          .cl-agrid-list,
+          .cl-faq,
+          .cl-split,
+          .cl-ifield
+        ):first-child
+    ),
+  .cl-wire .cl-section:has(.cl-page-section-grid .cl-faq) {
+    padding-top: 0;
+  }
+
+  .cl-wire
+    .cl-page-section-body:has(
+      > :is(
+        .cl-steps--horizontal,
+        .cl-tiles,
+        .cl-qlist,
+        .cl-related,
+        .cl-bento,
+        .cl-agrid-list,
+        .cl-faq,
+        .cl-split,
+        .cl-ifield
+      )
+    ) {
+    margin-inline: calc(-1 * var(--wire-pad));
+  }
+
+  .cl-wire
+    .cl-page-section-body:has(
+      > :is(
+        .cl-steps--horizontal,
+        .cl-tiles,
+        .cl-qlist,
+        .cl-related,
+        .cl-bento,
+        .cl-agrid-list,
+        .cl-faq,
+        .cl-split,
+        .cl-ifield
+      )
+    )
+    > :not(
+      :is(
+        .cl-steps--horizontal,
+        .cl-tiles,
+        .cl-qlist,
+        .cl-related,
+        .cl-bento,
+        .cl-agrid-list,
+        .cl-faq,
+        .cl-split,
+        .cl-ifield
+      )
+    ) {
+    margin-inline: var(--wire-pad);
+  }
+
+  .cl-wire
+    .cl-shead
+    + .cl-page-section-body:has(
+      > :is(
+        .cl-steps--horizontal,
+        .cl-tiles,
+        .cl-qlist,
+        .cl-related,
+        .cl-bento,
+        .cl-agrid-list,
+        .cl-faq,
+        .cl-split,
+        .cl-ifield
+      ):first-child
+    ) {
+    margin-top: var(--wire-gap);
+    border-top: var(--wire-line);
+  }
+
+  .cl-wire
+    .cl-page-section-body
+    > :is(
+      .cl-steps--horizontal,
+      .cl-tiles,
+      .cl-qlist,
+      .cl-related,
+      .cl-bento,
+      .cl-agrid-list,
+      .cl-faq,
+      .cl-split,
+      .cl-ifield
+    )
+    + :is(
+      .cl-steps--horizontal,
+      .cl-tiles,
+      .cl-qlist,
+      .cl-related,
+      .cl-bento,
+      .cl-agrid-list,
+      .cl-faq,
+      .cl-split,
+      .cl-ifield
+    ) {
+    margin-top: 0;
+    border-top: var(--wire-line);
+  }
+
+  .cl-wire
+    :is(
+      .cl-steps--horizontal,
+      .cl-tiles,
+      .cl-qlist,
+      .cl-related--columns,
+      .cl-bento,
+      .cl-agrid-list
+    ) {
+    --cl-list-gap: 0px;
+    gap: 0;
+    border: 0;
+    clip-path: inset(0 var(--site-rule) var(--site-rule) 0);
+  }
+
+  .cl-wire
+    :is(
+      .cl-steps--horizontal,
+      .cl-tiles,
+      .cl-qlist,
+      .cl-related--columns,
+      .cl-bento,
+      .cl-agrid-list
+    )
+    > * {
+    padding: var(--wire-gap) var(--wire-pad);
+    border: 0;
+    border-right: var(--wire-line);
+    border-bottom: var(--wire-line);
+  }
+
+  .cl-wire .cl-qlist > li {
+    padding-block: var(--site-space-8);
+  }
+
+  .cl-wire .cl-agrid-list > li {
+    padding-block: var(--wire-pad);
+  }
+
+  .cl-wire .cl-related {
+    border: 0;
+  }
+
+  .cl-wire .cl-related > li {
+    padding: 0 var(--wire-pad);
+    border: 0;
+    border-bottom: var(--wire-line);
+  }
+
+  .cl-wire .cl-related--columns > li {
+    border-right: var(--wire-line);
+  }
+
+  .cl-wire .cl-related:not(.cl-related--columns) > li:last-child {
+    border-bottom: 0;
+  }
+
+  .cl-wire :is(.cl-tiles, .cl-bento) .cl-fcard,
+  .cl-wire :is(.cl-tiles, .cl-bento) a.cl-fcard:hover {
+    padding: 0;
+    border-top: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  .cl-wire
+    .cl-page-section-body
+    > :not(
+      :is(
+        .cl-steps--horizontal,
+        .cl-tiles,
+        .cl-qlist,
+        .cl-related,
+        .cl-bento,
+        .cl-agrid-list,
+        .cl-faq,
+        .cl-split,
+        .cl-ifield
+      )
+    )
+    + :is(
+      .cl-steps--horizontal,
+      .cl-tiles,
+      .cl-qlist,
+      .cl-related,
+      .cl-bento,
+      .cl-agrid-list,
+      .cl-faq,
+      .cl-split,
+      .cl-ifield
+    ) {
+    border-top: var(--wire-line);
+  }
+
+  .cl-wire :is(.cl-tiles, .cl-bento) .cl-fcard-body {
+    padding: 0;
+  }
+
+  .cl-wire .cl-split,
+  .cl-wire .cl-page-section-grid {
+    position: relative;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .cl-wire .cl-page-section-grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    margin-inline: calc(-1 * var(--wire-pad));
+  }
+
+  .cl-wire .cl-page-section-grid--even {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .cl-wire .cl-page-section-aside {
+    top: auto;
+  }
+
+  .cl-wire .cl-split--reverse {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  }
+
+  .cl-wire .cl-split-copy,
+  .cl-wire .cl-split-media,
+  .cl-wire .cl-page-section-aside,
+  .cl-wire .cl-page-section-grid > .cl-page-section-body {
+    position: relative;
+    padding-inline: var(--wire-pad);
+  }
+
+  .cl-wire .cl-page-section-grid > .cl-page-section-body {
+    margin-inline: 0;
+  }
+
+  .cl-wire .cl-split-copy,
+  .cl-wire .cl-split-media {
+    justify-content: center;
+  }
+
+  .cl-wire .cl-split-copy,
+  .cl-wire .cl-page-section-aside {
+    padding-block: var(--wire-gap);
+  }
+
+  .cl-wire .cl-split-media {
+    display: flex;
+    flex-direction: column;
+    padding-block: var(--wire-pad);
+  }
+
+  .cl-wire .cl-split:not(.cl-split--reverse) .cl-split-media::before,
+  .cl-wire .cl-split--reverse .cl-split-copy::before,
+  .cl-wire .cl-page-section-grid > .cl-page-section-body::before {
+    position: absolute;
+    inset-block: 0;
+    left: 0;
+    width: 0;
+    border-left: var(--wire-line);
+    pointer-events: none;
+    content: '';
+  }
+
+  .cl-wire .cl-page-section-grid > .cl-page-section-body:not(:has(> .cl-faq)) {
+    padding-block: var(--wire-gap);
+  }
+
+  .cl-wire .cl-section:has(> .cl-container > .cl-page-section-grid) {
+    padding-block: 0;
+  }
+
+  .cl-wire .cl-page-section-grid > .cl-page-section-body:has(> .cl-faq) {
+    padding-inline: 0;
+  }
+
+  .cl-wire .cl-faq {
+    border-top: 0;
+  }
+
+  .cl-wire .cl-faq-item {
+    padding-inline: var(--wire-pad);
+    border-bottom: var(--wire-line);
+  }
+
+  .cl-wire .cl-faq-item:last-child {
+    border-bottom: 0;
+  }
+
+  .cl-wire .cl-rail {
+    gap: 0;
+  }
+
+  .cl-wire .cl-rail-top {
+    position: relative;
+    margin-bottom: 0;
+    padding-bottom: var(--wire-gap);
+  }
+
+  .cl-wire .cl-rail .cl-rail-track {
+    margin-top: var(--wire-pad);
+  }
+
+  .cl-wire .cl-section:has(.cl-rail) {
+    padding-bottom: var(--wire-pad);
+  }
+
+  .cl-wire .cl-rail-top::after {
+    position: absolute;
+    inset: auto calc(-1 * var(--wire-pad)) 0;
+    border-top: var(--wire-line);
+    pointer-events: none;
+    content: '';
+  }
+
+  .cl-wire .cl-ifield {
+    --ifield-gap: 0px;
+    row-gap: var(--wire-gap);
+    padding-top: var(--wire-gap);
+  }
+
+  .cl-wire .cl-ifield-tiles {
+    position: relative;
+  }
+
+  .cl-wire .cl-ifield-tiles::before {
+    position: absolute;
+    inset: 0 0 auto;
+    border-top: var(--wire-line);
+    pointer-events: none;
+    content: '';
+  }
+
+  .cl-wire .cl-ifield-tile {
+    margin: calc(-1 * var(--site-rule)) 0 0 calc(-1 * var(--site-rule));
+    border: var(--wire-line);
+  }
+
+  .cl-wire .cl-ifield-tile:is(:nth-child(1), :nth-child(3), :nth-child(7)) {
+    margin-left: 0;
+    border-left-color: transparent;
+  }
+
+  .cl-wire .cl-ifield-tile:is(:nth-child(2), :nth-child(6), :nth-child(13)) {
+    border-right-color: transparent;
+  }
+
+  .cl-wire .cl-ifield-tile:nth-child(-n + 2) {
+    border-top-color: transparent;
+  }
+
+  .cl-wire .cl-ifield-tile:nth-child(n + 7) {
+    border-bottom-color: transparent;
+  }
+  .cl-wire .cl-page-section-body:has(> div > .cl-agrid-list) {
+    margin-inline: calc(-1 * var(--wire-pad));
+  }
+
+  .cl-wire .cl-page-section-body:has(> div > .cl-agrid-list) .cl-afilter {
+    margin-inline: var(--wire-pad);
+    border-bottom: 0;
+  }
+
+  .cl-wire .cl-page-section-body > div > .cl-agrid-list {
+    border-top: var(--wire-line);
+  }
+
+  .cl-wire .cl-section:has(.cl-page-section-body > div > .cl-agrid-list:last-child) {
+    padding-bottom: 0;
+  }
+
+  .cl-wire .cl-cpage-index-list {
+    margin-inline: calc(-1 * var(--wire-pad));
+    border: 0;
+    border-top: var(--wire-line);
+  }
+
+  .cl-wire .cl-cpage-index-list > li {
+    border: 0;
+    border-bottom: var(--wire-line);
+  }
+
+  .cl-wire .cl-cpage-index-link {
+    padding-inline: var(--wire-pad);
+    border: 0;
+  }
+  .cl-wire .cl-steps--vertical .cl-step {
+    border-top: var(--wire-line);
+  }
+
+  .cl-wire .cl-steps--vertical .cl-step:last-child {
+    border-bottom: var(--wire-line);
+  }
+  .cl-wire .cl-phero:not(.cl-phero--split, .cl-phero--stack) .cl-phero-inner {
+    align-items: start;
+    gap: var(--site-space-6) calc(var(--wire-pad) * 2);
+  }
+
+  .cl-wire .cl-phero:not(.cl-phero--split, .cl-phero--stack) .cl-phero-head {
+    display: contents;
+  }
+
+  .cl-wire .cl-phero:not(.cl-phero--split, .cl-phero--stack) .cl-phero-head > *,
+  .cl-wire .cl-phero:not(.cl-phero--split, .cl-phero--stack) .cl-phero-actions {
+    grid-column: 1;
+    justify-self: start;
+  }
+
+  .cl-wire .cl-phero:not(.cl-phero--split, .cl-phero--stack) .cl-phero-side {
+    grid-area: 2 / 2;
+    align-self: last baseline;
+  }
+
+  .cl-wire
+    .cl-phero:not(.cl-phero--split, .cl-phero--stack)
+    .cl-phero-inner:not(:has(.cl-crumbs))
+    .cl-phero-side {
+    grid-row: 1;
+  }
+}

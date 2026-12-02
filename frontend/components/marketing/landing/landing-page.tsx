@@ -21,7 +21,6 @@ import { HeroVideo } from './hero-video';
 import { McpMark } from './mcp-mark';
 import { FAQS, INTEGRATIONS, type IntegrationMark } from './landing-data';
 import './integrations.css';
-import './landing-backdrop.css';
 import { Icon } from '@/components/ui/icon';
 
 function Hero() {

@@ -38,23 +38,3 @@
 .cl-site-main:has(.cl-cta) ~ .cl-footer {
   padding-top: var(--site-space-24);
 }
-
-@supports (animation-timeline: scroll()) {
-  :root:has(.cl-site-backdrop) .cl-navbar {
-    animation: lb-nav-paper var(--ease-sweep) both;
-    animation-timeline: scroll(root);
-    animation-range: 0 64px;
-  }
-}
-
-@keyframes lb-nav-paper {
-  from {
-    border-bottom-color: transparent;
-    background-color: transparent;
-  }
-
-  to {
-    border-bottom-color: var(--color-rule);
-    background-color: var(--site-page);
-  }
-}

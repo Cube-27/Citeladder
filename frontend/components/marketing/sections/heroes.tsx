@@ -44,13 +44,13 @@ export function PageHero({
             {crumbs && <Breadcrumbs items={crumbs} />}
             <h1 className="cl-phero-title">{title}</h1>
           </div>
-          {(lead || meta || actions) && (
+          {(lead || meta) && (
             <div className="cl-phero-side">
               {lead && <p className="cl-lead">{lead}</p>}
               {meta && <p className="cl-note">{meta}</p>}
-              {actions && <div className="cl-phero-actions">{actions}</div>}
             </div>
           )}
+          {actions && <div className="cl-phero-actions">{actions}</div>}
         </div>
         {children && <div className="cl-phero-media">{children}</div>}
       </div>
@@ -80,12 +80,12 @@ export function LandingHero({
           <div className="cl-lhero-head">
             {announcement}
             <h1 className="cl-lhero-title">{title}</h1>
+            {actions && <div className="cl-lhero-actions">{actions}</div>}
           </div>
-          {(lead || note || actions) && (
+          {(lead || note) && (
             <div className="cl-lhero-side">
               {lead && <p className="cl-lead cl-lhero-lead">{lead}</p>}
               {note && <p className="cl-note cl-lhero-note">{note}</p>}
-              {actions && <div className="cl-lhero-actions">{actions}</div>}
             </div>
           )}
         </div>
