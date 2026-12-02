@@ -18,12 +18,7 @@ export function SolutionsPage() {
         actions={<SiteActions />}
       />
       {SOLUTION_SEGMENTS.map((segment, index) => (
-        <PageSection
-          key={segment.id}
-          id={segment.id}
-          label={segment.label}
-          spacing={index === 0 ? 'compact' : 'default'}
-        >
+        <PageSection key={segment.id} id={segment.id} label={segment.label}>
           <FeatureSplit
             as="h2"
             title={segment.title}

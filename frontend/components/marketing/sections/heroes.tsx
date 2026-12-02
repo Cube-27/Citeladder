@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils';
 import { Breadcrumbs, type Crumb } from '../chrome/breadcrumbs';
 import './heroes.css';
 
-const HERO_SIZE = { lg: 'cl-phero--lg', '2xl': 'cl-phero--2xl' } as const;
+const HERO_SIZE = { lg: 'cl-phero--lg', '2xl': undefined } as const;
 
 export function PageHero({
   crumbs,

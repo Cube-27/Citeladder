@@ -38,7 +38,6 @@ export type FigureSegment = Readonly<
   {
     key: string;
     label: ReactNode;
-    labelHidden?: boolean;
     missingState?: DataAvailabilityState;
     missingLabel?: string;
     loading?: boolean;
@@ -117,7 +116,7 @@ function FigureCell({
     <div
       data-figure-cell=""
       data-sub-line={subLine || undefined}
-      data-label-lines={narrow && !segment.labelHidden ? 2 : undefined}
+      data-label-lines={narrow ? 2 : undefined}
       data-pressable={pressable || undefined}
       data-selected={segment.selected || undefined}
       className={cn(
@@ -126,7 +125,7 @@ function FigureCell({
       )}
     >
       <FigureLabel segment={segment} subLine={subLine} />
-      <FigureValueLine segment={segment} subLine={subLine} textValues={textValues} />
+      <FigureValueLine segment={segment} textValues={textValues} />
       {subLine ? <FigureSub segment={segment} /> : null}
       {pressable ? (
         <button
@@ -148,7 +147,6 @@ function Block({ className }: Readonly<{ className: string }>) {
 }
 
 function FigureLabel({ segment, subLine }: FigurePart) {
-  if (segment.labelHidden) return <dt className="sr-only">{segment.label}</dt>;
   let text: ReactNode;
   if (segment.loading)
     text = (
@@ -194,7 +192,7 @@ function pressableLayer(segment: FigureSegment) {
   return segment.onSelect ? 'relative z-raised' : undefined;
 }
 
-function FigureValueLine({ segment, subLine, textValues }: FigurePart) {
+function FigureValueLine({ segment, textValues }: FigurePart) {
   const delta = segment.loading || !reportsChange(segment.delta) ? null : segment.delta;
   return (
     <dd data-figure-value="" className="flex min-w-0 items-baseline gap-2 whitespace-nowrap">
@@ -202,11 +200,6 @@ function FigureValueLine({ segment, subLine, textValues }: FigurePart) {
       {delta ? (
         <span data-figure-delta="" className="text-caption-strong text-ink-2">
           {delta}
-        </span>
-      ) : null}
-      {segment.labelHidden && !segment.loading ? (
-        <span className="ms-auto shrink-0 self-center">
-          <FigureHint segment={segment} subLine={subLine} />
         </span>
       ) : null}
     </dd>

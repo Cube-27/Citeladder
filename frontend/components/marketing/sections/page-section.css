@@ -29,10 +29,6 @@
   min-width: 0;
 }
 
-.cl-page-section-body--reading {
-  max-width: var(--container-prose);
-}
-
 .cl-page-section-body > * + * {
   margin-top: var(--site-space-8);
 }
@@ -64,11 +60,6 @@
 
 .cl-page-section-aside > .cl-shead + .cl-page-section-aside-body {
   margin-top: var(--site-space-8);
-}
-
-.cl-page-section--aside.cl-page-section--compact .cl-shead-lead {
-  font-size: var(--text-site-body);
-  line-height: var(--text-site-body--line-height);
 }
 
 @media (max-width: 1023px) {

@@ -260,7 +260,7 @@ function PricingTrial({
     );
   }
   return (
-    <PageSection spacing="compact" label="Free trial">
+    <PageSection label="Free trial">
       {checkoutOpen ? (
         <PageHighlight
           as="h2"
@@ -336,7 +336,7 @@ export function PublicPricingCatalog({
   ];
   return (
     <>
-      <PageSection spacing="compact" label="Plans" labelHeading>
+      <PageSection label="Plans" labelHeading>
         <div className="cl-plans-stack">
           <PagePlans
             toolbar={

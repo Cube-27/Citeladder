@@ -184,11 +184,11 @@ export function PlatformPageContent({ page }: Readonly<{ page: PlatformPage }>) 
         <CatalogFrame screen={page.screen} />
       </PageHero>
 
-      <PageSection spacing="compact" label="Engines">
+      <PageSection label="Engines">
         <EngineStrip />
       </PageSection>
 
-      <PageSection spacing="compact" label={`${label} highlights`} labelHeading>
+      <PageSection label={`${label} highlights`} labelHeading>
         <ul className="cl-tiles cl-tiles--rows" data-tile-cols={columnsFor(page.highlights.length)}>
           {page.highlights.map((highlight) => (
             <li key={highlight.title}>

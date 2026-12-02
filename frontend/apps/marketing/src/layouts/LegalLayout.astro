@@ -27,7 +27,7 @@ const clauses = document.sections.map((section, index) => ({
 ---
 
 <MarketingLayout title={document.metaTitle} description={document.description} canonical={path}>
-  <PageSection label={document.title} spacing="compact">
+  <PageSection label={document.title}>
     <DocLayout
       nav={FOOTER_LEGAL_LINKS.map((link) => ({ ...link, current: link.href === path }))}
       navLabel="Policies"

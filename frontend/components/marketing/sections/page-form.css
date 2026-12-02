@@ -13,7 +13,6 @@
   border-radius: var(--site-radius-stage);
   color: var(--text-color-ink);
   background-color: var(--tint-neutral);
-  background-image: var(--site-well-shade);
   box-shadow: inset 0 0 0 var(--site-rule) var(--color-site-well-edge);
 }
 

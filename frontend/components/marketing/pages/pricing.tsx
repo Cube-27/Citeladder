@@ -62,7 +62,7 @@ export function PricingKeys() {
 
 export function PricingUnavailable() {
   return (
-    <PageSection spacing="compact" label="Plans" labelHeading>
+    <PageSection label="Plans" labelHeading>
       <Callout tone="neutral" title="Plans are temporarily unavailable">
         Please try again shortly. No price is shown while the public catalog is unavailable.
       </Callout>

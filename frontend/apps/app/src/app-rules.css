@@ -261,11 +261,6 @@ a.focus-ring:active .text-caption.text-ink-2 {
   box-shadow: none;
 }
 
-:where(.surface-card, .surface-well, [data-panel]) .surface-card {
-  background: var(--color-well);
-  box-shadow: none;
-}
-
 .focus-frame :is(input, textarea, select):focus-visible {
   outline: none;
 }

@@ -357,5 +357,4 @@ scoped by [AV-3 and AV-8](../decisions.md#ai-visibility-av-owner-2026-11-17-to-2
 - Already shipped: Site Health Recrawl, the app shell's first-wave bootstrap,
   shared section skeletons, and drawer and table width roles.
 - No longer defects: accent check marks in dropdowns (the accent-as-mark
-  rule was deleted) and TrendChart's own SVG axes (product charts are plain
-  SVG by decision).
+  rule was deleted).
