@@ -35,7 +35,7 @@ function ArticleCard({
       <ArticleArtView art={article.art} />
       <div className="cl-acard-body">
         <h3 className="cl-acard-title">{article.title}</h3>
-        <p className="cl-acard-text">{article.excerpt}</p>
+        <p className="cl-body cl-acard-text">{article.excerpt}</p>
       </div>
       <div className="cl-acard-foot">
         {article.author && (

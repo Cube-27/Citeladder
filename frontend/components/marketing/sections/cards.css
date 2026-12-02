@@ -177,13 +177,6 @@
   list-style: none;
 }
 
-.cl-engines-label {
-  margin: 0;
-  color: var(--text-color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
-}
-
 .cl-engine {
   display: inline-flex;
   align-items: center;

@@ -37,7 +37,7 @@ export function FeatureCard({
       {media}
       <div className="cl-fcard-body">
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
-        <Heading className="cl-fcard-title">{title}</Heading>
+        <Heading className="cl-heading cl-fcard-title">{title}</Heading>
         {body && <p className="cl-fcard-text">{body}</p>}
         {points && points.length > 0 && <CheckList items={points} small={text === 'body'} />}
         {linkLabel && <SiteArrowLink inCard>{linkLabel}</SiteArrowLink>}
@@ -111,7 +111,7 @@ export function FeatureSplit({
       <div className="cl-split-copy">
         <Heading className="cl-split-title">{title}</Heading>
         {(typeof body === 'string' ? [body] : (body ?? [])).map((paragraph) => (
-          <p key={paragraph} className="cl-split-text">
+          <p key={paragraph} className="cl-body">
             {paragraph}
           </p>
         ))}

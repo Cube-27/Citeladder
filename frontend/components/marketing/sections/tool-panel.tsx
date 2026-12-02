@@ -51,8 +51,8 @@ export function ToolPanel({
   return (
     <section className="cl-tool" aria-label={title}>
       <div className="cl-tool-form">
-        <h2 className="cl-tool-title">{title}</h2>
-        {description && <p className="cl-tool-desc">{description}</p>}
+        <h2 className="cl-heading">{title}</h2>
+        {description && <p className="cl-body">{description}</p>}
         <div className="cl-tool-fields">{form}</div>
       </div>
       <div className="cl-tool-result">

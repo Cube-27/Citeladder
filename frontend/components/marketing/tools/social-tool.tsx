@@ -46,7 +46,7 @@ export function SocialPreview() {
       )}
       <div className="cl-social-meta">
         <p className="cl-note truncate">{url || 'https://example.com'}</p>
-        <h3 className="cl-fcard-title break-words">{title || 'Your page title'}</h3>
+        <h3 className="cl-heading cl-fcard-title break-words">{title || 'Your page title'}</h3>
         <p className="cl-body break-words">
           {description || 'Your page description appears here.'}
         </p>

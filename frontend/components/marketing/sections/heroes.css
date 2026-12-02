@@ -82,31 +82,11 @@
   max-width: var(--site-measure-2xl);
 }
 
-.cl-phero-lead {
-  max-width: var(--site-measure-lead);
-  margin: 0;
-  text-wrap: pretty;
-}
-
-.cl-lhero-lead {
-  max-width: var(--site-measure-lead);
-  margin: 0;
-  text-wrap: pretty;
-}
-
 .cl-phero-actions,
 .cl-lhero-actions {
   display: flex;
   flex-wrap: wrap;
   gap: var(--site-space-3);
-}
-
-.cl-phero-meta,
-.cl-lhero-note {
-  margin: 0;
-  color: var(--text-color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
 }
 
 .cl-phero-media,
