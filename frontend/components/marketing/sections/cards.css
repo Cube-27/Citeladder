@@ -212,6 +212,10 @@
     padding-inline-end: var(--site-space-6);
     animation: cl-engines-loop var(--cl-engines-loop) linear infinite;
   }
+
+  .cl-engines-track:is(:hover, :active) > .cl-engines-list {
+    animation-play-state: paused;
+  }
 }
 
 @keyframes cl-engines-loop {
