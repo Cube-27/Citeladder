@@ -172,7 +172,7 @@ export function ProviderRow({
   const toggleLabel = open ? 'Close' : closedAction;
   return (
     <Stack as="li" gap="compact">
-      <Inline gap="workspace" wrap>
+      <Inline gap="workspace" wrap stackBelowDesktop>
         <Inline gap="compact" align="start" box="fill">
           <BrandMark
             name={group.label}

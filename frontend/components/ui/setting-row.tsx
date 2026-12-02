@@ -113,9 +113,11 @@ export function SettingRow({
       <div className="flex min-w-0 flex-wrap items-center justify-between gap-x-6 gap-y-2">
         <RowName label={label} description={description} />
         {hasValue || action ? (
-          <div className="ms-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-2">
+          <div className="phone:ms-0 phone:justify-start ms-auto flex max-w-full min-w-0 flex-wrap items-center justify-end gap-2">
             {hasValue ? (
-              <div className="text-body text-ink-2 min-w-0 text-end break-words">{value}</div>
+              <div className="text-body text-ink-2 phone:text-start min-w-0 text-end break-words">
+                {value}
+              </div>
             ) : null}
             {action}
           </div>
