@@ -22,6 +22,9 @@ overrides:
   # bump them together with the vite-plus dependency.
   vite@*: 'catalog:'
   vitest@*: 'catalog:'
+  # miniflare and @cloudflare/vite-plugin pin ws exactly below the fix for
+  # the pong-flood DoS fix (Dependabot #11); drop once they ship >=8.23.
+  ws@>=8.0.0 <8.23.0: ^8.23.1
 # Single-source pins for the Vite+ toolchain (referenced by package.json
 # through `catalog:` and by the overrides above). `vite` aliases the Vite+
 # core so every consumer — including Astro's transitive vite and
