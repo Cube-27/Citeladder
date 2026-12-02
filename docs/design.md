@@ -663,9 +663,16 @@ holds the depth rules.
   then a caption word at 500 in `ink`; a live state draws the spinner and
   priority its bars. Every status takes its colour from the one `StatusTone`
   vocabulary; a work row's progress glyph is `ProgressGlyph` in those tones.
-- **Navigation.** Sidebar rows: 16px icon, label, 10 apart and 10 padded,
+- **Navigation.** The sidebar sits on two columns derived from its padding P
+  (12), icon i (16), gap g (8) and row h (32) in `tokens-modes.css` (owner,
+  2026-12-02): every icon, brand mark, avatar and the rail centre at
+  P + h/2 (28) from the left, the header and foot icon buttons at the same
+  inset from the right, and every label starts at P + (h + i)/2 + g (44). Rows
+  pad (h - i)/2, a mark or avatar sits centred in an icon-wide slot, group labels
+  start at the icon's left edge, and the rail is 2P + h wide; the
+  `sidebar.icon-center` and `sidebar.text-start` census roles hold it. Rows are
   radius 8, `ink-2` at rest and `ink` with `state-hover` on hover; a group label folds its rows and a
   folded group still shows the current row. Collapsed (⌘\ or the toggle,
-  remembered per browser) the sidebar is a 56 rail of 40 buttons, one per
+  remembered per browser) the sidebar is that rail of 40 buttons, one per
   group, each opening a flyout; the toggle stays in the foot, straight above
   the account.
