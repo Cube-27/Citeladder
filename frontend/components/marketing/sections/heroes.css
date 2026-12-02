@@ -4,12 +4,9 @@
   --hero-title-measure: 1120px;
 }
 
-.cl-lhero {
-  padding-top: var(--site-space-16);
-}
-
+.cl-lhero,
 .cl-phero {
-  padding-top: var(--site-space-20);
+  padding-top: var(--site-section-gap);
 }
 
 .cl-phero-inner,
@@ -29,11 +26,6 @@
 }
 
 @media (min-width: 1024px) {
-  .cl-lhero,
-  .cl-phero {
-    padding-top: var(--site-space-32);
-  }
-
   .cl-lhero-copy,
   .cl-phero:not(.cl-phero--split, .cl-phero--stack) .cl-phero-inner {
     display: grid;
