@@ -2,14 +2,13 @@ import type { ComponentType } from 'react';
 
 import type { PlatformScreen } from '@/lib/marketing-content/platform-pages';
 
-import { ArtAgent, ArtMcp } from '../art/art-agent';
+import { ArtAgent, ArtMcp, ArtMcpBrief } from '../art/art-agent';
 import { ArtAnswer, ArtCitedUrl, ArtPerception, ArtPrompts, ArtTrend } from '../art/art-answers';
 import { ArtActions, ArtBrief, ArtCrawlers, ArtIntegrations } from '../art/art-site';
 import { ArtCommerce, ArtReferrals, ArtSources, ArtVisibility } from '../art/art-visibility';
 import { ArtContent, ArtDemand, ArtKeywords, ArtSiteHealth } from '../art/art-work';
 
 import { ProductFrame, type FrameFit } from './product-frame';
-import { ScreenAssistant } from './screen-assistant';
 import { ScreenVisibility } from './screens-visibility';
 
 type CatalogEntry = Readonly<{
@@ -58,13 +57,11 @@ export const SCREEN_CATALOG: Readonly<Record<PlatformScreen, CatalogEntry>> = {
     ArtBrief,
     'A content brief the Agent drafted for a session replay pricing page',
   ),
-  assistant: {
-    View: ScreenAssistant,
-    fit: 'scale',
-    label:
-      'Claude calling CiteLadder MCP tools to prepare a weekly AI visibility brief and fix list',
-  },
   mcp: vignette(ArtMcp, 'Read-only tool calls an assistant made to the CiteLadder MCP server'),
+  'mcp-brief': vignette(
+    ArtMcpBrief,
+    'Claude calling CiteLadder MCP tools to prepare a weekly AI visibility brief and fix list',
+  ),
   integrations: vignette(ArtIntegrations, 'Data sources connected to acme.com'),
   commerce: vignette(ArtCommerce, 'Which products AI answers recommended for Acme Startup'),
 };

@@ -1,9 +1,9 @@
 import { EngineMark, type EngineKey } from '@/components/ui/engine-mark';
 import { Bot, Check, Sparkles } from '@/lib/icons';
 
-import { MCP_CALLS } from '../screens/demo-data';
+import { ACTIONS, MCP_CALLS } from '../screens/demo-data';
 
-import { Art, Card, Glass, Item, Pill, Placed, Tag } from './art-parts';
+import { Art, Card, Dot, Glass, Item, Pill, Placed, Tag } from './art-parts';
 
 export function ArtAgent() {
   return (
@@ -63,6 +63,42 @@ export function ArtMcp() {
             label={call.tool}
             mono
             value={call.time}
+          />
+        ))}
+      </Glass>
+    </Art>
+  );
+}
+
+const FIXES = ACTIONS.filter((action) => action.status === 'Open').slice(0, 2);
+
+export function ArtMcpBrief() {
+  return (
+    <Art>
+      <Placed kind="bubble" at={{ top: 7, right: 5 }}>
+        Prepare this week&rsquo;s brief with a fix list
+      </Placed>
+      <Card at={{ top: 22, left: 5, width: 72 }}>
+        <div className="cl-art-row">
+          <EngineMark engine="claude" />
+          <span className="cl-art-caption">Used CiteLadder, {MCP_CALLS.length} tools</span>
+        </div>
+        <div className="cl-art-row">
+          {MCP_CALLS.slice(0, 2).map((call) => (
+            <Tag key={call.tool}>{call.tool}</Tag>
+          ))}
+        </div>
+        <p className="cl-art-text">
+          Visibility rose <strong>4.1 pp to 38.3%</strong>. Two fixes come first.
+        </p>
+      </Card>
+      <Glass at={{ right: 4, bottom: 6, width: 52 }} title="Fix list" meta="7 open">
+        {FIXES.map((fix) => (
+          <Item
+            key={fix.target}
+            lead={<Dot tone={fix.priority === 'High' ? 'accent' : 'soft'} />}
+            label={fix.target}
+            value={fix.priority}
           />
         ))}
       </Glass>
