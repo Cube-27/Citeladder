@@ -38,7 +38,7 @@ const bots = catalog.bots.map((bot) => ({ label: bot.label, purpose: bot.purpose
       lead={tool.description}
       meta={`Your input is processed in this browser. Text and files are not uploaded or saved by this tool. Use up to ${FREE_TOOL_LIMIT_LABELS.text} characters per text area.`}
     />
-    <PageSection label={tool.title} spacing="compact">
+    <PageSection label={tool.title}>
       <noscript><p>Enable JavaScript to run this browser-based tool. No account is required.</p></noscript>
       {tool.slug === 'ai-crawler-checker' && <CrawlerChecker bots={bots} client:load />}
       {tool.slug === 'robots-txt-generator' && <RobotsGenerator bots={bots} client:load />}

@@ -59,7 +59,6 @@ const BUTTON_BOX = {
   middle: 'align-middle',
   fill: 'w-full',
   shrink: 'min-w-0 shrink',
-  share: 'flex-1',
   'rail-hidden': 'rail:hidden',
   'rail-hidden-fixed': 'rail:hidden shrink-0',
   corner: 'absolute top-6 right-6',

@@ -107,10 +107,6 @@
   translate: -50%;
 }
 
-.cl-art [data-centre='both'] {
-  translate: -50% -50%;
-}
-
 .cl-frame-card:has(.cl-art) {
   padding: 0;
 }
@@ -341,11 +337,6 @@
 .cl-art-badge[data-tone='accent'] {
   background: var(--color-accent);
   color: var(--color-panel);
-}
-
-.cl-art-badge[data-tone='warning'] {
-  background: var(--color-warning-wash);
-  color: var(--color-warning);
 }
 
 .cl-art-meter {

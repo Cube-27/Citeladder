@@ -51,7 +51,7 @@ export function CompareDetailView({ competitor }: Readonly<{ competitor: Competi
         actions={<SiteActions />}
       />
 
-      <PageSection spacing="compact" title="Side-by-side comparison" lead={competitor.context}>
+      <PageSection title="Side-by-side comparison" lead={competitor.context}>
         <PricingTable
           caption={`CiteLadder and ${competitor.name} compared by public product information`}
           plans={[{ name: 'CiteLadder' }, { name: competitor.name }]}
@@ -129,7 +129,7 @@ export function CompareDetailView({ competitor }: Readonly<{ competitor: Competi
         />
       </PageSection>
 
-      <PageSection spacing="compact" label="Comparison sources and disclosure">
+      <PageSection label="Comparison sources and disclosure">
         <Callout tone="neutral">
           {COMPARISON_DISCLOSURE}
           {competitor.sources.map((item) => (

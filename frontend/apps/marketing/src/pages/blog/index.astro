@@ -37,7 +37,7 @@ const jsonLd = blogIndexJsonLd({
 
     {
       ARTICLE_CATALOG.length > 0 ? (
-        <PageSection label="Articles" spacing="compact">
+        <PageSection label="Articles">
           <ArticleGrid articles={ARTICLE_CATALOG} categories={ARTICLE_CATEGORIES} />
         </PageSection>
       ) : (
@@ -48,7 +48,6 @@ const jsonLd = blogIndexJsonLd({
     <PageSection
       title="Start with the question you have"
       lead="Three guides cover the questions most teams ask first."
-      spacing="compact"
     >
       <RelatedCards
         items={BLOG_START_PATHS.map((path) => ({

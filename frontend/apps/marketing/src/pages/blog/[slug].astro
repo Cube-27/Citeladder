@@ -147,7 +147,7 @@ const view = route.kind === 'post' ? postView(route.post) : null;
             </Fragment>
           </ContentArticle>
           {view.links.related.length > 0 && (
-            <PageSection title="Related reading" spacing="compact">
+            <PageSection title="Related reading">
               <ArticleCardList articles={view.links.related} />
             </PageSection>
           )}

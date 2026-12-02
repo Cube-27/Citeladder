@@ -16,8 +16,6 @@
   "components/site-health/site-health-screen.tsx": 1,
   "components/site-health/url-detail.tsx": 1,
   "components/ui/series-data.tsx": 1,
-  "components/ui/split-bar.tsx": 1,
-  "components/ui/trend-geometry.ts": 1,
   "components/visibility/source-rows.tsx": 2,
   "lib/agent/issue-family-brief.ts": 1,
   "lib/ai-traffic/upload.ts": 1,

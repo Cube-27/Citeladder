@@ -35,7 +35,7 @@ export function Placed({
   children?: ReactNode;
   'data-ring'?: true;
   'data-align'?: 'center';
-  'data-centre'?: 'x' | 'both';
+  'data-centre'?: 'x';
 }>) {
   const Tag = PLACED[kind];
   return (
@@ -82,7 +82,7 @@ export function Pill({
   centre,
   ring = false,
   children,
-}: Readonly<{ at?: ArtPlace; centre?: 'x' | 'both'; ring?: boolean; children: ReactNode }>) {
+}: Readonly<{ at?: ArtPlace; centre?: 'x'; ring?: boolean; children: ReactNode }>) {
   return (
     <Placed kind="pill" at={at} data-ring={ring || undefined} data-centre={centre}>
       {children}
@@ -154,7 +154,7 @@ export function Dot({ tone }: Readonly<{ tone: 'accent' | 'soft' | 'ink' }>) {
 export function Tag({
   tone = 'plain',
   children,
-}: Readonly<{ tone?: 'plain' | 'accent' | 'warning'; children: ReactNode }>) {
+}: Readonly<{ tone?: 'plain' | 'accent'; children: ReactNode }>) {
   return (
     <span className="cl-art-badge" data-tone={tone}>
       {children}

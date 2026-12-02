@@ -24,7 +24,7 @@ const breadcrumb = breadcrumbJsonLd([
     <PageHero title={index.heroTitle} lead={index.lead} stack />
     {
       studyGroups(index, '/research/').map((group) => (
-        <PageSection title={group.title} lead={group.description} spacing="compact">
+        <PageSection title={group.title} lead={group.description}>
           <ArticleCardList articles={group.items} chip="note" />
         </PageSection>
       ))

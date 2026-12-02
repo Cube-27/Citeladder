@@ -114,7 +114,7 @@ export function EnterprisePage() {
         <CatalogFrame screen="answer" />
       </PageHero>
 
-      <PageSection spacing="compact" label="Evidence">
+      <PageSection label="Evidence">
         <EvidenceSplit />
       </PageSection>
 

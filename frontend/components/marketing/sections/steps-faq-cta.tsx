@@ -65,24 +65,19 @@ export function CtaBand({
   title,
   lead,
   actions,
-  note,
-  as: Heading = 'h2',
 }: Readonly<{
   title: ReactNode;
   lead?: ReactNode;
   actions: ReactNode;
-  note?: ReactNode;
-  as?: 'h2' | 'h3';
 }>) {
   return (
     <div className="cl-cta" data-cta-placement="closing">
       <div className="cl-cta-copy">
-        <Heading className="cl-section-title">{title}</Heading>
+        <h2 className="cl-section-title">{title}</h2>
         {lead && <p className="cl-lead cl-cta-lead">{lead}</p>}
       </div>
       <div className="cl-cta-side">
         <div className="cl-cta-actions">{actions}</div>
-        {note && <p className="cl-note">{note}</p>}
       </div>
     </div>
   );

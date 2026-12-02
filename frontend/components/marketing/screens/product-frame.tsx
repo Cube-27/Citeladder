@@ -8,14 +8,10 @@ export function ProductFrame({
   children,
   label,
   stage = false,
-  title,
-  caption,
 }: Readonly<{
   children: ReactNode;
   label?: string;
   stage?: boolean;
-  title?: ReactNode;
-  caption?: ReactNode;
 }>) {
   return (
     <figure className={cn('cl-frame cl-frame--fluid', stage && 'cl-frame--stage')}>
@@ -30,12 +26,6 @@ export function ProductFrame({
           </div>
         </div>
       </div>
-      {(title || caption) && (
-        <figcaption className="cl-frame-caption">
-          {title && <span className="cl-frame-title">{title}</span>}
-          {caption && <span className="cl-body cl-frame-text">{caption}</span>}
-        </figcaption>
-      )}
     </figure>
   );
 }

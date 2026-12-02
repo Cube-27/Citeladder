@@ -61,7 +61,7 @@ export function CompareIndex() {
         lead="Start with the questions your team needs to answer and the evidence it needs to inspect. Each comparison summarizes a product's public positioning and links to its official source."
       />
 
-      <PageSection spacing="compact" label="Comparisons" labelHeading>
+      <PageSection label="Comparisons" labelHeading>
         <Callout tone="neutral">
           <span className="cl-callout-copy">
             Published by CiteLadder. These are vendor-authored comparisons, not independent

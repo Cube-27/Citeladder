@@ -54,25 +54,6 @@
   flex-direction: column;
 }
 
-.cl-frame-caption {
-  display: flex;
-  flex-direction: column;
-  gap: var(--site-space-1);
-  padding: var(--site-space-5) var(--site-space-2) 0;
-}
-
-.cl-frame-title {
-  color: var(--text-color-ink);
-  font-family: var(--font-sans);
-  font-weight: var(--weight-medium);
-  font-size: var(--text-title-sm);
-  line-height: var(--text-title-sm--line-height);
-}
-
-.cl-frame-text {
-  max-width: var(--container-narrow);
-}
-
 .cl-frame-card > .cl-frame-well {
   overflow: visible;
   border: 0;

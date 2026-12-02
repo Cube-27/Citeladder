@@ -47,8 +47,6 @@ type PageSectionProps = Omit<SectionHeaderProps, 'title' | 'titleId'> &
     layout?: 'stack' | 'aside';
     aside?: ReactNode;
     split?: 'default' | 'even';
-    measure?: 'full' | 'reading';
-    spacing?: 'default' | 'compact';
     children?: ReactNode;
   }>;
 
@@ -62,8 +60,6 @@ export function PageSection({
   layout,
   aside,
   split,
-  measure,
-  spacing,
   as,
   children,
 }: PageSectionProps) {
@@ -75,11 +71,7 @@ export function PageSection({
       id={id}
       aria-labelledby={head ? titleId : undefined}
       aria-label={head ? undefined : label}
-      className={cn(
-        'cl-section cl-page-section',
-        isAside && 'cl-page-section--aside',
-        spacing === 'compact' && 'cl-page-section--compact',
-      )}
+      className="cl-section cl-page-section"
     >
       <div className="cl-container">
         <SectionLayout
@@ -87,7 +79,7 @@ export function PageSection({
           aside={isAside ? (aside ?? null) : undefined}
           split={split}
           body={
-            children === undefined ? null : <SectionBody measure={measure}>{children}</SectionBody>
+            children === undefined ? null : <div className="cl-page-section-body">{children}</div>
           }
         />
       </div>
@@ -120,22 +112,6 @@ function sectionHead({
     <h2 id={titleId} className="sr-only">
       {label}
     </h2>
-  );
-}
-
-function SectionBody({
-  measure,
-  children,
-}: Readonly<{ measure?: 'full' | 'reading'; children: ReactNode }>) {
-  return (
-    <div
-      className={cn(
-        'cl-page-section-body',
-        measure === 'reading' && 'cl-page-section-body--reading',
-      )}
-    >
-      {children}
-    </div>
   );
 }
 

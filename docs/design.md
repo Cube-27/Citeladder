@@ -585,9 +585,8 @@ holds the depth rules.
   (`SERIES_STROKE`, `SERIES_FILL`); position-coloured charts map onto it.
   Stroke weights and area opacities come from `SERIES_WEIGHT` and
   `SERIES_FILL_OPACITY` in [`chart.tsx`](../frontend/components/ui/chart.tsx);
-  axis text reads `CHART_AXIS_TEXT`, and recharts ticks and captions
-  `CHART_TICK_TEXT` through `ChartText`. A date tick reads "Sep 5", and
-  every timestamp on screen uses one format (owner, 2026-11-28, D14).
+  ticks and captions read `CHART_TICK_TEXT` through `ChartText`. A date
+  tick reads "Sep 5", and every timestamp on screen uses one format (owner, 2026-11-28, D14).
 - **Buttons** ([`button.tsx`](../frontend/components/ui/button.tsx)). A
   button's variant follows its action (owner, 2026-11-29, AR-40):
 

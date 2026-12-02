@@ -75,7 +75,7 @@ export function CommercialEntryPage({
         />
       </PageSection>
 
-      <PageSection id="context" title={page.contextHeading} lead={page.context} spacing="compact">
+      <PageSection id="context" title={page.contextHeading} lead={page.context}>
         <RelatedCards
           items={page.related.map((link) => ({ href: link.href, title: link.label }))}
         />

@@ -367,9 +367,7 @@ describe('pricing and comparison', () => {
   });
 
   it('closes a CTA band with its actions', () => {
-    render(
-      <CtaBand title="Start tracking" actions={<a href="/register">Sign up</a>} note="No card" />,
-    );
+    render(<CtaBand title="Start tracking" actions={<a href="/register">Sign up</a>} />);
     expect(screen.getByRole('heading', { level: 2, name: 'Start tracking' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Sign up' })).toHaveAttribute('href', '/register');
   });
