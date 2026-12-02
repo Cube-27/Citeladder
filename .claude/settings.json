@@ -3,7 +3,8 @@
   "permissions": {
     "allow": [
       "Bash(pnpm run playwright:cli *)",
-      "Bash(pnpm --dir frontend exec playwright cli *)"
+      "Bash(pnpm --dir frontend exec playwright cli *)",
+      "Bash(gh pr merge:*)"
     ]
   }
 }
