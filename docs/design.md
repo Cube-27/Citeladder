@@ -129,7 +129,9 @@ whole class names, never a class built from a template. In that CSS a
 declaration holds a token, a keyword, `0`, an opacity toggle, a percentage,
 `fr` or container and viewport units, a gradient stop or angle, or a unitless
 multiplier; anything else is a token. A dimension one block alone uses is a
-token in the `:root` block at the top of that block's sheet.
+token in the `:root` block at the top of that block's sheet. Text recipes shared by
+blocks (`cl-section-title`, `cl-heading`, `cl-lead`, `cl-body`, `cl-note`) live
+once in `site-base.css`; a block's own class carries only what differs.
 
 ## Tokens
 

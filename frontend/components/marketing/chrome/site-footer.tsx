@@ -137,7 +137,7 @@ export function SiteFooter() {
         </div>
         <div className="cl-footer-bottom">
           <div className="cl-footer-bottom-main">
-            <p className="cl-footer-copy">
+            <p className="cl-note cl-footer-copy">
               © {COPYRIGHT_YEAR} CiteLadder. A{' '}
               <a className="focus-ring" href={PARENT_COMPANY.href} target="_blank" rel="noreferrer">
                 {PARENT_COMPANY.name}

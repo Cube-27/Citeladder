@@ -46,8 +46,8 @@ export function PageHero({
           </div>
           {(lead || meta || actions) && (
             <div className="cl-phero-side">
-              {lead && <p className="cl-lead cl-phero-lead">{lead}</p>}
-              {meta && <p className="cl-phero-meta">{meta}</p>}
+              {lead && <p className="cl-lead">{lead}</p>}
+              {meta && <p className="cl-note">{meta}</p>}
               {actions && <div className="cl-phero-actions">{actions}</div>}
             </div>
           )}
@@ -84,7 +84,7 @@ export function LandingHero({
           {(lead || note || actions) && (
             <div className="cl-lhero-side">
               {lead && <p className="cl-lead cl-lhero-lead">{lead}</p>}
-              {note && <p className="cl-lhero-note">{note}</p>}
+              {note && <p className="cl-note cl-lhero-note">{note}</p>}
               {actions && <div className="cl-lhero-actions">{actions}</div>}
             </div>
           )}

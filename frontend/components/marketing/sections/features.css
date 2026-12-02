@@ -76,15 +76,6 @@
   margin-top: var(--site-space-1);
 }
 
-.cl-fcard-title {
-  margin: 0;
-  color: var(--text-color-ink);
-  font-size: var(--text-heading-lg);
-  font-weight: var(--weight-medium);
-  line-height: var(--text-heading-lg--line-height);
-  letter-spacing: var(--text-heading-lg--letter-spacing);
-}
-
 .cl-fcard-text {
   max-width: var(--fcard-text-measure);
   margin: 0;
@@ -344,13 +335,6 @@
   line-height: var(--text-site-section--line-height);
   letter-spacing: var(--text-site-section--letter-spacing);
   text-wrap: balance;
-}
-
-.cl-split-text {
-  margin: 0;
-  color: var(--text-color-ink-2);
-  font-size: var(--text-site-body);
-  line-height: var(--text-site-body--line-height);
 }
 
 .cl-split-copy .cl-checks {

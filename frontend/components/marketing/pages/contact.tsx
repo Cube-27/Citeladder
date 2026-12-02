@@ -120,10 +120,10 @@ function ContactForm() {
         className="cl-page-form"
       >
         <header className="cl-page-form-head">
-          <h2 id="contact-sent-title" className="cl-page-form-title">
+          <h2 id="contact-sent-title" className="cl-heading">
             Message sent
           </h2>
-          <p className="cl-page-form-desc">
+          <p className="cl-body">
             Thanks for reaching out. We&apos;ll get back to you at the email address you provided.
           </p>
         </header>

@@ -37,8 +37,8 @@ export function PageForm({
     >
       {(title || description) && (
         <header className="cl-page-form-head">
-          {title && <Heading className="cl-page-form-title">{title}</Heading>}
-          {description && <p className="cl-page-form-desc">{description}</p>}
+          {title && <Heading className="cl-heading">{title}</Heading>}
+          {description && <p className="cl-body">{description}</p>}
         </header>
       )}
       {status && <div className="cl-page-form-status">{status}</div>}

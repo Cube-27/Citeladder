@@ -98,13 +98,6 @@
   -webkit-line-clamp: 2;
 }
 
-.cl-acard-text {
-  margin: 0;
-  color: var(--text-color-ink-2);
-  font-size: var(--text-site-body);
-  line-height: var(--text-site-body--line-height);
-}
-
 .cl-acard-foot {
   display: flex;
   flex-direction: column;

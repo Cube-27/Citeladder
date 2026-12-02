@@ -27,7 +27,7 @@ export function RailCard({
       <div className="cl-railcard-head">
         <div className="cl-railcard-copy">
           <Eyebrow>{label}</Eyebrow>
-          <h3 className="cl-railcard-title">
+          <h3 className="cl-heading cl-railcard-title">
             <a href={href} className="cl-railcard-link focus-ring-inset">
               {title}
             </a>
