@@ -39,7 +39,8 @@ The repository contains a working application, not a demo:
 
 - The AI visibility audit runner, including the scoring rules that decide whether a brand was mentioned, which sources were cited and how runs are compared.
 - Prompt generation and the prompt portfolio.
-- Site Health crawling, with AI crawler access, robots.txt and llms.txt checks.
+- Site Health crawling for technical SEO, with AI crawler access, robots.txt and llms.txt checks.
+- Keyword research: ranking and missing keywords, organic competitors, backlinks and backlink history, through DataForSEO.
 - Issues and Actions, the in-app Agent, search demand and performance connectors, crawl-log analytics and the public API.
 - An MCP server that exposes read tools and change tools, where changes are previewed and confirmed before they are applied.
 
@@ -151,7 +152,7 @@ Some notes for choosing:
 - **Engine coverage differs.** Several projects above list Perplexity, Copilot or Grok. CiteLadder covers ChatGPT, Claude, Gemini, Google AI Overviews and Google AI Mode. If you need an engine outside that set, pick accordingly.
 - **Collection method differs.** OneGlanse drives real product interfaces in a browser. CiteLadder, Elmo and Gego use provider APIs, and CiteLadder adds DataForSEO for the search surfaces. Neither approach is "the truth"; they measure different things, and the honest move is to label which one you used.
 - **Licence differs.** MIT and Apache-2.0 place no network-source obligation on you. GPL-3.0 and AGPL-3.0 do, in different ways, when you modify and distribute or serve the code. See the section above.
-- **Scope differs.** Most projects are answer trackers. CiteLadder also crawls your site for AI readiness, keeps a ranked Actions list and exposes read and change tools over MCP.
+- **Scope differs.** Most projects are answer trackers. CiteLadder also crawls your site for technical SEO and AI readiness, researches keywords and backlinks, keeps a ranked Actions list and exposes read and change tools over MCP.
 
 For a feature and technology comparison of OpenSEO, Elmo, CiteLadder and Ansvisor, read the [open-source AEO platform comparison](/blog/best-open-source-aeo-platforms). For closed, commercial tools, see the comparison of [AI visibility platforms](/best-ai-visibility-platforms). If you came here because a vendor changed its plans, the guide to [Profound alternatives](/compare/profound-alternatives) covers the open-source option alongside the hosted ones.
 
