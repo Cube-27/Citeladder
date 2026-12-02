@@ -260,7 +260,12 @@
     inset 0 0 0 var(--site-rule) var(--color-site-frame-edge),
     inset 0 var(--site-rule) 0 var(--color-site-frame-edge),
     var(--site-shadow-float);
-  backdrop-filter: blur(var(--site-space-3));
+}
+
+@supports (backdrop-filter: blur(1px)) {
+  [data-art='glass'] {
+    backdrop-filter: blur(var(--site-space-3));
+  }
 }
 
 .cl-art-head {

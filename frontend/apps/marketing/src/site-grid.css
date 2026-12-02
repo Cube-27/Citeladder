@@ -365,6 +365,14 @@
     margin-inline: calc(-1 * var(--wire-pad));
   }
 
+  .cl-wire .cl-page-section-grid--even {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .cl-wire .cl-page-section-aside {
+    top: auto;
+  }
+
   .cl-wire .cl-split--reverse {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
   }

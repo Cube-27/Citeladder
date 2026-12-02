@@ -31,8 +31,8 @@
   height: var(--site-space-6);
   padding: 0 var(--site-space-3);
   border-radius: var(--radius-control);
-  background: var(--color-accent);
-  color: var(--color-panel);
+  background: var(--color-primary-from);
+  color: var(--text-color-on-primary);
   font-weight: var(--weight-medium);
 }
 
