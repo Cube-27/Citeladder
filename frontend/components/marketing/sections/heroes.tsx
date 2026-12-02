@@ -5,6 +5,8 @@ import { cn } from '@/lib/utils';
 import { Breadcrumbs, type Crumb } from '../chrome/breadcrumbs';
 import './heroes.css';
 
+const HERO_SIZE = { lg: 'cl-phero--lg', '2xl': undefined } as const;
+
 export function PageHero({
   crumbs,
   title,
@@ -30,7 +32,7 @@ export function PageHero({
     <section
       className={cn(
         'cl-phero',
-        size === 'lg' && 'cl-phero--lg',
+        HERO_SIZE[size],
         children && 'cl-phero--split',
         stack && 'cl-phero--stack',
       )}
