@@ -8,6 +8,7 @@ import './app.css';
 import { getAppQueryClient } from '@/lib/api/query-client';
 import { installClientErrorListeners } from '@/lib/client-errors';
 import { installInteractionTiming } from '@/lib/interaction-timing';
+import { trackPendingLocation } from '@/lib/navigation/pending-location';
 import { setUrlStateRouter } from '@/lib/navigation/url-state';
 import { installTrustedTypesPolicy } from '@/lib/trusted-types';
 
@@ -20,6 +21,7 @@ function mountApp(): void {
   const queryClient = getAppQueryClient();
   const router = createBrowserRouter(appRoutes);
   setUrlStateRouter(router);
+  trackPendingLocation(router);
   const rootElement = document.getElementById('root');
 
   if (!rootElement) {
