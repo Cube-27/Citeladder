@@ -143,16 +143,13 @@ export async function extractMentions(
   for (let start = 0; start < input.pages.length; start += cv.pages_per_extraction) {
     const pages = input.pages.slice(start, start + cv.pages_per_extraction);
     await input.beforeCall(); // NOSONAR
-    const request = extractionRequest({
+    const user = extractionRequest({
       brand: input.brand,
       objections: [...input.objectionGroups.map((group) => group.name), ...state.objections.named],
       praise: [...input.praiseGroups.map((group) => group.name), ...state.praise.named],
       pages,
     });
-    const output = await askModel(gateway, input.spend, {
-      user: request,
-      schema: extractionOutput,
-    }); // NOSONAR
+    const output = await askModel(gateway, input.spend, { user, schema: extractionOutput }); // NOSONAR
     if (!output) continue;
     answered.push(...pages);
     const found = mentionsOf(output, pages, state);
