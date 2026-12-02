@@ -22,6 +22,8 @@
 
   .cl-hero-video-clip {
     border-radius: var(--site-radius-inner);
+    aspect-ratio: 4 / 3;
+    object-position: 0 0;
   }
 }
 

@@ -264,6 +264,34 @@
     left: 0;
     background: var(--tint-neutral);
   }
+
+  .cl-wtable:has(col:nth-child(3):last-child) table {
+    min-width: 0;
+  }
+
+  .cl-wtable:has(col:nth-child(3):last-child) :is(table, thead, tbody) {
+    display: block;
+  }
+
+  .cl-wtable:has(col:nth-child(3):last-child) tr {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .cl-wtable:has(col:nth-child(3):last-child) thead th:first-child {
+    display: none;
+  }
+
+  .cl-wtable:has(col:nth-child(3):last-child) tbody th {
+    position: static;
+    grid-column: 1 / -1;
+    padding-bottom: 0;
+    color: var(--text-color-ink-2);
+  }
+
+  .cl-wtable:has(col:nth-child(3):last-child) tbody tr + tr > td {
+    border-top: 0;
+  }
 }
 
 .cl-plans-stack {
