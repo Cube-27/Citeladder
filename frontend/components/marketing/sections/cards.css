@@ -1,3 +1,7 @@
+:root {
+  --cl-engines-loop: 24s;
+}
+
 .cl-related {
   margin: 0;
   padding: 0;
@@ -178,10 +182,41 @@
   white-space: nowrap;
 }
 
+.cl-engines-track {
+  display: contents;
+}
+
+.cl-engines-list + .cl-engines-list {
+  display: none;
+}
+
 @media (max-width: 767px) {
   .cl-engines,
   .cl-engines-list {
     gap: var(--site-space-4) var(--site-space-6);
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .cl-engines-track {
+    display: flex;
+    width: 100%;
+    overflow: hidden;
+    mask-image: linear-gradient(90deg, transparent, black 15%, black 85%, transparent);
+  }
+
+  .cl-engines-track > .cl-engines-list {
+    display: flex;
+    flex: none;
+    flex-wrap: nowrap;
+    padding-inline-end: var(--site-space-6);
+    animation: cl-engines-loop var(--cl-engines-loop) linear infinite;
+  }
+}
+
+@keyframes cl-engines-loop {
+  to {
+    transform: translateX(-100%);
   }
 }
 
