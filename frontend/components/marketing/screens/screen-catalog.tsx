@@ -9,6 +9,7 @@ import { ArtCommerce, ArtReferrals, ArtSources, ArtVisibility } from '../art/art
 import { ArtContent, ArtDemand, ArtKeywords, ArtSiteHealth } from '../art/art-work';
 
 import { ProductFrame, type FrameFit } from './product-frame';
+import { ScreenAssistant } from './screen-assistant';
 import { ScreenVisibility } from './screens-visibility';
 
 type CatalogEntry = Readonly<{
@@ -57,6 +58,12 @@ export const SCREEN_CATALOG: Readonly<Record<PlatformScreen, CatalogEntry>> = {
     ArtBrief,
     'A content brief the Agent drafted for a session replay pricing page',
   ),
+  assistant: {
+    View: ScreenAssistant,
+    fit: 'scale',
+    label:
+      'Claude calling CiteLadder MCP tools to prepare a weekly AI visibility brief and fix list',
+  },
   mcp: vignette(ArtMcp, 'Read-only tool calls an assistant made to the CiteLadder MCP server'),
   integrations: vignette(ArtIntegrations, 'Data sources connected to acme.com'),
   commerce: vignette(ArtCommerce, 'Which products AI answers recommended for Acme Startup'),

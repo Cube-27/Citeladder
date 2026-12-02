@@ -20,6 +20,7 @@ export type PlatformScreen =
   | 'agent-chat'
   | 'agent-brief'
   | 'mcp'
+  | 'assistant'
   | 'integrations';
 
 type PlatformFeatureMedia =
