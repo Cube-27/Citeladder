@@ -132,7 +132,7 @@
   --color-control: oklch(97.35% 0.0261 90.1);
   --color-raised-2: oklch(93.71% 0.0307 98.9);
   --color-well: oklch(93.71% 0.0307 98.9);
-  --color-tray: oklch(94.46% 0.0306 98.9);
+  --color-tray: oklch(93.71% 0.0307 98.9);
   --color-rule: oklch(91% 0.0293 98.4);
   --color-field-hover: oklch(95.53% 0.0283 94.8);
   --color-well-hover: oklch(91.68% 0.0297 98.5);
@@ -166,7 +166,7 @@
   --color-rule: oklch(91.68% 0.0087 248);
   --color-field-hover: oklch(98.91% 0.0017 247.9);
   --color-well-hover: oklch(93.21% 0.0074 247.9);
-  --color-edge-card: oklch(89.63% 0.0105 248);
+  --color-edge-card: oklch(87.58% 0.0123 248);
   --color-edge-cell: oklch(92.7% 0.0079 247.9);
   --color-edge-field: oklch(87.58% 0.0123 248);
   --color-control-edge: oklch(60.3% 0.0157 250.5);
