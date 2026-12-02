@@ -31,27 +31,9 @@
 
 .cl-section {
   padding-top: var(--site-section-gap);
-  background-repeat: no-repeat;
-  background-position: 50% var(--site-space-16);
-  background-size: min(var(--site-container), calc(100% - 2 * var(--site-gutter)))
-    var(--site-space-0_5);
-}
-
-.cl-section:has(.cl-engines),
-.cl-section:has(.cl-engines) + .cl-section {
-  background-image: linear-gradient(
-    90deg,
-    transparent,
-    var(--site-rule-from) 30%,
-    var(--site-rule-to) 70%,
-    transparent
-  );
-}
-
-@media (max-width: 1023px) {
-  .cl-section {
-    background-position: 50% var(--site-space-10);
-  }
+  background: linear-gradient(90deg, var(--site-rule-from), var(--site-rule-to)) no-repeat 50%
+    calc(var(--site-section-gap) / 2) /
+    min(var(--site-container), calc(100% - 2 * var(--site-gutter))) var(--site-rule);
 }
 
 .cl-eyebrow {
