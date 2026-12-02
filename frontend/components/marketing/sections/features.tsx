@@ -38,7 +38,7 @@ export function FeatureCard({
       <div className="cl-fcard-body">
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
         <Heading className="cl-heading cl-fcard-title">{title}</Heading>
-        {body && <p className="cl-fcard-text">{body}</p>}
+        {body && <p className="cl-body cl-fcard-text">{body}</p>}
         {points && points.length > 0 && <CheckList items={points} small={text === 'body'} />}
         {linkLabel && <SiteArrowLink inCard>{linkLabel}</SiteArrowLink>}
       </div>

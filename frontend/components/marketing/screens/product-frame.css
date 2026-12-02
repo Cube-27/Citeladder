@@ -97,9 +97,6 @@
 
 .cl-frame-text {
   max-width: var(--container-narrow);
-  color: var(--text-color-ink-2);
-  font-size: var(--text-site-body);
-  line-height: var(--text-site-body--line-height);
 }
 
 .cl-frame-card > .cl-frame-well {

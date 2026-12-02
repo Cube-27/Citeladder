@@ -39,7 +39,7 @@ export function ProductFrame({
       {(title || caption) && (
         <figcaption className="cl-frame-caption">
           {title && <span className="cl-frame-title">{title}</span>}
-          {caption && <span className="cl-frame-text">{caption}</span>}
+          {caption && <span className="cl-body cl-frame-text">{caption}</span>}
         </figcaption>
       )}
     </figure>

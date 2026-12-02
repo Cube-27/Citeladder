@@ -43,10 +43,6 @@
 
 .cl-page-hl-text {
   max-width: var(--page-hl-text-measure);
-  margin: 0;
-  color: var(--text-color-ink-2);
-  font-size: var(--text-site-body);
-  line-height: var(--text-site-body--line-height);
 }
 
 .cl-page-hl-stats {
@@ -120,12 +116,6 @@
   line-height: var(--text-stat--line-height);
   letter-spacing: var(--text-stat--letter-spacing);
   font-variant-numeric: tabular-nums;
-}
-
-.cl-page-hl-sub {
-  color: var(--text-color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
 }
 
 .cl-page-hl-action {

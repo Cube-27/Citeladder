@@ -38,14 +38,14 @@ export function PricingCard({
           <h3 className="cl-plan-name">{name}</h3>
           {badge && <Badge tone={featured ? 'ink' : 'neutral'}>{badge}</Badge>}
         </div>
-        {description && <p className="cl-plan-desc">{description}</p>}
+        {description && <p className="cl-body cl-plan-desc">{description}</p>}
       </header>
       <div className="cl-plan-pricing">
         <p className="cl-plan-price">
           <span className="cl-plan-amount">{price}</span>
-          {period && <span className="cl-plan-period">{period}</span>}
+          {period && <span className="cl-note">{period}</span>}
         </p>
-        <p className="cl-plan-note">{priceNote}</p>
+        <p className="cl-note cl-plan-note">{priceNote}</p>
       </div>
       {cta && <div className="cl-plan-cta">{cta}</div>}
       {features.length > 0 && (

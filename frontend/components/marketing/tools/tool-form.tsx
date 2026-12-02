@@ -94,7 +94,7 @@ export function ToolForm({
     preview || output ? (
       <div className="cl-tool-run cl-tool-generated">
         {preview}
-        {output ?? <p className="cl-tool-hint">{status}</p>}
+        {output ?? <p className="cl-note cl-tool-hint">{status}</p>}
       </div>
     ) : undefined;
   return (

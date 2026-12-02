@@ -122,18 +122,10 @@
   place-items: center;
   height: 100%;
   min-height: var(--tool-empty-min);
-  margin: 0;
-  color: var(--text-color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
   text-align: center;
 }
 
 .cl-tool-hint {
-  margin: 0;
-  color: var(--text-color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
   text-align: center;
 }
 

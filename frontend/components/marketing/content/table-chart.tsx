@@ -74,7 +74,7 @@ export function TableChart({
   return (
     <figure className="cl-tchart" aria-labelledby={labelledBy}>
       {chart.series.length > 1 && (
-        <ul className="cl-tchart-legend">
+        <ul className="cl-note cl-tchart-legend">
           {chart.series.map((series, tone) => (
             <li key={series.label}>
               <span className="cl-tchart-key" data-tone={tone} />
@@ -96,7 +96,7 @@ export function TableChart({
                     data-tone={tone}
                     style={{ '--tchart-share': `${(value / top) * 100}%` }}
                   />
-                  <span className="cl-tchart-value">{value}%</span>
+                  <span className="cl-note cl-tchart-value">{value}%</span>
                 </dd>
               );
             })}

@@ -58,7 +58,7 @@ export function PageForm({
         )}
         <div className="cl-page-form-submit">{submit}</div>
       </div>
-      {note && <p className="cl-page-form-note">{note}</p>}
+      {note && <p className="cl-note cl-page-form-note">{note}</p>}
     </form>
   );
 }

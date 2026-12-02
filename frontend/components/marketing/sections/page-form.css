@@ -86,9 +86,6 @@
 
 .cl-page-form-note {
   margin: var(--site-space-5) 0 0;
-  color: var(--text-color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
 }
 
 .cl-page-form-note a {

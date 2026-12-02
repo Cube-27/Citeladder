@@ -38,9 +38,9 @@ export function RelatedCards({
           <a href={item.href} className="cl-related-row focus-ring">
             <div className="cl-related-head">
               {item.eyebrow && <span className="cl-kicker cl-eyebrow">{item.eyebrow}</span>}
-              <h3 className="cl-related-title">{item.title}</h3>
+              <h3 className="cl-heading cl-related-title">{item.title}</h3>
             </div>{' '}
-            {item.body && <span className="cl-related-text">{item.body}</span>}
+            {item.body && <span className="cl-body cl-related-text">{item.body}</span>}
             {item.linkLabel && <span className="sr-only"> {item.linkLabel}</span>}
             <ArrowRight aria-hidden className="cl-related-arrow" />
           </a>
@@ -86,7 +86,7 @@ export function LogoTile({
     <>
       {mark && <span className="cl-logotile-mark">{mark}</span>}
       <span className={mark && hideName ? 'sr-only' : 'cl-logotile-name'}>{label}</span>
-      {caption && <span className="cl-logotile-caption">{caption}</span>}
+      {caption && <span className="cl-note">{caption}</span>}
     </>
   );
   return href ? (

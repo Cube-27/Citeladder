@@ -115,7 +115,7 @@ export function SiteFooter() {
             <a href="/" aria-label="CiteLadder home" className="cl-footer-logo focus-ring">
               <LogoMark />
             </a>
-            <p className="cl-footer-tagline">{FOOTER_TAGLINE}</p>
+            <p className="cl-body cl-footer-tagline">{FOOTER_TAGLINE}</p>
             <SocialLinks />
           </div>
           <nav aria-label="Footer" className="cl-footer-cols">

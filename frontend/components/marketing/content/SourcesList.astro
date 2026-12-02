@@ -15,7 +15,7 @@ const { title = 'Sources', count } = Astro.props;
       <span class="cl-sources-count">{count}</span>
       <Plus aria-hidden className="cl-sources-icon size-5" />
     </summary>
-    {Astro.slots.has('notes') && <div class="cl-sources-notes"><slot name="notes" /></div>}
+    {Astro.slots.has('notes') && <div class="cl-body cl-sources-notes"><slot name="notes" /></div>}
     <ol class="cl-sources-list">
       <slot />
     </ol>
@@ -70,9 +70,6 @@ const { title = 'Sources', count } = Astro.props;
   }
   .cl-sources-notes {
     margin: 0 0 var(--site-space-4);
-    color: var(--text-color-ink-2);
-    font-size: var(--text-site-body);
-    line-height: var(--text-site-body--line-height);
   }
   .cl-sources-list {
     margin: 0;

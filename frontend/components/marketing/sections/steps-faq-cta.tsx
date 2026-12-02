@@ -23,8 +23,8 @@ export function Steps({
         <li key={step.title} className="cl-step">
           <div className="cl-step-body">
             <h3 className="cl-heading">{step.title}</h3>
-            {step.body && <p className="cl-step-text">{step.body}</p>}
-            {step.meta && <p className="cl-step-meta">{step.meta}</p>}
+            {step.body && <p className="cl-body cl-step-text">{step.body}</p>}
+            {step.meta && <p className="cl-note cl-step-meta">{step.meta}</p>}
           </div>
         </li>
       ))}
@@ -52,7 +52,7 @@ export function FaqList({
             <span>{item.question}</span>
             <Plus aria-hidden className="cl-faq-icon shrink-0" />
           </summary>
-          <div className="cl-faq-a">
+          <div className="cl-body cl-faq-a">
             {typeof item.answer === 'string' ? <p>{item.answer}</p> : item.answer}
           </div>
         </details>

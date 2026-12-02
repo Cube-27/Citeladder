@@ -21,9 +21,6 @@
 
 .cl-step-meta {
   margin: var(--site-space-1) 0 0;
-  color: var(--text-color-ink-2);
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
 }
 
 .cl-step-body {
@@ -34,10 +31,6 @@
 
 .cl-step-text {
   max-width: var(--site-measure-2xs);
-  margin: 0;
-  color: var(--text-color-ink-2);
-  font-size: var(--text-site-body);
-  line-height: var(--text-site-body--line-height);
 }
 
 .cl-steps--vertical .cl-step {
@@ -132,9 +125,6 @@
 .cl-faq-a {
   max-width: var(--container-prose);
   padding: 0 var(--site-space-12) var(--site-space-6) 0;
-  color: var(--text-color-ink-2);
-  font-size: var(--text-site-body);
-  line-height: var(--text-site-body--line-height);
 }
 
 .cl-faq-a p {

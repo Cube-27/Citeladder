@@ -44,7 +44,7 @@ export function PageHighlight({
       <div className="cl-page-hl-inner">
         <div className="cl-page-hl-copy">
           <Heading className="cl-page-hl-title">{title}</Heading>
-          {body && <p className="cl-page-hl-text">{body}</p>}
+          {body && <p className="cl-body cl-page-hl-text">{body}</p>}
         </div>
         {stats.length > 0 && (
           <dl className={cn('cl-page-hl-stats', STAT_COLUMNS[statColumns(stats.length)])}>
@@ -52,7 +52,7 @@ export function PageHighlight({
               <div key={stat.label} className="cl-page-hl-stat">
                 <dt className="cl-kicker">{stat.label}</dt>
                 <dd className="cl-page-hl-value">{stat.value}</dd>
-                {stat.sub && <dd className="cl-page-hl-sub">{stat.sub}</dd>}
+                {stat.sub && <dd className="cl-note">{stat.sub}</dd>}
               </div>
             ))}
           </dl>
@@ -62,7 +62,7 @@ export function PageHighlight({
             {steps.map((step) => (
               <li key={step.title}>
                 <p className="cl-page-hl-step">{step.title}</p>
-                <p className="cl-page-hl-text">{step.body}</p>
+                <p className="cl-body cl-page-hl-text">{step.body}</p>
               </li>
             ))}
           </ol>
