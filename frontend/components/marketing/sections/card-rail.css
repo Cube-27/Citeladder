@@ -103,7 +103,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--site-space-4);
-  padding: var(--site-space-4_5) var(--site-space-4_5) 0;
+  padding: var(--site-space-4_5);
 }
 
 .cl-railcard-copy {
@@ -176,9 +176,9 @@
 .cl-railcard-shot {
   position: relative;
   display: flex;
-  flex: 1;
+  flex: none;
   width: calc(var(--cl-card-w) - var(--site-space-7));
-  margin: var(--site-space-4_5) var(--site-space-2) var(--site-space-2);
+  margin: auto var(--site-space-2) var(--site-space-2);
 }
 
 .cl-railcard-page {

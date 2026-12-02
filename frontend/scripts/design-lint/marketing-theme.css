@@ -1,6 +1,7 @@
 @import '../../apps/marketing/src/marketing.css';
 @import '../../apps/marketing/src/site-base.css';
 @import '../../apps/marketing/src/site-backdrop.css';
+@import '../../apps/marketing/src/site-grid.css';
 @import '../../components/marketing/content/article-cards.css';
 @import '../../components/marketing/content/table-chart.css';
 @import '../../components/marketing/content/reading.css';
@@ -15,7 +16,6 @@
 @import '../../components/marketing/chrome/site-nav.css';
 @import '../../components/marketing/landing/hero-video.css';
 @import '../../components/marketing/landing/integrations.css';
-@import '../../components/marketing/landing/landing-backdrop.css';
 @import '../../components/marketing/primitives/badge.css';
 @import '../../components/marketing/primitives/callout.css';
 @import '../../components/marketing/screens/product-frame.css';
