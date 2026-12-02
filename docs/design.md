@@ -253,8 +253,9 @@ marketing).
 - **Website spacing and size:**
   [`site-space.css`](../frontend/apps/marketing/src/site-space.css) derives
   `--site-space-<n>` from the website's base (a quarter of it per step), so a
-  base change moves spacing with type, the gutter (`--site-gutter`) and the nav
-  height (`--nav-height`) included. It also names the hairline (`--site-rule`),
+  base change moves spacing with type, the gutter (`--site-gutter`), the gap
+  between sections and between stacked splits (`--site-section-gap`) and the
+  nav height (`--nav-height`) included. It also names the hairline (`--site-rule`),
   the 44 target, the underline offsets, the shared reading measures
   (`--site-measure-*`), the marketing block radii (`--site-radius-*`, fixed px)
   and the grain. A step or measure only one block uses is a token at the top of
