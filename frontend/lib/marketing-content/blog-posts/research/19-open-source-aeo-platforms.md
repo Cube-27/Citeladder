@@ -25,7 +25,7 @@ product:
 
 ## Which open-source AEO platforms are worth comparing in 2026?
 
-**Four open-source projects cover most of what an answer engine optimization (AEO) team needs: OpenSEO, Elmo, CiteLadder and Ansvisor.** All four track how AI answers mention a brand and which pages they cite. Beyond that they differ a lot. OpenSEO is a full SEO suite with an AI visibility module. Elmo is a measurement platform with the widest choice of answer collectors. CiteLadder pairs measurement with site crawling, crawler logs and ranked Actions. Ansvisor goes furthest into execution: it drafts content and publishes it to a CMS.
+**Four open-source projects cover most of what an answer engine optimization (AEO) team needs: OpenSEO, Elmo, CiteLadder and Ansvisor.** All four track how AI answers mention a brand and which pages they cite. Beyond that they differ a lot. OpenSEO is a full SEO suite with an AI visibility module. Elmo is a measurement platform with the widest choice of answer collectors. CiteLadder pairs measurement with technical SEO crawling, keyword and backlink research, crawler logs and ranked Actions. Ansvisor goes furthest into execution: it drafts content and publishes it to a CMS.
 
 This page compares them on features, technology and fit. Every statement about a project comes from reading its source code on 23 November 2026. Where only the README says something, the text says so.
 
@@ -33,9 +33,9 @@ This page compares them on features, technology and fit. Every statement about a
 
 ## Which open-source AEO platform should you pick?
 
-- **Pick OpenSEO** if you want keyword research, backlinks, rank tracking and AI visibility in one tool, with a single DataForSEO account behind all of it.
+- **Pick OpenSEO** if you want scheduled rank tracking, local SEO and AI visibility in one tool, with a single DataForSEO account behind all of it.
 - **Pick Elmo** if you want the most ways to collect answers (scraping services and direct model APIs), repeated runs and a clean REST API with a CLI.
-- **Pick CiteLadder** if you want measurement you can audit back to the stored answer, plus site crawling, crawler logs and a ranked list of what to fix.
+- **Pick CiteLadder** if you want measurement you can audit back to the stored answer, plus technical SEO crawling, keyword and backlink research, crawler logs and a ranked list of what to fix.
 - **Pick Ansvisor** if you want the tool to draft pages and publish them to WordPress, Webflow or Wix, with Slack approvals and automation hooks.
 
 ## Feature comparison
@@ -54,9 +54,9 @@ This page compares them on features, technology and fit. Every statement about a
 | Recommendations, actions    | Agent skills only                                                        | Opportunities                                                                                                  | Ranked Actions with later verification                                                                                                                 | Action Center                                                                                                |
 | In-app agent                | Yes (chat agent with tools)                                              | Not found                                                                                                      | Yes; drafts and plans, never publishes                                                                                                                 | Yes; can start on schedules and signals                                                                      |
 | Content writing             | Not found                                                                | Not found                                                                                                      | Page suggestions and content-gap evidence                                                                                                              | Drafts and publishes to WordPress, Webflow and Wix                                                           |
-| Site audit                  | Full-site crawler with Lighthouse                                        | Reach, read and understand checks from the CLI and API                                                         | Full-site crawl with AI crawler access, robots.txt and llms.txt checks                                                                                 | 49-signal audit of one page at a time                                                                        |
+| Site audit                  | Full-site crawler with Lighthouse                                        | Reach, read and understand checks from the CLI and API                                                         | Full-site technical SEO crawl with AI crawler access, robots.txt and llms.txt checks                                                                   | 49-signal audit of one page at a time                                                                        |
 | AI crawler logs             | Not found                                                                | Not found                                                                                                      | Yes: Cloudflare, AWS Firehose, webhooks and uploads                                                                                                    | Yes: Cloudflare, Vercel and Fastly senders                                                                   |
-| Classic SEO data            | Keywords, backlinks, rank tracking, local SEO                            | No                                                                                                             | No                                                                                                                                                     | Keyword volume                                                                                               |
+| Classic SEO data            | Keywords, backlinks, rank tracking, local SEO                            | No                                                                                                             | Keywords with volume and difficulty, organic competitors, backlinks and backlink history; Search Console demand                                        | Keyword volume                                                                                               |
 | Integrations                | Search Console, GA4, IndexNow                                            | Cursor plugin for its MCP server                                                                               | Search Console, Bing Webmaster Tools, GA4                                                                                                              | GA4, Slack, webhooks, n8n, Looker Studio, WooCommerce, Merchant Center, WordPress, Webflow, Wix              |
 | API and MCP                 | MCP server with many tools; no public REST API found                     | REST API with OpenAPI spec, MCP server, CLI                                                                    | REST API and MCP server with read and change tools                                                                                                     | REST API and MCP server                                                                                      |
 
@@ -82,7 +82,7 @@ OpenSEO describes itself as an open-source alternative to large SEO suites, and 
 **Where it is stronger than CiteLadder.**
 
 - It covers Perplexity, which CiteLadder does not ship.
-- It is a complete SEO suite. CiteLadder does not do backlinks, keyword difficulty or classic rank tracking.
+- It tracks chosen keyword rankings on a schedule and adds local SEO with Google Maps checks. CiteLadder researches keywords and backlinks on demand but has no scheduled rank tracker or local SEO.
 - One DataForSEO account powers every engine. CiteLadder needs model provider keys for its API engines.
 - Self-hosted installs have user accounts. CiteLadder's self-hosted build has none.
 - Its MCP server exposes the whole suite, including 14 AI visibility tools.
@@ -115,13 +115,13 @@ CiteLadder is an AI visibility platform with site crawling, crawler logs, ranked
 
 **How it collects answers.** ChatGPT, Claude and Gemini are called through their own APIs with web search on. Google AI Overviews, Google AI Mode, ChatGPT Search and the Gemini app come through DataForSEO, and every surface is labelled by how it was collected. Each prompt can run up to ten times per engine. Mentions use word-boundary matching with aliases, and a brand name that is a common word only counts when a context term appears near it. Citations, sources the engine read without citing, and paid ads are three separate records. Each run freezes its model, prompt, market and matching rules, and runs are compared only when those match.
 
-**Beyond measurement.** Site Health crawls the whole site and checks AI crawler access, robots.txt and llms.txt. Crawl logs arrive from Cloudflare, AWS Firehose, webhooks or file uploads. Search Console, Bing Webmaster Tools and GA4 data feed demand and AI referral reports. Findings become ranked Actions, and a later crawl checks whether a fix landed. The Agent plans and drafts from this evidence but never publishes. A REST API and an MCP server expose the same data.
+**Beyond measurement.** Site Health crawls the whole site for technical SEO and answer-readiness issues, including AI crawler access, robots.txt and llms.txt. Keyword research covers ranking and missing keywords with volume and difficulty, organic competitors, top pages, backlinks, referring domains and backlink history, through optional DataForSEO datasets priced before collection. Crawl logs arrive from Cloudflare, AWS Firehose, webhooks or file uploads. Search Console, Bing Webmaster Tools and GA4 data feed demand and AI referral reports. Findings become ranked Actions, and a later crawl checks whether a fix landed. The Agent plans and drafts from this evidence but never publishes. A REST API and an MCP server expose the same data.
 
 **Where it is weaker.**
 
 - No Perplexity, Grok or Copilot adapter.
 - No CMS publishing; Ansvisor does this.
-- No keyword difficulty, backlinks or classic rank tracking; OpenSEO does these.
+- No scheduled rank tracking or local SEO; OpenSEO does these.
 - The self-hosted build is one workspace with no login. You need a reverse proxy with authentication before exposing it.
 - AGPL-3.0 asks more of you than MIT if you modify the code and serve it to others.
 
@@ -149,7 +149,7 @@ Ansvisor calls itself an AI search execution platform: track visibility, queue a
 
 1. **List the engines you must cover.** Perplexity points to OpenSEO. Elmo and Ansvisor track Bing AI Mode; none of the four reaches the signed-in Microsoft Copilot app. Google AI Overviews and AI Mode are covered by all four.
 2. **Decide how much you trust one answer.** If a single answer per prompt is too noisy for you, choose Elmo or CiteLadder, which repeat prompts.
-3. **Decide where the work stops.** Measurement only: Elmo. Measurement plus SEO data: OpenSEO. Measurement, site readiness and a fix list: CiteLadder. Writing and publishing: Ansvisor.
+3. **Decide where the work stops.** Measurement only: Elmo. Measurement plus rank tracking and local SEO: OpenSEO. Measurement, technical SEO, keyword and backlink research and a fix list: CiteLadder. Writing and publishing: Ansvisor.
 4. **Check your hosting constraints.** OpenSEO fits a Cloudflare account. Elmo and CiteLadder need only PostgreSQL. Ansvisor needs Supabase.
 5. **Check the licence.** Three projects are MIT. CiteLadder is AGPL-3.0; the [open-source guide](/open-source) explains what that asks of you.
 6. **Run a pilot.** Put the same 20 buyer prompts into two tools for two weeks and compare the stored answers as well as the scores.
