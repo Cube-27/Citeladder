@@ -3,7 +3,6 @@
 :root {
   --ramp-white-a0: oklch(100% 0 0 / 0%);
   --ramp-white-a7: oklch(100% 0 0 / 7%);
-  --ramp-white-a9: oklch(100% 0 0 / 9%);
   --ramp-white-a45: oklch(100% 0 0 / 45%);
   --ramp-white-a60: oklch(100% 0 0 / 60%);
   --ramp-white-a70: oklch(100% 0 0 / 70%);
@@ -14,7 +13,6 @@
   --ramp-neutral-23_8: oklch(23.8% 0 0);
   --ramp-neutral-24_5: oklch(24.5% 0 0);
   --ramp-neutral-25-a0: oklch(25% 0 0 / 0%);
-  --ramp-neutral-43_9-a16: oklch(43.9% 0 0 / 16%);
   --ramp-neutral-55_6: oklch(55.6% 0 0);
   --ramp-neutral-70_8: oklch(70.8% 0 0);
   --ramp-neutral-88: oklch(88% 0 0);
@@ -30,19 +28,15 @@
   --ramp-orange-17: oklch(17% 0.03 45);
   --ramp-orange-24-a55: oklch(24% 0.06 40 / 55%);
   --ramp-orange-32-a30: oklch(32% 0.09 40 / 30%);
-  --ramp-orange-55-a55: oklch(55% 0.13 40 / 55%);
   --ramp-orange-63_4-a32: oklch(63.4% 0.1973 37.5 / 32%);
-  --ramp-orange-63_4-a55: oklch(63.4% 0.1973 37.5 / 55%);
   --ramp-orange-70_3-a10: oklch(70.3% 0.194 39.3 / 10%);
   --ramp-orange-70_3-a38: oklch(70.3% 0.194 39.3 / 38%);
-  --ramp-orange-70_3-a55: oklch(70.3% 0.194 39.3 / 55%);
   --ramp-orange-72_3-a10: oklch(72.3% 0.18 42.6 / 10%);
   --ramp-orange-86_5-a50: oklch(86.5% 0.08 46 / 50%);
   --ramp-amber-30-a9: oklch(30% 0.07 48 / 9%);
   --ramp-amber-55-a10: oklch(55% 0.13 50 / 10%);
   --ramp-amber-56-a16: oklch(56% 0.13 50 / 16%);
   --ramp-amber-78-a19: oklch(78% 0.12 55 / 19%);
-  --ramp-amber-80_8-a55: oklch(80.8% 0.11 55 / 55%);
   --ramp-amber-80-a12: oklch(80% 0.11 55 / 12%);
   --ramp-amber-88-a12: oklch(88% 0.06 60 / 12%);
   --ramp-amber-88-a35: oklch(88% 0.07 48 / 35%);
@@ -111,9 +105,6 @@
   --color-site-mark: var(--ramp-neutral-55_6);
   --color-site-chip: var(--ramp-neutral-94_6);
   --text-color-site-chip-ink: var(--ramp-neutral-26_9);
-  --color-site-guide: var(--ramp-neutral-43_9-a16);
-  --color-site-rule-from: var(--ramp-amber-80_8-a55);
-  --color-site-rule-to: var(--ramp-orange-63_4-a55);
   --color-site-well: var(--ramp-neutral-97);
   --color-site-screen: var(--color-panel);
   --color-site-frame-strip: var(--ramp-slate-93_5-h264);
@@ -160,9 +151,6 @@
   --color-site-mark: var(--ramp-neutral-70_8);
   --color-site-chip: var(--ramp-neutral-26_9);
   --text-color-site-chip-ink: var(--ramp-neutral-92_2);
-  --color-site-guide: var(--ramp-white-a9);
-  --color-site-rule-from: var(--ramp-orange-55-a55);
-  --color-site-rule-to: var(--ramp-orange-70_3-a55);
   --color-site-well: var(--ramp-neutral-21_2);
   --color-site-screen: var(--ramp-neutral-24_5);
   --color-site-frame-strip: var(--ramp-neutral-20_5);
