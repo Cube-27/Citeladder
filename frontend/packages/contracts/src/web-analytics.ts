@@ -74,7 +74,7 @@ export const webAnalyticsReportSchema = z.discriminatedUnion('kind', [
     range: webAnalyticsRangeSchema,
     window_start: z.iso.date(),
     window_end: z.iso.date(),
-    synced_at: z.iso.datetime({ offset: true }),
+    synced_at: z.iso.datetime({ offset: true }).nullable(),
     capped: z.boolean(),
     totals: totalsSchema,
     trend: z.array(trendPointSchema),

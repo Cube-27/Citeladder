@@ -127,6 +127,25 @@ function pageBreakdown(rows: readonly MetricRow[]) {
   };
 }
 
+async function windowImported(db: Database, scope: Scope, dataset: string): Promise<boolean> {
+  const found = await db
+    .selectFrom('integration_import_artifacts as artifact')
+    .innerJoin('integration_sync_runs as run', (join) =>
+      join
+        .onRef('run.id', '=', 'artifact.sync_run_id')
+        .onRef('run.workspace_id', '=', 'artifact.workspace_id'),
+    )
+    .select('artifact.id')
+    .where('run.workspace_id', '=', scope.workspaceId)
+    .where('run.project_id', '=', scope.projectId)
+    .where('run.status', '=', 'succeeded')
+    .where('run.window_end', '=', sql<Date>`${scope.end}::date`)
+    .where('artifact.dataset', '=', dataset)
+    .limit(1)
+    .executeTakeFirst();
+  return found !== undefined;
+}
+
 async function importState(db: Database, scope: Scope, datasets: readonly string[]) {
   const state = await db
     .selectFrom('integration_metric_rows as row')
@@ -181,11 +200,12 @@ async function buildWebAnalyticsReport(
   const channel = dailyBreakdown(channels, measured, axis);
   const source = dailyBreakdown(sources, measured, axis);
   const [visitorsRow] = siteWindow;
-  const pageReport = pages.length ? pageBreakdown(pages) : NOT_SYNCED;
+  const pageImported = await windowImported(db, scope, windowDataset(config.page_window_dataset));
+  const pageReport = pageImported ? pageBreakdown(pages) : NOT_SYNCED;
   return {
     window_start: scope.start,
     window_end: scope.end,
-    synced_at: (state.syncedAt ?? new Date()).toISOString(),
+    synced_at: state.syncedAt?.toISOString() ?? null,
     capped: state.capped,
     totals: {
       visitors: visitorsRow ? metric(visitorsRow.metrics, 'totalUsers') : null,
