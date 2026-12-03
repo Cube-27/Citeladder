@@ -195,6 +195,33 @@ function sessionRequest(operation: SessionOperation, onConfirm: () => void): Con
   }
 }
 
+function PasswordSetting({
+  security,
+  form,
+  setup,
+}: Readonly<{
+  security: UseQueryResult<Awaited<ReturnType<typeof authApi.security>>>;
+  form: ReturnType<typeof usePasswordForm>;
+  setup: Readonly<{ isPending: boolean; mutate: () => void }>;
+}>) {
+  if (security.isPending) return null;
+  if (security.data?.methods.includes('password')) return <PasswordFields form={form} />;
+  return (
+    <SettingRow
+      label="Password"
+      action={
+        <Button
+          variant="secondary"
+          disabled={!security.data || setup.isPending}
+          onClick={() => setup.mutate()}
+        >
+          Email password setup link
+        </Button>
+      }
+    />
+  );
+}
+
 export default function AccountSecurity() {
   const [confirm, setConfirm] = useState<SessionOperation | null>(null);
   const client = useQueryClient();
@@ -213,7 +240,6 @@ export default function AccountSecurity() {
     mutationFn: () => authApi.linkGoogle(current),
     onSuccess: (response) => hardNavigate(response.authorize_url),
   });
-  const settled = !security.isPending;
   const hasPassword = security.data?.methods.includes('password') ?? false;
   const canLinkGoogle = hasPassword && !security.data?.methods.includes('google');
   const dirty = passwordForm.fields.formState.isDirty;
@@ -237,21 +263,7 @@ export default function AccountSecurity() {
           }
         >
           <SignInMethods security={security} />
-          {settled && hasPassword ? <PasswordFields form={passwordForm} /> : null}
-          {settled && !hasPassword ? (
-            <SettingRow
-              label="Password"
-              action={
-                <Button
-                  variant="secondary"
-                  disabled={!security.data || setup.isPending}
-                  onClick={() => setup.mutate()}
-                >
-                  Email password setup link
-                </Button>
-              }
-            />
-          ) : null}
+          <PasswordSetting security={security} form={passwordForm} setup={setup} />
           {canLinkGoogle ? (
             <SettingRow
               label="Google sign-in"

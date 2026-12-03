@@ -99,7 +99,8 @@ function engineStack(filter: FilterDefinition): ReactNode {
   const shown = filter.isDefault
     ? options.filter((option) => option.mark).slice(0, 3)
     : options.filter((option) => option.value === filter.value && option.mark);
-  if (shown.length === 0) return options.length > 1 ? null : <EngineStackPending />;
+  if (shown.length === 0)
+    return filter.isDefault && options.length === 1 ? <EngineStackPending /> : null;
   return (
     <span className="flex items-center gap-0.5 [&_svg]:size-3.5">
       {shown.map((option) => (
