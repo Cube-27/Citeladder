@@ -41,6 +41,18 @@ export function integrationSettings(env: SettingSource = process.env) {
   return settings;
 }
 
+type IntegrationSettings = ReturnType<typeof integrationSettings>;
+
+export function pageRows(settings: IntegrationSettings, template: Dataset): number {
+  return template.window
+    ? Math.min(settings.sync_page_size, settings.sync_max_rows_per_window)
+    : settings.sync_page_size;
+}
+
+export function rowCap(settings: IntegrationSettings, template: Dataset): number {
+  return template.window ? settings.sync_max_rows_per_window : settings.sync_max_rows_per_dataset;
+}
+
 export function integrationSecrets(env: SettingSource = process.env) {
   const value = <K extends keyof typeof policy.settings>(name: K) =>
     resolveSettingSpec(policy.settings[name], env);

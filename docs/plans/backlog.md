@@ -28,7 +28,7 @@ Production PostgreSQL runs on the free-tier e2-micro (1 GB RAM). One 4-week sync
 of a large retail property produced 1.1M Search Console and 120k GA4 rows, which
 timed out syncs and Page explorer. Until the VM is upgraded, every dataset in a
 sync stops at `sync_max_rows_per_dataset` (25,000 rows, highest clicks or first
-metric first) in [integrations.json](../../frontend/services/api/src/config/integrations.json),
+metric first) and each GA4 window report at `sync_max_rows_per_window` (1,000) in [integrations.json](../../frontend/services/api/src/config/integrations.json),
 so trial accounts see their top rows instead of failing and small sites still
 import everything (owner, 2026-12-03). When the database moves to a larger VM,
 remove the cap (or raise it to a level the new VM handles) and re-sync capped

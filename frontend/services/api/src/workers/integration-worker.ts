@@ -11,7 +11,12 @@ import { getLogger } from '../logging.ts';
 import type { ImportPage } from '../integrations/client.ts';
 import type { Dataset, IntegrationProvider } from '../integrations/config.ts';
 import { IntegrationClient, IntegrationError } from '../integrations/client.ts';
-import { integrationPolicy, integrationSettings } from '../integrations/config.ts';
+import {
+  integrationPolicy,
+  integrationSettings,
+  pageRows,
+  rowCap,
+} from '../integrations/config.ts';
 import { freshAccessToken } from '../integrations/tokens.ts';
 import { normalizedRows } from '../integrations/normalize.ts';
 import { extractMetadata } from '../integrations/partitions.ts';
@@ -230,6 +235,8 @@ export class IntegrationWorker {
     signal: AbortSignal,
   ): Promise<void> {
     let template = initial;
+    const size = pageRows(this.#settings, template);
+    const cap = rowCap(this.#settings, template);
     const previousPages = artifacts.filter((item) => item.dataset === template.dataset);
     const offsets = new Set(previousPages.map((item) => artifactOffset(item.query_snapshot)));
     if (provider === 'bing' && offsets.has(0)) return;
@@ -239,16 +246,16 @@ export class IntegrationWorker {
         (item) =>
           artifactOffset(item.query_snapshot) >= 0 &&
           artifactOffset(item.query_snapshot) === lastOffset &&
-          item.row_count < this.#settings.sync_page_size,
+          item.row_count < size,
       )
     )
       return;
-    let offset = offsets.size ? lastOffset + this.#settings.sync_page_size : 0;
+    let offset = offsets.size ? lastOffset + size : 0;
     for (let pageNumber = 0; pageNumber < this.#settings.sync_max_pages; pageNumber += 1) {
       signal.throwIfAborted();
-      if (offset >= this.#settings.sync_max_rows_per_dataset) return;
+      if (offset >= cap) return;
       if (offsets.has(offset)) {
-        offset += this.#settings.sync_page_size;
+        offset += size;
         continue;
       }
       await this.#db.transaction().execute(async (trx) => {
@@ -268,8 +275,8 @@ export class IntegrationWorker {
       await this.#persistPage(run, provider, template, offset, fetched.page);
       offsets.add(offset);
       this.#committedPages += 1;
-      if (provider === 'bing' || fetched.page.rawRowCount < this.#settings.sync_page_size) return;
-      offset += this.#settings.sync_page_size;
+      if (provider === 'bing' || fetched.page.rawRowCount < size) return;
+      offset += size;
       if (pageNumber === this.#settings.sync_max_pages - 1)
         throw new IntegrationError(
           'provider_api_error',
@@ -360,7 +367,8 @@ export class IntegrationWorker {
       metrics: template.metrics,
       date_range: templateRange(run, template),
       startRow: offset,
-      partition_complete: provider === 'bing' || page.rawRowCount < this.#settings.sync_page_size,
+      partition_complete:
+        provider === 'bing' || page.rawRowCount < pageRows(this.#settings, template),
     };
     const normalized = normalizedRows(
       provider,
@@ -415,8 +423,8 @@ export class IntegrationWorker {
           extract_metadata: JSON.stringify({
             ...metadata,
             capped:
-              page.rawRowCount >= this.#settings.sync_page_size &&
-              offset + this.#settings.sync_page_size >= this.#settings.sync_max_rows_per_dataset,
+              page.rawRowCount >= pageRows(this.#settings, template) &&
+              offset + pageRows(this.#settings, template) >= rowCap(this.#settings, template),
             excluded_host_rows: excludedRows.length,
             excluded_host_rows_by_date: excludedByDate,
           }),
