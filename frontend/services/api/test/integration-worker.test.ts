@@ -704,6 +704,61 @@ describe('integration worker paging and resume', () => {
       .execute();
   });
 
+  it('keeps heartbeating while a page write waits inside its transaction', async () => {
+    const target = await seedRun();
+    const client = {
+      page: vi.fn(async () => ({
+        payload: { rows: [{ keys: ['2026-07-20', 'https://example.test/a'], clicks: 1 }] },
+        rawRowCount: 1,
+      })),
+    };
+    const row = () =>
+      db
+        .selectFrom('integration_sync_runs')
+        .select('lease_expires_at')
+        .where('id', '=', target.runId)
+        .executeTakeFirstOrThrow();
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    let locked!: () => void;
+    const mappingLocked = new Promise<void>((resolve) => {
+      locked = resolve;
+    });
+    const blocker = db.transaction().execute(async (trx) => {
+      await trx
+        .selectFrom('integration_property_mappings')
+        .select('id')
+        .where('id', '=', target.mappingId)
+        .forUpdate()
+        .execute();
+      locked();
+      await gate;
+    });
+    await mappingLocked;
+    const worker = runWorker(target, client, { ...settings, heartbeat_interval_seconds: 0.01 });
+    const running = worker.runOnce();
+    try {
+      await vi.waitFor(() => expect(client.page).toHaveBeenCalledTimes(1));
+      const initial = (await row()).lease_expires_at!.getTime();
+      await vi.waitFor(async () =>
+        expect((await row()).lease_expires_at!.getTime()).toBeGreaterThan(initial),
+      );
+    } finally {
+      release();
+      await blocker;
+      await running;
+    }
+    expect(
+      await db
+        .selectFrom('integration_import_artifacts')
+        .select('row_count')
+        .where('sync_run_id', '=', target.runId)
+        .execute(),
+    ).toEqual([{ row_count: 1 }]);
+  });
+
   it('recovers crashed attempts without charging twice and never retries an exhausted run', async () => {
     const retry = await seedRun(),
       exhausted = await seedRun();

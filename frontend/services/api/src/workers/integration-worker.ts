@@ -26,7 +26,12 @@ import {
 } from '../integrations/sync-state.ts';
 import { enqueuePostSyncProjections } from '../integrations/projections.ts';
 import { cachedWorkspaceAccess } from '../entitlements/access.ts';
-import { INTEGRATION_LANE, TaskQueue, type TaskFor } from '../queue/task-queue.ts';
+import {
+  INTEGRATION_LANE,
+  TaskQueue,
+  type FenceStrength,
+  type TaskFor,
+} from '../queue/task-queue.ts';
 import { fitsIndexKey } from '../db/index-key.ts';
 
 const logger = getLogger('workers.integrations');
@@ -164,8 +169,8 @@ export class IntegrationWorker {
     return this.#queue.nextDue();
   }
 
-  #held(db: Database, run: Run) {
-    return this.#queue.fence(db, run, this.#owner, [statuses.running]);
+  #held(db: Database, run: Run, strength: FenceStrength = 'update') {
+    return this.#queue.fence(db, run, this.#owner, [statuses.running], strength);
   }
 
   async #execute(run: Run, signal: AbortSignal): Promise<void> {
@@ -392,7 +397,7 @@ export class IntegrationWorker {
       provider,
     );
     await this.#db.transaction().execute(async (trx) => {
-      await this.#ownedTarget(trx, run);
+      await this.#ownedTarget(trx, run, 'keyShare');
       const hosts =
         template.dataset === 'ga4_landing_daily'
           ? await projectHosts(trx, run.workspace_id, run.project_id)
@@ -496,8 +501,8 @@ export class IntegrationWorker {
     });
   }
 
-  async #ownedTarget(db: Database, run: Run) {
-    if (!(await this.#held(db, run)))
+  async #ownedTarget(db: Database, run: Run, strength: FenceStrength = 'update') {
+    if (!(await this.#held(db, run, strength)))
       throw new IntegrationError('provider_api_error', 'Integration sync lease was lost');
     return activeSyncTarget(db, run);
   }
