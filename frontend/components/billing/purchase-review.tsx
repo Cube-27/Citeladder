@@ -54,11 +54,13 @@ export function PurchaseReview({
               Not now
             </Button>
             <Button
+              pending={checkout.confirming}
+              pendingLabel="Opening checkout…"
               variant="primary"
               disabled={checkout.confirming}
               onClick={() => void checkout.confirmPrepared().catch(() => undefined)}
             >
-              {checkout.confirming ? 'Opening checkout…' : 'Confirm and pay'}
+              Confirm and pay
             </Button>
           </>
         }

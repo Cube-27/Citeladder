@@ -276,7 +276,7 @@ function Blocked({
       return (
         <>
           <Notice tone="info">Add a key for an engine that searches.</Notice>
-          {connecting ? <InlineProviderSetup connecting="any" onClose={onConnected} /> : null}
+          {connecting ? <InlineProviderSetup onClose={onConnected} /> : null}
         </>
       );
     case 'no_market':

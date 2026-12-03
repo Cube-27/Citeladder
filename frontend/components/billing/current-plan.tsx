@@ -107,11 +107,13 @@ export function CurrentPlan({
               <Tag>{accessLabel(entitlement)}</Tag>
               {canManage && subscription?.resumable_until ? (
                 <Button
+                  pending={cancellation.resuming}
+                  pendingLabel="Resuming…"
                   variant="secondary"
                   disabled={cancellation.resuming}
                   onClick={cancellation.resume}
                 >
-                  {cancellation.resuming ? 'Resuming…' : 'Resume plan'}
+                  Resume plan
                 </Button>
               ) : null}
             </>
@@ -150,11 +152,13 @@ export function CancelPlan({
           description="Access runs to the end of this period. No refund."
           action={
             <Button
+              pending={cancellation.pending}
+              pendingLabel="Scheduling cancellation…"
               variant="danger"
               disabled={cancellation.pending}
               onClick={() => cancellation.setOpen(true)}
             >
-              {cancellation.pending ? 'Scheduling cancellation…' : 'Cancel subscription'}
+              Cancel subscription
             </Button>
           }
         />
