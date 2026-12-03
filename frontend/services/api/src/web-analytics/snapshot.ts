@@ -151,7 +151,7 @@ async function importState(db: Database, scope: Scope, datasets: readonly string
   return { capped: state.capped, syncedAt: state.synced_at };
 }
 
-export async function buildWebAnalyticsReport(
+async function buildWebAnalyticsReport(
   db: Database,
   scope: Scope & { presetDays: number },
 ): Promise<StoredReport> {

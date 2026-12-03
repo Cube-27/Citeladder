@@ -7,7 +7,7 @@ import { integrationPolicy, type Dataset } from '../integrations/config.ts';
 import { recordIntegrationEvents } from '../integrations/events.ts';
 import type { TaskFor } from '../queue/task-queue.ts';
 
-export function valueDate(value: string): string {
+function valueDate(value: string): string {
   return value.slice(0, 10);
 }
 

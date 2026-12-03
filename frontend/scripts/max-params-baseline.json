@@ -208,7 +208,7 @@
   "services/api/src/integrations/client.ts": 2,
   "services/api/src/integrations/events.ts": 1,
   "services/api/src/integrations/interactive.ts": 2,
-  "services/api/src/integrations/normalize.ts": 2,
+  "services/api/src/integrations/normalize.ts": 1,
   "services/api/src/integrations/oauth.ts": 1,
   "services/api/src/integrations/partitions.ts": 1,
   "services/api/src/integrations/readiness.ts": 1,

@@ -38,7 +38,7 @@ export function MetricTrend({
       format={formatCount}
       you={false}
       legend={false}
-      empty="No traffic recorded in this period"
+      empty="Google Analytics 4 has no data for this period yet"
     />
   );
 }
