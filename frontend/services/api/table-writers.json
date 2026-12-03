@@ -396,6 +396,7 @@
       "src/workspaces/account-manager.ts"
     ],
     "web_acquisition_controls": ["src/web-evidence/control.ts"],
+    "web_analytics_snapshots": ["src/web-analytics/snapshot.ts"],
     "workspace_invitations": ["src/workspaces/invitations.ts", "src/workspaces/service.ts"],
     "workspace_members": [
       "src/workspaces/account-manager.ts",
