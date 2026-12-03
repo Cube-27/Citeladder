@@ -107,13 +107,19 @@ async function progress(target: Target) {
 }
 
 describe('integration sync API and immutable windows', () => {
-  it('enqueues a sync while a running import holds the workspace key-share lock', async () => {
+  it('enqueues a sync while a running import holds key-share locks on its workspace and connection', async () => {
     const target = await seedTarget();
     const run = await db.transaction().execute(async (trx) => {
       await trx
         .selectFrom('workspaces')
         .select('id')
         .where('id', '=', target.workspaceId)
+        .forKeyShare()
+        .execute();
+      await trx
+        .selectFrom('integration_connections')
+        .select('id')
+        .where('id', '=', target.connectionId)
         .forKeyShare()
         .execute();
       return enqueueSyncRun(db, { ...target, syncKind: 'on_demand' });

@@ -187,7 +187,7 @@ async function resolveSyncTarget(trx: Database, input: SyncInput) {
     .select('id')
     .where('id', '=', input.connectionId)
     .where('workspace_id', '=', input.workspaceId)
-    .forUpdate()
+    .forNoKeyUpdate()
     .executeTakeFirst();
   if (connection === undefined) throw notFound('Integration connection');
 
