@@ -7,9 +7,6 @@
   --site-mark: var(--color-site-mark);
   --site-chip: var(--color-site-chip);
   --site-chip-ink: var(--text-color-site-chip-ink);
-  --site-guide: var(--color-site-guide);
-  --site-rule-from: var(--color-site-rule-from);
-  --site-rule-to: var(--color-site-rule-to);
   --tint-neutral: var(--color-site-well);
   --site-band-vignette: var(--color-site-vignette);
 
@@ -30,9 +27,6 @@
 
 .cl-section {
   padding-top: var(--site-section-gap);
-  background: linear-gradient(90deg, var(--site-rule-from), var(--site-rule-to)) no-repeat 50%
-    calc(var(--site-section-gap) / 2) /
-    min(var(--site-container), calc(100% - 2 * var(--site-gutter))) var(--site-rule);
 }
 
 .cl-eyebrow {
@@ -261,36 +255,6 @@
   z-index: var(--z-index-base);
   padding-bottom: var(--site-space-24);
   background: var(--site-page);
-}
-
-.cl-site-main::before {
-  --guide: repeating-linear-gradient(
-    180deg,
-    var(--site-guide) 0 var(--site-space-1),
-    transparent var(--site-space-1) var(--site-space-3)
-  );
-
-  content: '';
-  position: absolute;
-  z-index: var(--z-index-behind);
-  top: 0;
-  bottom: 0;
-  left: 50%;
-  width: min(var(--site-container), calc(100% - 2 * var(--site-gutter)));
-  background-image: var(--guide), var(--guide);
-  background-repeat: no-repeat;
-  background-position:
-    0 0,
-    100% 0;
-  background-size: var(--site-rule) 100%;
-  pointer-events: none;
-  translate: -50% 0;
-}
-
-@media (max-width: 767px) {
-  .cl-site-main::before {
-    content: none;
-  }
 }
 
 .cl-site .cl-kicker:not(dt, .cl-screen *) {
