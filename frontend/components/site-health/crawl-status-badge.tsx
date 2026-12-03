@@ -17,11 +17,13 @@ export function CrawlStatusBadge({ crawl }: Readonly<{ crawl: CrawlState }>) {
 export function CrawlRunNotice({
   crawl,
   message,
-}: Readonly<{ crawl: CrawlState; message: string }>) {
-  return (
+  tone = 'info',
+}: Readonly<{ crawl: CrawlState; message: string; tone?: 'info' | 'warning' }>) {
+  const line = (
     <Inline wrap>
       <CrawlStatusBadge crawl={crawl} />
       <span>{message}</span>
     </Inline>
   );
+  return tone === 'warning' ? <div role="alert">{line}</div> : <output>{line}</output>;
 }
