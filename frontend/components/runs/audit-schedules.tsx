@@ -128,8 +128,12 @@ function WorkspaceSchedules({
   );
 }
 
-function FormRow({ label, children }: Readonly<{ label: string; children: ReactNode }>) {
-  return <SettingRow label={label} control={children} />;
+function FormRow({
+  label,
+  width = 'narrow',
+  children,
+}: Readonly<{ label: string; width?: 'narrow' | 'wide'; children: ReactNode }>) {
+  return <SettingRow label={label} width={width} control={children} />;
 }
 
 function ScheduleForm({
@@ -166,13 +170,8 @@ function ScheduleForm({
 
   return (
     <Section aria-labelledby="new-schedule-title">
-      <SectionHeader>
-        <SectionTitle id="new-schedule-title">New schedule</SectionTitle>
-      </SectionHeader>
-      <SettingRows
-        density="roomy"
-        label="New schedule"
-        foot={
+      <SectionHeader
+        actions={
           <Button
             pending={createMutation.isPending}
             pendingLabel="Scheduling…"
@@ -185,6 +184,9 @@ function ScheduleForm({
           </Button>
         }
       >
+        <SectionTitle id="new-schedule-title">New schedule</SectionTitle>
+      </SectionHeader>
+      <SettingRows density="roomy" label="New schedule">
         <FormRow label="Prompt set">
           <Select
             ariaLabel="Prompt set"
@@ -224,7 +226,7 @@ function ScheduleForm({
             />
           </FormRow>
         ) : null}
-        <FormRow label="Engines">
+        <FormRow label="Engines" width="wide">
           <Columns as="fieldset" aria-label="Engines" template="choices" gap="choices">
             {catalog.order.map((engine) => (
               <Checkbox
@@ -271,7 +273,7 @@ function MarketChecklist({
 }>) {
   if (markets.length < 2) return null;
   return (
-    <FormRow label="Markets">
+    <FormRow label="Markets" width="wide">
       <Inline as="fieldset" aria-label="Markets" wrap>
         {markets.map((market) => (
           <Checkbox
