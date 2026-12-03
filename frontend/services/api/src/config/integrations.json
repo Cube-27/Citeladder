@@ -113,6 +113,12 @@
       "default": 5000,
       "exclusive_minimum": 0
     },
+    "sync_max_rows_per_dataset": {
+      "env": ["INTEGRATION_SYNC_MAX_ROWS_PER_DATASET"],
+      "type": "int",
+      "default": 25000,
+      "exclusive_minimum": 0
+    },
     "sync_max_pages": {
       "env": ["INTEGRATION_SYNC_MAX_PAGES"],
       "type": "int",

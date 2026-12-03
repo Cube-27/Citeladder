@@ -347,6 +347,7 @@ export class IntegrationClient {
             dateRanges: [{ startDate: start, endDate: end }],
             dimensions: template.dimensions.map((name) => ({ name })),
             metrics: template.metrics.map((name) => ({ name })),
+            orderBys: [{ metric: { metricName: template.metrics[0] }, desc: true }],
             limit: size,
             offset,
           }),

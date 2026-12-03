@@ -31,7 +31,9 @@ export function startedEvents(trx: Database, runs: readonly TaskFor<'integration
 
 export function retryableFailure(failure: unknown): boolean {
   return (
-    (failure instanceof IntegrationError && failure.retryable) || isRetryableContention(failure)
+    (failure instanceof IntegrationError && failure.retryable) ||
+    isRetryableContention(failure) ||
+    (failure instanceof Error && failure.message === 'Query read timeout')
   );
 }
 
