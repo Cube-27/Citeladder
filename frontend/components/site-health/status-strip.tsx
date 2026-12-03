@@ -8,7 +8,7 @@ import type { SiteCrawl, SiteHealthEntitlement } from '@citeladder/contracts';
 import { useDisplayTimeZone } from '@/lib/display-timezone';
 import { endSentence, formatCount, formatDisplayTimestamp } from '@/lib/format';
 import { ICONS } from '@/lib/icons';
-import { CrawlStatusBadge } from '@/components/site-health/crawl-status-badge';
+import { CrawlRunNotice, CrawlStatusBadge } from '@/components/site-health/crawl-status-badge';
 import { crawlFailureCopy, dashboardRunNotice } from '@/lib/site-health/run-notice';
 import {
   canShowDiscoveredTotal,
@@ -115,23 +115,14 @@ function TerminalNotice({ crawl, onRerun }: Readonly<{ crawl: SiteCrawl; onRerun
         }
       />
     );
-  return (
-    <Notice tone="info">
-      <RunNotice crawl={crawl} message={message} />
-    </Notice>
-  );
+  return <CrawlRunNotice crawl={crawl} message={message} />;
 }
 
 function DashboardNotice({ crawl }: Readonly<{ crawl: SiteCrawl }>) {
   const timeZone = useDisplayTimeZone();
   const notice = dashboardRunNotice(crawl);
   const ranAt = crawl.completed_at ?? crawl.started_at ?? crawl.created_at;
-  if (notice)
-    return (
-      <Notice tone={notice.tone}>
-        <RunNotice crawl={crawl} message={notice.message} />
-      </Notice>
-    );
+  if (notice) return <CrawlRunNotice crawl={crawl} message={notice.message} />;
   const narration = `Latest crawl · ${formatDisplayTimestamp(ranAt, timeZone)}`;
   return (
     <PageTabEnd fallback={<ProgressRow crawl={crawl} narration={narration} counts={[]} />}>
@@ -140,15 +131,6 @@ function DashboardNotice({ crawl }: Readonly<{ crawl: SiteCrawl }>) {
         <ClampText>{narration}</ClampText>
       </Inline>
     </PageTabEnd>
-  );
-}
-
-function RunNotice({ crawl, message }: Readonly<{ crawl: SiteCrawl; message: string }>) {
-  return (
-    <Inline wrap>
-      <CrawlStatusBadge crawl={crawl} />
-      <span>{message}</span>
-    </Inline>
   );
 }
 
