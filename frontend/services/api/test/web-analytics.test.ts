@@ -54,6 +54,18 @@ async function seedGa4() {
     screenPageViews: 12,
     engagedSessions: 5,
   });
+  await row('ga4_city_window_30d', '2026-07-28', ['London', 'United Kingdom'], {
+    sessions: 5,
+    totalUsers: 4,
+    screenPageViews: 9,
+    engagedSessions: 2,
+  });
+  await row('ga4_source_window_30d', '2026-07-28', ['google'], {
+    sessions: 14,
+    totalUsers: 9,
+    screenPageViews: 30,
+    engagedSessions: 7,
+  });
 }
 
 describe('web analytics snapshot', () => {
@@ -104,7 +116,27 @@ describe('web analytics snapshot', () => {
       rows: [{ key: '/pricing', visitors: 7, visits: 9, views: 12 }],
     });
     expect(quarter.breakdowns.page).toEqual({ kind: 'not_synced' });
-    expect(month.breakdowns.country).toEqual({ kind: 'not_synced' });
+    expect(month.breakdowns.source).toMatchObject({
+      rows: [{ key: 'google', visitors: 9, visits: 14, views: 30, engagement_rate: 0.5 }],
+    });
+    expect([month.breakdowns.city, month.breakdowns.country]).toEqual([
+      {
+        kind: 'ready',
+        rows: [
+          {
+            key: 'London | United Kingdom',
+            label: 'London, United Kingdom',
+            visitors: 4,
+            visits: 5,
+            views: 9,
+            engagement_rate: 0.4,
+          },
+        ],
+        total_rows: 1,
+        capped: false,
+      },
+      { kind: 'not_synced' },
+    ]);
   });
 
   it('serves a project only to its own workspace', async () => {
