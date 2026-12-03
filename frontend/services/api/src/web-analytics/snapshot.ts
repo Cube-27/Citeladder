@@ -108,6 +108,18 @@ function dailyBreakdown(
   return { breakdown, trend };
 }
 
+function merged(rows: readonly MetricRow[], keyOf: (row: MetricRow) => string): MetricRow[] {
+  const groups = new Map<string, { row: MetricRow; metrics: Record<string, number> }>();
+  for (const row of rows) {
+    const group = groups.get(keyOf(row)) ?? { row, metrics: {} };
+    if (isRecord(row.metrics))
+      for (const name of Object.keys(row.metrics))
+        group.metrics[name] = (group.metrics[name] ?? 0) + metric(row.metrics, name);
+    groups.set(keyOf(row), group);
+  }
+  return [...groups.values()].map(({ row, metrics }) => ({ ...row, metrics }));
+}
+
 function windowLabel(dimensions: string): string {
   return dimensions
     .split(separator)
@@ -116,7 +128,7 @@ function windowLabel(dimensions: string): string {
 }
 
 function windowBreakdown(rows: readonly MetricRow[]) {
-  const sorted = [...rows].sort(
+  const sorted = merged(rows, (row) => row.dimensions).sort(
     (left, right) =>
       metric(right.metrics, 'sessions') - metric(left.metrics, 'sessions') ||
       (left.dimensions < right.dimensions ? -1 : 1),
@@ -193,7 +205,7 @@ async function buildWebAnalyticsReport(
   const windowDataset = (name: string) => `${name}_${scope.presetDays}d`;
   const atEnd = { ...scope, start: scope.end };
   const windowDatasets = Object.values(config.breakdown_window_datasets).map(windowDataset);
-  const [site, siteWindow, channels, sources, imported, windows] = await Promise.all([
+  const [siteRows, siteWindow, channels, sources, imported, windows] = await Promise.all([
     metricRows(db, scope, config.site_daily_dataset),
     metricRows(db, atEnd, windowDataset(config.site_window_dataset)),
     metricRows(db, scope, config.channel_dataset),
@@ -206,6 +218,7 @@ async function buildWebAnalyticsReport(
     ),
   ]);
   const windowRows = new Map(windows);
+  const site = merged(siteRows, (row) => row.day);
   const state = await importState(db, scope, [
     config.site_daily_dataset,
     config.channel_dataset,
@@ -226,7 +239,7 @@ async function buildWebAnalyticsReport(
     const dataset = windowDataset(config.breakdown_window_datasets[kind]);
     return imported.has(dataset) ? windowBreakdown(windowRows.get(dataset) ?? []) : fallback;
   };
-  const [visitorsRow] = siteWindow;
+  const [visitorsRow] = merged(siteWindow, () => '');
   return {
     window_start: scope.start,
     window_end: scope.end,
