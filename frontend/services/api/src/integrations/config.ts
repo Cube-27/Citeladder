@@ -7,7 +7,15 @@ export const endpoints = integrationPolicy.transport;
 export const codes = integrationPolicy.contracts;
 export type IntegrationProvider = 'gsc' | 'ga4' | 'bing';
 export type IntegrationTransport = 'google_oauth' | 'microsoft_oauth';
-export type Dataset = (typeof integrationPolicy.datasets)[keyof typeof integrationPolicy.datasets];
+export type Dataset = Readonly<{
+  dataset: string;
+  provider: string;
+  api_method: string;
+  dimensions: readonly string[];
+  metrics: readonly string[];
+  window?: boolean;
+  window_days?: number;
+}>;
 
 export function integrationSettings(env: SettingSource = process.env) {
   const specs = integrationPolicy.settings;

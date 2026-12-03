@@ -32,8 +32,9 @@ import {
   failureCode,
   failureDetail,
   retryableFailure,
+  importTemplates,
   startedEvents,
-  valueDate,
+  templateRange,
 } from './integration-worker-support.ts';
 
 const logger = getLogger('workers.integrations');
@@ -185,7 +186,9 @@ export class IntegrationWorker {
       run,
       provider,
       connection.grant_id,
-      this.#selectedTemplates(provider, connection.dataset_capabilities),
+      this.#selectedTemplates(provider, connection.dataset_capabilities).flatMap((template) =>
+        importTemplates(template, run.sync_kind),
+      ),
       artifacts,
       signal,
     );
@@ -321,8 +324,8 @@ export class IntegrationWorker {
         token,
         run.property_ref,
         template,
-        valueDate(run.window_start),
-        valueDate(run.window_end),
+        templateRange(run, template).start,
+        templateRange(run, template).end,
         offset,
       );
     };
@@ -355,7 +358,7 @@ export class IntegrationWorker {
     const snapshot = {
       dimensions: template.dimensions,
       metrics: template.metrics,
-      date_range: { start: valueDate(run.window_start), end: valueDate(run.window_end) },
+      date_range: templateRange(run, template),
       startRow: offset,
       partition_complete: provider === 'bing' || page.rawRowCount < this.#settings.sync_page_size,
     };
@@ -364,8 +367,8 @@ export class IntegrationWorker {
       template.dataset,
       template,
       page.payload,
-      valueDate(run.window_start),
-      valueDate(run.window_end),
+      templateRange(run, template).start,
+      templateRange(run, template).end,
     );
     const rows = normalized.rows.filter((row) => fitsIndexKey(run.property_ref, row.dimension_key));
     const invalid = normalized.invalid + normalized.rows.length - rows.length;
@@ -411,6 +414,9 @@ export class IntegrationWorker {
           payload: encoded,
           extract_metadata: JSON.stringify({
             ...metadata,
+            capped:
+              page.rawRowCount >= this.#settings.sync_page_size &&
+              offset + this.#settings.sync_page_size >= this.#settings.sync_max_rows_per_dataset,
             excluded_host_rows: excludedRows.length,
             excluded_host_rows_by_date: excludedByDate,
           }),
