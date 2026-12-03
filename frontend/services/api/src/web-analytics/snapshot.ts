@@ -202,26 +202,33 @@ function channelReport(
   };
 }
 
-async function saveReport(
+async function saveReports(
   db: Database,
-  snapshot: Readonly<{ scope: PresetScope; channel: string; report: StoredReport; taskId: string }>,
+  snapshot: Readonly<{
+    scope: PresetScope;
+    reports: readonly { channel: string; report: StoredReport }[];
+    taskId: string;
+  }>,
 ) {
   const { scope } = snapshot;
+  const createdAt = new Date();
   await db
     .insertInto('web_analytics_snapshots')
-    .values({
-      id: randomUUID(),
-      workspace_id: scope.workspaceId,
-      project_id: scope.projectId,
-      preset_window_days: scope.presetDays,
-      channel: snapshot.channel,
-      window_start: new Date(`${scope.start}T00:00:00Z`),
-      window_end: new Date(`${scope.end}T00:00:00Z`),
-      report: JSON.stringify(snapshot.report),
-      source_revision: snapshot.taskId,
-      formula_version: config.formula_version,
-      created_at: new Date(),
-    })
+    .values(
+      snapshot.reports.map(({ channel, report }) => ({
+        id: randomUUID(),
+        workspace_id: scope.workspaceId,
+        project_id: scope.projectId,
+        preset_window_days: scope.presetDays,
+        channel,
+        window_start: new Date(`${scope.start}T00:00:00Z`),
+        window_end: new Date(`${scope.end}T00:00:00Z`),
+        report: JSON.stringify(report),
+        source_revision: snapshot.taskId,
+        formula_version: config.formula_version,
+        created_at: createdAt,
+      })),
+    )
     .onConflict((conflict) =>
       conflict
         .columns(['workspace_id', 'project_id', 'preset_window_days', 'channel'])
@@ -260,8 +267,7 @@ export const refreshWebAnalyticsSnapshot: Executor = async (task, { db }) => {
         report: channelReport(loaded, { channel, options }),
       })),
     ];
-    for (const { channel, report } of reports)
-      await saveReport(db, { scope, channel, report, taskId: task.id });
+    await saveReports(db, { scope, reports, taskId: task.id });
     await db
       .deleteFrom('web_analytics_snapshots')
       .where('workspace_id', '=', workspaceId)

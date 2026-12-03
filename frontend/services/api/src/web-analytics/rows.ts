@@ -55,7 +55,7 @@ export function days(start: string, end: string): string[] {
   return out;
 }
 
-export async function metricRows(
+export function metricRows(
   db: Database,
   scope: Scope,
   dataset: string,
