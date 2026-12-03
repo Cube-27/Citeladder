@@ -543,7 +543,7 @@ test.describe('marketing routes', () => {
       'https://docs.citeladder.com/changelog/',
     );
     const siteFooter = page.getByRole('contentinfo');
-    await expect(siteFooter.getByRole('link', { name: 'github.com' })).toHaveAttribute(
+    await expect(siteFooter.getByRole('link', { name: 'CiteLadder on GitHub' })).toHaveAttribute(
       'href',
       'https://github.com/abhij1306/CiteLadder',
     );

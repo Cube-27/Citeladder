@@ -113,12 +113,12 @@ const sharedJsonLd = [organizationJsonLd(), websiteJsonLd(), softwareApplication
   <body class="cl-site relative isolate min-h-dvh">
     {gaMeasurementId && <GoogleAnalytics />}
     <a href="#main" class="skip-link">Skip to main content</a>
+    <CookieBanner />
     <SiteNav path={Astro.url.pathname} />
     <div class="cl-site-main cl-wire relative overflow-x-clip">
       <div class="cl-site-backdrop" aria-hidden="true"><div></div></div>
       <slot />
     </div>
     <SiteFooter />
-    <CookieBanner />
   </body>
 </html>

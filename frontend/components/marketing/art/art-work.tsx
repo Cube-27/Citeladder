@@ -51,7 +51,7 @@ export function ArtSiteHealth() {
             key={row.check}
             lead={<Dot tone={row.severity === 'High' ? 'accent' : 'soft'} />}
             label={row.check}
-            value={row.pages}
+            value={`${row.pages} pages`}
           />
         ))}
       </Glass>

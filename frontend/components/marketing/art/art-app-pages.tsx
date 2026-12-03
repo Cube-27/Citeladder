@@ -11,6 +11,7 @@ import {
   FAILED_CHECKS,
   KEYWORDS,
   MCP_CALLS,
+  OWN_SHARE_OF_SHELF,
   SHELF,
   TREND,
   WEEKLY_REFERRALS,
@@ -136,7 +137,7 @@ function AppCommerce() {
     <AppWindow place={{ kind: 'page', nav: 'Shopping' }} title="Shopping" action="Launch run">
       <Stats
         items={[
-          ['Share of shelf', '24%'],
+          ['Share of shelf', OWN_SHARE_OF_SHELF],
           ['Answers', '48'],
           ['Best position', '#1'],
         ]}
