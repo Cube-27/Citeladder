@@ -129,12 +129,14 @@ function GoogleEntry({
       <Button
         box="fill"
         variant="secondary"
-        disabled={pending || !revision || unverified}
+        pending={pending}
+        pendingLabel="Starting Google sign-in…"
+        disabled={!revision || unverified}
         aria-describedby={unverified ? `${hintId} ${termsNoticeId}` : termsNoticeId}
         onClick={() => void start()}
       >
         <GlyphMark glyph="google" placement="text" />
-        <span>{pending ? 'Starting Google sign-in…' : 'Continue with Google'}</span>
+        <span>Continue with Google</span>
       </Button>
       <div className={unverified ? undefined : 'invisible'}>
         <AuthLegal id={hintId}>Complete the check above to continue with Google.</AuthLegal>

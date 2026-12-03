@@ -29,6 +29,18 @@ describe('BrandMark', () => {
     expect(container.textContent).toBe('A');
   });
 
+  it('shows the letter at once when a remounted mark meets a logo that already failed', () => {
+    const first = render(<BrandMark name="Initech" logoUrl="/api/v1/projects/initech/logo" />);
+    fireEvent.error(first.container.querySelector('img')!);
+    first.unmount();
+
+    const { container } = render(
+      <BrandMark name="Initech" logoUrl="/api/v1/projects/initech/logo" />,
+    );
+    expect(container.querySelector('img')).toBeNull();
+    expect(container.textContent).toBe('I');
+  });
+
   it('renders the letter immediately when no cache entry exists', () => {
     const { container } = render(<BrandMark name="Globex" logoUrl={null} />);
     expect(container.querySelector('img')).toBeNull();

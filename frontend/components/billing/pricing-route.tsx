@@ -296,8 +296,14 @@ function QuoteConfirmation({
     <SettingsGroup title="Current quote">
       <SettingRows
         foot={
-          <Button variant="primary" disabled={pending} onClick={onConfirm}>
-            {pending ? 'Opening checkout…' : 'Confirm and continue to payment'}
+          <Button
+            pending={pending}
+            pendingLabel="Opening checkout…"
+            variant="primary"
+            disabled={pending}
+            onClick={onConfirm}
+          >
+            Confirm and continue to payment
           </Button>
         }
       >

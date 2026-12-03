@@ -489,8 +489,14 @@ function CrawlActions({
     <>
       {schedule}
       {active ? (
-        <Button variant="danger" onClick={onCancel} disabled={cancelPending}>
-          {cancelPending ? 'Stopping…' : 'Stop crawl'}
+        <Button
+          pending={cancelPending}
+          pendingLabel="Stopping…"
+          variant="danger"
+          onClick={onCancel}
+          disabled={cancelPending}
+        >
+          Stop crawl
         </Button>
       ) : null}
       {start ? <MastheadPrimary>{start}</MastheadPrimary> : null}

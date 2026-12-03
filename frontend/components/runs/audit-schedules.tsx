@@ -173,9 +173,15 @@ function ScheduleForm({
         density="roomy"
         label="New schedule"
         foot={
-          <Button variant="secondary" onClick={createSchedule} disabled={!canCreate}>
+          <Button
+            pending={createMutation.isPending}
+            pendingLabel="Scheduling…"
+            variant="secondary"
+            onClick={createSchedule}
+            disabled={!canCreate}
+          >
             <Icon icon={CalendarPlus} />
-            {createMutation.isPending ? 'Scheduling…' : 'Schedule audit'}
+            Schedule audit
           </Button>
         }
       >
