@@ -11,12 +11,7 @@ import { Text } from '@/components/ui/typography';
 import { mainPromptSet } from '@/lib/prompts/prompt-sets';
 import { useEngineCatalog } from '@/lib/providers/engines';
 import { toggleMarket } from '@/lib/runs/launch';
-import type {
-  AuditSchedule,
-  AuditScheduleCadence,
-  LogicalEngine,
-  PromptSet,
-} from '@citeladder/contracts';
+import type { AuditSchedule, AuditScheduleCadence, PromptSet } from '@citeladder/contracts';
 import { auditScheduleCadenceSchema } from '@citeladder/contracts';
 import type { ProjectMarket } from '@citeladder/contracts/markets';
 
@@ -40,18 +35,29 @@ type SchedulePlan = Pick<
   'prompt_set_id' | 'audit_scope' | 'cadence' | 'interval_minutes' | 'engines' | 'market_ids'
 >;
 
+const localTimeZone = () => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
+
+function startingPlan(promptSets: readonly PromptSet[]): SchedulePlan & { timezone: string } {
+  return {
+    prompt_set_id: mainPromptSet(promptSets)?.id ?? '',
+    audit_scope: 'brand',
+    cadence: 'weekly',
+    interval_minutes: 60,
+    engines: ['chatgpt'],
+    market_ids: [null],
+    timezone: localTimeZone(),
+  };
+}
+
 export function useScheduleDraft(promptSets: readonly PromptSet[], initial?: AuditSchedule) {
   const catalog = useEngineCatalog();
-  const [promptSetId, setPromptSetId] = useState(
-    () => initial?.prompt_set_id ?? mainPromptSet(promptSets)?.id ?? '',
-  );
-  const [auditScope, setAuditScope] = useState<AuditSchedule['audit_scope']>(
-    initial?.audit_scope ?? 'brand',
-  );
-  const [cadence, setCadence] = useState<AuditScheduleCadence>(initial?.cadence ?? 'weekly');
-  const [intervalMinutes, setIntervalMinutes] = useState(String(initial?.interval_minutes ?? 60));
-  const [engines, setEngines] = useState<LogicalEngine[]>(initial?.engines ?? ['chatgpt']);
-  const [marketIds, setMarketIds] = useState<(string | null)[]>(initial?.market_ids ?? [null]);
+  const [start] = useState(() => initial ?? startingPlan(promptSets));
+  const [promptSetId, setPromptSetId] = useState(start.prompt_set_id);
+  const [auditScope, setAuditScope] = useState(start.audit_scope);
+  const [cadence, setCadence] = useState(start.cadence);
+  const [intervalMinutes, setIntervalMinutes] = useState(String(start.interval_minutes ?? 60));
+  const [engines, setEngines] = useState(start.engines);
+  const [marketIds, setMarketIds] = useState(start.market_ids);
   const plan: SchedulePlan = {
     prompt_set_id: promptSetId,
     audit_scope: auditScope,
@@ -67,7 +73,7 @@ export function useScheduleDraft(promptSets: readonly PromptSet[], initial?: Aud
     request: {
       ...rest,
       ...(scope === 'probe' ? {} : { audit_scope: scope }),
-      timezone: initial?.timezone ?? (Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'),
+      timezone: start.timezone,
     },
     ready:
       catalog.order.length > 0 &&
