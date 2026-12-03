@@ -78,10 +78,10 @@ function LogoImage({
   source: { name, logoUrl, websiteUrl, entity = 'brand' },
   placement,
 }: Readonly<{ source: LogoSource; placement: BrandMarkPlacement }>) {
-  const [, setFailures] = useState(0);
+  const [failedHere, setFailedHere] = useState<readonly string[]>([]);
   const spec = PLACEMENT[placement];
   const src = brandMarkSources({ logoUrl, websiteUrl, pixels: spec.pixels }).find(
-    (candidate) => !recentlyFailed(candidate),
+    (candidate) => !failedHere.includes(candidate) && !recentlyFailed(candidate),
   );
   const [letter = '?'] = brandInitials(name.replace(/^www\./u, ''));
   if (src)
@@ -97,7 +97,7 @@ function LogoImage({
         onLoad={() => loadedSources.add(src)}
         onError={() => {
           failedSources.set(src, Date.now());
-          setFailures((count) => count + 1);
+          setFailedHere((current) => [...current, src]);
         }}
       />
     );
