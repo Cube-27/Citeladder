@@ -92,6 +92,13 @@ function WorkspaceSchedules({
             fallback="The request failed or timed out."
           />
         ) : null}
+        {schedulesQuery.isPending ? (
+          <StateBlock
+            kind="loading"
+            label="Loading scheduled audits…"
+            shape={{ kind: 'list', rows: 1 }}
+          />
+        ) : null}
         {schedulesQuery.data?.length ? (
           <SectionBleed as="ul" rows>
             {schedulesQuery.data.map((schedule) => (

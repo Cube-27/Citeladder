@@ -47,7 +47,7 @@ function SignInMethods({
         <StateBlock
           kind="loading"
           label="Loading sign-in methods…"
-          shape={{ kind: 'facts', rows: 2 }}
+          shape={{ kind: 'facts', rows: 9 }}
         />
       )}
       {security.isError && (
@@ -213,6 +213,7 @@ export default function AccountSecurity() {
     mutationFn: () => authApi.linkGoogle(current),
     onSuccess: (response) => hardNavigate(response.authorize_url),
   });
+  const settled = !security.isPending;
   const hasPassword = security.data?.methods.includes('password') ?? false;
   const canLinkGoogle = hasPassword && !security.data?.methods.includes('google');
   const dirty = passwordForm.fields.formState.isDirty;
@@ -236,9 +237,8 @@ export default function AccountSecurity() {
           }
         >
           <SignInMethods security={security} />
-          {hasPassword ? (
-            <PasswordFields form={passwordForm} />
-          ) : (
+          {settled && hasPassword ? <PasswordFields form={passwordForm} /> : null}
+          {settled && !hasPassword ? (
             <SettingRow
               label="Password"
               action={
@@ -251,7 +251,7 @@ export default function AccountSecurity() {
                 </Button>
               }
             />
-          )}
+          ) : null}
           {canLinkGoogle ? (
             <SettingRow
               label="Google sign-in"

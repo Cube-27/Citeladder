@@ -497,7 +497,7 @@ label {
   hyphens: manual;
 }
 [data-figure-cell][data-label-lines='2'] dt {
-  min-height: calc(2 * var(--text-caption--line-height));
+  min-height: 2lh;
 }
 [data-figure-cell] > [data-figure-value] {
   grid-row: 2;
