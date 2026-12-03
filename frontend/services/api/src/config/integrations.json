@@ -182,7 +182,7 @@
     "max_inline_payload_bytes": {
       "env": ["INTEGRATION_MAX_INLINE_PAYLOAD_BYTES"],
       "type": "int",
-      "default": 1000000,
+      "default": 16000000,
       "exclusive_minimum": 0
     },
     "gsc_requests_per_minute": {
