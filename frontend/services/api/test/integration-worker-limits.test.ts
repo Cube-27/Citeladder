@@ -20,8 +20,8 @@ afterAll(async () => {
   await db.destroy();
 });
 
-function seedRun() {
-  return seedIntegrationRun({ db, fixtures, ownerId });
+function seedRun(provider: 'gsc' | 'ga4' = 'gsc') {
+  return seedIntegrationRun({ db, fixtures, ownerId, provider });
 }
 
 function runWorker(
@@ -142,5 +142,38 @@ describe('integration worker limits', () => {
     expect(
       rows.map((row) => `${row.dataset}:${row.start}:${row.end}:${row.dimension_key}:${row.day}`),
     ).toEqual(expected);
+  });
+
+  it('caps GA4 window reports at the smaller window cap', async () => {
+    const target = await seedRun('ga4');
+    const client = {
+      page: vi.fn(async () => ({
+        payload: {
+          rows: [
+            { dimensionValues: [{ value: 'a' }], metricValues: [{ value: '1' }] },
+            { dimensionValues: [{ value: 'b' }], metricValues: [{ value: '1' }] },
+          ],
+        },
+        rawRowCount: 2,
+      })),
+    };
+    await runWorker(target, client, {
+      ...settings,
+      sync_max_rows_per_dataset: 4,
+      sync_max_rows_per_window: 2,
+    }).runOnce();
+    const pages = await db
+      .selectFrom('integration_import_artifacts')
+      .select(['dataset', (eb) => eb.fn.countAll<number>().as('pages')])
+      .where('sync_run_id', '=', target.runId)
+      .groupBy('dataset')
+      .execute();
+    const byKind = (window: boolean) =>
+      new Set(
+        pages
+          .filter((row) => /_\d+d$/u.test(row.dataset) === window)
+          .map((row) => Number(row.pages)),
+      );
+    expect([byKind(true), byKind(false)]).toEqual([new Set([1]), new Set([2])]);
   });
 });

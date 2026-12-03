@@ -76,6 +76,8 @@ export const webAnalyticsReportSchema = z.discriminatedUnion('kind', [
     window_end: z.iso.date(),
     synced_at: z.iso.datetime({ offset: true }).nullable(),
     capped: z.boolean(),
+    channel: z.string().nullable(),
+    channel_options: z.array(z.string()),
     totals: totalsSchema,
     trend: z.array(trendPointSchema),
     channel_trend: z.array(webAnalyticsSeriesSchema),
@@ -83,3 +85,27 @@ export const webAnalyticsReportSchema = z.discriminatedUnion('kind', [
     breakdowns: z.record(webAnalyticsBreakdownKindSchema, webAnalyticsBreakdownSchema),
   }),
 ]);
+
+export const webAnalyticsPathSchema = z.enum([
+  '/web-analytics',
+  '/web-analytics/sources',
+  '/web-analytics/geography',
+  '/web-analytics/systems',
+]);
+
+export const webAnalyticsViewInputSchema = z.object({
+  name: z.string().trim().min(1).max(80),
+  range: webAnalyticsRangeSchema,
+  channel: z.string().min(1).max(128).nullable(),
+  path: webAnalyticsPathSchema,
+  tab: z.string().max(32).nullable(),
+});
+
+export const webAnalyticsViewSchema = webAnalyticsViewInputSchema.extend({
+  id: z.uuid(),
+  created_at: z.iso.datetime({ offset: true }),
+});
+
+export const webAnalyticsViewListSchema = z.object({
+  items: z.array(webAnalyticsViewSchema),
+});

@@ -80,6 +80,7 @@ export const mcp = {
     answer_excerpt_chars: 400,
     insight_pattern_paths: 10,
     referral_landing_pages: 20,
+    web_analytics_top_rows: 10,
     registration_max_body_bytes: 16384,
     authorization_max_query_bytes: 8192,
     authorization_max_state_bytes: 1024,

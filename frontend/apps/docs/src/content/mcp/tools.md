@@ -38,6 +38,7 @@ Start with project discovery, inspect available evidence, then ask for the concr
 | Which AI crawlers visited, per server logs?     | `read_crawl_logs`                                              |
 | Which pages get AI traffic?                     | `read_ai_traffic_pages`, then `read_ai_traffic_url`            |
 | How many visits came from AI assistants?        | `read_ai_referrals`                                            |
+| Where does the site's GA4 traffic come from?    | `read_web_analytics`, then with a `breakdown` or `channel`     |
 | Which connected reports exist?                  | `read_integration_status`                                      |
 | What does a performance window show?            | `read_performance`, then `read_performance` with a `dimension` |
 | Which research dataset should I inspect?        | `read_search_intelligence`, then `read_search_dataset`         |

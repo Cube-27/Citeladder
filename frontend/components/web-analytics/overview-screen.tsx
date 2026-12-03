@@ -86,7 +86,13 @@ function totalSegments(totals: ReadyWebAnalyticsReport['totals']): FigureSegment
 }
 
 function TrafficTrend({ report }: Readonly<{ report: ReadyWebAnalyticsReport }>) {
-  const [metric, setMetric] = useState<TrendMetric>('visitors');
+  const [picked, setPicked] = useState<TrendMetric>('visitors');
+  const fallback: TrendMetric = report.channel === null ? 'visitors' : 'visits';
+  const options =
+    report.channel === null
+      ? TREND_METRICS
+      : TREND_METRICS.filter((option) => option.value === fallback);
+  const metric = options.some((option) => option.value === picked) ? picked : fallback;
   return (
     <Section aria-labelledby="web-analytics-trend" tray>
       <SectionHeader
@@ -94,9 +100,9 @@ function TrafficTrend({ report }: Readonly<{ report: ReadyWebAnalyticsReport }>)
           <FilterChoice
             label="Metric"
             value={metric}
-            defaultValue="visitors"
-            options={TREND_METRICS}
-            onChange={setMetric}
+            defaultValue={fallback}
+            options={options}
+            onChange={setPicked}
           />
         }
       >

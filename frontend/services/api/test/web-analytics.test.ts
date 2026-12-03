@@ -4,6 +4,11 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { readWebAnalytics } from '../src/web-analytics/read.ts';
+import {
+  createWebAnalyticsView,
+  deleteWebAnalyticsView,
+  listWebAnalyticsViews,
+} from '../src/web-analytics/views.ts';
 import { refreshWebAnalyticsSnapshot } from '../src/web-analytics/snapshot.ts';
 import { Fixtures, testDatabase } from './support.ts';
 import { importSeed, metric, requests, task, tenant, type Tenant } from './traffic-fixtures.ts';
@@ -126,7 +131,77 @@ async function seedGa4() {
   });
 }
 
+async function seedChannels() {
+  const seed = await importSeed(db, t, 'ga4_site_daily');
+  const row = (dataset: string, values: string[], metrics: Record<string, number>) =>
+    metric(db, seed, { dataset, date: '2026-07-28', values, metrics });
+  await row('ga4_site_daily', ['20260728'], { sessions: 12, totalUsers: 9 });
+  await row('ga4_channel_daily', ['Organic Search', '20260728'], { sessions: 8 });
+  await row('ga4_channel_daily', ['Referral', '20260728'], { sessions: 4 });
+  await row('ga4_channel_window_30d', ['Organic Search'], {
+    sessions: 8,
+    totalUsers: 6,
+    screenPageViews: 20,
+    engagedSessions: 4,
+  });
+  await row('ga4_channel_window_30d', ['Referral'], { sessions: 4, totalUsers: 3 });
+  await row('ga4_channel_campaign_window_30d', ['Organic Search', 'Spring | Sale'], {
+    sessions: 5,
+    totalUsers: 4,
+    screenPageViews: 7,
+    engagedSessions: 1,
+  });
+  await row('ga4_channel_campaign_window_30d', ['Referral', 'Spring | Sale'], { sessions: 2 });
+}
+
 describe('web analytics snapshot', () => {
+  it('stores one report per channel, built only from that channel’s rows', async () => {
+    await seedChannels();
+    await refreshWebAnalyticsSnapshot(await task(db, t, 'web_analytics_snapshot_refresh'), context);
+    const scope = { workspaceId: t.workspaceId, projectId: t.projectId, range: '30d' } as const;
+    const all = await readWebAnalytics(db, scope);
+    const organic = await readWebAnalytics(db, { ...scope, channel: 'Organic Search' });
+    const unknown = await readWebAnalytics(db, { ...scope, channel: 'Email' });
+    if (all.kind !== 'ready' || organic.kind !== 'ready') throw new Error('expected reports');
+    expect([all.channel, all.channel_options, organic.channel, unknown.kind]).toEqual([
+      null,
+      ['Organic Search', 'Referral'],
+      'Organic Search',
+      'not_synced',
+    ]);
+    expect(organic.totals).toEqual({
+      visitors: 6,
+      visits: 8,
+      views: 20,
+      engagement_rate: 0.5,
+      average_session_seconds: null,
+    });
+    expect(organic.trend.at(-1)).toEqual({
+      date: '2026-07-28',
+      visitors: null,
+      visits: 8,
+      views: null,
+    });
+    expect([organic.breakdowns.campaign, organic.breakdowns.country]).toEqual([
+      {
+        kind: 'ready',
+        rows: [
+          {
+            key: 'Spring | Sale',
+            label: 'Spring | Sale',
+            visitors: 4,
+            visits: 5,
+            views: 7,
+            engagement_rate: 0.2,
+          },
+        ],
+        total_rows: 1,
+        capped: false,
+      },
+      { kind: 'not_synced' },
+    ]);
+  });
+
   it('projects GA4 rows into preset reports that keep unknown apart from zero', async () => {
     await seedGa4();
     await refreshWebAnalyticsSnapshot(await task(db, t, 'web_analytics_snapshot_refresh'), context);
@@ -210,5 +285,48 @@ describe('web analytics snapshot', () => {
       webAnalyticsReportSchema.parse(own.body).kind,
       foreign.response.status,
     ]).toEqual([200, 'ready', 404]);
+  });
+});
+
+describe('web analytics saved views', () => {
+  const view = {
+    name: 'Organic campaigns',
+    range: '90d',
+    channel: 'Organic Search',
+    path: '/web-analytics/sources',
+    tab: 'campaign',
+  } as const;
+
+  it('keeps names unique per project and hides views from other workspaces', async () => {
+    const scope = { workspaceId: t.workspaceId, projectId: t.projectId };
+    const created = await createWebAnalyticsView(db, scope, view);
+    const duplicate = await createWebAnalyticsView(db, scope, view).catch(
+      (error: { status?: number }) => error.status,
+    );
+    const outsider = await tenant(db, fixtures);
+    const foreignScope = { workspaceId: outsider.workspaceId, projectId: t.projectId };
+    const foreignList = await listWebAnalyticsViews(db, foreignScope);
+    const foreignDelete = await deleteWebAnalyticsView(db, foreignScope, created.id).catch(
+      (error: { status?: number }) => error.status,
+    );
+    expect([
+      duplicate,
+      foreignList.items,
+      foreignDelete,
+      (await listWebAnalyticsViews(db, scope)).items,
+    ]).toEqual([409, [], 404, [{ ...view, id: created.id, created_at: created.created_at }]]);
+    await deleteWebAnalyticsView(db, scope, created.id);
+    expect((await listWebAnalyticsViews(db, scope)).items).toEqual([]);
+  });
+
+  it('saves views over HTTP only into the caller’s own project', async () => {
+    const own = await requests(db, t)('web-analytics/views', { method: 'POST', body: view });
+    const outsider = await tenant(db, fixtures);
+    const foreign = await requests(db, outsider)('web-analytics/views', {
+      method: 'POST',
+      body: view,
+      project: t.projectId,
+    });
+    expect([own.response.status, foreign.response.status]).toEqual([201, 404]);
   });
 });
