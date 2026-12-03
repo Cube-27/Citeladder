@@ -22,6 +22,18 @@ listed at the end so that nobody re-adds them from old text.
 Work that matters once customers or payments exist. Build each item before the
 first paying customer, or before payments are enabled where it says so.
 
+### Top priority: import full integration data after the database VM upgrade
+
+Production PostgreSQL runs on the free-tier e2-micro (1 GB RAM). One 4-week sync
+of a large retail property produced 1.1M Search Console and 120k GA4 rows, which
+timed out syncs and Page explorer. Until the VM is upgraded, every dataset in a
+sync stops at `sync_max_rows_per_dataset` (25,000 rows, highest clicks or first
+metric first) in [integrations.json](../../frontend/services/api/src/config/integrations.json),
+so trial accounts see their top rows instead of failing and small sites still
+import everything (owner, 2026-12-03). When the database moves to a larger VM,
+remove the cap (or raise it to a level the new VM handles) and re-sync capped
+properties so long-tail queries and pages are imported.
+
 ### Audit remediation and enterprise readiness
 
 PR 1 (#156) and part of PR 2 (#158) are implemented. Extend the existing

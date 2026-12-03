@@ -243,6 +243,7 @@ export class IntegrationWorker {
     let offset = offsets.size ? lastOffset + this.#settings.sync_page_size : 0;
     for (let pageNumber = 0; pageNumber < this.#settings.sync_max_pages; pageNumber += 1) {
       signal.throwIfAborted();
+      if (offset >= this.#settings.sync_max_rows_per_dataset) return;
       if (offsets.has(offset)) {
         offset += this.#settings.sync_page_size;
         continue;
