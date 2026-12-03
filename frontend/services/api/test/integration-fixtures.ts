@@ -4,23 +4,19 @@ import type { Database } from '../src/db/database.ts';
 import { seedProject } from './referral-fixtures.ts';
 import type { Fixtures } from './support.ts';
 
-export async function seedIntegrationRun({
-  db,
-  fixtures,
-  ownerId,
-  provider = 'gsc',
-}: {
+type SeedArgs = {
   db: Database;
   fixtures: Fixtures;
   ownerId: string;
   provider?: 'gsc' | 'ga4' | 'bing';
-}) {
+};
+
+export async function seedIntegrationTarget({ db, fixtures, ownerId, provider = 'gsc' }: SeedArgs) {
   const workspaceId = await fixtures.joinedWorkspace(ownerId);
   const projectId = await seedProject(db, workspaceId);
   const grantId = randomUUID();
   const connectionId = randomUUID();
   const mappingId = randomUUID();
-  const runId = randomUUID();
   const now = new Date();
   await db
     .insertInto('integration_oauth_grants')
@@ -69,6 +65,22 @@ export async function seedIntegrationRun({
       updated_at: now,
     })
     .execute();
+  return {
+    workspaceId,
+    projectId,
+    grantId,
+    connectionId,
+    mappingId,
+    propertyRef: provider === 'ga4' ? '123456789' : 'https://example.test',
+  };
+}
+
+export async function seedIntegrationRun(args: SeedArgs) {
+  const { db } = args;
+  const target = await seedIntegrationTarget(args);
+  const { workspaceId, projectId, connectionId, mappingId, propertyRef } = target;
+  const runId = randomUUID();
+  const now = new Date();
   await db
     .insertInto('integration_sync_runs')
     .values({
@@ -76,7 +88,7 @@ export async function seedIntegrationRun({
       workspace_id: workspaceId,
       connection_id: connectionId,
       mapping_id: mappingId,
-      property_ref: provider === 'ga4' ? '123456789' : 'https://example.test',
+      property_ref: propertyRef,
       project_id: projectId,
       sync_kind: 'on_demand',
       window_start: new Date('2026-07-20T00:00:00Z'),
@@ -100,5 +112,5 @@ export async function seedIntegrationRun({
     })
     .execute();
 
-  return { workspaceId, projectId, grantId, connectionId, mappingId, runId };
+  return { ...target, runId };
 }

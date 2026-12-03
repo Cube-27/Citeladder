@@ -10,7 +10,7 @@ import { IntegrationWorker } from '../src/workers/integration-worker.ts';
 import { selectedPartition } from '../src/integrations/partitions.ts';
 import { recoverIntegrationLeases } from '../src/queue/recovery.ts';
 import { referralEventFields } from '../src/referrals/events.ts';
-import { seedIntegrationRun } from './integration-worker-fixtures.ts';
+import { seedIntegrationRun } from './integration-fixtures.ts';
 import { Fixtures, testDatabase } from './support.ts';
 import { setLogSink } from '../src/logging.ts';
 import { crawlLogs } from '../src/config/crawl-logs.ts';
