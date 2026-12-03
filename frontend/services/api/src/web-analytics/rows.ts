@@ -55,11 +55,7 @@ export function days(start: string, end: string): string[] {
   return out;
 }
 
-export function metricRows(
-  db: Database,
-  scope: Scope,
-  dataset: string,
-): Promise<MetricRow[]> {
+export function metricRows(db: Database, scope: Scope, dataset: string): Promise<MetricRow[]> {
   return db
     .selectFrom('integration_metric_rows as row')
     .select([
