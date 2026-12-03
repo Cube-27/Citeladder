@@ -7,7 +7,7 @@ import { InfoHint } from '@/components/ui/info-hint';
 import { useScrollFrame } from '@/components/ui/scroll-edges';
 import { Section, SectionBleed, useOnPage } from '@/components/ui/section';
 import { TextLink } from '@/components/ui/text-link';
-import { textRoleClass } from '@/components/ui/text-role';
+import { textRoleClass, type TextRole } from '@/components/ui/text-role';
 import {
   type Absent,
   availabilityLabel,
@@ -59,6 +59,7 @@ export function FigureStrip({
   subLine = false,
   twoLineLabels = false,
   textValues = false,
+  labelRole = 'caption',
 }: Readonly<{
   segments: readonly FigureSegment[];
   label?: string;
@@ -67,6 +68,7 @@ export function FigureStrip({
   subLine?: boolean;
   twoLineLabels?: boolean;
   textValues?: boolean;
+  labelRole?: LabelRole;
 }>) {
   const { ref, width } = useStripWidth<HTMLDListElement>();
   const narrow = twoLineLabels || width / segments.length < FIGURE_MIN_WIDTH;
@@ -90,6 +92,7 @@ export function FigureStrip({
                 subLine={subLine}
                 textValues={textValues}
                 narrow={narrow}
+                labelRole={labelRole}
               />
             ))}
           </dl>
@@ -105,11 +108,13 @@ function FigureCell({
   subLine,
   textValues,
   narrow,
+  labelRole,
 }: Readonly<{
   segment: FigureSegment;
   subLine: boolean;
   textValues: boolean;
   narrow: boolean;
+  labelRole: LabelRole;
 }>) {
   const pressable = Boolean(segment.onSelect);
   return (
@@ -124,7 +129,7 @@ function FigureCell({
         pressable && !segment.selected && 'hover:overlay-hover active:overlay-pressed',
       )}
     >
-      <FigureLabel segment={segment} subLine={subLine} />
+      <FigureLabel segment={segment} subLine={subLine} labelRole={labelRole} />
       <FigureValueLine segment={segment} textValues={textValues} />
       {subLine ? <FigureSub segment={segment} /> : null}
       {pressable ? (
@@ -140,13 +145,20 @@ function FigureCell({
   );
 }
 
-type FigurePart = Readonly<{ segment: FigureSegment; subLine?: boolean; textValues?: boolean }>;
+type LabelRole = Extract<TextRole, 'caption' | 'body'>;
+
+type FigurePart = Readonly<{
+  segment: FigureSegment;
+  subLine?: boolean;
+  textValues?: boolean;
+  labelRole?: LabelRole;
+}>;
 
 function Block({ className }: Readonly<{ className: string }>) {
   return <span aria-hidden data-figure-block="" className={cn('bg-well block', className)} />;
 }
 
-function FigureLabel({ segment, subLine }: FigurePart) {
+function FigureLabel({ segment, subLine, labelRole = 'caption' }: FigurePart) {
   let text: ReactNode;
   if (segment.loading)
     text = (
@@ -165,7 +177,7 @@ function FigureLabel({ segment, subLine }: FigurePart) {
   const hint = segment.loading ? null : <FigureHint segment={segment} subLine={subLine} />;
   const Glyph = segment.icon;
   return (
-    <dt className="text-caption text-ink-2 phone:block flex min-w-0 items-center gap-2">
+    <dt className={cn(textRoleClass(labelRole), 'phone:block flex min-w-0 items-center gap-2')}>
       {Glyph ? (
         <Glyph
           aria-hidden
