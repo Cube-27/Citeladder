@@ -3,6 +3,7 @@ import { sql } from 'kysely';
 
 import { policy } from '../config.ts';
 import { queueRecovery } from '../config/queue-recovery.ts';
+import { isRetryableContention } from '../db/errors.ts';
 import { recoverIntegrationLeases } from '../queue/recovery.ts';
 import { leaseSignal, maintainLease } from '../queue/heartbeat.ts';
 import { logLaneFailure } from '../queue/lane-log.ts';
@@ -26,13 +27,9 @@ import {
 } from '../integrations/sync-state.ts';
 import { enqueuePostSyncProjections } from '../integrations/projections.ts';
 import { cachedWorkspaceAccess } from '../entitlements/access.ts';
-import {
-  INTEGRATION_LANE,
-  TaskQueue,
-  type FenceStrength,
-  type TaskFor,
-} from '../queue/task-queue.ts';
+import { INTEGRATION_LANE, TaskQueue, type FenceStrength } from '../queue/task-queue.ts';
 import { fitsIndexKey } from '../db/index-key.ts';
+import { failureDetail, startedEvents, valueDate } from './integration-worker-support.ts';
 
 const logger = getLogger('workers.integrations');
 const statuses = policy.task_queue.statuses;
@@ -56,31 +53,7 @@ type Run = {
   max_attempts: number;
 };
 
-function valueDate(value: string): string {
-  return value.slice(0, 10);
-}
-
 type Artifact = { dataset: string; query_snapshot: unknown; row_count: number };
-function failureDetail(failure: unknown): string {
-  try {
-    return JSON.stringify(failure) ?? 'Unknown integration failure';
-  } catch {
-    return 'Unserializable integration failure';
-  }
-}
-
-function startedEvents(trx: Database, runs: readonly TaskFor<'integration_sync_runs'>[]) {
-  return recordIntegrationEvents(
-    trx,
-    runs.map((run) => ({
-      workspaceId: run.workspace_id,
-      connectionId: run.connection_id,
-      type: 'integration.sync_started',
-      message: 'Integration sync started',
-      payload: { sync_run_id: run.id },
-    })),
-  );
-}
 
 export class IntegrationWorker {
   readonly #db: Database;
@@ -620,7 +593,8 @@ export class IntegrationWorker {
 
   async #fail(trx: Database, run: Run, now: Date, failure: unknown): Promise<void> {
     const error = failure instanceof Error ? failure : new Error(failureDetail(failure));
-    const retryable = failure instanceof IntegrationError && failure.retryable;
+    const retryable =
+      (failure instanceof IntegrationError && failure.retryable) || isRetryableContention(failure);
     const retry = retryable && run.attempt_count < run.max_attempts;
     const retryDelay = this.#retryDelay(run, failure);
     await trx

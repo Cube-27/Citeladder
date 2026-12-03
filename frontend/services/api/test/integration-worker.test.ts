@@ -674,6 +674,22 @@ describe('integration worker paging and resume', () => {
     ).toEqual([{ row_count: 0 }]);
   });
 
+  it('retries a run that lost a database lock race instead of failing it', async () => {
+    const target = await seedRun();
+    const contention = Object.assign(new Error('canceling statement due to lock timeout'), {
+      code: '55P03',
+    });
+    const client = { page: vi.fn(async () => Promise.reject(contention)) };
+    await runWorker(target, client).runOnce();
+    expect(
+      await db
+        .selectFrom('integration_sync_runs')
+        .select(['status', 'completed_at'])
+        .where('id', '=', target.runId)
+        .executeTakeFirstOrThrow(),
+    ).toEqual({ status: 'retry_wait', completed_at: null });
+  });
+
   it('recovers crashed attempts without charging twice and never retries an exhausted run', async () => {
     const retry = await seedRun(),
       exhausted = await seedRun();
