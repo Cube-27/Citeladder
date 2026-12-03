@@ -110,7 +110,7 @@
     "sync_page_size": {
       "env": ["INTEGRATION_SYNC_PAGE_SIZE"],
       "type": "int",
-      "default": 25000,
+      "default": 5000,
       "exclusive_minimum": 0
     },
     "sync_max_pages": {
