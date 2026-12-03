@@ -386,7 +386,8 @@
     "classify_referrals",
     "traffic_snapshot_refresh",
     "demand_snapshot_refresh",
-    "ai_referrals_snapshot_refresh"
+    "ai_referrals_snapshot_refresh",
+    "web_analytics_snapshot_refresh"
   ],
   "history_window_days": {
     "unset": 30,

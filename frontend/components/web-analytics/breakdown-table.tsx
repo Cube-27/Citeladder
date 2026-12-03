@@ -19,6 +19,7 @@ import { BREAKDOWN_LABELS } from '@/lib/web-analytics/views';
 
 export type RowPicker = Readonly<{
   picked: ReadonlySet<string>;
+  chartable: ReadonlySet<string>;
   limit: number;
   onChange: (next: ReadonlySet<string>) => void;
 }>;
@@ -31,7 +32,16 @@ function pickerSelection(picker: RowPicker, rows: readonly WebAnalyticsRow[]): D
     all,
     noun: 'rows in the chart',
     onAllChange: (checked) =>
-      picker.onChange(new Set(checked ? rows.slice(0, picker.limit).map((row) => row.key) : [])),
+      picker.onChange(
+        new Set(
+          checked
+            ? rows
+                .filter((row) => picker.chartable.has(row.key))
+                .slice(0, picker.limit)
+                .map((row) => row.key)
+            : [],
+        ),
+      ),
   };
 }
 
@@ -151,7 +161,10 @@ function BreakdownRow({
         <TableSelectCell
           label={`Chart ${row.label}`}
           checked={picker.picked.has(row.key)}
-          disabled={!picker.picked.has(row.key) && picker.picked.size >= picker.limit}
+          disabled={
+            !picker.picked.has(row.key) &&
+            (!picker.chartable.has(row.key) || picker.picked.size >= picker.limit)
+          }
           onCheckedChange={(checked) => picker.onChange(toggled(picker.picked, row.key, checked))}
         />
       ) : null}
