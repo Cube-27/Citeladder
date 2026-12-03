@@ -25,6 +25,20 @@
       "operating_system": "ga4_os_window",
       "device": "ga4_device_window"
     },
+    "channel_window_datasets": {
+      "source": "ga4_channel_source_window",
+      "medium": "ga4_channel_medium_window",
+      "campaign": "ga4_channel_campaign_window",
+      "term": "ga4_channel_term_window",
+      "content": "ga4_channel_content_window",
+      "page": "ga4_channel_page_window",
+      "country": "ga4_channel_country_window",
+      "city": "ga4_channel_city_window",
+      "browser": "ga4_channel_browser_window",
+      "operating_system": "ga4_channel_os_window",
+      "device": "ga4_channel_device_window"
+    },
+    "filter_channels_max": 20,
     "channel_dataset": "ga4_channel_daily",
     "source_dataset": "ga4_source_medium_daily"
   },

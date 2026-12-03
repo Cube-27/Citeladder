@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 
 import { DataSourceSetup } from '@/components/integrations/data-source-setup';
 import { ReportPage } from '@/components/templates/report-page';
-import { rangeFilter } from '@/components/ui/all-filters';
+import { rangeFilter, singleFilter } from '@/components/ui/all-filters';
 import { screenState, StateBlock } from '@/components/ui/state-block';
 import type { TabRowProps } from '@/components/ui/tabs';
 import { TabRow } from '@/components/ui/tabs';
@@ -15,10 +15,11 @@ import {
   type WebAnalyticsReport,
 } from '@/lib/api/web-analytics';
 import { formatWindowDate } from '@/lib/format';
-import { stringUrlCodec, useUrlState } from '@/lib/navigation/url-state';
+import { optionalStringUrlCodec, stringUrlCodec, useUrlState } from '@/lib/navigation/url-state';
 import { useProjectScope } from '@/lib/project/active-project-scope';
 import { DEFAULT_WEB_ANALYTICS_RANGE, WEB_ANALYTICS_RANGES } from '@/lib/web-analytics/views';
 import type { LoadingShape } from '@/components/ui/skeleton-block';
+import { SavedViews } from './saved-views';
 
 const rangeCodec = stringUrlCodec<WebAnalyticsRange>(
   WEB_ANALYTICS_RANGES.map((option) => option.value),
@@ -39,7 +40,9 @@ export function WebAnalyticsPage({
 }>) {
   const { workspaceId, projectId } = useProjectScope();
   const [range, setRange] = useUrlState('range', rangeCodec);
-  const read = useQuery(webAnalyticsQueries.report({ workspaceId, projectId }, range));
+  const [channel, setChannel] = useUrlState('channel', optionalStringUrlCodec);
+  const read = useQuery(webAnalyticsQueries.report({ workspaceId, projectId }, range, channel));
+  const options = read.data?.kind === 'ready' ? read.data.channel_options : [];
   const state = screenState(read, {
     subject: 'web analytics',
     shape,
@@ -59,8 +62,17 @@ export function WebAnalyticsPage({
           options: WEB_ANALYTICS_RANGES,
           onChange: setRange,
         }),
+        singleFilter({
+          id: 'channel',
+          label: 'Channel',
+          allLabel: 'All channels',
+          value: channel,
+          options: options.map((option) => ({ value: option, label: option })),
+          onChange: setChannel,
+        }),
       ],
       status: read.data?.kind === 'ready' ? windowCaption(read.data) : undefined,
+      actions: <SavedViews range={range} channel={channel} />,
     },
   };
   return (

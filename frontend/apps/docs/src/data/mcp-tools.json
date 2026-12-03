@@ -1862,6 +1862,52 @@
       "access": "read"
     },
     {
+      "name": "read_web_analytics",
+      "title": "Read web analytics",
+      "description": "Read the site's Google Analytics 4 traffic as the Web analytics screens show it, for one preset range: unique visitors, visits, views, engagement rate and average visit length, a daily series, and breakdowns by channel, source, medium, campaign, term, content, page, country, city, browser, operating system and device. Without breakdown each breakdown returns its top 10 rows and total_rows; with breakdown it returns that breakdown's rows (up to 100). Pass channel, one of channel_options, to see every report for one GA4 default channel group; a filtered report has visits per day but no daily visitors or views, which are null, not zero. Unique visitors never add up across rows or days. A breakdown with kind not_synced has not been imported yet, which is not zero. capped true means a GA4 report hit the per-sync row cap and the tail is missing. unavailable not_connected means GA4 is not connected; web_analytics_not_synced means no report is saved yet for this range or channel. Use read_ai_referrals for AI assistant visits and read_performance for Search Console.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "project_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "A project id that list_projects returned."
+          },
+          "range": {
+            "type": "string",
+            "enum": ["30d", "90d", "1y"],
+            "description": "The preset window; 30d when omitted."
+          },
+          "channel": {
+            "type": "string",
+            "maxLength": 128,
+            "description": "A GA4 default channel group from channel_options; omit for all traffic."
+          },
+          "breakdown": {
+            "type": "string",
+            "enum": [
+              "channel",
+              "source",
+              "medium",
+              "campaign",
+              "term",
+              "content",
+              "page",
+              "country",
+              "city",
+              "browser",
+              "operating_system",
+              "device"
+            ],
+            "description": "Return every row of this one breakdown."
+          }
+        },
+        "required": ["project_id"],
+        "additionalProperties": false
+      },
+      "access": "read"
+    },
+    {
       "name": "render_site_health",
       "title": "Show Site Health",
       "description": "Show the user an interactive Site Health view (scores, coverage and top issues) for the latest or a chosen snapshot, in clients that display apps. To reason over the data yourself, use read_site_health.",

@@ -49,7 +49,10 @@ const webAnalyticsReads = routeReads(
     const range =
       WEB_ANALYTICS_RANGES.find((option) => option.value === asked)?.value ??
       DEFAULT_WEB_ANALYTICS_RANGE;
-    warmQuery(context.client, webAnalyticsQueries.report(context.scope, range));
+    warmQuery(
+      context.client,
+      webAnalyticsQueries.report(context.scope, range, context.search.get('channel')),
+    );
   },
 );
 
