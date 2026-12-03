@@ -433,3 +433,10 @@ export const SHELF: readonly Readonly<{
     best: 3,
   },
 ];
+
+const shelfAnswers = (entries: typeof SHELF) =>
+  entries.reduce((total, entry) => total + entry.answers, 0);
+
+export const OWN_SHARE_OF_SHELF = `${Math.round(
+  (shelfAnswers(SHELF.filter((entry) => entry.own)) / shelfAnswers(SHELF)) * 100,
+)}%`;

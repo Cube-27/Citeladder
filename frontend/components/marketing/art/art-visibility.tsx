@@ -6,6 +6,7 @@ import {
   CITED_DOMAINS,
   ENGINE_NAMES,
   ENGINE_ROWS,
+  OWN_SHARE_OF_SHELF,
   SHELF,
   TREND,
   WEEKLY_REFERRALS,
@@ -134,7 +135,7 @@ export function ArtCommerce() {
       </Glass>
       <Pill ring at={{ bottom: 7, left: 50 }} centre="x">
         <ShoppingBag aria-hidden />
-        Share of shelf 24%
+        Share of shelf {OWN_SHARE_OF_SHELF}
       </Pill>
     </Art>
   );

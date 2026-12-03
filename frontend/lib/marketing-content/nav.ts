@@ -297,9 +297,9 @@ export const FOOTER_COLUMNS: readonly FooterColumn[] = [
 ];
 
 export const FOOTER_SOCIAL: readonly SocialLink[] = [
-  { network: 'github', label: 'github.com', href: CITELADDER_GITHUB },
-  { network: 'x', label: 'x.com', href: CITELADDER_X },
-  { network: 'linkedin', label: 'linkedin.com', href: CITELADDER_LINKEDIN },
+  { network: 'github', label: 'CiteLadder on GitHub', href: CITELADDER_GITHUB },
+  { network: 'x', label: 'CiteLadder on X', href: CITELADDER_X },
+  { network: 'linkedin', label: 'CiteLadder on LinkedIn', href: CITELADDER_LINKEDIN },
 ];
 
 export const FOOTER_POLICY_LINKS = FOOTER_LEGAL_LINKS.filter((link) => link.href !== '/contact');

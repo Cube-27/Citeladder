@@ -107,15 +107,15 @@ describe('SiteFooter', () => {
     );
   });
 
-  it('links the CiteLadder social profiles as icons named by their domains, outside the columns', () => {
+  it('links the CiteLadder social profiles as icons named for CiteLadder and the network, outside the columns', () => {
     render(<SiteFooter />);
 
     const footer = screen.getByRole('contentinfo');
     const footerNav = within(footer).getByRole('navigation', { name: 'Footer' });
     const profiles = [
-      ['github.com', 'https://github.com/abhij1306/CiteLadder'],
-      ['x.com', 'https://x.com/CiteLadderAI'],
-      ['linkedin.com', 'https://www.linkedin.com/company/citeladder'],
+      ['CiteLadder on GitHub', 'https://github.com/abhij1306/CiteLadder'],
+      ['CiteLadder on X', 'https://x.com/CiteLadderAI'],
+      ['CiteLadder on LinkedIn', 'https://www.linkedin.com/company/citeladder'],
     ] as const;
     for (const [name, href] of profiles) {
       const link = within(footer).getByRole('link', { name });

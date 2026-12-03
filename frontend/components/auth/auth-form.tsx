@@ -103,6 +103,7 @@ function GoogleEntry({
 }>) {
   const [notice, setNotice] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const hintId = useId();
   const unverified = signup && !verification?.solved;
 
   async function start() {
@@ -129,12 +130,15 @@ function GoogleEntry({
         box="fill"
         variant="secondary"
         disabled={pending || !revision || unverified}
-        aria-describedby={termsNoticeId}
+        aria-describedby={unverified ? `${hintId} ${termsNoticeId}` : termsNoticeId}
         onClick={() => void start()}
       >
         <GlyphMark glyph="google" placement="text" />
         <span>{pending ? 'Starting Google sign-in…' : 'Continue with Google'}</span>
       </Button>
+      <div className={unverified ? undefined : 'invisible'}>
+        <AuthLegal id={hintId}>Complete the check above to continue with Google.</AuthLegal>
+      </div>
       {notice ? <Notice tone="negative">{notice}</Notice> : null}
     </>
   );

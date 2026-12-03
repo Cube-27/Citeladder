@@ -13,8 +13,14 @@ function isDecision(value: string | undefined): value is ConsentDecision {
   return value === 'accepted' || value === 'rejected';
 }
 
+const SPACE_PROPERTY = '--cl-cookie-space';
+
 export function mountCookieBanner(region: HTMLElement): () => void {
   let trigger: HTMLElement | null = null;
+  const root = document.documentElement;
+  const reserveSpace = new ResizeObserver(() => {
+    root.style.setProperty(SPACE_PROPERTY, `${region.offsetHeight}px`);
+  });
 
   const render = () => {
     region.hidden = readConsent() !== null && trigger === null;
@@ -54,8 +60,11 @@ export function mountCookieBanner(region: HTMLElement): () => void {
   region.addEventListener('click', decide);
   const unsubscribe = subscribeToConsent(render);
   render();
+  reserveSpace.observe(region);
   return () => {
     unsubscribe();
+    reserveSpace.disconnect();
+    root.style.removeProperty(SPACE_PROPERTY);
     document.removeEventListener('click', reopen);
     document.removeEventListener('keydown', onKeyDown);
     region.removeEventListener('click', decide);

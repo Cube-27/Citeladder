@@ -285,9 +285,10 @@ describe('account entry', () => {
     await user.type(screen.getByLabelText(/^Confirm password/), 'correct horse battery');
     const create = screen.getByRole('button', { name: 'Create account' });
     const google = screen.getByRole('button', { name: 'Continue with Google' });
-    for (const way of [create, google]) {
-      expect(way).toHaveAccessibleDescription(SIGN_UP_AGREEMENT);
-    }
+    expect(create).toHaveAccessibleDescription(SIGN_UP_AGREEMENT);
+    expect(google).toHaveAccessibleDescription(
+      `Complete the check above to continue with Google. ${SIGN_UP_AGREEMENT}`,
+    );
     await waitFor(() => expect(widgetHost).not.toBeNull());
     expect(held(create)).toBe(true);
     expect(google).toBeDisabled();
@@ -295,6 +296,7 @@ describe('account entry', () => {
     solveChallenge('solved-token');
     expect(held(create)).toBe(false);
     expect(google).toBeEnabled();
+    expect(google).toHaveAccessibleDescription(SIGN_UP_AGREEMENT);
     await user.click(create);
 
     await waitFor(() =>
