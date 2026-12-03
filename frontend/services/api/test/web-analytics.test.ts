@@ -1,4 +1,6 @@
 import { webAnalyticsReportSchema } from '@citeladder/contracts/web-analytics';
+import { randomUUID } from 'node:crypto';
+
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { readWebAnalytics } from '../src/web-analytics/read.ts';
@@ -18,6 +20,56 @@ afterAll(async () => {
   await fixtures.cleanup();
   await db.destroy();
 });
+
+async function secondProperty(
+  seed: Awaited<ReturnType<typeof importSeed>>,
+  row: { dataset: string; date: string; values: string[]; metrics: Record<string, number> },
+) {
+  const run = await db
+    .selectFrom('integration_sync_runs')
+    .selectAll()
+    .where('id', '=', seed.syncRunId)
+    .executeTakeFirstOrThrow();
+  const runId = randomUUID();
+  await db
+    .insertInto('integration_sync_runs')
+    .values({
+      ...run,
+      id: runId,
+      property_ref: 'properties/second',
+      resync_seq: run.resync_seq + 1,
+      idempotency_key: runId,
+    })
+    .execute();
+  const artifact = await db
+    .selectFrom('integration_import_artifacts')
+    .selectAll()
+    .where('id', '=', seed.artifactId)
+    .executeTakeFirstOrThrow();
+  const artifactId = randomUUID();
+  await db
+    .insertInto('integration_import_artifacts')
+    .values({ ...artifact, id: artifactId, sync_run_id: runId, dataset: row.dataset })
+    .execute();
+  await db
+    .insertInto('integration_metric_rows')
+    .values({
+      id: randomUUID(),
+      workspace_id: seed.workspaceId,
+      project_id: seed.projectId,
+      property_ref: 'properties/second',
+      provider: 'ga4',
+      dataset: row.dataset,
+      date: row.date,
+      dimension_key: row.values.join(' | '),
+      metrics: JSON.stringify(row.metrics),
+      source_artifact_id: artifactId,
+      resync_seq: run.resync_seq + 1,
+      importer_version: 'test-1',
+      created_at: new Date(),
+    })
+    .execute();
+}
 
 async function seedGa4() {
   const seed = await importSeed(db, t, 'ga4_site_daily');
@@ -53,6 +105,24 @@ async function seedGa4() {
     totalUsers: 7,
     screenPageViews: 12,
     engagedSessions: 5,
+  });
+  await row('ga4_city_window_30d', '2026-07-28', ['London', 'United Kingdom'], {
+    sessions: 5,
+    totalUsers: 4,
+    screenPageViews: 9,
+    engagedSessions: 2,
+  });
+  await secondProperty(seed, {
+    dataset: 'ga4_city_window_30d',
+    date: '2026-07-28',
+    values: ['London', 'United Kingdom'],
+    metrics: { sessions: 3, totalUsers: 2, screenPageViews: 1, engagedSessions: 2 },
+  });
+  await row('ga4_source_window_30d', '2026-07-28', ['google'], {
+    sessions: 14,
+    totalUsers: 9,
+    screenPageViews: 30,
+    engagedSessions: 7,
   });
 }
 
@@ -104,7 +174,27 @@ describe('web analytics snapshot', () => {
       rows: [{ key: '/pricing', visitors: 7, visits: 9, views: 12 }],
     });
     expect(quarter.breakdowns.page).toEqual({ kind: 'not_synced' });
-    expect(month.breakdowns.country).toEqual({ kind: 'not_synced' });
+    expect(month.breakdowns.source).toMatchObject({
+      rows: [{ key: 'google', visitors: 9, visits: 14, views: 30, engagement_rate: 0.5 }],
+    });
+    expect([month.breakdowns.city, month.breakdowns.country]).toEqual([
+      {
+        kind: 'ready',
+        rows: [
+          {
+            key: 'London | United Kingdom',
+            label: 'London, United Kingdom',
+            visitors: 6,
+            visits: 8,
+            views: 10,
+            engagement_rate: 0.5,
+          },
+        ],
+        total_rows: 1,
+        capped: false,
+      },
+      { kind: 'not_synced' },
+    ]);
   });
 
   it('serves a project only to its own workspace', async () => {

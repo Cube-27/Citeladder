@@ -11,7 +11,20 @@
     "trend_series": 10,
     "site_daily_dataset": "ga4_site_daily",
     "site_window_dataset": "ga4_site_window",
-    "page_window_dataset": "ga4_page_window",
+    "breakdown_window_datasets": {
+      "channel": "ga4_channel_window",
+      "source": "ga4_source_window",
+      "medium": "ga4_medium_window",
+      "campaign": "ga4_campaign_window",
+      "term": "ga4_term_window",
+      "content": "ga4_content_window",
+      "page": "ga4_page_window",
+      "country": "ga4_country_window",
+      "city": "ga4_city_window",
+      "browser": "ga4_browser_window",
+      "operating_system": "ga4_os_window",
+      "device": "ga4_device_window"
+    },
     "channel_dataset": "ga4_channel_daily",
     "source_dataset": "ga4_source_medium_daily"
   },

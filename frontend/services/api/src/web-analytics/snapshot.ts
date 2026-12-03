@@ -21,7 +21,9 @@ type Ready = Extract<z.input<typeof webAnalyticsReportSchema>, { kind: 'ready' }
 type StoredReport = Omit<Ready, 'kind' | 'project_id' | 'range'>;
 type Row = z.input<typeof webAnalyticsRowSchema>;
 type Scope = Readonly<{ workspaceId: string; projectId: string; start: string; end: string }>;
-type MetricRow = Readonly<{ day: string; key: string; metrics: unknown }>;
+type MetricRow = Readonly<{ day: string; key: string; dimensions: string; metrics: unknown }>;
+type Breakdown = StoredReport['breakdowns']['page'];
+type BreakdownKind = keyof typeof config.breakdown_window_datasets;
 
 const NOT_SYNCED = { kind: 'not_synced' } as const;
 
@@ -46,6 +48,7 @@ async function metricRows(db: Database, scope: Scope, dataset: string): Promise<
     .select([
       sql<string>`to_char(row.date, 'YYYY-MM-DD')`.as('day'),
       sql<string>`split_part(row.dimension_key, ${separator}, 1)`.as('key'),
+      'row.dimension_key as dimensions',
       'row.metrics',
     ])
     .where('row.workspace_id', '=', scope.workspaceId)
@@ -105,15 +108,36 @@ function dailyBreakdown(
   return { breakdown, trend };
 }
 
-function pageBreakdown(rows: readonly MetricRow[]) {
-  const sorted = [...rows].sort(
-    (left, right) => metric(right.metrics, 'sessions') - metric(left.metrics, 'sessions'),
+function merged(rows: readonly MetricRow[], keyOf: (row: MetricRow) => string): MetricRow[] {
+  const groups = new Map<string, { row: MetricRow; metrics: Record<string, number> }>();
+  for (const row of rows) {
+    const group = groups.get(keyOf(row)) ?? { row, metrics: {} };
+    if (isRecord(row.metrics))
+      for (const name of Object.keys(row.metrics))
+        group.metrics[name] = (group.metrics[name] ?? 0) + metric(row.metrics, name);
+    groups.set(keyOf(row), group);
+  }
+  return [...groups.values()].map(({ row, metrics }) => ({ ...row, metrics }));
+}
+
+function windowLabel(dimensions: string): string {
+  return dimensions
+    .split(separator)
+    .map((part) => part || '(not set)')
+    .join(', ');
+}
+
+function windowBreakdown(rows: readonly MetricRow[]) {
+  const sorted = merged(rows, (row) => row.dimensions).sort(
+    (left, right) =>
+      metric(right.metrics, 'sessions') - metric(left.metrics, 'sessions') ||
+      (left.dimensions < right.dimensions ? -1 : 1),
   );
   return {
     kind: 'ready' as const,
     rows: sorted.slice(0, config.breakdown_rows).map((row): Row => ({
-      key: row.key,
-      label: row.key,
+      key: row.dimensions,
+      label: windowLabel(row.dimensions),
       visitors: metric(row.metrics, 'totalUsers'),
       visits: metric(row.metrics, 'sessions'),
       views: metric(row.metrics, 'screenPageViews'),
@@ -127,7 +151,11 @@ function pageBreakdown(rows: readonly MetricRow[]) {
   };
 }
 
-async function windowImported(db: Database, scope: Scope, dataset: string): Promise<boolean> {
+async function importedWindows(
+  db: Database,
+  scope: Scope,
+  datasets: readonly string[],
+): Promise<Set<string>> {
   const found = await db
     .selectFrom('integration_import_artifacts as artifact')
     .innerJoin('integration_sync_runs as run', (join) =>
@@ -135,15 +163,15 @@ async function windowImported(db: Database, scope: Scope, dataset: string): Prom
         .onRef('run.id', '=', 'artifact.sync_run_id')
         .onRef('run.workspace_id', '=', 'artifact.workspace_id'),
     )
-    .select('artifact.id')
+    .select('artifact.dataset')
+    .distinct()
     .where('run.workspace_id', '=', scope.workspaceId)
     .where('run.project_id', '=', scope.projectId)
     .where('run.status', '=', 'succeeded')
     .where('run.window_end', '=', sql<Date>`${scope.end}::date`)
-    .where('artifact.dataset', '=', dataset)
-    .limit(1)
-    .executeTakeFirst();
-  return found !== undefined;
+    .where('artifact.dataset', 'in', datasets)
+    .execute();
+  return new Set(found.map((row) => row.dataset));
 }
 
 async function importState(db: Database, scope: Scope, datasets: readonly string[]) {
@@ -176,18 +204,26 @@ async function buildWebAnalyticsReport(
 ): Promise<StoredReport> {
   const windowDataset = (name: string) => `${name}_${scope.presetDays}d`;
   const atEnd = { ...scope, start: scope.end };
-  const [site, siteWindow, pages, channels, sources] = await Promise.all([
+  const windowDatasets = Object.values(config.breakdown_window_datasets).map(windowDataset);
+  const [siteRows, siteWindow, channels, sources, imported, windows] = await Promise.all([
     metricRows(db, scope, config.site_daily_dataset),
     metricRows(db, atEnd, windowDataset(config.site_window_dataset)),
-    metricRows(db, atEnd, windowDataset(config.page_window_dataset)),
     metricRows(db, scope, config.channel_dataset),
     metricRows(db, scope, config.source_dataset),
+    importedWindows(db, scope, windowDatasets),
+    Promise.all(
+      windowDatasets.map(
+        async (dataset) => [dataset, await metricRows(db, atEnd, dataset)] as const,
+      ),
+    ),
   ]);
+  const windowRows = new Map(windows);
+  const site = merged(siteRows, (row) => row.day);
   const state = await importState(db, scope, [
     config.site_daily_dataset,
-    windowDataset(config.page_window_dataset),
     config.channel_dataset,
     config.source_dataset,
+    ...windowDatasets,
   ]);
   const axis = days(scope.start, scope.end);
   const siteByDay = new Map(site.map((row) => [row.day, row.metrics]));
@@ -199,9 +235,11 @@ async function buildWebAnalyticsReport(
   const duration = sum('userEngagementDuration');
   const channel = dailyBreakdown(channels, measured, axis);
   const source = dailyBreakdown(sources, measured, axis);
-  const [visitorsRow] = siteWindow;
-  const pageImported = await windowImported(db, scope, windowDataset(config.page_window_dataset));
-  const pageReport = pageImported ? pageBreakdown(pages) : NOT_SYNCED;
+  const breakdown = (kind: BreakdownKind, fallback: Breakdown = NOT_SYNCED): Breakdown => {
+    const dataset = windowDataset(config.breakdown_window_datasets[kind]);
+    return imported.has(dataset) ? windowBreakdown(windowRows.get(dataset) ?? []) : fallback;
+  };
+  const [visitorsRow] = merged(siteWindow, () => '');
   return {
     window_start: scope.start,
     window_end: scope.end,
@@ -229,18 +267,18 @@ async function buildWebAnalyticsReport(
     channel_trend: channel.trend,
     source_trend: source.trend,
     breakdowns: {
-      channel: channel.breakdown,
-      source: source.breakdown,
-      page: pageReport,
-      medium: NOT_SYNCED,
-      campaign: NOT_SYNCED,
-      term: NOT_SYNCED,
-      content: NOT_SYNCED,
-      country: NOT_SYNCED,
-      city: NOT_SYNCED,
-      browser: NOT_SYNCED,
-      operating_system: NOT_SYNCED,
-      device: NOT_SYNCED,
+      channel: breakdown('channel', channel.breakdown),
+      source: breakdown('source', source.breakdown),
+      page: breakdown('page'),
+      medium: breakdown('medium'),
+      campaign: breakdown('campaign'),
+      term: breakdown('term'),
+      content: breakdown('content'),
+      country: breakdown('country'),
+      city: breakdown('city'),
+      browser: breakdown('browser'),
+      operating_system: breakdown('operating_system'),
+      device: breakdown('device'),
     },
   };
 }
