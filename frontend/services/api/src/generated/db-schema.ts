@@ -3854,6 +3854,19 @@ export interface WebAcquisitionControls {
   updated_at: Timestamp;
 }
 
+export interface WebAnalyticsSnapshots {
+  created_at: Timestamp;
+  formula_version: string;
+  id: string;
+  preset_window_days: number;
+  project_id: string;
+  report: Json;
+  source_revision: string;
+  window_end: Timestamp;
+  window_start: Timestamp;
+  workspace_id: string;
+}
+
 export interface WorkspaceInvitations {
   accepted_at: Timestamp | null;
   accepted_by_user_id: string | null;
@@ -4112,6 +4125,7 @@ export interface DB {
   user_identities: UserIdentities;
   users: Users;
   web_acquisition_controls: WebAcquisitionControls;
+  web_analytics_snapshots: WebAnalyticsSnapshots;
   workspace_invitations: WorkspaceInvitations;
   workspace_members: WorkspaceMembers;
   workspace_site_health_runtime: WorkspaceSiteHealthRuntime;

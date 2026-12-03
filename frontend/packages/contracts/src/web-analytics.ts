@@ -36,7 +36,7 @@ const readyBreakdownSchema = z.object({
   capped: z.boolean(),
 });
 
-export const webAnalyticsBreakdownSchema = z.discriminatedUnion('kind', [
+const webAnalyticsBreakdownSchema = z.discriminatedUnion('kind', [
   readyBreakdownSchema,
   z.object({ kind: z.literal('not_synced') }),
 ]);
@@ -48,7 +48,7 @@ const trendPointSchema = z.object({
   views: count.nullable(),
 });
 
-export const webAnalyticsSeriesSchema = z.object({
+const webAnalyticsSeriesSchema = z.object({
   key: z.string(),
   label: z.string(),
   visits: z.array(count.nullable()),

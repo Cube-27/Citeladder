@@ -15,6 +15,7 @@ import { internalLinkKinds } from '../site-health/analytics-kinds.ts';
 import { sourcePageKinds } from '../source-pages/analytics-kinds.ts';
 import { compareText } from '../text-order.ts';
 import { trafficKinds } from '../traffic/analytics-kinds.ts';
+import { webAnalyticsKinds } from '../web-analytics/analytics-kinds.ts';
 
 export const ANALYTICS_KINDS: AnalyticsKinds = Object.freeze({
   ...crawlLogKinds,
@@ -32,6 +33,7 @@ export const ANALYTICS_KINDS: AnalyticsKinds = Object.freeze({
   ...perceptionKinds,
   ...probeKinds,
   ...customerVoiceKinds,
+  ...webAnalyticsKinds,
 });
 
 export const ANALYTICS_KIND_NAMES: readonly string[] =

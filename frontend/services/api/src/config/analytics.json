@@ -5,6 +5,16 @@
     "90d": 90,
     "1y": 365
   },
+  "web_analytics": {
+    "formula_version": "web-analytics-1",
+    "breakdown_rows": 100,
+    "trend_series": 10,
+    "site_daily_dataset": "ga4_site_daily",
+    "site_window_dataset": "ga4_site_window",
+    "page_window_dataset": "ga4_page_window",
+    "channel_dataset": "ga4_channel_daily",
+    "source_dataset": "ga4_source_medium_daily"
+  },
   "worker_settings": {
     "lease_ttl_seconds": {
       "env": ["ANALYTICS_LEASE_TTL_SECONDS"],

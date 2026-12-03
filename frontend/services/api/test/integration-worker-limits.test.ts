@@ -124,7 +124,11 @@ describe('integration worker limits', () => {
     await runWorker(target, client).runOnce();
     const rows = await db
       .selectFrom('integration_metric_rows as row')
-      .innerJoin('integration_import_artifacts as artifact', 'artifact.id', 'row.source_artifact_id')
+      .innerJoin(
+        'integration_import_artifacts as artifact',
+        'artifact.id',
+        'row.source_artifact_id',
+      )
       .select([
         'row.dataset',
         'row.dimension_key',

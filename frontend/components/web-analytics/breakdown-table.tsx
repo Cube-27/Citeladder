@@ -70,7 +70,7 @@ export function BreakdownTable({
         columns={columns}
         state={{
           kind: 'not_measured',
-          description: `${label} data arrives with the next Google Analytics 4 sync.`,
+          description: `CiteLadder does not import ${label.toLowerCase()} data from Google Analytics 4 yet.`,
         }}
       />
     );
