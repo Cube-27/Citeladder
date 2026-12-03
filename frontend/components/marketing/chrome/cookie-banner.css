@@ -1,9 +1,9 @@
-:root:has(.cl-cookie:not([hidden])) {
-  scroll-padding-bottom: var(--cl-cookie-space);
+:root:has(.cl-cookie) {
+  scroll-padding-bottom: var(--cl-cookie-space, 0);
 }
 
-body:has(> .cl-cookie:not([hidden])) {
-  padding-bottom: var(--cl-cookie-space);
+body:has(> .cl-cookie) {
+  padding-bottom: var(--cl-cookie-space, 0);
 }
 
 .cl-cookie {

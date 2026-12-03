@@ -60,7 +60,7 @@ export function mountCookieBanner(region: HTMLElement): () => void {
   region.addEventListener('click', decide);
   const unsubscribe = subscribeToConsent(render);
   render();
-  reserveSpace.observe(region);
+  reserveSpace.observe(region, { box: 'border-box' });
   return () => {
     unsubscribe();
     reserveSpace.disconnect();
