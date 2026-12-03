@@ -90,19 +90,21 @@ export function SettingFlushRow({ children }: Readonly<{ children: ReactNode }>)
   return <div data-flush-row="">{children}</div>;
 }
 
+const CONTROL_WIDTH = { narrow: 'w-56', standard: 'w-80', wide: 'w-120' } as const;
+
 export function SettingRow({
   label,
   description,
   value,
   action,
   control,
-  wide = false,
+  width = 'standard',
   children,
 }: Readonly<{
   label: ReactNode;
   description?: ReactNode;
   control?: ReactNode;
-  wide?: boolean;
+  width?: keyof typeof CONTROL_WIDTH;
   value?: ReactNode;
   action?: ReactNode;
   children?: ReactNode;
@@ -123,7 +125,7 @@ export function SettingRow({
           </div>
         ) : null}
         {control ? (
-          <div className={cn('grid max-w-full min-w-0 *:w-full', wide ? 'w-120' : 'w-80')}>
+          <div className={cn('grid max-w-full min-w-0 *:w-full', CONTROL_WIDTH[width])}>
             {control}
           </div>
         ) : null}
