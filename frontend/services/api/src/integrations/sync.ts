@@ -69,7 +69,7 @@ export function enqueueSyncRun(db: Database, input: SyncInput) {
       .select('id')
       .where('id', '=', input.workspaceId)
       .where('is_system', '=', false)
-      .forUpdate()
+      .forNoKeyUpdate()
       .executeTakeFirst();
     if (!workspace) throw notFound('Workspace');
     const target = await resolveSyncTarget(trx, input);

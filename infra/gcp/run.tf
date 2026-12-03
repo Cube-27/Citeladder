@@ -98,7 +98,7 @@ resource "google_cloud_run_v2_service" "api" {
 
 resource "google_cloud_run_v2_job" "execution" {
   for_each = {
-    runner  = { args = ["src/runner.ts"], memory = "1Gi" }
+    runner  = { args = ["--max-old-space-size=768", "src/runner.ts"], memory = "1Gi" }
     billing = { args = ["src/cli/billing-admin.ts", "--help"], memory = "512Mi" }
   }
 

@@ -665,6 +665,8 @@ export class IntegrationWorker {
   #retryDelay(run: Run, failure: unknown): number {
     if (failure instanceof IntegrationError && failure.retryAfter !== null)
       return Math.min(failure.retryAfter, this.#settings.retry_max_delay_seconds);
+    if (failure instanceof IntegrationError && failure.httpStatus === 429)
+      return this.#settings.retry_max_delay_seconds;
     return Math.min(
       this.#settings.retry_base_delay_seconds * 2 ** Math.max(0, run.attempt_count - 1),
       this.#settings.retry_max_delay_seconds,

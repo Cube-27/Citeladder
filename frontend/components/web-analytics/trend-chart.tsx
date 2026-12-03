@@ -13,6 +13,13 @@ export const TREND_METRICS = [
   { value: 'views', label: 'Page views' },
 ] as const satisfies readonly { value: TrendMetric; label: string }[];
 
+function measuredSpan(lines: readonly (readonly (number | null)[])[]) {
+  const measured = (index: number) => lines.some((line) => (line[index] ?? null) !== null);
+  const length = Math.max(0, ...lines.map((line) => line.length));
+  const indexes = Array.from({ length }, (_, index) => index).filter(measured);
+  return { start: indexes[0] ?? 0, end: (indexes.at(-1) ?? -1) + 1 };
+}
+
 function points(
   trend: ReadyWebAnalyticsReport['trend'],
   values: readonly (number | null)[],
@@ -28,13 +35,12 @@ export function MetricTrend({
   metric,
 }: Readonly<{ report: ReadyWebAnalyticsReport; metric: TrendMetric }>) {
   const label = TREND_METRICS.find((option) => option.value === metric)?.label ?? metric;
+  const values = report.trend.map((point) => point[metric]);
+  const { start, end } = measuredSpan([values]);
   return (
     <AreaChart
       label={label}
-      data={points(
-        report.trend,
-        report.trend.map((point) => point[metric]),
-      )}
+      data={points(report.trend.slice(start, end), values.slice(start, end))}
       format={formatCount}
       you={false}
       legend={false}
@@ -55,12 +61,17 @@ export function SeriesTrend({
   const [first, ...rest] = series.slice(0, MAX_CHART_LINES);
   if (!first)
     return <AreaChart label={label} data={[]} you={false} empty="Pick a row below to chart it" />;
+  const { start, end } = measuredSpan([first, ...rest].map((line) => line.visits));
   return (
     <AreaChart
       label={label}
       name={first.label}
-      data={points(report.trend, first.visits)}
-      series={rest.map((line) => ({ label: line.label, identity: line.key, values: line.visits }))}
+      data={points(report.trend.slice(start, end), first.visits.slice(start, end))}
+      series={rest.map((line) => ({
+        label: line.label,
+        identity: line.key,
+        values: line.visits.slice(start, end),
+      }))}
       format={formatCount}
       you={false}
     />

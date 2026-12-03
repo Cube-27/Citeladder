@@ -1,7 +1,7 @@
 import { sql } from 'kysely';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import type { IntegrationClient } from '../src/integrations/client.ts';
+import { IntegrationError, type IntegrationClient } from '../src/integrations/client.ts';
 import { integrationSettings } from '../src/integrations/config.ts';
 import { IntegrationWorker } from '../src/workers/integration-worker.ts';
 import { seedIntegrationRun } from './integration-fixtures.ts';
@@ -53,6 +53,32 @@ describe('integration worker limits', () => {
         .where('id', '=', target.runId)
         .executeTakeFirstOrThrow(),
     ).toEqual({ status: 'retry_wait', completed_at: null });
+  });
+
+  it.each([
+    ['a lost lock race', Object.assign(new Error('lock timeout'), { code: '55P03' }), 30],
+    [
+      'a provider quota without Retry-After',
+      new IntegrationError(
+        'rate_limited',
+        'Integration provider returned HTTP 429',
+        true,
+        null,
+        429,
+      ),
+      900,
+    ],
+  ])('waits after %s before retrying', async (_label, failure, seconds) => {
+    const target = await seedRun();
+    const client = { page: vi.fn(async () => Promise.reject(failure)) };
+    await runWorker(target, client).runOnce();
+    expect(
+      await db
+        .selectFrom('integration_sync_runs')
+        .select(sql<number>`extract(epoch from available_at - updated_at)::int`.as('delay'))
+        .where('id', '=', target.runId)
+        .executeTakeFirstOrThrow(),
+    ).toEqual({ delay: seconds });
   });
 
   it('stops each dataset at the row cap and still completes the run', async () => {
