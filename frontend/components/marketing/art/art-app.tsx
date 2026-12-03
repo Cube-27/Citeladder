@@ -30,12 +30,15 @@ const NAV = [
     ],
   },
   {
-    title: 'Website',
+    title: 'Web analytics',
     items: [
-      ['Site health', ICONS.site],
       ['AI traffic', ICONS.aiTraffic],
-      ['Page explorer', ICONS.pageExplorer],
+      ['Top pages', ICONS.pageExplorer],
     ],
+  },
+  {
+    title: 'Website',
+    items: [['Site health', ICONS.site]],
   },
   {
     title: 'SEO',

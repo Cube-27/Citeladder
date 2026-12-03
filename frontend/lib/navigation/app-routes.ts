@@ -23,6 +23,7 @@ export const DASHBOARD_SIDEBAR_GROUPS = [
   { group: 'home', title: 'Home' },
   { group: 'brand', title: 'Brand' },
   { group: 'tracking', title: 'AI visibility' },
+  { group: 'analytics', title: 'Web analytics' },
   { group: 'website', title: 'Website' },
   { group: 'search', title: 'SEO' },
   { group: 'commerce', title: 'Commerce' },
@@ -408,14 +409,14 @@ export const APP_ROUTES = [
       filters: true,
       tabs: held('tab', TRAFFIC_TABS),
     }),
-    nav: [listed('AI traffic', 'aiTraffic', 'website')],
+    nav: [listed('AI traffic', 'aiTraffic', 'analytics')],
   }),
   page({
     path: '/pages',
-    title: 'Page explorer',
+    title: 'Top pages',
     screen: screens.pageExplorer,
     loading: cards([table(9)], { filters: true }),
-    nav: [listed('Page explorer', 'pageExplorer', 'website')],
+    nav: [listed('Top pages', 'pageExplorer', 'analytics')],
   }),
 
   page({

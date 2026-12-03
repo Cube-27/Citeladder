@@ -60,7 +60,7 @@ export const OUTCOME_PAGES: readonly PlatformPage[] = [
       },
       {
         title: 'See every signal for a page in one table',
-        body: 'Page explorer lists each page with its Search Console clicks, impressions and position, GA4 organic sessions, AI referral sessions, AI citations, open Site Health issues and crawler requests. Filter and sort the table, then open a page to see each count and the view behind it.',
+        body: 'Top pages lists each page with its Search Console clicks, impressions and position, GA4 organic sessions, AI referral sessions, AI citations, open Site Health issues and crawler requests. Filter and sort the table, then open a page to see each count and the view behind it.',
         points: [
           'Search, AI and crawl signals on one row per page',
           'Filter to pages with clicks, AI referrals, citations or issues',

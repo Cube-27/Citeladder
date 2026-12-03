@@ -107,7 +107,7 @@ describe('RouteLoadingScreen', () => {
     },
     {
       path: '/pages',
-      title: 'Page explorer',
+      title: 'Top pages',
       tabs: [],
       filters: true,
       shapes: ['table'],

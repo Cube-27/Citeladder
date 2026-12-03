@@ -9,6 +9,7 @@ export type SidebarGroup =
   | 'home'
   | 'brand'
   | 'tracking'
+  | 'analytics'
   | 'website'
   | 'search'
   | 'commerce'
