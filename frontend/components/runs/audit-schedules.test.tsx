@@ -280,6 +280,29 @@ describe('AuditSchedules', () => {
     await waitFor(() => expect(deleteSchedule).toHaveBeenCalledWith(projectId, scheduleId, scope));
   });
 
+  it('offers no Edit for the market probe schedule, which Perception owns', async () => {
+    const user = userEvent.setup();
+    listSchedules.mockResolvedValue([
+      {
+        id: '33333333-3333-4333-8333-333333333333',
+        cadence: 'weekly',
+        engines: ['chatgpt'],
+        market_ids: [null],
+        enabled: true,
+        failure_count: 0,
+        last_error: '',
+        audit_scope: 'probe',
+        next_run_at: '2026-12-10T00:00:00Z',
+      } as never,
+    ]);
+    renderWithProviders(
+      <RoutedSchedules projectId="11111111-1111-4111-8111-111111111111" promptSets={[]} />,
+    );
+    await user.click(await screen.findByRole('button', { name: 'Schedule actions' }));
+    expect(screen.getByRole('menuitem', { name: 'Pause' })).toBeVisible();
+    expect(screen.queryByRole('menuitem', { name: 'Edit' })).toBeNull();
+  });
+
   it('shows a viewer the schedules and why one paused, with nothing to schedule or resume', async () => {
     listSchedules.mockResolvedValue([
       {

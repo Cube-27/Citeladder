@@ -93,9 +93,11 @@ export function ScheduleRow({
             <IconButton icon={MoreHorizontal} label="Schedule actions" tooltip={false} />
           </MenuTrigger>
           <MenuContent align="end">
-            <MenuItem icon={<Icon icon={Pencil} />} onSelect={() => setOpened('edit')}>
-              Edit
-            </MenuItem>
+            {schedule.audit_scope === 'probe' ? null : (
+              <MenuItem icon={<Icon icon={Pencil} />} onSelect={() => setOpened('edit')}>
+                Edit
+              </MenuItem>
+            )}
             {schedule.enabled ? (
               <MenuItem icon={<Icon icon={Pause} />} onSelect={() => setEnabled(false)}>
                 Pause
