@@ -76,9 +76,8 @@ function ChartedBreakdown({
   series: readonly WebAnalyticsSeries[];
   report: ReadyWebAnalyticsReport;
 }>) {
-  const [picked, setPicked] = useState<ReadonlySet<string>>(
-    () => new Set(series.slice(0, MAX_CHART_LINES).map((line) => line.key)),
-  );
+  const [chosen, setPicked] = useState<ReadonlySet<string> | null>(null);
+  const picked = pickedKeys(chosen, series);
   const charted = series.filter((line) => picked.has(line.key));
   return (
     <SectionStack>
@@ -96,6 +95,16 @@ function ChartedBreakdown({
       />
     </SectionStack>
   );
+}
+
+function pickedKeys(
+  chosen: ReadonlySet<string> | null,
+  series: readonly WebAnalyticsSeries[],
+): ReadonlySet<string> {
+  const present = series.map((line) => line.key);
+  const kept = chosen === null ? [] : present.filter((key) => chosen.has(key));
+  if (chosen !== null && (kept.length > 0 || chosen.size === 0)) return new Set(kept);
+  return new Set(present.slice(0, MAX_CHART_LINES));
 }
 
 function Campaigns({ report }: Readonly<{ report: ReadyWebAnalyticsReport }>) {
