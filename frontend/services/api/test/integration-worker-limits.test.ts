@@ -1,3 +1,4 @@
+import { sql } from 'kysely';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import type { IntegrationClient } from '../src/integrations/client.ts';
@@ -75,6 +76,17 @@ describe('integration worker limits', () => {
       .groupBy('dataset')
       .execute();
     expect(new Set(pages.map((row) => Number(row.pages)))).toEqual(new Set([2]));
+    const flags = await db
+      .selectFrom('integration_import_artifacts')
+      .select([
+        sql<string>`query_snapshot->>'startRow'`.as('start_row'),
+        sql<string>`extract_metadata->>'capped'`.as('capped'),
+      ])
+      .where('sync_run_id', '=', target.runId)
+      .execute();
+    expect(new Set(flags.map((row) => `${row.start_row}:${row.capped}`))).toEqual(
+      new Set(['0:false', '2:true']),
+    );
     expect(
       await db
         .selectFrom('integration_sync_runs')
@@ -82,5 +94,53 @@ describe('integration worker limits', () => {
         .where('id', '=', target.runId)
         .executeTakeFirstOrThrow(),
     ).toEqual({ status: 'succeeded' });
+  });
+
+  it.each([
+    ['on_demand', ['ga4_page_window_30d:2026-06-22:2026-07-21:/pricing:2026-07-21']],
+    ['backfill', []],
+  ])('imports GA4 window reports per preset on a %s run only', async (kind, expected) => {
+    const target = await seedIntegrationRun({ db, fixtures, ownerId, provider: 'ga4' });
+    await db
+      .updateTable('integration_sync_runs')
+      .set({ sync_kind: kind })
+      .where('id', '=', target.runId)
+      .execute();
+    const client = {
+      page: vi.fn(async (_provider, _token, _property, template: { dataset: string }) => ({
+        payload: {
+          rows: template.dataset.startsWith('ga4_page_window')
+            ? [
+                {
+                  dimensionValues: [{ value: '/pricing' }],
+                  metricValues: [{ value: '9' }, { value: '7' }, { value: '12' }, { value: '5' }],
+                },
+              ]
+            : [],
+        },
+        rawRowCount: template.dataset.startsWith('ga4_page_window') ? 1 : 0,
+      })),
+    };
+    await runWorker(target, client).runOnce();
+    const rows = await db
+      .selectFrom('integration_metric_rows as row')
+      .innerJoin(
+        'integration_import_artifacts as artifact',
+        'artifact.id',
+        'row.source_artifact_id',
+      )
+      .select([
+        'row.dataset',
+        'row.dimension_key',
+        sql<string>`to_char(row.date, 'YYYY-MM-DD')`.as('day'),
+        sql<string>`artifact.query_snapshot->'date_range'->>'start'`.as('start'),
+        sql<string>`artifact.query_snapshot->'date_range'->>'end'`.as('end'),
+      ])
+      .where('row.workspace_id', '=', target.workspaceId)
+      .where('row.dataset', '=', 'ga4_page_window_30d')
+      .execute();
+    expect(
+      rows.map((row) => `${row.dataset}:${row.start}:${row.end}:${row.dimension_key}:${row.day}`),
+    ).toEqual(expected);
   });
 });

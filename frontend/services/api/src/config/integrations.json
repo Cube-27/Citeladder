@@ -309,6 +309,35 @@
       "dimensions": ["landingPage", "sessionSource", "sessionMedium", "hostName", "date"],
       "metrics": ["sessions", "engagedSessions", "keyEvents"]
     },
+    "ga4_site_daily": {
+      "dataset": "ga4_site_daily",
+      "provider": "ga4",
+      "api_method": "runReport",
+      "dimensions": ["date"],
+      "metrics": [
+        "sessions",
+        "totalUsers",
+        "screenPageViews",
+        "engagedSessions",
+        "userEngagementDuration"
+      ]
+    },
+    "ga4_site_window": {
+      "dataset": "ga4_site_window",
+      "provider": "ga4",
+      "api_method": "runReport",
+      "window": true,
+      "dimensions": [],
+      "metrics": ["totalUsers", "sessions"]
+    },
+    "ga4_page_window": {
+      "dataset": "ga4_page_window",
+      "provider": "ga4",
+      "api_method": "runReport",
+      "window": true,
+      "dimensions": ["pagePath"],
+      "metrics": ["sessions", "totalUsers", "screenPageViews", "engagedSessions"]
+    },
     "ga4_ecommerce_source_medium_daily": {
       "dataset": "ga4_ecommerce_source_medium_daily",
       "provider": "ga4",
@@ -357,7 +386,8 @@
     "classify_referrals",
     "traffic_snapshot_refresh",
     "demand_snapshot_refresh",
-    "ai_referrals_snapshot_refresh"
+    "ai_referrals_snapshot_refresh",
+    "web_analytics_snapshot_refresh"
   ],
   "history_window_days": {
     "unset": 30,

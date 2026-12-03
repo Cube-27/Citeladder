@@ -1,0 +1,124 @@
+import { webAnalyticsReportSchema } from '@citeladder/contracts/web-analytics';
+import { afterAll, beforeEach, describe, expect, it } from 'vitest';
+
+import { readWebAnalytics } from '../src/web-analytics/read.ts';
+import { refreshWebAnalyticsSnapshot } from '../src/web-analytics/snapshot.ts';
+import { Fixtures, testDatabase } from './support.ts';
+import { importSeed, metric, requests, task, tenant, type Tenant } from './traffic-fixtures.ts';
+
+const db = testDatabase();
+const fixtures = new Fixtures(db);
+const context = { db, maxAttempts: 3, checkCancelled: async () => {} };
+let t: Tenant;
+
+beforeEach(async () => {
+  t = await tenant(db, fixtures);
+});
+afterAll(async () => {
+  await fixtures.cleanup();
+  await db.destroy();
+});
+
+async function seedGa4() {
+  const seed = await importSeed(db, t, 'ga4_site_daily');
+  const row = (dataset: string, date: string, values: string[], metrics: Record<string, number>) =>
+    metric(db, seed, { dataset, date, values, metrics });
+  await row('ga4_site_daily', '2026-07-27', ['20260727'], {
+    sessions: 10,
+    totalUsers: 8,
+    screenPageViews: 30,
+    engagedSessions: 6,
+    userEngagementDuration: 600,
+  });
+  await row('ga4_site_daily', '2026-07-28', ['20260728'], {
+    sessions: 4,
+    totalUsers: 4,
+    screenPageViews: 6,
+    engagedSessions: 1,
+    userEngagementDuration: 100,
+  });
+  await row('ga4_channel_daily', '2026-07-27', ['Organic Search', '20260727'], {
+    sessions: 10,
+    engagedSessions: 6,
+    keyEvents: 0,
+  });
+  await row('ga4_channel_daily', '2026-07-28', ['Referral', '20260728'], {
+    sessions: 4,
+    engagedSessions: 1,
+    keyEvents: 0,
+  });
+  await row('ga4_site_window_30d', '2026-07-28', [''], { totalUsers: 11, sessions: 14 });
+  await row('ga4_page_window_30d', '2026-07-28', ['/pricing'], {
+    sessions: 9,
+    totalUsers: 7,
+    screenPageViews: 12,
+    engagedSessions: 5,
+  });
+}
+
+describe('web analytics snapshot', () => {
+  it('projects GA4 rows into preset reports that keep unknown apart from zero', async () => {
+    await seedGa4();
+    await refreshWebAnalyticsSnapshot(await task(db, t, 'web_analytics_snapshot_refresh'), context);
+    const scope = { workspaceId: t.workspaceId, projectId: t.projectId };
+    const month = await readWebAnalytics(db, { ...scope, range: '30d' });
+    const quarter = await readWebAnalytics(db, { ...scope, range: '90d' });
+    if (month.kind !== 'ready' || quarter.kind !== 'ready') throw new Error('expected reports');
+    expect([month.window_start, month.window_end]).toEqual(['2026-06-29', '2026-07-28']);
+    expect(month.totals).toEqual({
+      visitors: 11,
+      visits: 14,
+      views: 36,
+      engagement_rate: 0.5,
+      average_session_seconds: 50,
+    });
+    expect(quarter.totals.visitors).toBeNull();
+    expect(month.breakdowns.channel).toEqual({
+      kind: 'ready',
+      rows: [
+        {
+          key: 'Organic Search',
+          label: 'Organic Search',
+          visitors: null,
+          visits: 10,
+          views: null,
+          engagement_rate: 0.6,
+        },
+        {
+          key: 'Referral',
+          label: 'Referral',
+          visitors: null,
+          visits: 4,
+          views: null,
+          engagement_rate: 0.25,
+        },
+      ],
+      total_rows: 2,
+      capped: false,
+    });
+    expect(month.channel_trend.map((line) => [line.key, line.visits.slice(-3)])).toEqual([
+      ['Organic Search', [null, 10, 0]],
+      ['Referral', [null, 0, 4]],
+    ]);
+    expect(month.breakdowns.page).toMatchObject({
+      rows: [{ key: '/pricing', visitors: 7, visits: 9, views: 12 }],
+    });
+    expect(quarter.breakdowns.page).toEqual({ kind: 'not_synced' });
+    expect(month.breakdowns.country).toEqual({ kind: 'not_synced' });
+  });
+
+  it('serves a project only to its own workspace', async () => {
+    await seedGa4();
+    await refreshWebAnalyticsSnapshot(await task(db, t, 'web_analytics_snapshot_refresh'), context);
+    const own = await requests(db, t)('web-analytics?range=30d');
+    const outsider = await tenant(db, fixtures);
+    const foreign = await requests(db, outsider)('web-analytics?range=30d', {
+      project: t.projectId,
+    });
+    expect([
+      own.response.status,
+      webAnalyticsReportSchema.parse(own.body).kind,
+      foreign.response.status,
+    ]).toEqual([200, 'ready', 404]);
+  });
+});
