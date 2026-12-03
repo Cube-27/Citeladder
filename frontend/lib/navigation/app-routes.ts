@@ -18,6 +18,7 @@ import { SEARCH_INTELLIGENCE_TABS } from '../search-intelligence/tabs.ts';
 import { SETTINGS_TABS } from '../settings/tabs.ts';
 import { SITE_HEALTH_TABS } from '../site-health/tabs.ts';
 import { VISIBILITY_TABS } from '../visibility/tabs.ts';
+import { GEOGRAPHY_TABS, SOURCE_TABS, SYSTEM_TABS } from '../web-analytics/views.ts';
 
 export const DASHBOARD_SIDEBAR_GROUPS = [
   { group: 'home', title: 'Home' },
@@ -115,6 +116,16 @@ const screens = {
   runs: pick(() => import('@/components/runs/runs-screen'), 'RunsScreen'),
   run: pick(() => import('@/components/runs/run-detail-screen'), 'RunDetailScreen'),
   aiTraffic: pick(() => import('@/components/ai-traffic/ai-traffic-screen'), 'AiTrafficScreen'),
+  webAnalytics: pick(
+    () => import('@/components/web-analytics/overview-screen'),
+    'WebAnalyticsOverviewScreen',
+  ),
+  trafficSources: pick(
+    () => import('@/components/web-analytics/traffic-sources-screen'),
+    'TrafficSourcesScreen',
+  ),
+  geography: pick(() => import('@/components/web-analytics/breakdown-screens'), 'GeographyScreen'),
+  systems: pick(() => import('@/components/web-analytics/breakdown-screens'), 'SystemsScreen'),
   pageExplorer: pick(
     () => import('@/components/page-explorer/page-explorer-screen'),
     'PageExplorerScreen',
@@ -402,6 +413,41 @@ export const APP_ROUTES = [
     loading: cards([figures(3), table(5)]),
   }),
   page({
+    path: '/web-analytics',
+    title: 'Overview',
+    screen: screens.webAnalytics,
+    loading: cards([figures(5), chart], { filters: true }),
+    nav: [listed('Overview', 'webAnalytics', 'analytics')],
+  }),
+  page({
+    path: '/web-analytics/sources',
+    title: 'Traffic sources',
+    screen: screens.trafficSources,
+    loading: cards([chart, table(5)], { filters: true, tabs: held('tab', SOURCE_TABS) }),
+    nav: [listed('Traffic sources', 'trafficSources', 'analytics')],
+  }),
+  page({
+    path: '/pages',
+    title: 'Top pages',
+    screen: screens.pageExplorer,
+    loading: cards([table(9)], { filters: true }),
+    nav: [listed('Top pages', 'pageExplorer', 'analytics')],
+  }),
+  page({
+    path: '/web-analytics/geography',
+    title: 'Geography',
+    screen: screens.geography,
+    loading: cards([table(5)], { filters: true, tabs: held('tab', GEOGRAPHY_TABS) }),
+    nav: [listed('Geography', 'geography', 'analytics')],
+  }),
+  page({
+    path: '/web-analytics/systems',
+    title: 'Browsers & systems',
+    screen: screens.systems,
+    loading: cards([table(5)], { filters: true, tabs: held('tab', SYSTEM_TABS) }),
+    nav: [listed('Browsers & systems', 'systems', 'analytics')],
+  }),
+  page({
     path: '/ai-traffic',
     title: 'AI traffic',
     screen: screens.aiTraffic,
@@ -410,13 +456,6 @@ export const APP_ROUTES = [
       tabs: held('tab', TRAFFIC_TABS),
     }),
     nav: [listed('AI traffic', 'aiTraffic', 'analytics')],
-  }),
-  page({
-    path: '/pages',
-    title: 'Top pages',
-    screen: screens.pageExplorer,
-    loading: cards([table(9)], { filters: true }),
-    nav: [listed('Top pages', 'pageExplorer', 'analytics')],
   }),
 
   page({

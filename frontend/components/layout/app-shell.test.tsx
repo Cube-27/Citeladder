@@ -159,7 +159,7 @@ describe('AppShell resizable sidebar', () => {
       ...within(sidebar).getAllByRole('button'),
       ...within(sidebar).getAllByRole('link'),
     ];
-    expect(buttons).toHaveLength(12);
+    expect(buttons).toHaveLength(13);
     const controls = [...sidebar.querySelectorAll('a, button')];
     expect(controls.at(-2)).toBe(within(sidebar).getByRole('button', { name: 'Expand sidebar' }));
     expect(2 * 8 + buttons.length * 40 + 4 * 4).toBeLessThanOrEqual(520);
