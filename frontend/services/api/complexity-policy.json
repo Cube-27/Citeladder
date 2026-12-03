@@ -123,7 +123,6 @@
       "services/api/src/visibility/sources.ts::getVisibilitySources": 19,
       "services/api/src/visibility/sources.ts::sourcePosition": 15,
       "services/api/src/web-evidence/acquisition.ts::robotsPolicy": 15,
-      "services/api/src/workers/integration-worker.ts::fail": 15,
       "services/api/src/workspaces/account-manager.ts::manageAccount::<anonymous>": 13,
       "services/api/src/workspaces/invitations.ts::acceptInvitation::<anonymous>": 15,
       "services/api/test/billing-documents.test.ts::invoice": 13,

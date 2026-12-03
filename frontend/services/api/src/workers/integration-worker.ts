@@ -3,7 +3,6 @@ import { sql } from 'kysely';
 
 import { policy } from '../config.ts';
 import { queueRecovery } from '../config/queue-recovery.ts';
-import { isRetryableContention } from '../db/errors.ts';
 import { recoverIntegrationLeases } from '../queue/recovery.ts';
 import { leaseSignal, maintainLease } from '../queue/heartbeat.ts';
 import { logLaneFailure } from '../queue/lane-log.ts';
@@ -29,7 +28,13 @@ import { enqueuePostSyncProjections } from '../integrations/projections.ts';
 import { cachedWorkspaceAccess } from '../entitlements/access.ts';
 import { INTEGRATION_LANE, TaskQueue, type FenceStrength } from '../queue/task-queue.ts';
 import { fitsIndexKey } from '../db/index-key.ts';
-import { failureDetail, startedEvents, valueDate } from './integration-worker-support.ts';
+import {
+  failureCode,
+  failureDetail,
+  retryableFailure,
+  startedEvents,
+  valueDate,
+} from './integration-worker-support.ts';
 
 const logger = getLogger('workers.integrations');
 const statuses = policy.task_queue.statuses;
@@ -593,8 +598,7 @@ export class IntegrationWorker {
 
   async #fail(trx: Database, run: Run, now: Date, failure: unknown): Promise<void> {
     const error = failure instanceof Error ? failure : new Error(failureDetail(failure));
-    const retryable =
-      (failure instanceof IntegrationError && failure.retryable) || isRetryableContention(failure);
+    const retryable = retryableFailure(failure);
     const retry = retryable && run.attempt_count < run.max_attempts;
     const retryDelay = this.#retryDelay(run, failure);
     await trx
@@ -606,7 +610,7 @@ export class IntegrationWorker {
         lease_owner: null,
         lease_expires_at: null,
         updated_at: now,
-        error_code: failure instanceof IntegrationError ? failure.code : 'provider_api_error',
+        error_code: failureCode(failure),
         error_detail: error.message.slice(0, 512),
       })
       .where('id', '=', run.id)
@@ -627,7 +631,7 @@ export class IntegrationWorker {
         message: retry ? 'Integration sync will retry' : 'Integration sync failed',
         payload: {
           sync_run_id: run.id,
-          error_code: failure instanceof IntegrationError ? failure.code : 'provider_api_error',
+          error_code: failureCode(failure),
           retry,
         },
         at: now,

@@ -1,4 +1,6 @@
 import type { Database } from '../db/database.ts';
+import { isRetryableContention } from '../db/errors.ts';
+import { IntegrationError } from '../integrations/client.ts';
 import { recordIntegrationEvents } from '../integrations/events.ts';
 import type { TaskFor } from '../queue/task-queue.ts';
 
@@ -25,4 +27,14 @@ export function startedEvents(trx: Database, runs: readonly TaskFor<'integration
       payload: { sync_run_id: run.id },
     })),
   );
+}
+
+export function retryableFailure(failure: unknown): boolean {
+  return (
+    (failure instanceof IntegrationError && failure.retryable) || isRetryableContention(failure)
+  );
+}
+
+export function failureCode(failure: unknown): string {
+  return failure instanceof IntegrationError ? failure.code : 'provider_api_error';
 }
