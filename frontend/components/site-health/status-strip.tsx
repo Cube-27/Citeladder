@@ -122,7 +122,7 @@ function DashboardNotice({ crawl }: Readonly<{ crawl: SiteCrawl }>) {
   const timeZone = useDisplayTimeZone();
   const notice = dashboardRunNotice(crawl);
   const ranAt = crawl.completed_at ?? crawl.started_at ?? crawl.created_at;
-  if (notice) return <CrawlRunNotice crawl={crawl} message={notice.message} />;
+  if (notice) return <CrawlRunNotice crawl={crawl} message={notice.message} tone={notice.tone} />;
   const narration = `Latest crawl · ${formatDisplayTimestamp(ranAt, timeZone)}`;
   return (
     <PageTabEnd fallback={<ProgressRow crawl={crawl} narration={narration} counts={[]} />}>
