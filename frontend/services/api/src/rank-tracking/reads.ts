@@ -104,6 +104,7 @@ export async function rankTracking(
     activeKeywords(db, scope)
       .select(['id', 'keyword', 'market_id', 'device', 'created_at'])
       .orderBy('created_at')
+      .orderBy('keyword_key')
       .orderBy('id')
       .execute(),
     latestPairs(db, scope),

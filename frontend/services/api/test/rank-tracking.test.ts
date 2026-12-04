@@ -201,6 +201,18 @@ describe('rank tracking', () => {
     expect(view.running).toBe(false);
     expect(view.keywords.map((row) => [row.keyword, row.device, row.latest])).toEqual([
       [
+        'carbon racers',
+        'desktop',
+        {
+          kind: 'observed',
+          checked_at: expect.any(String),
+          position: null,
+          url: null,
+          aio: { kind: 'absent' },
+          competitors: [expect.objectContaining({ position: 1 })],
+        },
+      ],
+      [
         'Trail running shoes',
         'desktop',
         {
@@ -217,18 +229,6 @@ describe('rank tracking', () => {
               url: 'https://www.rival.example/trail',
             },
           ],
-        },
-      ],
-      [
-        'carbon racers',
-        'desktop',
-        {
-          kind: 'observed',
-          checked_at: expect.any(String),
-          position: null,
-          url: null,
-          aio: { kind: 'absent' },
-          competitors: [expect.objectContaining({ position: 1 })],
         },
       ],
       ['trail shoes for women', 'mobile', { kind: 'not_run' }],

@@ -33,6 +33,7 @@ export async function rankPrompts(
     .select(['id', 'keyword', 'device'])
     .where('market_id', 'is not distinct from', market.id)
     .orderBy('created_at')
+    .orderBy('keyword_key')
     .orderBy('id')
     .limit(rt.max_keywords)
     .execute();
