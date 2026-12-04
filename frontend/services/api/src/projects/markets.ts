@@ -13,6 +13,7 @@ import { isUniqueViolation } from '../db/errors.ts';
 import { admit } from '../entitlements/occupancy.ts';
 import { ApiError, notFound } from '../errors.ts';
 import { acquireProjectLock } from '../prompts/locks.ts';
+import { stopMarketKeywords } from '../rank-tracking/keywords.ts';
 import type { ProjectScope } from './brand-profile.ts';
 
 export type MarketId = string | null;
@@ -104,14 +105,7 @@ export function deleteMarket(db: Database, scope: ProjectScope, marketId: string
     if (!deleted) throw notFound('Market');
     const removed = JSON.stringify(marketId);
     const at = new Date();
-    await trx
-      .updateTable('rank_keywords')
-      .set({ stopped_at: at })
-      .where('workspace_id', '=', scope.workspaceId)
-      .where('project_id', '=', scope.projectId)
-      .where('market_id', '=', marketId)
-      .where('stopped_at', 'is', null)
-      .execute();
+    await stopMarketKeywords(trx, scope, { marketId, at });
     await trx
       .updateTable('audit_schedules')
       .set({

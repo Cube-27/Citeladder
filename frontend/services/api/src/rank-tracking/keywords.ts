@@ -165,3 +165,18 @@ export async function stopKeyword(db: Database, scope: Scope, keywordId: string)
     .executeTakeFirst();
   if (stopped.numUpdatedRows === 0n) throw notFound('Keyword');
 }
+
+export function stopMarketKeywords(
+  db: Database,
+  scope: Scope,
+  { marketId, at }: { marketId: string; at: Date },
+) {
+  return db
+    .updateTable('rank_keywords')
+    .set({ stopped_at: at })
+    .where('workspace_id', '=', scope.workspaceId)
+    .where('project_id', '=', scope.projectId)
+    .where('market_id', '=', marketId)
+    .where('stopped_at', 'is', null)
+    .execute();
+}

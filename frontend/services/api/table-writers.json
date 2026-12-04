@@ -282,7 +282,7 @@
     "query_evidence_snapshots": ["src/demand/query-evidence.ts"],
     "queue_workspace_turns": ["src/queue/task-queue.ts"],
     "rank_checks": ["src/rank-tracking/derive.ts"],
-    "rank_keywords": ["src/projects/markets.ts", "src/rank-tracking/keywords.ts"],
+    "rank_keywords": ["src/rank-tracking/keywords.ts"],
     "raw_response_artifacts": ["src/audits/result-persistence.ts"],
     "referral_classifications": ["src/referrals/classify.ts", "src/referrals/retention.ts"],
     "referral_events": ["src/referrals/ingest.ts", "src/referrals/retention.ts"],
