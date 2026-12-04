@@ -147,6 +147,7 @@ export const commerceProductPageSchema = z.strictObject({
 
 const overviewMetrics = {
   visibility: z.number().nullable(),
+  visibility_change: z.number().nullable(),
   appearances: z.number().int(),
   ordered_appearances: z.number().int(),
   win_rate: z.number().nullable(),
@@ -166,10 +167,21 @@ export const commerceOverviewBrandSchema = z.strictObject({
   slots: z.number().int(),
   share_of_shelf: z.number().nullable(),
 });
+export const commerceComparisonStatusSchema = z.enum([
+  'comparable',
+  'no_baseline',
+  'no_observations',
+  'changed_context',
+  'identity_unavailable',
+]);
 export const commerceShoppingOverviewSchema = z.strictObject({
   window_days: z.number().int(),
   category: uuid.nullable(),
   executions: z.number().int(),
+  comparison: z.strictObject({
+    status: commerceComparisonStatusSchema,
+    previous_executions: z.number().int(),
+  }),
   slots: z.number().int(),
   brands: z.array(commerceOverviewBrandSchema),
   products: z.array(commerceOverviewProductSchema),
@@ -284,6 +296,7 @@ export const commerceProductDetailSchema = z.strictObject({
 
 export type CommerceTarget = z.infer<typeof commerceTargetSchema>;
 export type CommerceShoppingOverview = z.infer<typeof commerceShoppingOverviewSchema>;
+export type CommerceComparisonStatus = z.infer<typeof commerceComparisonStatusSchema>;
 export type CommerceMarketplaces = z.infer<typeof commerceMarketplacesSchema>;
 export type CommerceOverviewProduct = z.infer<typeof commerceOverviewProductSchema>;
 export type CommerceOverviewBrand = z.infer<typeof commerceOverviewBrandSchema>;

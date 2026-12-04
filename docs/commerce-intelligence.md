@@ -153,7 +153,7 @@ record is. Source: owner decision of 15 November 2026, "Merge into one product
 row".
 
 Scope is the successful executions completed in the window (7, 30 or 90 days,
-`products` in `config/commerce.ts`; no previous-period deltas, CM8), of one
+`products` in `config/commerce.ts`), of one
 engine and one prompt set when filtered, whose answer has a match pass. Each
 answer counts once, through its latest pass; branded comparisons stay out, as
 they stay out of the AI Shelf. A holder holds at most one slot per execution,
@@ -228,7 +228,18 @@ does) and reads its latest Commerce audit snapshot: the category-target metrics
 Rate) keep their definitions and are not windowed. A category outside the
 project is not found (404); a category no audit measured has no snapshot
 (null, "not measured"), and one measured with no successful answer reports
-visibility unavailable. The overview shows no previous-period deltas (CM8).
+visibility unavailable.
+
+Each brand and product row also carries its visibility change against the
+previous window of the same length, which ends where the current one starts
+([overview change](../frontend/services/api/src/commerce/overview-change.ts),
+CM8). The two windows are compared only when both hold answers and the audits
+behind them share one set of identities: the frozen comparison key Insights
+uses (`frozenComparisonKey`) with the match pass's matcher and parser
+versions. Otherwise `comparison.status` names why (`no_baseline`,
+`no_observations`, `changed_context`, `identity_unavailable`) and every
+change is null, "not measured", never zero. A holder absent from a comparable
+previous window held 0 of its answers, so its change is its current visibility.
 
 ## Marketplaces
 
@@ -478,7 +489,8 @@ gates remain unverified; applicable acceptance remains in
 
 Not part of the shipped feature:
 
-- previous-period deltas and metric charts over time (CM8);
+- metric charts over time, and changes for win rate, position and Share of
+  Shelf;
 - product ratings and attribute extraction (CM4);
 - shopping carousels from engines other than ChatGPT, whose products come only
   from answer text;
