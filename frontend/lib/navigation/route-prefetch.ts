@@ -103,6 +103,10 @@ const ROUTE_READS: Readonly<Partial<Record<AppRoutePath, RouteReads>>> = {
       else warmQuery(client, searchIntelligenceQueries.readiness(scope));
     },
   ),
+  '/rank-tracking': routeReads(
+    () => import('@/lib/api/rank-tracking'),
+    ({ rankQueries }, { client, scope }) => warmQuery(client, rankQueries.read(scope)),
+  ),
   '/products': routeReads(
     () => Promise.all([import('@/lib/api/commerce'), import('@/lib/products/product-filters')]),
     ([{ commerceQueries }, { DEFAULT_PRODUCT_FILTERS, productSearch }], { client, scope }) => {
