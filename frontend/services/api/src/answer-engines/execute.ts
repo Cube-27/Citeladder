@@ -7,6 +7,7 @@ import { answerRequestSchema, type Answer, type AnswerRequest } from './contract
 import { ProviderError } from '../providers/errors.ts';
 import { parseAnswer } from './parse.ts';
 import { executePerplexity, perplexityPayload } from './perplexity.ts';
+import { grokPayload, parseGrok } from './grok.ts';
 import { boundedJson } from '../providers/response.ts';
 import { isOutOfCredit, mayBeOutOfCredit, OUT_OF_CREDIT_CODE } from '../providers/out-of-credit.ts';
 
@@ -27,6 +28,7 @@ export function answerPayload(request: AnswerRequest): Record<string, unknown> {
     throw new ProviderError('invalid_route');
   if (request.transport_provider === 'openai') return openaiPayload(request);
   if (request.transport_provider === 'google') return googlePayload(request);
+  if (request.transport_provider === 'xai') return grokPayload(request);
   if (request.transport_provider === 'dataforseo') return perplexityPayload(request);
   return anthropicPayload(request);
 }
@@ -100,7 +102,7 @@ function authHeaders(
   secret: string,
   settings: ProviderSettings,
 ): Record<string, string> {
-  if (provider === 'openai') return { authorization: `Bearer ${secret}` };
+  if (provider === 'openai' || provider === 'xai') return { authorization: `Bearer ${secret}` };
   if (provider === 'google') return { 'x-goog-api-key': secret };
   return { 'x-api-key': secret, 'anthropic-version': settings.anthropicVersion };
 }
@@ -176,11 +178,17 @@ export async function executeAnswer(
   if (request.transport_provider === 'anthropic') assertNoAnthropicSearchError(payload);
   let answer: Answer;
   try {
-    answer = parseAnswer(payload, request, Math.round(performance.now() - started));
+    answer = parsedAnswer(payload, request, Math.round(performance.now() - started));
   } catch {
     throw new ProviderError('parse_error');
   }
   return finished(answer, payload, settings);
+}
+
+function parsedAnswer(payload: unknown, request: AnswerRequest, latencyMs: number) {
+  return request.transport_provider === 'xai'
+    ? parseGrok(payload, request, latencyMs)
+    : parseAnswer(payload, request, latencyMs);
 }
 
 function finished(answer: Answer, payload: unknown, settings: ProviderSettings) {

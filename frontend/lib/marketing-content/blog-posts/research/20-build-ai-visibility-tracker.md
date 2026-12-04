@@ -21,7 +21,7 @@ publication_status: 'editorial_review'
 product:
   heading: 'Skip the plumbing'
   href: '/platform/ai-visibility'
-  body: 'CiteLadder runs the collection, parsing and comparison described on this page for ChatGPT, Claude, Gemini, Perplexity, Google AI Overviews, Google AI Mode, ChatGPT Search and the Gemini app, and keeps every number tied to its stored answer.'
+  body: 'CiteLadder runs the collection, parsing and comparison described on this page for ChatGPT, Claude, Gemini, Perplexity, Grok, Google AI Overviews, Google AI Mode, ChatGPT Search and the Gemini app, and keeps every number tied to its stored answer.'
 ---
 
 ## What does it take to build your own AI visibility tracker?

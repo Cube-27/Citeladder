@@ -15,6 +15,7 @@ export const ENGINE_NAMES: Readonly<Record<EngineKey, string>> = {
   claude: 'Claude',
   gemini: 'Gemini',
   perplexity: 'Perplexity',
+  grok: 'Grok',
   google: 'Google AI Overviews',
 };
 

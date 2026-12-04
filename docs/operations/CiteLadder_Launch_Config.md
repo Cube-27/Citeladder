@@ -119,16 +119,16 @@ common_paid_features:
   self_serve_sla: false
 
 common_paid_tracking:
-  # Five measured surfaces: four answer engines that are ASKED a question,
+  # Six measured surfaces: five answer engines that are ASKED a question,
   # and Google's AI Overview, which is OBSERVED on a results page through a
-  # SERP provider. `surface_count` counts all five; `answer_engine_count`
+  # SERP provider. `surface_count` counts all six; `answer_engine_count`
   # counts only the ones a model answers, because the two numbers drive
-  # different things (task quota multiplies by all five; model-provenance copy
-  # is about the four).
-  logical_engines: [chatgpt, claude, gemini, perplexity, google_ai_overview]
-  transports: [openai, anthropic, google, dataforseo]
-  surface_count: 5
-  answer_engine_count: 4
+  # different things (task quota multiplies by all six; model-provenance copy
+  # is about the five).
+  logical_engines: [chatgpt, claude, gemini, perplexity, grok, google_ai_overview]
+  transports: [openai, anthropic, google, xai, dataforseo]
+  surface_count: 6
+  answer_engine_count: 5
   audit_cadence_gated: false       # B5
   scheduled_samples_per_prompt_per_engine_per_day: 1
   site_health_full_refresh_cadence: weekly
@@ -136,7 +136,7 @@ common_paid_tracking:
   provider_model_routes: existing_verified_route_catalog
   funded_and_byok_use_same_measurement_methodology: true
   claim_consumer_ui_equivalence: false
-  unshipped_engines_excluded: [grok, copilot]
+  unshipped_engines_excluded: [copilot]
 
 plans:
   tier_1:
@@ -277,9 +277,9 @@ recurring_allowances:
 ### Daily schedule against the prompt-run allowance
 
 Every surface answer is one prompt run. At the configured allowances, a full
-daily schedule of every prompt on all five surfaces needs more runs than any
-plan includes in a 31-day month (Starter 1,550 against 1,000; Growth 4,650
-against 3,000; Scale 9,300 against 6,000). This is not intended; plan
+daily schedule of every prompt on all six surfaces needs more runs than any
+plan includes in a 31-day month (Starter 1,860 against 1,000; Growth 5,580
+against 3,000; Scale 11,160 against 6,000). This is not intended; plan
 allowances are set after testing, sized with the rate card in section 7 (B55).
 
 ## 4. Add-ons and top-ups

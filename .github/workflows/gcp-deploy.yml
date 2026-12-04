@@ -67,6 +67,7 @@ jobs:
       PROVIDER_PLATFORM_OPENAI_CREDENTIAL_REF: ${{ vars.PROVIDER_PLATFORM_OPENAI_CREDENTIAL_REF }}
       PROVIDER_PLATFORM_GOOGLE_CREDENTIAL_REF: ${{ vars.PROVIDER_PLATFORM_GOOGLE_CREDENTIAL_REF }}
       PROVIDER_PLATFORM_ANTHROPIC_CREDENTIAL_REF: ${{ vars.PROVIDER_PLATFORM_ANTHROPIC_CREDENTIAL_REF }}
+      PROVIDER_PLATFORM_XAI_CREDENTIAL_REF: ${{ vars.PROVIDER_PLATFORM_XAI_CREDENTIAL_REF }}
       DATAFORSEO_PLATFORM_CREDENTIAL_REF: ${{ vars.DATAFORSEO_PLATFORM_CREDENTIAL_REF }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -124,7 +125,8 @@ jobs:
             BILLING_INDIA_GST_RATE BILLING_INDIA_GST_APPROVAL_REFERENCE BILLING_SELLER_SAC
             BILLING_SELLER_LUT_REFERENCE BILLING_FUNDED_MONTHLY_BUDGET_MINOR
             PROVIDER_PLATFORM_OPENAI_CREDENTIAL_REF PROVIDER_PLATFORM_GOOGLE_CREDENTIAL_REF
-            PROVIDER_PLATFORM_ANTHROPIC_CREDENTIAL_REF DATAFORSEO_PLATFORM_CREDENTIAL_REF)
+            PROVIDER_PLATFORM_ANTHROPIC_CREDENTIAL_REF PROVIDER_PLATFORM_XAI_CREDENTIAL_REF
+            DATAFORSEO_PLATFORM_CREDENTIAL_REF)
           billing_env="$(for name in "${billing_names[@]}"; do
             jq -n --arg key "$name" --arg value "${!name}" 'select($value != "") | {($key): $value}'
           done | jq -s 'add // {}')"
@@ -227,6 +229,7 @@ jobs:
           PROVIDER_PLATFORM_OPENAI_API_KEY: ${{ secrets.PROVIDER_PLATFORM_OPENAI_API_KEY }}
           PROVIDER_PLATFORM_GOOGLE_API_KEY: ${{ secrets.PROVIDER_PLATFORM_GOOGLE_API_KEY }}
           PROVIDER_PLATFORM_ANTHROPIC_API_KEY: ${{ secrets.PROVIDER_PLATFORM_ANTHROPIC_API_KEY }}
+          PROVIDER_PLATFORM_XAI_API_KEY: ${{ secrets.PROVIDER_PLATFORM_XAI_API_KEY }}
         run: |
           set -euo pipefail
           has_version() {
@@ -332,6 +335,7 @@ jobs:
           sync_optional_value citeladder-platform-openai-key "$PROVIDER_PLATFORM_OPENAI_API_KEY"
           sync_optional_value citeladder-platform-google-key "$PROVIDER_PLATFORM_GOOGLE_API_KEY"
           sync_optional_value citeladder-platform-anthropic-key "$PROVIDER_PLATFORM_ANTHROPIC_API_KEY"
+          sync_optional_value citeladder-platform-xai-key "$PROVIDER_PLATFORM_XAI_API_KEY"
           for pair in citeladder-bing-oauth-client citeladder-dataforseo; do
             count=0
             for name in "${enabled_optional[@]}"; do

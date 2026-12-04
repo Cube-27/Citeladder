@@ -12,6 +12,7 @@ const TRANSPORT_LABELS: Record<TransportProvider, string> = {
   openai: 'OpenAI',
   anthropic: 'Anthropic',
   google: 'Google',
+  xai: 'xAI',
   dataforseo: 'DataForSEO',
 };
 
@@ -19,6 +20,7 @@ export const TRANSPORT_DOMAINS: Record<TransportProvider, string> = {
   openai: 'openai.com',
   anthropic: 'anthropic.com',
   google: 'google.com',
+  xai: 'x.ai',
   dataforseo: 'dataforseo.com',
 };
 

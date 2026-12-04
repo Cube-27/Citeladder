@@ -21,7 +21,7 @@ publication_status: 'editorial_review'
 product:
   heading: 'Track AI Overviews for your own queries'
   href: '/platform/ai-visibility'
-  body: "Published prevalence figures describe someone else's keyword set, so the useful number is how often your buyers' queries show your brand. CiteLadder tracks your mentions, position, sentiment and competitors in Google AI Overviews, Google AI Mode, ChatGPT, Gemini, Claude and Perplexity, and ties each result to its recorded answer."
+  body: "Published prevalence figures describe someone else's keyword set, so the useful number is how often your buyers' queries show your brand. CiteLadder tracks your mentions, position, sentiment and competitors in Google AI Overviews, Google AI Mode, ChatGPT, Gemini, Claude, Perplexity and Grok, and ties each result to its recorded answer."
 ---
 
 ## What share of Google searches show an AI Overview?

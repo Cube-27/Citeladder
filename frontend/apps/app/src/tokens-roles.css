@@ -85,6 +85,7 @@
   --color-brand-claude: var(--ramp-brand-claude);
   --color-brand-gemini: var(--ramp-brand-gemini);
   --color-brand-perplexity: var(--ramp-brand-perplexity);
+  --color-brand-grok: var(--ramp-brand-grok);
   --color-nav-current: transparent;
   --color-table-head: transparent;
 

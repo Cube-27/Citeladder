@@ -260,6 +260,7 @@ describe('cards and strips', () => {
       'Claude',
       'Gemini',
       'Perplexity',
+      'Grok',
       'Google AI Overviews',
       'Google AI Mode',
     ]);

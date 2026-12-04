@@ -597,6 +597,17 @@ provisioned explicitly with the credential-admin-only
 `POST /api/v1/provider-connections/{id}/provision-dataforseo-routes`; it adds missing
 routes without reactivating disabled routes or acquiring provider data.
 
+Grok is an API answer (`surface_kind` `llm`) on the `xai` transport, the xAI Responses API
+([grok.ts](../frontend/services/api/src/answer-engines/grok.ts)), with workspace (BYOK) and platform credentials like
+the other API engines. Each call turns on both `web_search` and `x_search` so answers stay close to grok.com, and the
+market's country goes in the web-search `user_location`. Only numbered `[[n]](url)` links whose annotation positions
+land on that link in the answer text are citations; a cited X post is a citation on `x.com`. `response.citations`
+lists sources Grok read and dropped, so it feeds retrieved sources (Read, not cited) with the
+`web_search_call.action.sources` pages, never citations; web and X search calls are the search events (Query fanouts).
+An answer with no numbered link has zero citations even when Grok searched. Search fees count web-search calls only;
+X Search bills per post fetched, so `cost_in_usd_ticks` is the provider-reported cost. It is labelled an API answer,
+not the grok.com app.
+
 Every DataForSEO audit surface submits `priority` 2 (priority queue) tasks.
 The scrapers submit the literal tracked prompt as Standard tasks and collect Advanced results. ChatGPT requests web search; Gemini receives
 no ChatGPT-only settings. Every DataForSEO surface uses the project's frozen

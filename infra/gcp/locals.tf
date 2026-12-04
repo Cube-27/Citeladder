@@ -41,6 +41,7 @@ locals {
     PROVIDER_PLATFORM_OPENAI_API_KEY         = "citeladder-platform-openai-key"
     PROVIDER_PLATFORM_GOOGLE_API_KEY         = "citeladder-platform-google-key"
     PROVIDER_PLATFORM_ANTHROPIC_API_KEY      = "citeladder-platform-anthropic-key"
+    PROVIDER_PLATFORM_XAI_API_KEY            = "citeladder-platform-xai-key"
   }
   api_secret_env = {
     CITELADDER_ORIGIN_TOKEN = "citeladder-worker-origin-token"

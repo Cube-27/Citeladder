@@ -127,7 +127,7 @@ export const DATA_PROCESSING_AGREEMENT: LegalDocument = {
 export const SUBPROCESSORS: LegalDocument = {
   path: '/subprocessors',
   metaTitle: 'Subprocessors · CiteLadder',
-  updated: '2026-12-04',
+  updated: '2026-12-05',
   title: 'Subprocessors',
   description: 'The service providers that process data for CiteLadder, and why.',
   sections: [
@@ -168,6 +168,12 @@ export const SUBPROCESSORS: LegalDocument = {
           [
             'Google (Gemini)',
             'The Gemini answer engine when CiteLadder supplies the keys',
+            'The prompts you run and the relevant project context',
+            'United States',
+          ],
+          [
+            'xAI',
+            'The Grok answer engine when CiteLadder supplies the keys',
             'The prompts you run and the relevant project context',
             'United States',
           ],
@@ -217,7 +223,7 @@ export const SUBPROCESSORS: LegalDocument = {
         'When you connect a provider under your own credentials, that provider acts under your agreement with it, not as our subprocessor. We send it only the requests you configure or run.',
       ],
       bullets: [
-        'AI answer engines you set in Providers settings under your own API keys, such as OpenAI, Anthropic and Google Gemini. The Agent always uses the platform providers listed above.',
+        'AI answer engines you set in Providers settings under your own API keys, such as OpenAI, Anthropic, Google Gemini and xAI. The Agent always uses the platform providers listed above.',
         'DataForSEO under your own credentials, for Google AI Overview, Perplexity answers and search intelligence data.',
         'Google Search Console, Google Analytics and Bing Webmaster Tools, for the properties you authorise.',
         'Google sign-in, when you choose it to sign in.',

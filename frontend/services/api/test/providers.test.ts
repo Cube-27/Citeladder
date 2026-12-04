@@ -331,6 +331,7 @@ describe('provider credential custody', () => {
       ['gemini', 'Gemini API', 'llm'],
       ['claude', 'Claude API', 'llm'],
       ['perplexity', 'Perplexity API', 'llm'],
+      ['grok', 'Grok API', 'llm'],
       ['google_ai_overview', 'Google AI Overview', 'search_ai'],
       ['google_ai_mode', 'Google AI Mode', 'search_ai'],
     ]);

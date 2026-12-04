@@ -34,7 +34,7 @@ export const POST_CONTENT_OPTIMIZATION: BlogPost = {
   closing: {
     secondary: { href: '/platform/content-optimization', label: 'Explore Content optimization' },
     heading: 'See the content AI engines cite for your buyers',
-    body: 'Track your prompts across ChatGPT, Claude, Gemini, Perplexity and Google AI Overviews, and find the pages your site is missing.',
+    body: 'Track your prompts across ChatGPT, Claude, Gemini, Perplexity, Grok and Google AI Overviews, and find the pages your site is missing.',
   },
   body: [
     {
@@ -207,7 +207,7 @@ export const POST_CONTENT_OPTIMIZATION: BlogPost = {
           {
             step: '01',
             title: 'Track',
-            desc: 'Run your buyer prompts across ChatGPT, Claude, Gemini, Perplexity and Google AI Overviews.',
+            desc: 'Run your buyer prompts across ChatGPT, Claude, Gemini, Perplexity, Grok and Google AI Overviews.',
           },
           {
             step: '02',
@@ -252,7 +252,7 @@ export const POST_CONTENT_OPTIMIZATION: BlogPost = {
     },
     {
       type: 'paragraph',
-      text: 'Visibility runs send those prompts to ChatGPT, Claude, Gemini, Perplexity and Google AI Overviews and save every answer with its citations. Group your prompts into topics that match how buyers think about your category, because content angles are grouped by topic. Scheduled audits keep the evidence current without starting each run by hand.',
+      text: 'Visibility runs send those prompts to ChatGPT, Claude, Gemini, Perplexity, Grok and Google AI Overviews and save every answer with its citations. Group your prompts into topics that match how buyers think about your category, because content angles are grouped by topic. Scheduled audits keep the evidence current without starting each run by hand.',
     },
     { type: 'heading', text: 'Step 2: see which pages AI answers cite' },
     {
@@ -401,7 +401,7 @@ export const POST_CONTENT_OPTIMIZATION: BlogPost = {
     { type: 'subheading', text: 'Which AI engines does CiteLadder measure?' },
     {
       type: 'paragraph',
-      text: 'ChatGPT, Claude, Gemini, Perplexity and Google AI Overviews, with answers collected from the consumer apps and from provider APIs.',
+      text: 'ChatGPT, Claude, Gemini, Perplexity, Grok and Google AI Overviews, with answers collected from the consumer apps and from provider APIs.',
     },
     {
       type: 'richParagraph',

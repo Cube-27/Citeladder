@@ -8,6 +8,10 @@ updated: '2026-12-05'
 
 Additions and changes within `v1`. Existing fields keep their meaning; new fields and operations are added without a new version.
 
+## December 5, 2026: Grok engine
+
+- `grok` is a new engine value in [Launch an audit](/api/endpoints/audits/launch-an-audit/), [Estimate an audit](/api/endpoints/audits/estimate-an-audit/) and audit schedules, and appears in visibility results for runs that measured it. Its answers come from xAI's API, and its estimate includes token and web-search cost like the other API engines.
+
 ## December 5, 2026: Perplexity engine
 
 - `perplexity` is a new engine value in [Launch an audit](/api/endpoints/audits/launch-an-audit/), [Estimate an audit](/api/endpoints/audits/estimate-an-audit/) and audit schedules, and appears in visibility results for runs that measured it. Its answers come from Perplexity's API through DataForSEO, and its estimate includes token and request cost like the other API engines.

@@ -32,6 +32,14 @@ The **Ranking** on **Commerce → Overview** gains a **Change** column: each bra
 
 [Commerce](/commerce/#read-the-shopping-overview)
 
+## December 5, 2026: Grok answers
+
+**Grok API** is a new engine in the run launcher, schedules, probes and every engine filter, listed with the other API answers. Answers come from xAI's `grok-4.7` model with web search and X search on, so cited X posts count like any other cited page, under `x.com`. Only the numbered links in Grok's answer count as citations; the other pages it read show under **Read, not cited**, and its searches show in **Query fanouts**. An answer with no numbered link has no citations, even when Grok searched. The market you pick is sent as the country of Grok's search location. It is an API answer, not the grok.com app.
+
+**For your team:** connect your own xAI key in **Settings → Providers**, or use the platform key on a managed plan, then tick Grok API when you launch a run or edit a schedule.
+
+[Runs](/runs/)
+
 ## December 5, 2026: Perplexity answers
 
 **Perplexity API** is a new engine in the run launcher, schedules, probes and every engine filter, listed with the other API answers. Answers come from Perplexity's `sonar` model through DataForSEO with web search on, so the same DataForSEO connection that collects Google AI Overviews collects them. The market you pick is sent as Perplexity's search country, and its cited sources, the pages it read and mentions are recorded like any other engine's.
