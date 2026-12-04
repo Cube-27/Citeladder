@@ -124,24 +124,29 @@ describe('probe market coverage', () => {
 });
 
 describe('probe questions and funding', () => {
-  it('asks two brand questions and one per theme naming the category and market', () => {
-    const asked = probeQuestions({
+  it('asks two brand questions naming the site and one per theme naming the category and market', () => {
+    const subject = {
       brand: 'Best&Less',
+      website: 'bestandless.com.au',
       category: 'discount clothing',
       country: 'Australia',
       themes: [{ id: '0f3b1c9e-0000-4000-8000-000000000001', name: 'Low Prices' }],
       webSearch: false,
-    });
+    };
+    const asked = probeQuestions(subject);
+    expect(probeQuestions({ ...subject, website: '' })[1]?.text).toBe(
+      'Why might someone not choose Best&Less?',
+    );
     expect(
       asked.map(({ text, cohort, generation_evidence }) => [text, cohort, generation_evidence]),
     ).toEqual([
       [
-        'What is Best&Less known for?',
+        'What is Best&Less (bestandless.com.au) known for?',
         'probe',
         { probe: { question: 'known_for' }, web_search: false },
       ],
       [
-        'Why might someone not choose Best&Less?',
+        'Why might someone not choose Best&Less (bestandless.com.au)?',
         'probe',
         { probe: { question: 'objection' }, web_search: false },
       ],
@@ -176,14 +181,17 @@ describe('probe questions and funding', () => {
 });
 
 describe('labelling output mapping', () => {
-  it('sends the labeller every word of a 3,000-word answer', () => {
+  it('sends the labeller the frozen question and every word of a 3,000-word answer', () => {
     const text = `${Array.from({ length: 430 }, (_, n) => `Point ${n} weighs fit, value and comfort.`).join(' ')} Acme ends the answer.`;
+    const question = 'What is Acme (acme.example) known for?';
     const request = knownForRequest(policy.probes, {
       brand: 'Acme',
+      question,
       fallback: 'Other',
       themes: [],
       answers: [{ taskId: 'task-1', text }],
     });
+    expect(request).toContain(question);
     expect(text.split(' ').length).toBeGreaterThan(2_990);
     expect(request.endsWith(`Answer 1:\n${text}`)).toBe(true);
   });

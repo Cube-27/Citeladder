@@ -58,6 +58,7 @@ export function knownForRequest(
   policy: ProbePolicy,
   input: {
     brand: string;
+    question: string;
     fallback: string;
     themes: readonly Named[];
     answers: readonly LabelAnswer[];
@@ -65,6 +66,7 @@ export function knownForRequest(
 ) {
   return render(policy.known_for_template, {
     '{brand}': input.brand,
+    '{question}': input.question,
     '{themes}': input.themes.map((theme) => theme.name).join(', ') || '(none)',
     '{fallback}': input.fallback,
     '{max_items}': String(policy.max_items_per_answer),
@@ -74,10 +76,16 @@ export function knownForRequest(
 
 export function objectionRequest(
   policy: ProbePolicy,
-  input: { brand: string; groups: readonly { name: string }[]; answers: readonly LabelAnswer[] },
+  input: {
+    brand: string;
+    question: string;
+    groups: readonly { name: string }[];
+    answers: readonly LabelAnswer[];
+  },
 ) {
   return render(policy.objection_template, {
     '{brand}': input.brand,
+    '{question}': input.question,
     '{groups}': input.groups.map((group) => `"${group.name}"`).join(', ') || '(none yet)',
     '{max_items}': String(policy.max_items_per_answer),
     '{answers}': answersBlock(input.answers, policy.max_answer_chars),
