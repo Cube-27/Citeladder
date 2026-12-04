@@ -181,6 +181,7 @@
     "customer_voice_mentions": ["src/customer-voice/mentions.ts"],
     "customer_voice_pages": ["src/customer-voice/persist.ts"],
     "customer_voice_praise_groups": ["src/customer-voice/persist.ts"],
+    "customer_voice_product_listings": ["src/customer-voice/persist.ts"],
     "customer_voice_run_pages": ["src/customer-voice/persist.ts"],
     "customer_voice_runs": ["src/customer-voice/runs.ts"],
     "customer_voice_schedules": ["src/customer-voice/schedule.ts"],

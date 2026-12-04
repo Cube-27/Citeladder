@@ -13,6 +13,7 @@ import { listGroups } from '../probes/objection-groups.ts';
 import { latestObjectionScores } from '../probes/objections.ts';
 import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
 import { succeededRuns } from './backing.ts';
+import { productListings } from './listing-reads.ts';
 import { praiseGroups } from './persist.ts';
 import { monthsBefore } from './plan.ts';
 import { normalised } from './quotes.ts';
@@ -223,12 +224,13 @@ async function results(
   const latest = runs[0];
   if (!latest) return { state: 'none' };
   const ids = runs.map((run) => run.id);
-  const [allPages, allMentions, objectionGroups, praise, ai] = await Promise.all([
+  const [allPages, allMentions, objectionGroups, praise, ai, products] = await Promise.all([
     runPages(db, scope, ids),
     runMentions(db, scope, ids),
     listGroups(db, scope),
     listGroups(db, praiseGroups(scope)),
     latestObjectionScores(db, scope),
+    productListings(db, scope, latest.id),
   ]);
   const pages = filtered(allPages, filter, new Date());
   const kept = new Set(pages.map((page) => page.id));
@@ -261,6 +263,7 @@ async function results(
     praise: themes({ ...shared, groups: praise, field: 'praise_group_id' }),
     phrases: phrasesOf(latestMentions),
     sources: sourcesOf(latestPages, latestMentions),
+    products,
   };
 }
 

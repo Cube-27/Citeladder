@@ -14,6 +14,7 @@ import {
   ResearchProgress,
   RunOutcome,
 } from '@/components/customer-voice/voice-progress';
+import { ProductsTab } from '@/components/customer-voice/voice-products';
 import { RunsTable } from '@/components/customer-voice/voice-runs';
 import { SourcesTable } from '@/components/customer-voice/voice-sources';
 import { BuyerPhrases, ThemeTable } from '@/components/customer-voice/voice-themes';
@@ -90,7 +91,7 @@ export function CustomerVoiceScreen() {
       <ReportPage
         tabs={<TabRow items={CUSTOMER_VOICE_TABS} ariaLabel="Customer voice views" />}
         filters={
-          tab === 'runs'
+          tab === 'runs' || tab === 'products'
             ? undefined
             : {
                 filters: [
@@ -233,6 +234,8 @@ function ResultsTab({
       return <ThemeTable kind="praise" themes={data.praise} probed={probed} />;
     case 'sources':
       return <SourcesTable data={data} />;
+    case 'products':
+      return <ProductsTab data={data.products} />;
     default: {
       const unreachable: never = tab;
       return unreachable;

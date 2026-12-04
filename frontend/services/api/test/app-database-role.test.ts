@@ -28,6 +28,7 @@ const APPEND_ONLY = [
   'commerce_recommendation_observations',
   'consumable_ledger',
   'customer_voice_pages',
+  'customer_voice_product_listings',
   'customer_voice_run_pages',
   'grant_revocations',
   'integration_import_artifacts',

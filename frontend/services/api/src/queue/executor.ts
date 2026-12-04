@@ -76,6 +76,11 @@ export function payloadWindow(task: QueueTask): { windowStart: string; windowEnd
   return { windowStart: start, windowEnd: end };
 }
 
+export function payloadCount(task: QueueTask, name: string): number | null {
+  const value = payloadField(task, name);
+  return Number.isInteger(value) && Number(value) >= 0 ? Number(value) : null;
+}
+
 export function payloadString(task: QueueTask, name: string): string | null {
   const value = payloadField(task, name);
   return typeof value === 'string' && value ? value : null;

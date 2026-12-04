@@ -33,7 +33,7 @@ export const SITE_KINDS = [
   'blog',
 ] as const satisfies readonly CustomerVoiceSiteKind[];
 
-function marketOf(countryCode: string): Market {
+export function marketOf(countryCode: string): Market {
   return cv.markets[countryCode.toUpperCase()] ?? cv.markets.default;
 }
 
@@ -62,6 +62,11 @@ export function planQueries(input: {
     }
   return planned;
 }
+
+export const listingCalls = (products: number, marketplaces: number) => ({
+  searches: products * marketplaces,
+  pages: products * (marketplaces + 1),
+});
 
 export function monthsBefore(at: Date, months: number) {
   const start = new Date(at);
@@ -98,6 +103,8 @@ export function defaultSites(countryCode: string): CustomerVoiceSites {
 
 export function estimateCredits(input: {
   depth: CustomerVoiceDepth;
+  countryCode: string;
+  products: number;
   model: string;
   maxOutputTokens: number;
 }) {
@@ -116,9 +123,16 @@ export function estimateCredits(input: {
   const classifications = Math.ceil(
     (depth.searches * depth.results_per_search) / cv.classify_batch_size,
   );
+  const listing = listingCalls(input.products, marketOf(input.countryCode).marketplaces.length);
   const credits =
-    costCredits(fee * (depth.searches + newPages)) +
+    costCredits(fee * (depth.searches + newPages + listing.searches + listing.pages)) +
     extractions * reservationCredits(price, extractBytes, output) +
     classifications * reservationCredits(price, classifyBytes, output);
-  return { searches: depth.searches, pagesMax: depth.pages, credits };
+  return {
+    searches: depth.searches,
+    pagesMax: depth.pages,
+    listingSearches: listing.searches,
+    listingPages: listing.pages,
+    credits,
+  };
 }

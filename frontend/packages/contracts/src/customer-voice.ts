@@ -133,6 +133,51 @@ const themeSchema = z.object({
   quotes: z.array(quoteSchema),
 });
 
+const listingCellSchema = z.discriminatedUnion('kind', [
+  z.object({
+    kind: z.literal('listed'),
+    url: z.string(),
+    reviews: count.nullable(),
+    rating: z.number().nullable(),
+  }),
+  z.object({ kind: z.literal('not_listed') }),
+  z.object({ kind: z.literal('unavailable') }),
+]);
+const customerVoiceGapSchema = z.enum([
+  'none_anywhere',
+  'none_on_site',
+  'few_on_site',
+  'unknown',
+  'no_gap',
+]);
+const customerVoiceProductsSchema = z.object({
+  few_below: count,
+  channels: z.array(
+    z.object({
+      kind: z.enum(['brand_site', 'marketplace']),
+      domain: z.string(),
+      name: z.string(),
+    }),
+  ),
+  rows: z.array(
+    z.object({
+      id: uuid(),
+      name: z.string(),
+      url: z.string(),
+      cells: z.array(listingCellSchema),
+      rating: z.number().nullable(),
+      gap: customerVoiceGapSchema,
+    }),
+  ),
+  figures: z.object({
+    reviews: count,
+    average_rating: z.number().nullable(),
+    none_on_site: count,
+    under_few: count,
+  }),
+});
+export type CustomerVoiceProducts = z.infer<typeof customerVoiceProductsSchema>;
+
 const customerVoiceResultsSchema = z.discriminatedUnion('state', [
   z.object({ state: z.literal('none') }),
   z.object({
@@ -151,6 +196,7 @@ const customerVoiceResultsSchema = z.discriminatedUnion('state', [
     objections: z.array(themeSchema.extend({ ai_score: score.nullable() })),
     praise: z.array(themeSchema),
     phrases: z.array(z.object({ text: z.string(), pages: count })),
+    products: customerVoiceProductsSchema,
     sources: z.array(
       z.object({
         domain: z.string(),
