@@ -3,7 +3,7 @@ title: 'MCP tool reference'
 description: 'Choose the narrowest registered read tool that answers your question, and see which tools make changes.'
 group: 'Connect with MCP'
 order: 320
-updated: '2026-11-22'
+updated: '2026-12-05'
 ---
 
 Start with project discovery, inspect available evidence, then ask for the concrete record or dataset you need. List tools are bounded; follow returned cursors instead of assuming the first page is complete. Visibility reads take a `topic_id` from `read_prompt_portfolio` to read one topic.
@@ -42,6 +42,7 @@ Start with project discovery, inspect available evidence, then ask for the concr
 | Which connected reports exist?                  | `read_integration_status`                                      |
 | What does a performance window show?            | `read_performance`, then `read_performance` with a `dimension` |
 | Which research dataset should I inspect?        | `read_search_intelligence`, then `read_search_dataset`         |
+| Where do we rank on Google for our keywords?    | `read_rank_tracking`, with `keyword_id` for one keyword        |
 
 ## Interactive views
 

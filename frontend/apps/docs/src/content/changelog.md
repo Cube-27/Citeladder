@@ -24,6 +24,14 @@ These notes describe implemented changes in the codebase. Dates are the recorded
 
 [Alerts](/alerts/)
 
+## December 5, 2026: Rank tracking
+
+**SEO → Rank tracking** checks the Google results for keywords you choose, per market and on desktop or mobile: your best position and page, your tracked competitors' positions, and whether an AI Overview showed and cited you. Add keywords by hand or import a CSV, then **Check now** or schedule checks daily, weekly or monthly (off until you choose). A check is charged one prompt run per keyword. A check that hasn't run reads **Not run yet**, never zero. A keyword that leaves the top 10, or whose AI Overview stops citing you, opens an Action. Audit schedules on **Runs** can now repeat monthly.
+
+**For your team:** add the keywords you report on, including ones you don't rank for yet, and set a schedule.
+
+[Rank tracking](/rank-tracking/)
+
 ## December 5, 2026: Change against the previous period in Commerce
 
 The **Ranking** on **Commerce → Overview** gains a **Change** column: each brand's and product's visibility change, in points, against the previous 7, 30 or 90 days. It is compared only when both periods have answers and were measured with the same settings; otherwise it reads **Not measured** and says why.

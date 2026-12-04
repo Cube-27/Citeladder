@@ -96,7 +96,7 @@ per-product findings read them, and an edit such as a description or price
 need not record a catalog revision), crawl and the newest page rerun it folds in (its pages read their
 latest audit, SH-B9), demand snapshot and
 revision, internal-link run, newest inspected source-page reading, keyword-gap
-datasets and content-angle run. When the latest snapshot already records that identity under the
+datasets, content-angle run and newest rank check. When the latest snapshot already records that identity under the
 current versions, the refresh loads no evidence. Otherwise it loads evidence
 outside the lock, then takes the project advisory lock shared by TypeScript
 prompt writes and resolves the identity again; if a source moved during the
@@ -153,6 +153,17 @@ the gap datasets' identity is part of the refresh's source identity, so an
 unchanged set is not recomputed. Wording stays an estimate: DataForSEO rankings
 are not measured traffic. Thresholds live in `SEARCH_GAP` in the
 [opportunity config](../frontend/services/api/src/config/opportunity.ts).
+
+[Rank tracking](integrations-traffic-analytics.md#rank-tracking) checks feed the
+`rank_tracking` family ([rank hits](../frontend/services/api/src/opportunities/rank-hits.ts)),
+whose source identity is the newest `rank_checks` row. Each keyword compares its two
+latest checks, and both must be `observed`: a failed or missing check opens nothing.
+`rank_keyword_dropped` fires when the previous position was in the top
+`top_position` (10) and the latest is not, targeting the page that ranked;
+`rank_aio_citation_lost` fires when the previous AI Overview cited an owned page and
+the latest does not, targeting the page it cited. Evidence keeps both checks and the
+latest competitor positions; at most `max_hits_per_refresh` hits open per refresh,
+with a limitation when more were found.
 
 Source routing distinguishes owned and earned actions and exposes the persisted
 source mix. The [content handoff](../frontend/services/api/src/opportunities/projection.ts)
