@@ -227,7 +227,14 @@ describe('customer voice product listings', () => {
       'Myntra',
     ]);
     expect(
-      products.rows.map((row) => [row.name, row.cells, row.rating, row.gap, row.complete]),
+      products.rows.map((row) => [
+        row.name,
+        row.cells,
+        row.rating,
+        row.gap,
+        row.complete,
+        row.rated,
+      ]),
     ).toEqual([
       [
         'Acme Road Runner',
@@ -240,6 +247,7 @@ describe('customer voice product listings', () => {
         ],
         4.3,
         'none_on_site',
+        false,
         false,
       ],
       [
@@ -254,6 +262,7 @@ describe('customer voice product listings', () => {
         4.5,
         'few_on_site',
         true,
+        true,
       ],
       [
         'Acme Sock Liner',
@@ -267,12 +276,14 @@ describe('customer voice product listings', () => {
         null,
         'none_on_site',
         false,
+        false,
       ],
     ]);
     expect(products.figures).toEqual({
       reviews: 1237,
       average_rating: (4.3 * 1234 + 4.5 * 3) / 1237,
       complete: false,
+      rated: false,
       none_on_site: 2,
       under_few: 1,
     });

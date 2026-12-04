@@ -60,6 +60,13 @@ const conclusive = (cells: readonly Cell[]) =>
     (cell) => cell.kind === 'not_listed' || (cell.kind === 'listed' && cell.reviews !== null),
   );
 
+const rated = (cells: readonly Cell[]) =>
+  cells.every(
+    (cell) =>
+      cell.kind === 'not_listed' ||
+      (cell.kind === 'listed' && (cell.reviews === 0 || cell.rating !== null)),
+  );
+
 function gapOf(cells: readonly Cell[]): Row['gap'] {
   const site = siteReviews(cells);
   if (site === null) return 'unknown';
@@ -96,6 +103,7 @@ export async function productListings(
     rating: weightedRating(product.cells),
     gap: gapOf(product.cells),
     complete: conclusive(product.cells),
+    rated: rated(product.cells),
   }));
   const cells = views.flatMap((view) => view.cells);
   return {
@@ -106,6 +114,7 @@ export async function productListings(
       reviews: totalReviews(cells),
       average_rating: weightedRating(cells),
       complete: conclusive(cells),
+      rated: rated(cells),
       none_on_site: views.filter((view) => siteReviews(view.cells) === 0).length,
       under_few: views.filter(
         (view) =>

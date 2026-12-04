@@ -47,7 +47,7 @@ function ProductFigures({ data }: Readonly<{ data: CustomerVoiceProducts }>) {
           key: 'rating',
           label: 'Average rating',
           value: null,
-          missingState: figures.complete ? 'none' : 'not_measured',
+          missingState: figures.rated ? 'none' : 'not_measured',
         }
       : {
           key: 'rating',
@@ -106,8 +106,8 @@ function ProductTable({ data }: Readonly<{ data: CustomerVoiceProducts }>) {
           <TableCell numeric>
             {row.rating === null ? (
               <Absence
-                state={row.complete ? 'none' : 'not_measured'}
-                label={row.complete ? 'No rating' : 'Rating unknown'}
+                state={row.rated ? 'none' : 'not_measured'}
+                label={row.rated ? 'No rating' : 'Rating unknown'}
               />
             ) : (
               formatMean(row.rating)
