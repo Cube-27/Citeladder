@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import type { Database } from '../db/database.ts';
 import { ApiError, notFound } from '../errors.ts';
+import { enqueueAlertEvaluation } from '../alerts/triggers.ts';
 import { labelEndedLaunch } from '../probes/launch-end.ts';
 import { auditPolicy } from './config.ts';
 
@@ -41,13 +42,18 @@ export async function transitionAudit(
     { status: target },
     at,
   );
-  if (auditPolicy.constants.audit_terminal_statuses.includes(target))
-    await labelEndedLaunch(db, {
-      workspaceId,
-      projectId: audit.project_id,
-      scope: audit.audit_scope,
-      launchId: audit.launch_id,
-    });
+  if (!auditPolicy.constants.audit_terminal_statuses.includes(target)) return;
+  await labelEndedLaunch(db, {
+    workspaceId,
+    projectId: audit.project_id,
+    scope: audit.audit_scope,
+    launchId: audit.launch_id,
+  });
+  await enqueueAlertEvaluation(
+    db,
+    { workspaceId, projectId: audit.project_id },
+    { source_kind: 'audit', source_id: auditId, phase: 'finalized' },
+  );
 }
 export function auditEvent(
   db: Database,

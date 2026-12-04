@@ -30,6 +30,8 @@
     "ai_referral_landing_daily": ["src/referrals/landing.ts"],
     "ai_referrals_snapshots": ["src/referrals/snapshot.ts"],
     "ai_traffic_insights": ["src/ai-traffic/insights.ts"],
+    "alert_deliveries": ["src/alerts/delivery.ts", "src/alerts/emit.ts"],
+    "alerts": ["src/alerts/emit.ts"],
     "aio_entity_links": ["src/audits/surface-persistence.ts"],
     "aio_observations": ["src/audits/surface-persistence.ts"],
     "analytics_tasks": [
@@ -246,6 +248,8 @@
     "probe_answer_items": ["src/probes/objection-groups.ts"],
     "probe_labellings": ["src/probes/labelling.ts"],
     "probe_objection_groups": ["src/probes/objection-groups.ts"],
+    "project_alert_recipients": ["src/alerts/settings.ts"],
+    "project_alert_rules": ["src/alerts/settings.ts"],
     "project_markets": ["src/projects/markets.ts"],
     "project_themes": ["src/projects/themes.ts"],
     "projects": [
@@ -399,6 +403,7 @@
     "web_acquisition_controls": ["src/web-evidence/control.ts"],
     "web_analytics_snapshots": ["src/web-analytics/snapshot.ts"],
     "web_analytics_views": ["src/web-analytics/views.ts"],
+    "workspace_alert_webhooks": ["src/alerts/settings.ts"],
     "workspace_invitations": ["src/workspaces/invitations.ts", "src/workspaces/service.ts"],
     "workspace_members": [
       "src/workspaces/account-manager.ts",

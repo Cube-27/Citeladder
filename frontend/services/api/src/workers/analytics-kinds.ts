@@ -1,4 +1,5 @@
 import { aiTrafficKinds } from '../ai-traffic/analytics-kinds.ts';
+import { alertKinds } from '../alerts/analytics-kinds.ts';
 import { commerceKinds } from '../commerce/analytics-kinds.ts';
 import { contentGapKinds } from '../content-gaps/analytics-kinds.ts';
 import { crawlLogKinds } from '../crawl-logs/analytics-kinds.ts';
@@ -34,6 +35,7 @@ export const ANALYTICS_KINDS: AnalyticsKinds = Object.freeze({
   ...probeKinds,
   ...customerVoiceKinds,
   ...webAnalyticsKinds,
+  ...alertKinds,
 });
 
 export const ANALYTICS_KIND_NAMES: readonly string[] =
