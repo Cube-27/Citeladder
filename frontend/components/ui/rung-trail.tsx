@@ -57,46 +57,14 @@ function StepGlyph({ status }: Readonly<{ status: RungStatus }>) {
 export function RungTrail({
   steps,
   label,
-  orientation = 'vertical',
   size = 'md',
   className,
 }: Readonly<{
   steps: readonly TrailStep[];
   label: string;
-  orientation?: 'vertical' | 'horizontal';
   size?: RowSize;
   className?: string;
 }>) {
-  if (orientation === 'horizontal') {
-    return (
-      <ol
-        aria-label={label}
-        data-rung-trail="horizontal"
-        className={cn('m-0 flex min-w-0 list-none flex-wrap p-0', className)}
-      >
-        {steps.map((step) => (
-          <li
-            key={step.id ?? step.label}
-            aria-current={step.status === 'running' ? 'step' : undefined}
-            className="relative flex min-w-0 flex-col gap-2 pe-6"
-          >
-            <span aria-hidden className="flex h-4 items-center">
-              <span className={cn('block size-2 rounded-full', rungFace(step.status))} />
-            </span>
-            <span
-              className={cn(
-                textRoleClass(step.status === 'running' ? 'label' : 'body'),
-                step.status === 'pending' ? 'text-ink-2' : undefined,
-              )}
-            >
-              {step.label}
-              <span className="sr-only">, {STATUS_WORD[step.status]}</span>
-            </span>
-          </li>
-        ))}
-      </ol>
-    );
-  }
   return (
     <ol
       aria-label={label}
