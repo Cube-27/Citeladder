@@ -150,10 +150,9 @@ export async function issueExport(
   request: ExportScope & { groupId: string; siteUrlIds: readonly string[] | null },
 ) {
   const group = await issueGroup(db, request);
-  const drained = await drain((paging) => issueOccurrences(db, group, { paging }));
-  const only = request.siteUrlIds ? new Set(request.siteUrlIds) : null;
-  const shown = only ? drained.rows.filter((page) => only.has(page.site_url_id)) : drained.rows;
-  const { truncated } = drained;
+  const { rows: shown, truncated } = await drain((paging) =>
+    issueOccurrences(db, group, { paging, siteUrlIds: request.siteUrlIds }),
+  );
   const suggested = await readySuggestions(
     db,
     group,

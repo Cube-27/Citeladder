@@ -5,6 +5,7 @@ import { useParams } from 'react-router-dom';
 import { ActionDock } from '@/components/agent/action-dock';
 import { ActionFacts } from '@/components/agent/action-facts';
 import { ActionUrls } from '@/components/agent/action-urls';
+import type { PageSelection } from '@/components/site-health/issue-url-cells';
 import { IssueUrlTable } from '@/components/site-health/issue-urls';
 import { PageDrawerHost } from '@/components/site-health/page-drawer';
 import { isMetaSuggestionRule } from '@citeladder/contracts/site-health';
@@ -57,6 +58,32 @@ export function ActionDetailScreen() {
   return <ActionPage key={query.data.id} action={query.data} workspaceId={workspaceId} />;
 }
 
+function ActionPages({
+  action,
+  workspaceId,
+  selection,
+}: Readonly<{ action: ActionDetail; workspaceId: string; selection: PageSelection }>) {
+  const { cohort } = action;
+  if (cohort && isMetaSuggestionRule(cohort.rule_id))
+    return (
+      <IssueUrlTable
+        workspaceId={workspaceId}
+        crawlId={cohort.crawl_id}
+        groupId={cohort.group_id}
+        ruleId={cohort.rule_id}
+        selection={selection}
+      />
+    );
+  const tick = (id: string) => {
+    const next = new Set(selection.ids);
+    if (!next.delete(id)) next.add(id);
+    selection.onChange(next);
+  };
+  return (
+    <ActionUrls action={action} workspaceId={workspaceId} ticked={selection.ids} onTick={tick} />
+  );
+}
+
 function ActionPage({
   action,
   workspaceId,
@@ -68,15 +95,7 @@ function ActionPage({
   const brief = useIssueFamilyBrief(action, workspaceId);
   const todo = brief?.steps ?? steps(action);
   const gaps = contentGapMembers(action);
-  const suggestible =
-    action.cohort && isMetaSuggestionRule(action.cohort.rule_id) ? action.cohort : null;
   useAgentPanelSeed(actionHandoffInput(action, [...ticked]));
-  const tick = (id: string) =>
-    setTicked((current) => {
-      const next = new Set(current);
-      if (!next.delete(id)) next.add(id);
-      return next;
-    });
   return (
     <PageFrame
       title={title}
@@ -114,17 +133,11 @@ function ActionPage({
             </TitledSection>
           ) : null}
           <PageDrawerHost workspaceId={workspaceId}>
-            {suggestible ? (
-              <IssueUrlTable
-                workspaceId={workspaceId}
-                crawlId={suggestible.crawl_id}
-                groupId={suggestible.group_id}
-                ruleId={suggestible.rule_id}
-                selection={{ ids: ticked, onChange: setTicked }}
-              />
-            ) : (
-              <ActionUrls action={action} workspaceId={workspaceId} ticked={ticked} onTick={tick} />
-            )}
+            <ActionPages
+              action={action}
+              workspaceId={workspaceId}
+              selection={{ ids: ticked, onChange: setTicked }}
+            />
           </PageDrawerHost>
           {action.declaration ? (
             <TitledSection region title="Implementation">

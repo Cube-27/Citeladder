@@ -222,14 +222,13 @@ export const siteHealthQueries = {
   metaSuggestions: (
     workspaceId: string | null,
     crawlId: string,
-    rule: MetaSuggestionRule,
-    siteUrlIds: readonly string[],
+    query: Readonly<{ rule: MetaSuggestionRule; siteUrlIds: readonly string[] }>,
   ) =>
     queryOptions({
-      queryKey: queryKeys.siteHealth.metaSuggestions(workspaceId, crawlId, rule, siteUrlIds),
+      queryKey: queryKeys.siteHealth.metaSuggestions(workspaceId, crawlId, query),
       queryFn: ({ signal }) =>
-        siteHealthApi.getMetaSuggestions(crawlId, { rule, siteUrlIds }, { signal, workspaceId }),
-      enabled: siteUrlIds.length > 0,
+        siteHealthApi.getMetaSuggestions(crawlId, query, { signal, workspaceId }),
+      enabled: query.siteUrlIds.length > 0,
       placeholderData: (previousData, previousQuery) =>
         retainPreviousDataForScope(crawlId, previousData, previousQuery),
       refetchInterval: (query) => (generating(query.state.data) ? META_SUGGESTION_POLL_MS : false),
@@ -329,7 +328,7 @@ export const siteHealthMutations = {
   requestMetaSuggestions: (workspaceId: string | null, crawlId: string, groupId: string) =>
     mutationOptions({
       mutationFn: (body: MetaSuggestionGenerateRequest) =>
-        siteHealthApi.requestMetaSuggestions(crawlId, groupId, body, { workspaceId }),
+        siteHealthApi.requestMetaSuggestions(crawlId, { groupId, body }, { workspaceId }),
       onSuccess: (_result, _body, _context, { client }) =>
         client.invalidateQueries({ queryKey: queryKeys.siteHealth.allMetaSuggestions() }),
     }),

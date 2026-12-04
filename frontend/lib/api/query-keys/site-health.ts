@@ -74,8 +74,7 @@ export const siteHealthKeys = {
   metaSuggestions: (
     workspaceId: string | null,
     crawlId: string,
-    rule: string,
-    siteUrlIds: readonly string[],
+    { rule, siteUrlIds }: Readonly<{ rule: string; siteUrlIds: readonly string[] }>,
   ) =>
     ['site-health', 'meta-suggestions', workspaceId, crawlId, rule, siteUrlIds.join(',')] as const,
   issueFixes: (workspaceId: string | null, crawlId: string) =>

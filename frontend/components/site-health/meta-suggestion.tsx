@@ -28,7 +28,7 @@ const FAILURE_LABEL: Record<string, string> = {
   page_unavailable: 'Page not audited',
 };
 
-export function failureLabel(code: string) {
+function failureLabel(code: string) {
   return FAILURE_LABEL[code] ?? "Couldn't generate";
 }
 

@@ -230,8 +230,7 @@ export const siteHealthApi = {
   },
   requestMetaSuggestions: async (
     crawlId: string,
-    groupId: string,
-    body: MetaSuggestionGenerateRequest,
+    { groupId, body }: Readonly<{ groupId: string; body: MetaSuggestionGenerateRequest }>,
     options?: ApiRequestOptions,
   ) => {
     const res = await apiClient.post(

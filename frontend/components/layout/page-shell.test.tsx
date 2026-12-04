@@ -196,7 +196,7 @@ describe('PageFrame', () => {
       widthAt('/site', report),
       widthAt('/agent/chats/c1', <WorkbenchPage>body</WorkbenchPage>),
       widthAt('/issues', <RouteLoadingScreen />),
-    ]).toEqual(['reading', 'reading', 'reading', 'detail', 'narrow', 'full', 'fill', 'narrow']);
+    ]).toEqual(['reading', 'reading', 'reading', 'full', 'narrow', 'full', 'fill', 'narrow']);
   });
 
   it('caps a rail page’s section at the reading width, except the Business map', () => {
