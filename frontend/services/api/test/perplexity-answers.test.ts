@@ -105,7 +105,7 @@ describe('Perplexity answers through DataForSEO LLM Responses', () => {
       transport_model: 'sonar',
       search_used: true,
       search_events: [],
-      finish_reason: 'stop',
+      finish_reason: 'unknown',
       normalized_usage: {
         uncached_input_tokens: 28,
         output_tokens: 593,

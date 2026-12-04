@@ -182,7 +182,7 @@ function parsePerplexity(payload: unknown, request: AnswerRequest, latencyMs: nu
     search_events: searchEvents,
     citations,
     retrieved_sources: retrievedOf(result.search_results),
-    finish_reason: 'stop',
+    finish_reason: 'unknown',
     raw_finish_reason: '',
     normalized_usage: usage,
     latency_ms: latencyMs,
