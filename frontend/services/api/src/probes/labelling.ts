@@ -3,6 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { Insertable } from 'kysely';
 import type { z } from 'zod';
 
+import { enqueueAlertEvaluation } from '../alerts/triggers.ts';
 import { meterFor } from '../billing/metering.ts';
 import { policy } from '../config.ts';
 import type { Database } from '../db/database.ts';
@@ -331,6 +332,10 @@ function persist(scope: Scope, launch: Launch, outcome: Outcome, calls: ModelCal
       db,
       await answerRows(db, scope, { launch, labellingId: id, labels: outcome.labels, at }),
     );
+    await enqueueAlertEvaluation(db, scope, {
+      source_kind: 'probe_launch',
+      source_id: launch.launchId,
+    });
   };
 }
 

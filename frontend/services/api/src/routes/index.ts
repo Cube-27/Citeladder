@@ -1,4 +1,5 @@
 import { aiTrafficRoutes } from './ai-traffic.ts';
+import { alertRoutes } from './alerts.ts';
 import { webAnalyticsRoutes } from './web-analytics.ts';
 import { crawlLogRoutes } from './crawl-logs.ts';
 import type { ProductRoute } from './define.ts';
@@ -36,6 +37,7 @@ import { clientErrorRoutes } from './client-errors.ts';
 
 export const ROUTE_MODULES: Readonly<Record<string, readonly ProductRoute[]>> = {
   'routes/agent.ts': agentRoutes,
+  'routes/alerts.ts': alertRoutes,
   'routes/providers.ts': providerRoutes,
   'routes/mcp-connections.ts': MCP_CONNECTION_ROUTES,
   'routes/api-keys.ts': API_KEY_ROUTES,

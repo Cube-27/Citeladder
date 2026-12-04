@@ -447,6 +447,34 @@ export interface AiTrafficInsights {
   workspace_id: string;
 }
 
+export interface AlertDeliveries {
+  alert_id: string;
+  attempt_count: number;
+  channel: string;
+  created_at: Timestamp;
+  error_code: string;
+  id: string;
+  project_id: string;
+  sent_at: Timestamp | null;
+  status: string;
+  updated_at: Timestamp;
+  user_id: string | null;
+  workspace_id: string;
+}
+
+export interface Alerts {
+  created_at: Timestamp;
+  dedupe_key: string;
+  detail: Json;
+  id: string;
+  project_id: string;
+  rule_kind: string;
+  source_id: string;
+  source_kind: string;
+  subject_ids: Json;
+  workspace_id: string;
+}
+
 export interface AnalyticsTasks {
   attempt_count: number;
   available_at: Timestamp;
@@ -2571,6 +2599,27 @@ export interface ProbeObjectionGroups {
   workspace_id: string;
 }
 
+export interface ProjectAlertRecipients {
+  channel: string;
+  created_at: Timestamp;
+  id: string;
+  project_id: string;
+  user_id: string | null;
+  workspace_id: string;
+}
+
+export interface ProjectAlertRules {
+  created_at: Timestamp;
+  enabled: boolean;
+  id: string;
+  project_id: string;
+  rule_kind: string;
+  threshold: number | null;
+  updated_at: Timestamp;
+  updated_by_user_id: string | null;
+  workspace_id: string;
+}
+
 export interface ProjectMarkets {
   country_code: string;
   created_at: Timestamp;
@@ -3902,6 +3951,14 @@ export interface WebAnalyticsViews {
   workspace_id: string;
 }
 
+export interface WorkspaceAlertWebhooks {
+  created_at: Timestamp;
+  updated_at: Timestamp;
+  updated_by_user_id: string | null;
+  webhook_url_encrypted: string;
+  workspace_id: string;
+}
+
 export interface WorkspaceInvitations {
   accepted_at: Timestamp | null;
   accepted_by_user_id: string | null;
@@ -3971,6 +4028,8 @@ export interface DB {
   ai_traffic_insights: AiTrafficInsights;
   aio_entity_links: AioEntityLinks;
   aio_observations: AioObservations;
+  alert_deliveries: AlertDeliveries;
+  alerts: Alerts;
   analytics_tasks: AnalyticsTasks;
   answer_ad_observations: AnswerAdObservations;
   answer_claims: AnswerClaims;
@@ -4094,6 +4153,8 @@ export interface DB {
   probe_answer_items: ProbeAnswerItems;
   probe_labellings: ProbeLabellings;
   probe_objection_groups: ProbeObjectionGroups;
+  project_alert_recipients: ProjectAlertRecipients;
+  project_alert_rules: ProjectAlertRules;
   project_markets: ProjectMarkets;
   project_themes: ProjectThemes;
   projects: Projects;
@@ -4163,6 +4224,7 @@ export interface DB {
   web_acquisition_controls: WebAcquisitionControls;
   web_analytics_snapshots: WebAnalyticsSnapshots;
   web_analytics_views: WebAnalyticsViews;
+  workspace_alert_webhooks: WorkspaceAlertWebhooks;
   workspace_invitations: WorkspaceInvitations;
   workspace_members: WorkspaceMembers;
   workspace_site_health_runtime: WorkspaceSiteHealthRuntime;

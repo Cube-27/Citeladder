@@ -1,6 +1,7 @@
 export const SETTINGS_TABS = [
   { value: 'account', label: 'Account' },
   { value: 'workspace', label: 'Workspace' },
+  { value: 'alerts', label: 'Alerts' },
   { value: 'providers', label: 'Providers' },
   { value: 'integrations', label: 'Integrations' },
   { value: 'connections', label: 'MCP connections' },

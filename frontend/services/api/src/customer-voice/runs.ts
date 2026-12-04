@@ -11,6 +11,7 @@ import type {
 import { sql, type Updateable } from 'kysely';
 import type { z } from 'zod';
 
+import { enqueueAlertEvaluation } from '../alerts/triggers.ts';
 import { holdProviderCredits, settleProviderCredits } from '../billing/metering.ts';
 import { DAY_MS } from '../calendar-days.ts';
 import { policy } from '../config.ts';
@@ -229,7 +230,7 @@ export async function endRun(
   const charged = run.platform_call_id
     ? await settleProviderCredits(trx, run.platform_call_id, Number(run.cost_microusd))
     : null;
-  return trx
+  const ended = await trx
     .updateTable('customer_voice_runs')
     .set({
       ...ending.results,
@@ -244,6 +245,13 @@ export async function endRun(
     .where('id', '=', run.id)
     .returningAll()
     .executeTakeFirstOrThrow();
+  if (ending.status !== 'cancelled')
+    await enqueueAlertEvaluation(
+      trx,
+      { workspaceId: run.workspace_id, projectId: run.project_id },
+      { source_kind: 'customer_voice_run', source_id: run.id },
+    );
+  return ended;
 }
 
 export function cancelRun(db: Database, scope: Scope, runId: string) {

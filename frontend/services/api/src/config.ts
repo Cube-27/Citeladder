@@ -53,6 +53,7 @@ import { internalLinks } from './config/internal-links.ts';
 import { perception } from './config/perception.ts';
 import { probes } from './config/probes.ts';
 import { customerVoice } from './config/customer-voice.ts';
+import { alerts } from './config/alerts.ts';
 import { turnstile } from './config/turnstile.ts';
 import {
   billingSettings,
@@ -167,6 +168,7 @@ export const policy = {
   perception,
   probes,
   customer_voice: customerVoice,
+  alerts,
 };
 
 const listenSpecs = {
