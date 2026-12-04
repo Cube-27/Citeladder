@@ -56,6 +56,7 @@ import {
   validateEngineAndRange,
   type RunSelection,
 } from './selection.ts';
+import { segmentBlock, segmented } from './segments.ts';
 import { foldBucket, type TrendPoint } from './trend-folding.ts';
 
 const visibility = policy.visibility;
@@ -109,6 +110,7 @@ export async function getVisibility(
       cohort: query.cohort,
       engine: query.logicalEngine,
       topicId: scope.topicId,
+      persona: scope.persona,
     }),
   ]);
   applyRankingComparison(view.response.rankings, comparison, gaps);
@@ -227,9 +229,8 @@ async function selectedRun(
     .executeTakeFirst();
   if (snapshot === undefined)
     throw new AnalysisNotFoundError('Metrics not available for audit', 'metrics_pending');
-  const topicId = scope.topicId;
-  const measured = topicId
-    ? await topicBlock(db, { workspaceId: scope.workspaceId, auditId: audit.id, topicId })
+  const measured = segmented(scope)
+    ? await segmentBlock(db, { ...scope, auditId: audit.id })
     : snapshot;
   const routes = await engineSnapshots(db, scope.workspaceId, [audit.id]);
   return {
@@ -246,22 +247,6 @@ async function selectedRun(
     marketId: audit.market_id,
     provenance: modelProvenanceFor(routes.get(audit.id) ?? [], audit.configuration),
   };
-}
-
-export async function topicBlock(
-  db: Database,
-  key: { workspaceId: string; auditId: string; topicId: string },
-) {
-  const block = await db
-    .selectFrom('audit_topic_metrics')
-    .select(['id', 'visibility_score', 'metrics'])
-    .where('workspace_id', '=', key.workspaceId)
-    .where('audit_id', '=', key.auditId)
-    .where('topic_id', '=', key.topicId)
-    .executeTakeFirst();
-  if (block === undefined)
-    throw new AnalysisNotFoundError('The run asked no prompt in this topic', 'not_measured');
-  return block;
 }
 
 function engineRow(engine: string, metrics: Metrics): EngineRow {
@@ -568,6 +553,7 @@ async function rangeVisibility(
     cohort: query.cohort,
     engine: query.logicalEngine,
     topicId: scope.topicId,
+    persona: scope.persona,
   });
   applyRankingComparison(rankings, comparison, gaps);
   return {

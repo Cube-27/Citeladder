@@ -18,7 +18,10 @@ import {
   perceptionResponseSchema,
 } from '@citeladder/contracts/visibility-perception';
 import { visibilityMatrixSchema } from '@citeladder/contracts/visibility-matrix';
-import { visibilityTopicsSchema } from '@citeladder/contracts/visibility-topics';
+import {
+  visibilityPersonasSchema,
+  visibilityTopicsSchema,
+} from '@citeladder/contracts/visibility-topics';
 import { visibilityTrendListSchema } from '@citeladder/contracts/visibility-trends';
 import { visibilityAdsResponseSchema } from '@citeladder/contracts/visibility-ads';
 import { z } from 'zod';
@@ -42,6 +45,7 @@ import { getLatestPromptMetrics } from '../visibility/prompt-latest.ts';
 import { getPromptMetrics } from '../visibility/prompts.ts';
 import { surfaceRates } from '../visibility/surface.ts';
 import { getVisibilityMatrix } from '../visibility/matrix.ts';
+import { measuredPersonas } from '../visibility/segments.ts';
 import { getVisibilityTopics } from '../visibility/topics.ts';
 import { getVisibilityTrends } from '../visibility/trends.ts';
 import { defineGetRoute } from './define.ts';
@@ -63,6 +67,7 @@ import {
   RUNS,
   runSelection,
   selectionErrors,
+  PERSONA,
   TOPIC,
   WINDOW,
 } from './visibility-selection.ts';
@@ -72,6 +77,7 @@ const DASHBOARD_SELECTION = {
   audit_id: RUNS.audit_id,
   ...MARKET,
   ...TOPIC,
+  ...PERSONA,
   engine: ENGINE,
   selection_mode: {
     scalar: { kind: 'literal', values: ['latest', 'run', 'range'] },
@@ -398,6 +404,7 @@ export const visibilityRoutes = [
       query: {
         ...MARKET,
         ...TOPIC,
+        ...PERSONA,
         engine: ENGINE,
         ...WINDOW,
         granularity: {
@@ -523,17 +530,37 @@ export const visibilityRoutes = [
     ...family,
     exposure: 'both',
     path: '/api/v1/projects/{project_id}/visibility/markets',
-    params: { path: PROJECT_PATH, query: { cohort: COHORT, ...TOPIC } },
+    params: { path: PROJECT_PATH, query: { cohort: COHORT, ...TOPIC, ...PERSONA } },
     response: visibilityMarketsSchema,
     async handle({ c, db }, { path, query }) {
       const workspace = c.get('workspace');
       return selectionErrors(() =>
         getMarketVisibility(
           db,
-          { workspaceId: workspace.workspaceId, projectId: path.project_id, topicId: query.topic },
+          {
+            workspaceId: workspace.workspaceId,
+            projectId: path.project_id,
+            topicId: query.topic,
+            persona: query.persona,
+          },
           query.cohort,
         ),
       );
+    },
+  }),
+  defineGetRoute({
+    ...family,
+    path: '/api/v1/projects/{project_id}/visibility/personas',
+    params: { path: PROJECT_PATH, query: {} },
+    response: visibilityPersonasSchema,
+    async handle({ c, db }, { path }) {
+      const workspace = c.get('workspace');
+      return {
+        personas: await measuredPersonas(db, {
+          workspaceId: workspace.workspaceId,
+          projectId: path.project_id,
+        }),
+      };
     },
   }),
   competitorFocusRoute,

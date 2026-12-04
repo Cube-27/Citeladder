@@ -8,6 +8,14 @@ updated: '2026-12-05'
 
 These notes describe implemented changes in the codebase. Dates are the recorded commit dates; availability in your workspace depends on deployment, access and configuration.
 
+## December 5, 2026: Persona filter on Insights
+
+**Brand → Insights** gains a **Persona** filter next to Topic. It narrows the key figures, trend, engine table, By topic, By market and the Performance matrix to the answers of prompts written for one persona. Each run keeps the persona its prompts had when it ran, so editing a prompt later never moves past results. Prompts without a persona are left out of a persona view rather than counted as zero.
+
+**For your team:** the filter lists personas from runs that finish after this change; set personas on your prompts, then run again.
+
+[Insights](/insights/#choose-the-selection)
+
 ## December 5, 2026: Alerts
 
 **Settings → Alerts** sends email or Slack messages when visibility or share of voice drops, a new competitor appears, negative sentiment rises, an AI answer contradicts a brand fact, a new objection is found, AI crawlers hit errors, a log source stalls, or a run or crawl fails. Each project turns rules on or off, edits thresholds and picks recipients; owners and admins connect one Slack incoming webhook for the workspace. Alerts are checked when work finishes, from saved results, and never start a run or spend credits.

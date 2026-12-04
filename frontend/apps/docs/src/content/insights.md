@@ -3,14 +3,16 @@ title: 'Insights'
 description: 'See how often AI answers name you, how you rank against the brands you track, and where you win or lose.'
 group: 'Measure and understand'
 order: 110
-updated: '2026-11-18'
+updated: '2026-12-05'
 ---
 
 **Brand → Insights** summarizes your brand's AI visibility across the answers your audits collected. It reads saved runs only; to collect new answers, see [Audits and runs](/runs/). How answers describe you is on [Perception](/perception/), and each tracked competitor has its own page on [Competitors](/competitors/).
 
 ## Choose the selection
 
-The filters at the top apply to the whole page and stay in the address, so a link opens the same view. **Measurement** picks the latest run, all runs in a period or individual runs; then narrow by **Surface**, **Topic**, **Prompt**, **Market** (when the project has several), the branded or unbranded **Prompts** cohort and **Answer outcome**. When a period pools runs, **Group by** also appears. A topic is the one each run asked its prompts under: moving a prompt to another topic later never rewrites earlier runs. A run started before topics were recorded shows a topic as not recorded rather than not run.
+The filters at the top apply to the whole page and stay in the address, so a link opens the same view. **Measurement** picks the latest run, all runs in a period or individual runs; then narrow by **Surface**, **Topic**, **Persona**, **Prompt**, **Market** (when the project has several), the branded or unbranded **Prompts** cohort and **Answer outcome**. When a period pools runs, **Group by** also appears. A topic is the one each run asked its prompts under: moving a prompt to another topic later never rewrites earlier runs. A run started before topics were recorded shows a topic as not recorded rather than not run.
+
+**Persona** lists the personas your runs have measured and works the same way: each run keeps the persona its prompts had when it ran. Prompts without a persona are left out of a persona view rather than counted as zero, and a run that asked no prompt for the persona reads as not measured.
 
 A period pools the runs of your whole prompt set. A run of only some selected prompts never replaces the period's pool.
 

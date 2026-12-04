@@ -59,6 +59,7 @@
       "src/queue/audit-queue.ts",
       "src/workers/audit-scheduler.ts"
     ],
+    "audit_segment_metrics": ["src/analysis/run-metrics.ts"],
     "audit_source_aggregates": ["src/visibility/source-aggregates.ts"],
     "audit_tasks": [
       "src/analysis/execution.ts",
@@ -69,7 +70,6 @@
       "src/audits/submission-intent.ts",
       "src/audits/surface-persistence.ts"
     ],
-    "audit_topic_metrics": ["src/analysis/run-metrics.ts"],
     "audits": [
       "src/audits/creation.ts",
       "src/audits/finalization.ts",

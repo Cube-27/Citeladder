@@ -668,6 +668,7 @@ export interface AuditPromptSnapshots {
   generation_evidence: Json | null;
   id: string;
   intent: string;
+  persona: string | null;
   prompt_id: string | null;
   prompt_index: number;
   prompt_intent: string;
@@ -732,6 +733,21 @@ export interface AuditSchedules {
   repetitions: number | null;
   timezone: string;
   updated_at: Timestamp;
+  workspace_id: string;
+}
+
+export interface AuditSegmentMetrics {
+  analyzer_version: string;
+  audit_id: string;
+  created_at: Timestamp;
+  id: string;
+  metrics: Json;
+  persona: string | null;
+  project_id: string;
+  source_analysis_ids: Json;
+  topic_id: string | null;
+  topic_name: string | null;
+  visibility_score: number;
   workspace_id: string;
 }
 
@@ -804,20 +820,6 @@ export interface AuditTasks {
   transport_model: string;
   transport_provider: string;
   updated_at: Timestamp;
-  workspace_id: string;
-}
-
-export interface AuditTopicMetrics {
-  analyzer_version: string;
-  audit_id: string;
-  created_at: Timestamp;
-  id: string;
-  metrics: Json;
-  project_id: string;
-  source_analysis_ids: Json;
-  topic_id: string;
-  topic_name: string;
-  visibility_score: number;
   workspace_id: string;
 }
 
@@ -4054,9 +4056,9 @@ export interface DB {
   audit_fanout_terms: AuditFanoutTerms;
   audit_prompt_snapshots: AuditPromptSnapshots;
   audit_schedules: AuditSchedules;
+  audit_segment_metrics: AuditSegmentMetrics;
   audit_source_aggregates: AuditSourceAggregates;
   audit_tasks: AuditTasks;
-  audit_topic_metrics: AuditTopicMetrics;
   audits: Audits;
   auth_challenges: AuthChallenges;
   billing_accounts: BillingAccounts;

@@ -30,3 +30,6 @@ export const visibilityTopicsSchema = z.object({
 
 export type VisibilityTopicRow = z.infer<typeof visibilityTopicRowSchema>;
 export type VisibilityTopics = z.infer<typeof visibilityTopicsSchema>;
+
+export const visibilityPersonasSchema = z.object({ personas: z.array(z.string()) });
+export type VisibilityPersonas = z.infer<typeof visibilityPersonasSchema>;

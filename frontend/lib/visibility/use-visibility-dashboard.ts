@@ -163,6 +163,9 @@ export function useVisibilityFilters({
   const [topic, setTopic] = useUrlState('topic', optionalStringUrlCodec, {
     clearKeys: pageKeys,
   });
+  const [persona, setPersona] = useUrlState('persona', optionalStringUrlCodec, {
+    clearKeys: pageKeys,
+  });
   const [competitor] = useUrlState('competitor', optionalStringUrlCodec);
   const [domain] = useUrlState('domain', optionalStringUrlCodec);
   const [url] = useUrlState('url', optionalStringUrlCodec);
@@ -198,6 +201,8 @@ export function useVisibilityFilters({
     setOutcome,
     topic,
     setTopic,
+    persona,
+    setPersona,
     competitor,
     domain,
     url,
@@ -283,9 +288,10 @@ export function useVisibilityQueries(
       active,
     });
   const topic = filters.topic ?? undefined;
+  const persona = insights ? (filters.persona ?? undefined) : undefined;
   const { markets, marketsState, marketRowsQuery } = useMarketVisibility(
     requestScope,
-    { cohort: filters.cohort, topic },
+    { cohort: filters.cohort, topic, persona },
     insights,
   );
 
@@ -295,7 +301,10 @@ export function useVisibilityQueries(
     fallback: filters.defaultSelection,
     rangeHasRuns,
   });
-  const selectedParams = selectionParams(filters, { mode: selectionMode, window, engine });
+  const selectedParams = {
+    ...selectionParams(filters, { mode: selectionMode, window, engine }),
+    persona,
+  };
   const projectionOptions = visibilityQueries.project(requestScope, selectedParams);
   const visibilityQuery = useQuery({
     ...projectionOptions,
@@ -309,6 +318,7 @@ export function useVisibilityQueries(
     market: filters.market ?? undefined,
     engine,
     topic,
+    persona,
     from,
     to: window.to,
     granularity: filters.granularity,

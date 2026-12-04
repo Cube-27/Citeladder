@@ -438,7 +438,14 @@ business-map cell's audience. A manual or imported prompt without an explicit
 cohort is filed by [brand filing](../frontend/services/api/src/prompts/brand-filing.ts):
 naming the brand files it as `brand_diagnostic`, or `comparison` when it also
 names a competitor; otherwise `core`. Tags are not part of the audit
-prompt-panel hash, so correcting one keeps the comparison series.
+prompt-panel hash, so correcting one keeps the comparison series. A run
+freezes each prompt's topic and persona on its snapshot, and finalization
+writes [segment metrics](../frontend/services/api/src/analysis/run-metrics.ts)
+per topic, per persona and per topic-persona pair, which the Insights topic
+and persona filters read; editing a prompt never moves a past run. A prompt
+without a persona is in no persona segment: a persona filter leaves it out as
+not applicable, never as zero, and a run that asked no prompt for the persona
+reads not measured.
 
 CSV import clips or defaults optional columns rather than rejecting them; the
 upload's column, row and cell-size bounds still reject a file before parsing

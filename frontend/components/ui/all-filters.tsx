@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { MenuCheckboxItem } from '@/components/ui/menu';
 
-export type FilterIcon = 'period' | 'engines' | 'market' | 'prompts' | 'topic';
+export type FilterIcon = 'period' | 'engines' | 'market' | 'prompts' | 'topic' | 'persona';
 
 type FilterOption<T extends string = string> = Readonly<{
   value: T;

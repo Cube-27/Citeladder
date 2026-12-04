@@ -54,6 +54,12 @@ export const visibilityQueries = {
       queryFn: ({ signal }) =>
         visibilityApi.getVisibilityTopics(scope.projectId, params, scoped(scope, signal)),
     }),
+  personas: (scope: ProjectScope) =>
+    queryOptions({
+      queryKey: queryKeys.visibility.personas(scope),
+      queryFn: ({ signal }) =>
+        visibilityApi.getVisibilityPersonas(scope.projectId, scoped(scope, signal)),
+    }),
   matrix: (scope: ProjectScope, params: ParamsOf<'getVisibilityMatrix'>) =>
     queryOptions({
       queryKey: queryKeys.visibility.matrix(scope, params),

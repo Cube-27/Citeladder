@@ -29,7 +29,17 @@ import {
 } from '@/components/ui/menu';
 import { SearchField } from '@/components/ui/search-field';
 import { Tooltip } from '@/components/ui/tooltip';
-import { Bot, CalendarDays, ChevronDown, Folder, Globe, Tag, X, type IconGlyph } from '@/lib/icons';
+import {
+  Bot,
+  CalendarDays,
+  ChevronDown,
+  Folder,
+  Globe,
+  Tag,
+  UserRound,
+  X,
+  type IconGlyph,
+} from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 export function FilterTrigger({
@@ -91,6 +101,7 @@ const GLYPHS: Record<FilterIcon, IconGlyph> = {
   market: Globe,
   prompts: Tag,
   topic: Folder,
+  persona: UserRound,
 };
 
 function engineStack(filter: FilterDefinition): ReactNode {
