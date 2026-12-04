@@ -149,6 +149,11 @@ describe('alert delivery', () => {
         .set({ email: `person${index}@acme-alerts.com` })
         .where('id', '=', user)
         .execute();
+    await db
+      .updateTable('projects')
+      .set({ name: 'Acme <!channel>' })
+      .where('id', '=', t.projectId)
+      .execute();
     const audit = await fixtures.audit(t, { status: 'failed' });
     await evaluateAlerts(db, scopeOf(t), {
       source_kind: 'audit',
@@ -198,6 +203,9 @@ describe('alert delivery', () => {
         .sort(),
     );
     expect(sent[0]?.body).toContain('Run failed: Acme');
+    const slackBody = sent.find((call) => call.url === SLACK)?.body ?? '';
+    expect(slackBody).toContain('Acme &lt;!channel&gt;');
+    expect(slackBody).toContain(`/runs?project=${t.projectId}`);
 
     const task = await db
       .selectFrom('analytics_tasks')

@@ -20,6 +20,9 @@ type Outcome = { status: 'sent' } | { status: 'failed' | 'skipped'; code: string
 type Delivery = { id: string; workspace_id: string; channel: string; user_id: string | null };
 type Message = ReturnType<typeof alertMessage>;
 
+const SLACK_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;' };
+const slackText = (text: string) => text.replaceAll(/[&<>]/gu, (c) => SLACK_ESCAPES[c] ?? c);
+
 async function settle(db: Database, delivery: Delivery, outcome: Outcome) {
   const at = new Date();
   await db
@@ -77,7 +80,9 @@ async function sendSlack(
       redirect: 'error',
       signal: AbortSignal.timeout(alerts.slack.timeout_ms),
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ text: `*${input.message.subject}*\n${input.message.text}` }),
+      body: JSON.stringify({
+        text: slackText(`*${input.message.subject}*\n${input.message.text}`),
+      }),
     });
     await response.body?.cancel();
     return response.ok
@@ -98,7 +103,7 @@ export function alertDelivery(deps: DeliveryDependencies = LIVE): Executor {
       .innerJoin('projects as p', (join) =>
         join.onRef('p.id', '=', 'a.project_id').onRef('p.workspace_id', '=', 'a.workspace_id'),
       )
-      .select(['a.detail', 'p.name'])
+      .select(['a.detail', 'p.id', 'p.name'])
       .where('a.workspace_id', '=', task.workspace_id)
       .where('a.id', '=', alertId)
       .executeTakeFirst();
@@ -115,7 +120,7 @@ export function alertDelivery(deps: DeliveryDependencies = LIVE): Executor {
     const config = deps.config();
     const message = alertMessage({
       detail: alertDetailSchema.parse(alert.detail),
-      project: alert.name,
+      project: { id: alert.id, name: alert.name },
       frontendUrl: config.auth.frontendUrl,
     });
     let failed = 0;

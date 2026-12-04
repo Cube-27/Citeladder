@@ -49,10 +49,16 @@ function link(detail: AlertDetail): string {
   return detail.kind === 'run_failed' ? RUN_LINKS[detail.run] : alerts.rules[detail.kind].link;
 }
 
-export function alertMessage(input: { detail: AlertDetail; project: string; frontendUrl: string }) {
-  const { detail, project } = input;
+export function alertMessage(input: {
+  detail: AlertDetail;
+  project: { id: string; name: string };
+  frontendUrl: string;
+}) {
+  const { detail } = input;
+  const project = input.project.name;
   const title = alerts.rules[detail.kind].title;
-  const url = new URL(link(detail), input.frontendUrl).href;
+  const url = new URL(link(detail), input.frontendUrl);
+  url.searchParams.set('project', input.project.id);
   return {
     subject: `${title}: ${project}`,
     text: [

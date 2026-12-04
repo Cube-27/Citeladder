@@ -104,12 +104,31 @@ export async function newCompetitorFindings(
   if (!rule) return [];
   const [candidates, alerted] = await Promise.all([
     db
-      .selectFrom('observed_entity_candidates')
-      .select(['id', 'name'])
-      .where('workspace_id', '=', scope.workspaceId)
-      .where('project_id', '=', scope.projectId)
-      .where('audit_id', '=', input.auditId)
-      .where('status', '=', policy.audits.observed_competitors.status_pending)
+      .selectFrom('observed_entity_candidates as c')
+      .select(['c.id', 'c.name'])
+      .where('c.workspace_id', '=', scope.workspaceId)
+      .where('c.project_id', '=', scope.projectId)
+      .where('c.audit_id', '=', input.auditId)
+      .where('c.status', '=', policy.audits.observed_competitors.status_pending)
+      .where(({ not, exists, selectFrom }) =>
+        not(
+          exists(
+            selectFrom('observed_entity_candidates as seen')
+              .select('seen.id')
+              .whereRef('seen.workspace_id', '=', 'c.workspace_id')
+              .whereRef('seen.project_id', '=', 'c.project_id')
+              .whereRef('seen.audit_id', '<>', 'c.audit_id')
+              .whereRef('seen.kind', '=', 'c.kind')
+              .whereRef('seen.created_at', '<', 'c.created_at')
+              .where((eb) =>
+                eb.or([
+                  eb('seen.domain', '=', eb.ref('c.domain')),
+                  eb('seen.name_key', '=', eb.ref('c.name_key')),
+                ]),
+              ),
+          ),
+        ),
+      )
       .execute(),
     alertedSubjects(db, scope, { rule: 'new_competitor', sourceId: input.auditId }),
   ]);

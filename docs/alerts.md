@@ -42,7 +42,9 @@ rollup day.
 `alerts` is append-only. `uq_alerts_dedupe` (workspace, project,
 `dedupe_key`) makes evaluation idempotent: a trend or failure keys on its source,
 a subject alert (competitors, contradicted facts, objections) keys on its subject
-set and skips subjects an earlier alert on the same source already named. The
+set and skips subjects an earlier alert on the same source already named. Each
+audit writes its own competitor candidates, so a candidate whose domain or name
+an earlier audit of the project already produced is not new and never alerts. The
 alert, one `alert_deliveries` row per recipient and one `alert_delivery` task
 (idempotency key: the alert id) commit together.
 

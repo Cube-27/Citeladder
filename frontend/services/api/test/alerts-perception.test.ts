@@ -57,16 +57,18 @@ async function candidate(t: Tenant, auditId: string, name: string) {
 }
 
 describe('perception alert rules', () => {
-  it('raises a sentiment shift and each new competitor once per audit', async () => {
+  it('raises a sentiment shift and each competitor unseen in earlier audits once', async () => {
     const t = await fixtures.tenant();
-    await perceivedAudit(t, {
+    const previous = await perceivedAudit(t, {
       labels: ['positive', 'positive', 'neutral', 'positive', 'negative'],
       minutes: 60,
     });
+    await candidate(t, previous, 'Rival One');
     const current = await perceivedAudit(t, {
       labels: ['negative', 'negative', 'neutral', 'negative', 'positive'],
       minutes: 1,
     });
+    await candidate(t, current, 'Rival One');
     await candidate(t, current, 'Rival Two');
     const source = { source_kind: 'audit', source_id: current, phase: 'perception' } as const;
 
