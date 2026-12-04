@@ -1,7 +1,11 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import { ALERT_THRESHOLD_MAX, type AlertSettings } from '@citeladder/contracts/alerts';
+import {
+  ALERT_RECIPIENTS_MAX,
+  ALERT_THRESHOLD_MAX,
+  type AlertSettings,
+} from '@citeladder/contracts/alerts';
 
 import { Button } from '@/components/ui/button';
 import { ChecklistField } from '@/components/ui/checklist-field';
@@ -114,7 +118,11 @@ function AlertEditor({
               <Button
                 variant="primary"
                 pending={save.isPending}
-                disabled={edit === null || invalidThresholds(settings, form).length > 0}
+                disabled={
+                  edit === null ||
+                  invalidThresholds(settings, form).length > 0 ||
+                  form.recipients.length > ALERT_RECIPIENTS_MAX
+                }
                 onClick={submit}
               >
                 Save alerts
