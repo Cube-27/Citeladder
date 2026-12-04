@@ -56,7 +56,7 @@ This page compares them on features, technology and fit. Every statement about a
 | Content writing             | Not found                                                                | Not found                                                                                                      | Page suggestions and content-gap evidence                                                                                                              | Drafts and publishes to WordPress, Webflow and Wix                                                           |
 | Site audit                  | Full-site crawler with Lighthouse                                        | Reach, read and understand checks from the CLI and API                                                         | Full-site technical SEO crawl with AI crawler access, robots.txt and llms.txt checks                                                                   | 49-signal audit of one page at a time                                                                        |
 | AI crawler logs             | Not found                                                                | Not found                                                                                                      | Yes: Cloudflare, AWS Firehose, webhooks and uploads                                                                                                    | Yes: Cloudflare, Vercel and Fastly senders                                                                   |
-| Classic SEO data            | Keywords, backlinks, rank tracking, local SEO                            | No                                                                                                             | Keywords with volume and difficulty, organic competitors, backlinks and backlink history; Search Console demand                                        | Keyword volume                                                                                               |
+| Classic SEO data            | Keywords, backlinks, rank tracking, local SEO                            | No                                                                                                             | Keywords with volume and difficulty, organic competitors, backlinks and backlink history; scheduled rank tracking; Search Console demand               | Keyword volume                                                                                               |
 | Integrations                | Search Console, GA4, IndexNow                                            | Cursor plugin for its MCP server                                                                               | Search Console, Bing Webmaster Tools, GA4                                                                                                              | GA4, Slack, webhooks, n8n, Looker Studio, WooCommerce, Merchant Center, WordPress, Webflow, Wix              |
 | API and MCP                 | MCP server with many tools; no public REST API found                     | REST API with OpenAPI spec, MCP server, CLI                                                                    | REST API and MCP server with read and change tools                                                                                                     | REST API and MCP server                                                                                      |
 
@@ -81,7 +81,7 @@ OpenSEO describes itself as an open-source alternative to large SEO suites, and 
 
 **Where it is stronger than CiteLadder.**
 
-- It tracks chosen keyword rankings on a schedule and adds local SEO with Google Maps checks. CiteLadder researches keywords and backlinks on demand but has no scheduled rank tracker or local SEO.
+- It adds local SEO with Google Maps checks. CiteLadder has no local SEO.
 - One DataForSEO account powers every engine. CiteLadder needs model provider keys for its API engines.
 - Self-hosted installs have user accounts. CiteLadder's self-hosted build has none.
 - Its MCP server exposes the whole suite, including 14 AI visibility tools.
@@ -120,7 +120,7 @@ CiteLadder is an AI visibility platform with site crawling, crawler logs, ranked
 
 - No Copilot adapter.
 - No CMS publishing; Ansvisor does this.
-- No scheduled rank tracking or local SEO; OpenSEO does these.
+- No local SEO; OpenSEO does this.
 - The self-hosted build is one workspace with no login. You need a reverse proxy with authentication before exposing it.
 - AGPL-3.0 asks more of you than MIT if you modify the code and serve it to others.
 

@@ -66,6 +66,7 @@ const TOOL_ACTIVITY: Record<string, { verb: Verb; noun: string }> = {
   read_integration_status: { verb: VERB.read, noun: 'connected data' },
   read_search_intelligence: { verb: VERB.read, noun: 'keyword research' },
   read_search_dataset: { verb: VERB.read, noun: 'a research dataset' },
+  read_rank_tracking: { verb: VERB.read, noun: 'rank tracking' },
 };
 const OTHER_READ = { verb: VERB.read, noun: 'CiteLadder data' };
 

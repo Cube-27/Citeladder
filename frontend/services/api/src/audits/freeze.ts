@@ -24,6 +24,7 @@ import { marketLabel } from '@citeladder/contracts/markets';
 import type { Market } from '../projects/markets.ts';
 import { policy } from '../config.ts';
 import { probeEngines, probePrompts, type FrozenPrompt } from '../probes/questions.ts';
+import { rankPrompts } from '../rank-tracking/prompts.ts';
 import {
   isSearchSurface,
   searchContext,
@@ -416,6 +417,12 @@ async function panelOf(
     count: (prompts: number) => void;
   },
 ): Promise<{ prompts: FrozenPrompt[]; requested: Engine[]; repetitions: number }> {
+  if (input.audit_scope === policy.rank_tracking.audit_scope)
+    return {
+      prompts: await rankPrompts(db, { workspaceId, projectId }, market),
+      requested: [policy.rank_tracking.engine],
+      repetitions: 1,
+    };
   if (input.audit_scope === probes.audit_scope)
     return {
       prompts: await probePrompts(

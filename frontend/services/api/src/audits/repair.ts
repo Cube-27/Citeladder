@@ -21,6 +21,8 @@ function repairable<Audit extends { audit_scope: string; status: string }>(
   if (!parent) throw notFound('Audit');
   if (parent.audit_scope === policy.probes.audit_scope)
     throw denied('Run a new probe instead of repairing one');
+  if (parent.audit_scope === policy.rank_tracking.audit_scope)
+    throw denied('Run a new rank check instead of repairing one');
   if (!auditPolicy.constants.audit_terminal_statuses.includes(parent.status))
     throw denied('Only a terminal audit can be repaired');
   return parent;

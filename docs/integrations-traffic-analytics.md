@@ -307,6 +307,33 @@ Column sorting applies to the complete persisted dataset, with stable UUID tie-b
 
 Text, minimum-volume and intent filters run across persisted rows. Cursors bind filters, ordering, page size, dataset and workspace/project authorization. Saved counts, filtered saved counts and provider totals remain separate. CSV exports traverse only saved matching pages and use the same dataset-specific columns as tables, plus provenance and collection metadata; untrusted cells receive spreadsheet-formula neutralization. Loss of access clears retained rows. Provider-reported costs distinguish unknown, unresolved and not charged from measured USD values.
 
+## Rank tracking
+
+Rank tracking reads Google positions for keywords the customer chose, through the
+same DataForSEO `google-organic-serp` task the `google_ai_overview` engine uses;
+Labs `ranked_keywords` estimates are never a source. A check is an audit with
+`audit_scope` `rank` ([runs](../frontend/services/api/src/rank-tracking/runs.ts)):
+each keyword for one market and device is one frozen prompt, so admission, credential
+routing, capacity, raw artifacts and charging are the audit path's (one `prompt_runs`
+unit per keyword check, like a visibility answer). The frozen request carries the
+keyword's device and `serp_depth`. A rank audit is never repaired and never feeds
+visibility, AI-traffic citation runs or the brand dashboards.
+
+When a rank audit ends, the `rank_tracking_checks` task
+([derive](../frontend/services/api/src/rank-tracking/derive.ts)) parses each task's raw
+SERP once and appends one `rank_checks` row per task: `observed` (best organic
+`rank_group` and URL for the owned domains, each tracked competitor's best, and
+whether an AI Overview showed and cited an owned domain), or `failed` with the
+task's error or `parser_error`. A keyword with no row reads `not_run`; an observed
+null position means not in the results read, never zero. Rows are append-only
+(the app role cannot update or delete them) and go only with their project. Stop
+tracking and deleting a market set `stopped_at` on the keyword instead of deleting it,
+so runs, the table and Actions skip it while its checks stay; adding the same
+keyword, market and device again clears `stopped_at` and keeps the history. The schedule is an `audit_schedules` row with scope `rank`, off until set,
+daily, weekly or monthly, edited only from Rank tracking; the scheduler measures the
+keywords' markets when it fires. Thresholds and limits live in the
+[rank tracking config](../frontend/services/api/src/config/rank-tracking.json).
+
 ## Query evidence and Demand
 
 [Query evidence](../frontend/services/api/src/demand/query-evidence.ts) builds immutable,

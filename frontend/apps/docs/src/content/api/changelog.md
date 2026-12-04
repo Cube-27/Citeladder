@@ -16,6 +16,11 @@ Additions and changes within `v1`. Existing fields keep their meaning; new field
 
 - `perplexity` is a new engine value in [Launch an audit](/api/endpoints/audits/launch-an-audit/), [Estimate an audit](/api/endpoints/audits/estimate-an-audit/) and audit schedules, and appears in visibility results for runs that measured it. Its answers come from Perplexity's API through DataForSEO, and its estimate includes token and request cost like the other API engines.
 
+## December 5, 2026: Rank tracking
+
+- New read operations under the project: `GET /projects/{project_id}/rank-tracking` returns tracked keywords with their latest and previous checks, a summary, the daily average-position trend and the schedule; `GET /projects/{project_id}/rank-tracking/keywords/{keyword_id}` returns one keyword's checks and trend. A check is `not_run`, `failed` or `observed`; an observed `position` of `null` means not in the results read.
+- Audits and audit schedules can carry `audit_scope` `rank`, and schedule `cadence` adds `monthly`.
+
 ## November 29, 2026: Search and organic signals on AI traffic pages
 
 - AI traffic pages and page detail add `search_clicks` and `organic_sessions` (each with `state`, `value`, `coverage` and `reason` like the other signals), `search_impressions` and `search_position`.

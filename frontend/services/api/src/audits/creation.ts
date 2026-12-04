@@ -21,6 +21,7 @@ import { auditInput, type AuditInput } from './inputs.ts';
 import { workspaceCredentialMode } from '../billing/credential-mode.ts';
 import { resolveMarkets, type Market } from '../projects/markets.ts';
 import { askedText } from '../probes/questions.ts';
+import { rankSearch } from '../rank-tracking/prompts.ts';
 
 export type AuditLaunch = {
   trigger?: string;
@@ -250,7 +251,7 @@ async function persistSnapshots(
   await db.insertInto('audit_engine_snapshots').values(engines).execute();
   return { prompts, engines: new Map(engines.map((row) => [row.logical_engine, row])) };
 }
-function frozenSearch(plan: FrozenAudit, engine: Engine) {
+function frozenSearch(plan: FrozenAudit, engine: Engine, prompt: FrozenAudit['prompts'][number]) {
   const kind = surfaceKindOf(engine);
   if (kind !== 'search_ai' && kind !== 'llm_scraper') return null;
   const scraper = kind === 'llm_scraper';
@@ -264,7 +265,7 @@ function frozenSearch(plan: FrozenAudit, engine: Engine) {
           ...scraperConfiguration(engine),
           recovery_deadline_hours: plan.recoveryDeadlineHours,
         }
-      : {}),
+      : rankSearch(prompt)),
   };
 }
 type TaskBinding = {
@@ -333,7 +334,7 @@ async function persistTasks(
             search_events: null,
             citations: null,
             request_snapshot: JSON.stringify({
-              ...frozenSearch(plan, slot.engine),
+              ...frozenSearch(plan, slot.engine, frozen),
               original_prompt_id: frozen.id,
             }),
             provider_route_snapshot: null,

@@ -79,6 +79,10 @@ const screens = {
     () => import('@/components/search-intelligence/search-intelligence-page'),
     'SearchIntelligencePage',
   ),
+  rankTracking: pick(
+    () => import('@/components/rank-tracking/rank-tracking-screen'),
+    'RankTrackingScreen',
+  ),
   performance: pick(
     () => import('@/components/performance/performance-screen'),
     'PerformanceScreen',
@@ -220,6 +224,13 @@ export const APP_ROUTES = [
       filters: true,
     }),
     nav: [listed('Keyword research', 'searchIntelligence', 'search')],
+  }),
+  page({
+    path: '/rank-tracking',
+    title: 'Rank tracking',
+    screen: screens.rankTracking,
+    loading: cards([figures(4), chart, table(7)]),
+    nav: [listed('Rank tracking', 'rankTracking', 'search')],
   }),
   page({
     path: '/products/overview',

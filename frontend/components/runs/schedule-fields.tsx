@@ -21,14 +21,19 @@ const CADENCE_LABELS: Record<AuditScheduleCadence, string> = {
   hourly: 'Hourly',
   daily: 'Daily',
   weekly: 'Weekly',
+  monthly: 'Monthly',
 };
 
 const SCOPE_LABELS: Record<AuditSchedule['audit_scope'], string> = {
   brand: 'Brand visibility',
   commerce: 'Commerce AI Shelf',
   probe: 'Market probe',
+  rank: 'Rank tracking',
 };
 const CREATE_SCOPES = ['brand', 'commerce'] as const;
+
+export const ownedByFeature = (scope: AuditSchedule['audit_scope']): scope is 'probe' | 'rank' =>
+  scope === 'probe' || scope === 'rank';
 
 type SchedulePlan = Pick<
   AuditSchedule,
@@ -72,7 +77,7 @@ export function useScheduleDraft(promptSets: readonly PromptSet[], initial?: Aud
     intervalMinutes,
     request: {
       ...rest,
-      ...(scope === 'probe' ? {} : { audit_scope: scope }),
+      ...(ownedByFeature(scope) ? {} : { audit_scope: scope }),
       timezone: start.timezone,
     },
     ready:
@@ -122,7 +127,7 @@ export function ScheduleFields({
           options={promptSets.map((promptSet) => ({ value: promptSet.id, label: promptSet.name }))}
         />
       </FormRow>
-      {plan.audit_scope === 'probe' ? null : (
+      {ownedByFeature(plan.audit_scope) ? null : (
         <FormRow label="Measurement scope">
           <Select
             ariaLabel="Measurement scope"

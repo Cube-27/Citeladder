@@ -24,6 +24,7 @@ export const ROUTE_FAMILIES = [
   'performance-sync',
   'probes',
   'readiness',
+  'rank-tracking',
   'projects',
   'project-notes',
   'overview',

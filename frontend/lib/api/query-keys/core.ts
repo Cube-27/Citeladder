@@ -41,6 +41,9 @@ export const projectKeys = {
   probeRead: (scope: ProjectScope, view: 'market' | 'objections', basis: string) =>
     projects.read('probes', scope, view, basis),
   markets: (scope: ProjectScope) => projects.read('markets', scope),
+  rankTracking: (scope: ProjectScope) => projects.read('rank-tracking', scope),
+  rankHistory: (scope: ProjectScope, keywordId: string) =>
+    projects.read('rank-tracking', scope, 'history', keywordId),
   customerVoice: (scope: ProjectScope) => projects.read('customer-voice', scope),
   customerVoiceOverview: (
     scope: ProjectScope,

@@ -121,11 +121,19 @@ const RUN_SCOPES: Record<Audit['audit_scope'], string> = {
   brand: 'Brand',
   commerce: 'Commerce',
   probe: 'Market',
+  rank: 'Rank',
+};
+
+const RUN_NOUNS: Record<Audit['audit_scope'], string> = {
+  brand: 'audit',
+  commerce: 'audit',
+  probe: 'probe',
+  rank: 'check',
 };
 
 export function runKind(audit: Pick<Audit, 'audit_scope' | 'parent_audit_id'>): string {
   const scope = RUN_SCOPES[audit.audit_scope];
-  const noun = audit.audit_scope === 'probe' ? 'probe' : 'audit';
+  const noun = RUN_NOUNS[audit.audit_scope];
   return audit.parent_audit_id ? `${scope} repair run` : `${scope} ${noun}`;
 }
 
