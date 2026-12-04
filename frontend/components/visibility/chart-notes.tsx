@@ -1,7 +1,7 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
 import { useState } from 'react';
 
-import type { ProjectNote } from '@citeladder/contracts/project-notes';
+import { PROJECT_NOTE_MAX_LENGTH, type ProjectNote } from '@citeladder/contracts/project-notes';
 import { Button, IconButton } from '@/components/ui/button';
 import { ClampText } from '@/components/ui/clamp-text';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
@@ -20,8 +20,6 @@ import { Trash2 } from '@/lib/icons';
 import { isIsoDay } from '@/lib/iso-day';
 import { useProjectScope } from '@/lib/project/active-project-scope';
 import { useWorkspaceCapability } from '@/lib/project/project-context';
-
-const NOTE_MAX = 280;
 
 function NoteForm({
   day,
@@ -48,12 +46,12 @@ function NoteForm({
           />
         )}
       </Field>
-      <Field label="Note" required count={{ used: text.length, max: NOTE_MAX }}>
+      <Field label="Note" required count={{ used: text.length, max: PROJECT_NOTE_MAX_LENGTH }}>
         {(props) => (
           <Textarea
             {...props}
             rows={2}
-            maxLength={NOTE_MAX}
+            maxLength={PROJECT_NOTE_MAX_LENGTH}
             value={text}
             onChange={(event) => onText(event.target.value)}
           />

@@ -1,8 +1,10 @@
 import { z } from 'zod';
 
+export const PROJECT_NOTE_MAX_LENGTH = 280;
+
 export const projectNoteInputSchema = z.object({
   noted_on: z.iso.date(),
-  text: z.string().trim().min(1).max(280),
+  text: z.string().trim().min(1).max(PROJECT_NOTE_MAX_LENGTH),
 });
 
 export const projectNoteSchema = projectNoteInputSchema.extend({
