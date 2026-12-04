@@ -1041,6 +1041,4 @@ Action whose evidence was cleared is not offered).
 `/prompts/{prompt_id}` charts mention and owned citation rates per run, breaks
 the line at non-comparable runs, and marks each implementation, with the list
 of that work and the notice that a marker shows when work went live, not that
-it moved a rate. Overview's "Where you're missing" lists the latest
-default-market run's prompts and engines whose answers named a competitor but
-not the brand, each linking to its Action (or its prompt when none exists yet).
+it moved a rate.

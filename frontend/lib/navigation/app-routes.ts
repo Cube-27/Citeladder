@@ -175,7 +175,6 @@ export const APP_ROUTES = [
 
   page({
     path: '/projects',
-    width: 'narrow',
     title: 'Overview',
     screen: screens.projects,
     loading: { kind: 'overview' },

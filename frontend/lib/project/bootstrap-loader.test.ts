@@ -116,7 +116,7 @@ async function run(pathname: string): Promise<string | null> {
 
 beforeAll(async () => {
   mswServer.listen({ onUnhandledFrame: 'bypass' });
-  await Promise.all([import('@/lib/api/projects'), import('@/lib/overview/widget-queries')]);
+  await Promise.all([import('@/lib/api/projects'), import('@/lib/overview/overview-queries')]);
 });
 afterAll(() => mswServer.close());
 let client: ReturnType<typeof createAppQueryClient>;

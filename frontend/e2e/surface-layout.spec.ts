@@ -66,19 +66,6 @@ const overview = {
   report_available: false,
   stale: false,
 };
-const layout = {
-  widgets: [
-    { key: 'project_state', size: 'full' },
-    { key: 'movement', size: 'half' },
-    { key: 'next_action', size: 'half' },
-    { key: 'missing_prompts', size: 'full' },
-    { key: 'ranked_actions', size: 'full' },
-    { key: 'company_facts', size: 'full' },
-  ],
-  version: 0,
-  customized: false,
-  updated_at: null,
-};
 const catalog = {
   maximum_competitors: 5,
   industries: ['General'],
@@ -94,7 +81,6 @@ test('working surfaces preserve their actions without viewport overflow', async 
         page,
         [
           [`**/api/v1/projects/${FIXTURE_PROJECT.id}/command-center`, overview],
-          [`**/api/v1/projects/${FIXTURE_PROJECT.id}/overview/layout`, layout],
           ['**/api/v1/brand-discovery-catalog', catalog],
         ],
         route === '/onboarding' ? [] : [FIXTURE_PROJECT],
@@ -103,7 +89,7 @@ test('working surfaces preserve their actions without viewport overflow', async 
       await expect(page.locator('h1')).toHaveCount(1);
       await expect(page.locator('main')).toBeVisible();
       if (route === '/projects')
-        await expect(page.getByText('No open Action — watch the trend')).toBeVisible();
+        await expect(page.getByRole('heading', { name: /^Where buyers find/ })).toBeVisible();
       if (route === '/onboarding') {
         await expect(page.getByLabel(/^Brand name/)).toBeVisible();
         const logo = await page.getByRole('link', { name: 'CiteLadder home' }).boundingBox();
