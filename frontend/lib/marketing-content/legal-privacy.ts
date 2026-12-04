@@ -4,7 +4,7 @@ import { legalSections } from './legal-text';
 export const PRIVACY_POLICY: LegalDocument = {
   path: '/privacy',
   metaTitle: 'Privacy Policy · CiteLadder',
-  updated: '2026-11-30',
+  updated: '2026-12-04',
   title: 'Privacy Policy',
   description: 'What personal data CiteLadder processes, why, and the choices you have.',
   sections: legalSections(`
@@ -21,6 +21,7 @@ This Policy covers the CiteLadder website, hosted application, account administr
 - Connected sources: selected properties, encrypted credentials, search and analytics data, imported payloads and sync history, used for authorised integrations and analysis.
 - Server logs you send us: if you connect AI crawler logs, your CDN or server sends request records for your site. We use the client IP address only while processing a record, to verify that a crawler is genuine, and do not store it. We store the crawler identity, the time, the response status and the page path without its query string (URLs that look like secrets are redacted). Detailed request records are deleted after 90 days; daily summaries are kept as project data under this policy’s retention terms.
 - Usage and security: IP address, timestamps, device and browser information, requests, errors and operational events, used for security, abuse prevention and reliability.
+- Product usage: in the hosted application, pages viewed, clicks, session events and session recordings in which on-screen text and form inputs are masked, with a device identifier and browser information, collected through Amplitude to understand and improve how the product is used.
 - Support: messages and any details you choose to provide, used to help you and handle complaints.
 - Cookies and browser storage: described in our Cookie Policy at /cookies.
 
@@ -60,7 +61,7 @@ We do not sell Google user data, and we do not share, transfer or disclose it to
 
 ## recipients | Recipients of other data and external clients
 This section covers data other than Google user data. Google user data goes only to the recipients listed under Who receives Google user data, never to the other providers named here.
-We disclose other data as needed to infrastructure, AI, research, monitoring and support providers that help us run the Service; to our payment processor; and to connected platforms under your instructions.
+We disclose other data as needed to infrastructure, AI, research, product analytics, monitoring and support providers that help us run the Service; to our payment processor; and to connected platforms under your instructions.
 Workspace administrators and authorised members may access information according to their roles. If you authorise an API or MCP client, that client receives the data returned within its permissions and its provider may retain it independently. Once delivered, that data is handled under the client’s terms, not ours, and we are not responsible for it. Revoking access stops future requests.
 We may also disclose information to advisers or authorities where necessary and lawful.
 
