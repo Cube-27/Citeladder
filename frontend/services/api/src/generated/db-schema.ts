@@ -2630,6 +2630,16 @@ export interface ProjectMarkets {
   workspace_id: string;
 }
 
+export interface ProjectNotes {
+  author_user_id: string | null;
+  created_at: Timestamp;
+  id: string;
+  noted_on: Timestamp;
+  project_id: string;
+  text: string;
+  workspace_id: string;
+}
+
 export interface Projects {
   benchmark_mode: string;
   brand_name: string;
@@ -2648,16 +2658,6 @@ export interface Projects {
   subindustry: string;
   updated_at: Timestamp;
   website_url: string;
-  workspace_id: string;
-}
-
-export interface ProjectNotes {
-  author_user_id: string | null;
-  created_at: Timestamp;
-  id: string;
-  noted_on: Timestamp;
-  project_id: string;
-  text: string;
   workspace_id: string;
 }
 
