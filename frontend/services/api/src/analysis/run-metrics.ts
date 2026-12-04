@@ -104,7 +104,7 @@ type SegmentSnapshot = Pick<
 const topicOf = (snapshot: SegmentSnapshot) =>
   snapshot.topic_id !== null && snapshot.topic_name !== null ? snapshot.topic_id : null;
 
-export function runSegments(snapshots: readonly SegmentSnapshot[]): Segment[] {
+function runSegments(snapshots: readonly SegmentSnapshot[]): Segment[] {
   const segments = new Map<string, Segment>();
   const add = (segment: Segment) =>
     segments.set(JSON.stringify([segment.topicId, segment.persona]), segment);

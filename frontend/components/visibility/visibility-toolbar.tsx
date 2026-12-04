@@ -267,6 +267,7 @@ function topicFilter({
 }
 
 const EVERY_PERSONA = '__all__';
+const PERSONA_VALUE = 'persona:';
 
 function personaFilter({
   personas = [],
@@ -280,18 +281,19 @@ function personaFilter({
     id: 'persona',
     label: 'Persona',
     icon: 'persona',
-    value: persona ?? EVERY_PERSONA,
+    value: persona === null ? EVERY_PERSONA : PERSONA_VALUE + persona,
     defaultValue: EVERY_PERSONA,
     valueLabel: persona ?? 'All personas',
     groups: [
       {
         options: [
           { value: EVERY_PERSONA, label: 'All personas' },
-          ...options.map((option) => ({ value: option, label: option })),
+          ...options.map((option) => ({ value: PERSONA_VALUE + option, label: option })),
         ],
       },
     ],
-    onChange: (value) => onChangePersona(value === EVERY_PERSONA ? null : value),
+    onChange: (value) =>
+      onChangePersona(value === EVERY_PERSONA ? null : value.slice(PERSONA_VALUE.length)),
   });
 }
 

@@ -65,7 +65,7 @@ export const TOPIC = {
 } as const satisfies ParamSpecs;
 export const PERSONA = {
   persona: {
-    scalar: { kind: 'str', maxLength: policy.prompts.persona_max_chars },
+    scalar: { kind: 'str', minLength: 1, maxLength: policy.prompts.persona_max_chars },
     description:
       'Only answers to prompts written for this persona when their run froze them. Prompts without a persona are not applicable to a persona and never count as zero.',
   },

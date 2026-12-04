@@ -270,6 +270,9 @@ function useSelectionInputs(filters: ReturnType<typeof useVisibilityFilters>) {
   return { from, window, asksWindow, engine };
 }
 
+const insightsPersona = (persona: string | null, insights: boolean) =>
+  insights ? (persona ?? undefined) : undefined;
+
 export function useVisibilityQueries(
   filters: ReturnType<typeof useVisibilityFilters>,
   view: VisibilityView,
@@ -288,7 +291,7 @@ export function useVisibilityQueries(
       active,
     });
   const topic = filters.topic ?? undefined;
-  const persona = insights ? (filters.persona ?? undefined) : undefined;
+  const persona = insightsPersona(filters.persona, insights);
   const { markets, marketsState, marketRowsQuery } = useMarketVisibility(
     requestScope,
     { cohort: filters.cohort, topic, persona },
