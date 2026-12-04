@@ -255,7 +255,14 @@ describe('cards and strips', () => {
       within(list)
         .getAllByRole('listitem')
         .map((item) => item.textContent),
-    ).toEqual(['ChatGPT', 'Claude', 'Gemini', 'Google AI Overviews', 'Google AI Mode']);
+    ).toEqual([
+      'ChatGPT',
+      'Claude',
+      'Gemini',
+      'Perplexity',
+      'Google AI Overviews',
+      'Google AI Mode',
+    ]);
     expect(list.querySelectorAll('[data-engine-mark="google"]')).toHaveLength(2);
   });
 

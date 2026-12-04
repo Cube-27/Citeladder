@@ -125,7 +125,29 @@ function searchCount(webSearch: boolean | null | undefined) {
   return webSearch === false ? 0 : null;
 }
 
-export function parsePerplexity(payload: unknown, request: AnswerRequest, latencyMs = 0): Answer {
+function textSectionsOf(result: ResponseResult) {
+  return (result.items ?? [])
+    .filter((item) => item.type === 'message')
+    .flatMap((item) => item.sections ?? [])
+    .filter((section) => section.type === 'text');
+}
+
+function usageOf(result: ResponseResult, cost: unknown) {
+  const input = result.input_tokens ?? null;
+  const output = result.output_tokens ?? null;
+  const reasoning = result.reasoning_tokens ?? null;
+  return {
+    uncached_input_tokens: input,
+    cached_input_tokens: null,
+    output_tokens: output,
+    reasoning_tokens: reasoning,
+    total_tokens: input !== null && output !== null ? input + output + (reasoning ?? 0) : null,
+    web_search_requests: searchCount(result.web_search),
+    provider_cost_microusd: costMicrousd(cost),
+  };
+}
+
+function okTask(payload: unknown) {
   const envelope = envelopeSchema.safeParse(payload);
   const task = envelope.success ? onlyOf(envelope.data.tasks ?? []) : undefined;
   if (!task) throw new ProviderError('parse_error');
@@ -133,10 +155,12 @@ export function parsePerplexity(payload: unknown, request: AnswerRequest, latenc
     throw envelopeStatusError(task.status_code);
   const result = onlyOf(task.result ?? []);
   if (!result) throw new ProviderError('parse_error');
-  const sections = (result.items ?? [])
-    .filter((item) => item.type === 'message')
-    .flatMap((item) => item.sections ?? [])
-    .filter((section) => section.type === 'text');
+  return { task, result };
+}
+
+function parsePerplexity(payload: unknown, request: AnswerRequest, latencyMs: number): Answer {
+  const { task, result } = okTask(payload);
+  const sections = textSectionsOf(result);
   const citations = citationsOf(sections);
   const answerText = withResolvedMarkers(
     sections
@@ -146,18 +170,7 @@ export function parsePerplexity(payload: unknown, request: AnswerRequest, latenc
     citations.length,
   );
   const searchEvents = fanOutEvents(result.fan_out_queries);
-  const input = result.input_tokens ?? null,
-    output = result.output_tokens ?? null,
-    reasoning = result.reasoning_tokens ?? null;
-  const usage = {
-    uncached_input_tokens: input,
-    cached_input_tokens: null,
-    output_tokens: output,
-    reasoning_tokens: reasoning,
-    total_tokens: input !== null && output !== null ? input + output + (reasoning ?? 0) : null,
-    web_search_requests: searchCount(result.web_search),
-    provider_cost_microusd: costMicrousd(task.cost),
-  };
+  const usage = usageOf(result, task.cost);
   const model = result.model_name?.trim() || request.transport_model;
   const queryTextAvailable = Array.isArray(result.fan_out_queries);
   return {
