@@ -245,7 +245,7 @@ export const POST_CHATGPT_SHOPPING: BlogPost = {
         'Product ratings, because the cards we tested carried none.',
         'Shopping carousels on Google’s AI surfaces. Carousels are read from ChatGPT; other engines are read from the answer text.',
         'Sales, orders or revenue. For visits from AI assistants, use GA4 referral data.',
-        'Charts over time. Figures cover the window you choose; the Shopping overview adds each brand’s and product’s visibility change against the previous period of the same length.',
+        'Charts over time. Figures cover the window you choose; the Shopping overview adds each brand’s and product’s visibility change against the previous period of the same length, when both periods have answers measured with the same settings.',
         'A live connection to Shopify or Merchant Center. Imports are files or a public storefront URL, run again when your catalog changes.',
       ],
     },

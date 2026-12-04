@@ -257,7 +257,7 @@ export const OUTCOME_PAGES: readonly PlatformPage[] = [
       },
       {
         q: 'Does it show how products trend over time?',
-        a: 'Partly. Figures cover the 7, 30 or 90 days you choose, and the Shopping overview shows each brand’s and product’s visibility change against the previous period of the same length. There are no charts over time.',
+        a: 'Partly. Figures cover the 7, 30 or 90 days you choose, and the Shopping overview shows each brand’s and product’s visibility change against the previous period of the same length, when both periods have answers measured with the same settings. There are no charts over time.',
       },
       {
         q: 'Does it report sales or revenue from AI answers?',

@@ -93,7 +93,7 @@ const NOT_COMPARED: Record<Exclude<CommerceComparisonStatus, 'comparable'>, stri
   no_baseline: 'No shopping answers in the previous period.',
   no_observations: 'No shopping answers in this period.',
   changed_context: 'The previous period used different settings.',
-  identity_unavailable: "The previous period's settings could not be identified.",
+  identity_unavailable: 'The settings of one or both periods could not be identified.',
 };
 
 const changeColumn = (days: number): DataTableColumn => ({
