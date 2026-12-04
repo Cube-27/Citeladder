@@ -345,7 +345,7 @@ const page = (index: number): ReadPage => ({
 });
 
 describe('customer voice research steps', () => {
-  it('reads past a failed fetch until the page limit is met', async () => {
+  it('reads past failed and off-brand fetches until the page limit is met', async () => {
     const t = await tenant(1000);
     const transport = vi.fn(async (_url: unknown, init?: { body?: unknown }) => {
       const [url] = z
@@ -353,7 +353,9 @@ describe('customer voice research steps', () => {
         .parse(JSON.parse(typeof init?.body === 'string' ? init.body : '{}')).urls;
       return Response.json({
         results: [
-          url === page(1).url ? { url, error: 'unreachable' } : { url, content: 'ok', title: 't' },
+          url === page(1).url
+            ? { url, error: 'unreachable' }
+            : { url, content: url === page(2).url ? 'Acmeco Corp ok' : 'Acme Corp ok', title: 't' },
         ],
       });
     });
@@ -362,13 +364,14 @@ describe('customer voice research steps', () => {
       feature: 'customer_voice_research',
     });
     const read = await readPages(client, {
-      pages: [page(1), page(2), page(3)],
+      pages: [page(1), page(2), page(3), page(4)],
+      brand: 'Acme Corp',
       limit: 2,
       spend: { microusd: 0 },
     });
     expect(read.map((each) => each.url)).toEqual([
-      'https://blog.example/2',
       'https://blog.example/3',
+      'https://blog.example/4',
     ]);
   });
 
@@ -403,6 +406,7 @@ describe('customer voice research steps', () => {
     );
     const extraction = await extractMentions(gateway, {
       brand: 'Acme',
+      website: 'https://acme.example/',
       pages,
       objectionGroups: [],
       praiseGroups: [],

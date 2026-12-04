@@ -36,12 +36,14 @@ const quoted = (names: readonly string[]) =>
 
 function extractionRequest(input: {
   brand: string;
+  website: string;
   objections: readonly string[];
   praise: readonly string[];
   pages: readonly ReadPage[];
 }) {
   return render(cv.extract_template, {
     '{brand}': input.brand,
+    '{website}': input.website,
     '{groups}': quoted(input.objections),
     '{praise}': quoted(input.praise),
     '{quote_max}': String(cv.quote_max_chars),
@@ -126,6 +128,7 @@ export async function extractMentions(
   gateway: ModelGateway,
   input: {
     brand: string;
+    website: string;
     pages: readonly ReadPage[];
     objectionGroups: readonly Named[];
     praiseGroups: readonly Named[];
@@ -145,6 +148,7 @@ export async function extractMentions(
     await input.beforeCall(); // NOSONAR
     const user = extractionRequest({
       brand: input.brand,
+      website: input.website,
       objections: [...input.objectionGroups.map((group) => group.name), ...state.objections.named],
       praise: [...input.praiseGroups.map((group) => group.name), ...state.praise.named],
       pages,

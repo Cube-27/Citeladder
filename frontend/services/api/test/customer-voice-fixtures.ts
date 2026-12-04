@@ -14,11 +14,18 @@ export const MODEL = 'claude-haiku-5-5';
 export const SOURCES = ['review_site', 'blog'] as const;
 export const REVIEW = 'https://www.trustpilot.com/review/acme.example';
 export const BLOG = 'https://runnerblog.net/acme-review';
+const LOOKALIKE = 'https://www.trustpilot.com/review/acmeco.example';
+const OWN = 'https://acme.example/reviews';
 const PAGES: Record<string, string> = {
   [REVIEW]:
     'Acme Corp is far too expensive for what you get, honestly. Shipping took three weeks to arrive. The shoes feel really comfortable on long runs.',
   [BLOG]:
     'I wanted lightweight trail shoes under a hundred dollars. Acme Corp costs too much compared with others.',
+};
+const SNIPPETS: Record<string, string> = {
+  ...PAGES,
+  [LOOKALIKE]: 'Acmeco Corp sandals fell apart within a week.',
+  [OWN]: 'Acme Corp customer reviews',
 };
 const PUBLISHED: Record<string, string> = { [REVIEW]: '2015-03-01' };
 const EXTRACTED: Record<string, unknown> = {
@@ -48,7 +55,7 @@ export async function tenant(fixtures: VisibilityFixtures, db: Database, credits
 }
 
 export function research(
-  found: readonly string[] = [REVIEW, BLOG],
+  found: readonly string[] = [REVIEW, BLOG, LOOKALIKE],
   dated: Readonly<Record<string, string>> = {},
 ) {
   const fetched: string[] = [];
@@ -59,9 +66,10 @@ export function research(
       searches.push(z.record(z.string(), z.unknown()).parse(body));
       return Promise.resolve(
         Response.json({
-          results: [...found, ...UNUSABLE, 'https://acme.example/reviews'].map((page) => ({
+          results: [...found, ...UNUSABLE, OWN].map((page) => ({
             url: page,
             title: page,
+            snippet: SNIPPETS[page] ?? '',
             published_at: dated[page],
           })),
         }),

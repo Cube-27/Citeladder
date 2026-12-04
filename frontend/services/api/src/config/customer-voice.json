@@ -1,6 +1,6 @@
 {
   "task_kind": "customer_voice_run",
-  "extraction_version": "customer-voice-v1",
+  "extraction_version": "customer-voice-v2",
   "default_sources": ["review_site", "forum", "blog", "social", "video"],
   "depths": {
     "quick": {
@@ -87,55 +87,59 @@
     "default": {
       "review_sites": ["trustpilot.com", "sitejabber.com"],
       "forums": ["quora.com"]
+    },
+    "IN": {
+      "review_sites": ["mouthshut.com", "amazon.in", "nykaa.com", "flipkart.com"],
+      "forums": ["quora.com"]
     }
   },
   "queries": {
     "review_site": [
       {
-        "template": "{brand} reviews",
+        "template": "\"{brand}\" reviews",
         "market_list": "review_sites"
       }
     ],
     "forum": [
       {
-        "template": "{brand} forum discussion experiences"
+        "template": "\"{brand}\" forum discussion experiences"
       },
       {
-        "template": "{brand}",
+        "template": "\"{brand}\"",
         "market_list": "forums"
       }
     ],
     "blog": [
       {
-        "template": "{brand} honest review blog"
+        "template": "\"{brand}\" honest review blog"
       },
       {
-        "template": "{brand} pros and cons"
+        "template": "\"{brand}\" pros and cons"
       },
       {
-        "template": "{brand}",
+        "template": "\"{brand}\"",
         "market_list": "blogs"
       }
     ],
     "social": [
       {
-        "template": "{brand} customer experience",
+        "template": "\"{brand}\" customer experience",
         "site": "facebook.com"
       },
       {
-        "template": "{brand} review",
+        "template": "\"{brand}\" review",
         "site": "tiktok.com"
       }
     ],
     "video": [
       {
-        "template": "{brand} review",
+        "template": "\"{brand}\" review",
         "site": "youtube.com"
       }
     ],
     "reddit": [
       {
-        "template": "{brand} experiences",
+        "template": "\"{brand}\" experiences",
         "site": "reddit.com"
       }
     ]
@@ -172,9 +176,13 @@
     "medium.com": "blog",
     "substack.com": "blog",
     "wordpress.com": "blog",
-    "blogspot.com": "blog"
+    "blogspot.com": "blog",
+    "mouthshut.com": "review_site",
+    "amazon.in": "review_site",
+    "nykaa.com": "review_site",
+    "flipkart.com": "review_site"
   },
   "system_template": "You read public customer pages and return strict JSON. Quote customers verbatim; never paraphrase inside a quote.",
   "classify_template": "Classify each website by the kind of customer content it hosts. Use one of: review_site, forum, blog, social, video, other.\n\nWebsites:\n{domains}\n\nReturn {\"domains\":[{\"domain\":\"...\",\"type\":\"...\"}]} with one entry per website.",
-  "extract_template": "These pages discuss {brand}. For each page, list why customers hesitate about or complain about {brand} (objections), what they praise, and short buyer phrases they use to describe what they want.\n\nKnown objection groups: {groups}\nKnown praise groups: {praise}\nReuse a known group name when it fits; name a new short group only for a genuinely new reason.\n\nEvery quote must be copied word for word from the page, at most {quote_max} characters. Give at most {max_items} objections and {max_items} praise points per page and at most {max_phrases} phrases. Skip pages that are not about {brand}.\n\n{pages}\n\nReturn {\"pages\":[{\"page\":1,\"objections\":[{\"group\":\"...\",\"quote\":\"...\"}],\"praise\":[{\"group\":\"...\",\"quote\":\"...\"}],\"phrases\":[\"...\"]}]}."
+  "extract_template": "{brand} is the brand at {website}. Search found these pages, and some may be about a different brand or product with a similar name. For each page that is about {brand}, list why customers hesitate about or complain about {brand} (objections), what they praise, and short buyer phrases they use to describe what they want.\n\nKnown objection groups: {groups}\nKnown praise groups: {praise}\nReuse a known group name when it fits; name a new short group only for a genuinely new reason.\n\nEvery quote must be copied word for word from the page, at most {quote_max} characters. Give at most {max_items} objections and {max_items} praise points per page and at most {max_phrases} phrases. Return empty lists for a page that is not about {brand}.\n\n{pages}\n\nReturn {\"pages\":[{\"page\":1,\"objections\":[{\"group\":\"...\",\"quote\":\"...\"}],\"praise\":[{\"group\":\"...\",\"quote\":\"...\"}],\"phrases\":[\"...\"]}]}."
 }

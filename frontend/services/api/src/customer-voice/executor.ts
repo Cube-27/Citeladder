@@ -123,6 +123,7 @@ export function customerVoiceRun(deps: RunDependencies = LIVE): Executor {
         perSearch: depth.results_per_search,
         since,
         ownDomain: ownDomain(run.website_url),
+        brand: run.brand_name,
         spend,
       });
       if (found.failed) throw new TerminalExecutorError('customer_voice_search_failed');
@@ -149,7 +150,12 @@ export function customerVoiceRun(deps: RunDependencies = LIVE): Executor {
         pages_planned: reused.length + Math.min(wanted, typed.length),
       });
       await checkCancelled('customer_voice_fetch');
-      const read = await readPages(client, { pages: typed, limit: wanted, spend });
+      const read = await readPages(client, {
+        pages: typed,
+        brand: run.brand_name,
+        limit: wanted,
+        spend,
+      });
       await stage({ stage: 'grouping', pages_read: reused.length + read.length });
       const [objectionGroups, praise] = await Promise.all([
         listGroups(db, scope),
@@ -157,6 +163,7 @@ export function customerVoiceRun(deps: RunDependencies = LIVE): Executor {
       ]);
       const extraction = await extractMentions(gateway, {
         brand: run.brand_name,
+        website: run.website_url,
         pages: read,
         objectionGroups,
         praiseGroups: praise,
