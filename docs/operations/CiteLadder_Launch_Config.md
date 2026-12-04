@@ -119,15 +119,15 @@ common_paid_features:
   self_serve_sla: false
 
 common_paid_tracking:
-  # Four measured surfaces: three answer engines that are ASKED a question,
+  # Five measured surfaces: four answer engines that are ASKED a question,
   # and Google's AI Overview, which is OBSERVED on a results page through a
-  # SERP provider. `surface_count` counts all four; `answer_engine_count`
+  # SERP provider. `surface_count` counts all five; `answer_engine_count`
   # counts only the ones a model answers, because the two numbers drive
-  # different things (task quota multiplies by all four; model-provenance copy
-  # is about the three).
-  logical_engines: [chatgpt, claude, gemini, google_ai_overview]
+  # different things (task quota multiplies by all five; model-provenance copy
+  # is about the four).
+  logical_engines: [chatgpt, claude, gemini, perplexity, google_ai_overview]
   transports: [openai, anthropic, google, dataforseo]
-  surface_count: 4
+  surface_count: 5
   answer_engine_count: 4
   audit_cadence_gated: false       # B5
   scheduled_samples_per_prompt_per_engine_per_day: 1
