@@ -143,7 +143,7 @@ const listingCellSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('not_listed') }),
   z.object({ kind: z.literal('unavailable') }),
 ]);
-export const customerVoiceGapSchema = z.enum([
+const customerVoiceGapSchema = z.enum([
   'none_anywhere',
   'none_on_site',
   'few_on_site',

@@ -55,11 +55,15 @@ const siteReviews = (cells: readonly Cell[]) => {
 const totalReviews = (cells: readonly Cell[]) =>
   counted(cells).reduce((sum, cell) => sum + (cell.reviews ?? 0), 0);
 
+const conclusive = (cells: readonly Cell[]) =>
+  cells.every(
+    (cell) => cell.kind === 'not_listed' || (cell.kind === 'listed' && cell.reviews !== null),
+  );
+
 function gapOf(cells: readonly Cell[]): Row['gap'] {
   const site = siteReviews(cells);
   if (site === null) return 'unknown';
-  const known = counted(cells).length === cells.filter((cell) => cell.kind === 'listed').length;
-  if (known && totalReviews(cells) === 0) return 'none_anywhere';
+  if (conclusive(cells) && totalReviews(cells) === 0) return 'none_anywhere';
   if (site === 0) return 'none_on_site';
   return site < FEW ? 'few_on_site' : 'no_gap';
 }
@@ -102,7 +106,10 @@ export async function productListings(
       average_rating: weightedRating(cells),
       none_on_site: views.filter((view) => siteReviews(view.cells) === 0).length,
       under_few: views.filter(
-        (view) => counted(view.cells).length > 0 && totalReviews(view.cells) < FEW,
+        (view) =>
+          counted(view.cells).length > 0 &&
+          conclusive(view.cells) &&
+          totalReviews(view.cells) < FEW,
       ).length,
     },
   };

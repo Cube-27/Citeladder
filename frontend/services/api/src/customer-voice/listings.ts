@@ -26,7 +26,7 @@ function earliest(patterns: readonly RegExp[], text: string) {
   return best;
 }
 
-export function countOf(raw: string): number | null {
+function countOf(raw: string): number | null {
   const text = raw.toLowerCase().replaceAll(/[\s,]/gu, '');
   const thousands = text.endsWith('k');
   const value = Number(thousands ? text.slice(0, -1) : text);
@@ -58,7 +58,7 @@ export function parseListing(pageText: string): ListingFigures {
 
 const words = (text: string) => new Set(normalised(text).split(' ').filter(Boolean));
 
-export function nameOverlap(input: { product: string; brand: string; text: string }) {
+function nameOverlap(input: { product: string; brand: string; text: string }) {
   const brand = words(input.brand);
   const wanted = [...words(input.product)].filter((word) => !brand.has(word));
   if (!wanted.length) return 0;

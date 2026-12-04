@@ -122,6 +122,7 @@ const FLIPKART = 'https://www.flipkart.com/road-runner/p/9';
 const PAGES: Record<string, string> = {
   'https://acme.example/products/road': 'Acme Corp Road Runner. Be the first to write a review.',
   'https://acme.example/products/trail': 'Acme Corp Trail Climber. Rated 4.5 out of 5, 3 reviews',
+  'https://acme.example/products/sock': 'Acme Corp Sock Liner. No reviews yet.',
   [AMAZON]: 'Acme Corp Road Runner 4.3 out of 5 stars 1,234 global ratings',
   [FLIPKART]: 'Road Runner sneakers 4.0 out of 5 from 80 reviews',
 };
@@ -133,10 +134,15 @@ const HITS: Record<string, { url: string; title: string; snippet: string }[]> = 
 function shelfResearch() {
   return vi.fn(async (url: unknown, init?: { body?: unknown }) => {
     const body = z
-      .object({ site: z.string().optional(), urls: z.array(z.string()).optional() })
+      .object({
+        query: z.string().optional(),
+        site: z.string().optional(),
+        urls: z.array(z.string()).optional(),
+      })
       .parse(JSON.parse(typeof init?.body === 'string' ? init.body : '{}'));
     if (String(url).endsWith('/v1/search')) {
-      if (body.site === 'firstcry.com') return new Response('down', { status: 500 });
+      if (body.site === 'firstcry.com' && !body.query?.includes('Trail'))
+        return new Response('down', { status: 500 });
       return Response.json({ results: HITS[body.site ?? ''] ?? [] });
     }
     const page = body.urls?.[0] ?? '';
@@ -157,11 +163,18 @@ describe('customer voice product listings', () => {
     const scope = { workspaceId: t.workspaceId, projectId: t.projectId };
     await importCatalog(db, scope, CATALOG);
     const runtime = { ...auditRuntime({}), activeLimit: 10 };
-    for (const text of ['1. Acme Road Runner\n2. Acme Trail Climber', '1. Acme Road Runner'])
+    for (const text of [
+      '1. Acme Road Runner\n2. Acme Trail Climber',
+      '1. Acme Road Runner\n2. Acme Trail Climber\n3. Acme Sock Liner',
+      '1. Acme Road Runner',
+    ])
       await recordAnswer(db, t, text, { runtime, worker: 'voice-products' });
 
     const estimate = await estimateRun(db, scope, { depth: 'quick', sources: ['blog'] });
-    expect([estimate.searches, estimate.pages_max]).toEqual([QUICK.searches + 8, QUICK.pages + 10]);
+    expect([estimate.searches, estimate.pages_max]).toEqual([
+      QUICK.searches + 12,
+      QUICK.pages + 15,
+    ]);
     const run = await createRun(db, scope, { ...manual(t.userId), sources: ['blog'] });
     await execute(db, t, shelfResearch());
 
@@ -194,17 +207,29 @@ describe('customer voice product listings', () => {
           { kind: 'listed', url: 'https://acme.example/products/trail', reviews: 3, rating: 4.5 },
           { kind: 'not_listed' },
           { kind: 'not_listed' },
-          { kind: 'unavailable' },
+          { kind: 'not_listed' },
           { kind: 'not_listed' },
         ],
         4.5,
         'few_on_site',
       ],
+      [
+        'Acme Sock Liner',
+        [
+          { kind: 'listed', url: 'https://acme.example/products/sock', reviews: 0, rating: null },
+          { kind: 'not_listed' },
+          { kind: 'not_listed' },
+          { kind: 'unavailable' },
+          { kind: 'not_listed' },
+        ],
+        null,
+        'none_on_site',
+      ],
     ]);
     expect(products.figures).toEqual({
       reviews: 1237,
       average_rating: (4.3 * 1234 + 4.5 * 3) / 1237,
-      none_on_site: 1,
+      none_on_site: 2,
       under_few: 1,
     });
     const amazon = await db
@@ -220,6 +245,6 @@ describe('customer voice product listings', () => {
     });
     const foreign = { workspaceId: other.workspaceId, projectId: t.projectId };
     expect((await productListings(db, foreign, run.id)).rows).toEqual([]);
-    expect((await productListings(db, scope, run.id)).rows).toHaveLength(2);
+    expect((await productListings(db, scope, run.id)).rows).toHaveLength(3);
   });
 });
