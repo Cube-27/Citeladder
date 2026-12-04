@@ -11,7 +11,7 @@ import { StateBlock } from '@/components/ui/state-block';
 import { Text } from '@/components/ui/typography';
 import { percentText } from '@/lib/format';
 
-export function rankedTopics(topics: VisibilityTopics) {
+function rankedTopics(topics: VisibilityTopics) {
   return topics.items
     .flatMap((row) =>
       row.kind === 'measured' && row.visibility_rate !== null

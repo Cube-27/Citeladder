@@ -78,7 +78,7 @@ function overviewReads() {
       }),
       shopping: loaded({ executions: 0 }),
       voice: loaded({ active: null, results: { state: 'none' } }),
-      search: loaded({ selected: { evidence_state: { state: 'not_run' } } }),
+      search: loaded({ selected: { evidence_state: 'not_run' } }),
       analytics: loaded({ connected: false, visits: null, day: null }),
       traffic: loaded({ crawl: { connection: 'not_connected' } }),
     },

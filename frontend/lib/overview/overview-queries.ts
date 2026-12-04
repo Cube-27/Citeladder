@@ -86,5 +86,12 @@ export function useOverviewReads(project: OverviewProject) {
 }
 
 export function warmOverview(client: QueryClient, project: OverviewProject) {
-  for (const query of Object.values(overviewQueries(project))) warmQuery(client, query);
+  const queries = overviewQueries(project);
+  warmQuery(client, queries.visibility);
+  warmQuery(client, queries.topics);
+  warmQuery(client, queries.site);
+  warmQuery(client, queries.shopping);
+  warmQuery(client, queries.voice);
+  warmQuery(client, queries.search);
+  warmQuery(client, queries.traffic);
 }

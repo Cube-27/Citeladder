@@ -1,4 +1,4 @@
-import { http, HttpResponse, type JsonBodyType } from 'msw';
+import { http } from 'msw';
 
 export function pendingOverviewHandlers(asked: string[]) {
   return [
@@ -7,17 +7,4 @@ export function pendingOverviewHandlers(asked: string[]) {
       return new Promise<never>(() => {});
     }),
   ];
-}
-
-export function recordedProjectRead(
-  projectId: string,
-  path: string,
-  label: string,
-  asked: string[],
-  body: JsonBodyType,
-) {
-  return http.get(`/api/v1/projects/${projectId}/${path}`, ({ request }) => {
-    asked.push(`${label}${new URL(request.url).search}`);
-    return HttpResponse.json(body);
-  });
 }

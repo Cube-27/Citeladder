@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 
 import { ClampText } from '@/components/ui/clamp-text';
 
-import { SectionBleed } from '@/components/ui/section';
 import { cn } from '@/lib/utils';
 import './facts.css';
 
@@ -112,33 +111,5 @@ function RecordValue({ fact }: Readonly<{ fact: Fact }>) {
       </span>
       {fact.end ? <span className="text-body text-ink shrink-0 text-right">{fact.end}</span> : null}
     </>
-  );
-}
-
-export function ValueLedger({
-  items,
-  rows,
-}: Readonly<{
-  items: ReadonlyArray<Readonly<{ key: string; label: ReactNode; value: ReactNode }>>;
-  rows: number;
-}>) {
-  const padding = Array.from(
-    { length: Math.max(0, rows - items.length) },
-    (_, offset) => `slot-${items.length + offset}`,
-  );
-  return (
-    <SectionBleed as="ol" rows>
-      {items.map((item) => (
-        <li key={item.key} className="min-h-row flex items-center justify-between gap-2">
-          <ClampText text="body" box="flex">
-            {item.label}
-          </ClampText>
-          <span className="text-body text-ink-2 shrink-0 tabular-nums">{item.value}</span>
-        </li>
-      ))}
-      {padding.map((slot) => (
-        <li key={slot} aria-hidden className="h-row" />
-      ))}
-    </SectionBleed>
   );
 }

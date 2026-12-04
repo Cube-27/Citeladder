@@ -42,7 +42,7 @@ function inputs(overrides: Partial<ChannelInputs> = {}): ChannelInputs {
       results: { state: 'none' },
     }) as unknown as ChannelInputs['voice'],
     search: loaded({
-      selected: { evidence_state: { state: 'not_run' } },
+      selected: { evidence_state: 'not_run' },
     }) as unknown as ChannelInputs['search'],
     analytics: loaded({ connected: false, visits: null, day: null }),
     traffic: loaded({
@@ -140,7 +140,7 @@ describe('channelRows', () => {
         }) as unknown as ChannelInputs['shopping'],
         search: loaded({
           selected: {
-            evidence_state: { state: 'observed' },
+            evidence_state: 'available',
             totals: { clicks: 1200, impressions: null },
           },
           coverage: { latest_date: '2026-12-01' },

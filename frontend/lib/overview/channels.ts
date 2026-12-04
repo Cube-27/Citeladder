@@ -200,7 +200,7 @@ function voiceState({ voice }: ChannelInputs): ChannelState {
 
 function searchState({ search }: ChannelInputs): ChannelState {
   return fromRead(search, ({ selected, coverage }) => {
-    if (selected.evidence_state.state === 'not_run')
+    if (selected.evidence_state === 'not_run')
       return missing('not_connected', link('Connect Search Console', '/performance'));
     const { clicks, impressions } = selected.totals;
     const value = [
