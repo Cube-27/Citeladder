@@ -338,7 +338,10 @@ describe('persona dimension', () => {
     const persona = encodeURIComponent('Trail runner');
     const total = async (query: string) => {
       const { status, json } = await read(t, t.projectId, query);
-      return [status, json.total_completed ?? json.error?.code];
+      const brand = (
+        json.rankings as { is_brand: boolean; sentiment: { mentions: number } | null }[] | undefined
+      )?.find((row) => row.is_brand);
+      return [status, json.total_completed ?? json.error?.code, brand?.sentiment?.mentions];
     };
     expect([
       await total(''),
@@ -347,11 +350,11 @@ describe('persona dimension', () => {
       await total(`?topic=${pricing}`),
       await total(`?persona=${persona}&topic=${pricing}`),
     ]).toEqual([
-      [200, 6],
-      [200, 3],
-      [404, 'visibility_not_measured'],
-      [200, 6],
-      [200, 3],
+      [200, 6, 6],
+      [200, 3, 3],
+      [404, 'visibility_not_measured', undefined],
+      [200, 6, 6],
+      [200, 3, 3],
     ]);
 
     const trend = async (query: string) =>
