@@ -128,6 +128,7 @@ export function LeadCells({ row, origin }: Readonly<{ row: PageSummary; origin: 
 }
 
 export function CurrentText({ text }: Readonly<{ text: string | null | undefined }>) {
+  if (text === undefined) return <Absence state="unavailable" />;
   return text?.trim() ? (
     <ClampText lines={1}>{text}</ClampText>
   ) : (

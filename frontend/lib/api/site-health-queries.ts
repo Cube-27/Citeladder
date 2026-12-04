@@ -230,7 +230,8 @@ export const siteHealthQueries = {
       queryFn: ({ signal }) =>
         siteHealthApi.getMetaSuggestions(crawlId, { rule, siteUrlIds }, { signal, workspaceId }),
       enabled: siteUrlIds.length > 0,
-      placeholderData: (previousData) => previousData,
+      placeholderData: (previousData, previousQuery) =>
+        retainPreviousDataForScope(crawlId, previousData, previousQuery),
       refetchInterval: (query) => (generating(query.state.data) ? META_SUGGESTION_POLL_MS : false),
     }),
   issueFixes: (workspaceId: string | null, crawlId: string) =>

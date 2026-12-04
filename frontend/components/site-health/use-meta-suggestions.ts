@@ -47,6 +47,8 @@ export function useMetaSuggestions({
     allowed,
     requesting: mutation.isPending,
     item: (siteUrlId: string) => items.get(siteUrlId),
+    suggestion: (siteUrlId: string) =>
+      read.isSuccess ? (items.get(siteUrlId)?.suggestion ?? null) : undefined,
     generating: (siteUrlId: string) =>
       asked !== undefined && (asked.kind === 'all' || asked.site_url_ids.includes(siteUrlId)),
     request: (body: MetaSuggestionGenerateRequest) =>

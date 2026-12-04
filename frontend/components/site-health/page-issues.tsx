@@ -94,7 +94,7 @@ function SuggestionInline({
     <Stack gap="tight">
       <Text variant="caption-strong">{SUGGESTION_LABEL[suggestions.field]}</Text>
       <MetaSuggestionView
-        suggestion={suggestions.item(issue.site_url_id)?.suggestion ?? null}
+        suggestion={suggestions.suggestion(issue.site_url_id)}
         generating={suggestions.generating(issue.site_url_id)}
         allowed={suggestions.allowed}
         subject={issue.display_url}

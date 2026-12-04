@@ -17,7 +17,15 @@ import { ModelError } from '../models/http.ts';
 import { configuredGateway } from '../perception/model-call.ts';
 import { payloadString, taskProject, type Executor } from '../queue/executor.ts';
 import type { QueueTask } from '../queue/task-queue.ts';
-import { cleanText, lengthRange, pageEvidence, type PageEvidence } from './meta-suggestions.ts';
+import {
+  cleanText,
+  failPendingSuggestions,
+  lengthRange,
+  pageEvidence,
+  settleSuggestion,
+  type PageEvidence,
+  type SuggestionDraft,
+} from './meta-suggestions.ts';
 import { loadCrawl } from './reads/crawl.ts';
 
 const P = policy.meta_suggestions;
@@ -29,11 +37,7 @@ const BATCH_STOPS = new Set([
   'platform_spend_paused',
 ]);
 
-type Pending = { id: string; site_url_id: string };
 type Brand = { brand: string; language: string };
-type Draft =
-  | { kind: 'ready'; text: string; model: string; inputHash: string }
-  | { kind: 'failed'; code: string };
 
 function taskRule(task: QueueTask): MetaSuggestionRule {
   return metaSuggestionRuleSchema.parse(payloadString(task, 'rule_id'));
@@ -50,42 +54,6 @@ function pendingRows(db: Database, task: QueueTask) {
     .execute();
 }
 
-async function settle(
-  db: Database,
-  task: QueueTask,
-  { row, draft }: Readonly<{ row: Pending; draft: Draft }>,
-) {
-  const values =
-    draft.kind === 'ready'
-      ? {
-          status: 'ready',
-          suggestion: draft.text,
-          model: draft.model.slice(0, 255),
-          input_hash: draft.inputHash,
-          error_code: '',
-          generated_at: new Date(),
-        }
-      : { status: 'failed', error_code: draft.code.slice(0, 64) };
-  await db
-    .updateTable('page_meta_suggestions')
-    .set(values)
-    .where('workspace_id', '=', task.workspace_id)
-    .where('id', '=', row.id)
-    .where('task_id', '=', task.id)
-    .where('status', '=', 'pending')
-    .execute();
-}
-
-async function failAll(db: Database, task: QueueTask, code: string) {
-  await db
-    .updateTable('page_meta_suggestions')
-    .set({ status: 'failed', error_code: code })
-    .where('workspace_id', '=', task.workspace_id)
-    .where('task_id', '=', task.id)
-    .where('status', '=', 'pending')
-    .execute();
-}
-
 function fits(text: string, rule: MetaSuggestionRule) {
   const range = lengthRange(rule);
   const length = [...text].length;
@@ -99,7 +67,7 @@ async function draft(
     evidence,
     brand,
   }: Readonly<{ rule: MetaSuggestionRule; evidence: PageEvidence; brand: Brand }>,
-): Promise<Draft> {
+): Promise<SuggestionDraft> {
   const field = metaSuggestionField(rule);
   const system = metaSuggestionSystem(field, lengthRange(rule));
   const user = JSON.stringify({
@@ -144,7 +112,7 @@ export function metaSuggestionTask(
     const pending = await pendingRows(db, task);
     if (!pending.length) return;
     const raw = gatewayFactory();
-    if (raw === null) return failAll(db, task, 'model_not_configured');
+    if (raw === null) return failPendingSuggestions(db, task, 'model_not_configured');
     const crawlId = payloadString(task, 'crawl_id');
     if (crawlId === null) throw new Error('meta_suggestions payload missing crawl_id');
     const crawl = await loadCrawl(db, task.workspace_id, crawlId);
@@ -159,14 +127,20 @@ export function metaSuggestionTask(
       await checkCancelled('meta_suggestion_call'); // NOSONAR
       const evidence = pages.get(row.site_url_id);
       if (!evidence) {
-        await settle(db, task, { row, draft: { kind: 'failed', code: 'page_unavailable' } }); // NOSONAR
+        await settleSuggestion(db, task, {
+          row,
+          draft: { kind: 'failed', code: 'page_unavailable' },
+        }); // NOSONAR
         continue;
       }
       try {
-        await settle(db, task, { row, draft: await draft(gateway, { rule, evidence, brand }) }); // NOSONAR
+        await settleSuggestion(db, task, {
+          row,
+          draft: await draft(gateway, { rule, evidence, brand }),
+        }); // NOSONAR
       } catch (error) {
         if (error instanceof ApiError && error.code && BATCH_STOPS.has(error.code))
-          return failAll(db, task, error.code);
+          return failPendingSuggestions(db, task, error.code);
         throw error;
       }
     }
@@ -174,5 +148,5 @@ export function metaSuggestionTask(
 }
 
 export async function compensateMetaSuggestions(db: Database, task: QueueTask) {
-  await failAll(db, task, 'task_failed');
+  await failPendingSuggestions(db, task, 'task_failed');
 }

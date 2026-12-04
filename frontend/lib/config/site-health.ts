@@ -9,6 +9,7 @@ export const SITE_HEALTH_STREAM_RECONNECT_BASE_MS = 1_000;
 export const SITE_HEALTH_STREAM_RECONNECT_MAX_MS = 15_000;
 
 export const ISSUE_PAGE_LIMIT = 25;
+export const SELECTED_EXPORT_MAX = 200;
 export const ISSUE_FILTER_OPTION_LIMIT = 200;
 
 export const ROBOTS_HISTORY_PAGE_SIZES = [5, 10, 20] as const;

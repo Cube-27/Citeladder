@@ -18,6 +18,7 @@ import type { Database } from '../db/database.ts';
 import { record, strings } from '../db/json.ts';
 import { ApiError } from '../errors.ts';
 import { enqueueTask } from '../queue/enqueue.ts';
+import type { QueueTask } from '../queue/task-queue.ts';
 import { compareText, scalarText } from '../text-order.ts';
 import { latestPagesQuery, loadCrawl, type ViewCrawl } from './reads/crawl.ts';
 import { issueGroup } from './reads/issues.ts';
@@ -80,6 +81,46 @@ export type PageEvidence = {
   h2: string[];
   body_excerpt: string;
 };
+
+export type SuggestionDraft =
+  | { kind: 'ready'; text: string; model: string; inputHash: string }
+  | { kind: 'failed'; code: string };
+
+export async function settleSuggestion(
+  db: Database,
+  task: QueueTask,
+  { row, draft }: Readonly<{ row: { id: string }; draft: SuggestionDraft }>,
+) {
+  const values =
+    draft.kind === 'ready'
+      ? {
+          status: 'ready',
+          suggestion: draft.text,
+          model: draft.model.slice(0, 255),
+          input_hash: draft.inputHash,
+          error_code: '',
+          generated_at: new Date(),
+        }
+      : { status: 'failed', error_code: draft.code.slice(0, 64) };
+  await db
+    .updateTable('page_meta_suggestions')
+    .set(values)
+    .where('workspace_id', '=', task.workspace_id)
+    .where('id', '=', row.id)
+    .where('task_id', '=', task.id)
+    .where('status', '=', 'pending')
+    .execute();
+}
+
+export async function failPendingSuggestions(db: Database, task: QueueTask, code: string) {
+  await db
+    .updateTable('page_meta_suggestions')
+    .set({ status: 'failed', error_code: code })
+    .where('workspace_id', '=', task.workspace_id)
+    .where('task_id', '=', task.id)
+    .where('status', '=', 'pending')
+    .execute();
+}
 
 const refused = (message: string, code: ApiErrorCode) => new ApiError(422, message, { code });
 

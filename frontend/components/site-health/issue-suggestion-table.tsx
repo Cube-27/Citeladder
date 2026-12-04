@@ -182,7 +182,7 @@ export function IssueSuggestionTable({
             </TableCell>
             <TableCell ground="draft">
               <MetaSuggestionView
-                suggestion={item?.suggestion ?? null}
+                suggestion={suggestions.suggestion(row.site_url_id)}
                 generating={suggestions.generating(row.site_url_id)}
                 allowed={suggestions.allowed}
                 subject={row.display_url}

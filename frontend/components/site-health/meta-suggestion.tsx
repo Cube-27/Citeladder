@@ -39,7 +39,7 @@ export function MetaSuggestionView({
   subject,
   onGenerate,
 }: Readonly<{
-  suggestion: MetaSuggestion | null;
+  suggestion: MetaSuggestion | null | undefined;
   generating: boolean;
   allowed: boolean;
   subject: string;
@@ -51,6 +51,7 @@ export function MetaSuggestionView({
         Generating…
       </Text>
     );
+  if (suggestion === undefined) return null;
   if (suggestion === null)
     return (
       <Button

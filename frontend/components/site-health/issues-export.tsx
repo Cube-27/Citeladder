@@ -1,5 +1,6 @@
 import { ExportAction } from '@/components/ui/export-action';
 import type { IssueExportParams } from '@/lib/api/site-health';
+import { SELECTED_EXPORT_MAX } from '@/lib/config/site-health';
 import { downloadCrawlExport } from '@/lib/site-health/download';
 
 export function IssuesExport({
@@ -35,6 +36,7 @@ export function IssuePagesExport({
       scope="table"
       formats={['csv']}
       label={selected?.length ? 'Export selected' : undefined}
+      disabled={(selected?.length ?? 0) > SELECTED_EXPORT_MAX}
       onExport={(format) =>
         downloadCrawlExport(
           { crawlId, format, view: 'issue', filters: { group_id: groupId, ...only } },
