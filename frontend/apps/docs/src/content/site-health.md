@@ -3,7 +3,7 @@ title: 'Site Health'
 description: 'Inspect website issues, understand Web and AEO scores, and choose changes with supporting page evidence.'
 group: 'Measure and understand'
 order: 130
-updated: '2026-11-18'
+updated: '2026-12-05'
 ---
 
 A Site Health crawl captures pages from your website and analyzes their technical and content properties. Begin with **Run new crawl**, then review the crawl's scope, progress and coverage. Every crawl audits the same tracked pages, so **Run new crawl** is the one crawl button and Changes always compares like with like. The Overview's **Open issues over time** card plots your open issues, one point for each day a crawl or re-audit landed.
@@ -29,6 +29,8 @@ A partly checked score still shows, with how many of its checks ran, such as **1
 ## Find the issues to fix first
 
 **Issues** opens with how many issues the latest crawl found, how they split by severity, and the three worst to fix first. The table below lists one tab at a time: **Technical** (how pages are served and indexed), **Content** (titles, descriptions, headings, accessibility and page copy) and **AEO** (what answer engines need to read and cite a page). Every issue carries its severity. Search the list, filter by page kind or by **Severity** (**High**, **Medium** or **Low**), and sort by severity or by pages affected. Open an issue to see how to fix it, its affected pages, **Ask agent** and **Copy fix prompt**. A sitewide finding, such as a broken link in the navigation, lists a sample of the pages it was found on with the total.
+
+On an issue about a missing, too short or too long title or meta description, the affected-pages table adds a **Suggested title** or **Suggested meta description** column beside the current value. **Generate** drafts one for a page, with its character count, **Copy** and **Regenerate**; **Generate all** drafts up to 50 pages at a time, and ticking pages offers **Generate for N** and **Export selected**. Each draft spends AI credits, is saved once per page, and shows the same on the issue's Action and in the page's issue list. CiteLadder never publishes a suggestion: copy it into your site.
 
 In **Site Health → Pages**, search finds pages by any part of their URL.
 

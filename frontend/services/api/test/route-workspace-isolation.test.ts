@@ -386,6 +386,7 @@ const BODIES: Record<string, unknown> = {
     accept_ids: [randomUUID()],
     reject_ids: [],
   },
+  'POST /api/v1/site-crawls/{crawl_id}/issues/{group_id}/meta-suggestions': { kind: 'all' },
   'POST /api/v1/integrations/{connection_id}/mappings': {
     provider: 'gsc',
     property_ref: 'https://example.test',

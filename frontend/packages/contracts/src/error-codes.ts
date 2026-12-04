@@ -131,6 +131,8 @@ const API_ERROR_CODES = [
   'market_exists',
   'market_not_found',
   'market_unsupported',
+  'meta_suggestion_page_not_affected',
+  'meta_suggestion_rule',
   'method_not_allowed',
   'model_changed',
   'monitoring_not_allowed',

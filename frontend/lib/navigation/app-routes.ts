@@ -270,7 +270,6 @@ export const APP_ROUTES = [
   }),
   page({
     path: '/actions/:actionId',
-    width: 'detail',
     title: 'Action',
     collection: '/actions',
     screen: screens.action,

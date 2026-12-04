@@ -16,6 +16,14 @@ These notes describe implemented changes in the codebase. Dates are the recorded
 
 [Insights](/insights/#choose-the-selection)
 
+## December 5, 2026: Suggested titles and meta descriptions
+
+Issues for a missing, too short or too long title or meta description now draft a replacement for each affected page. The affected-pages table shows the current value, then the suggestion with its character count, **Copy** and **Regenerate**. **Generate all** drafts up to 50 pages per click, and ticked pages get **Generate for N** and **Export selected**; the CSV export includes saved suggestions. The issue's Action shows the same table, and a page's issue list shows the suggestion under each title or meta description issue. Each draft spends AI credits; suggestions are never published.
+
+**For your team:** review a suggestion before copying it into your site.
+
+[Site Health](/site-health/)
+
 ## December 5, 2026: Alerts
 
 **Settings → Alerts** sends email or Slack messages when visibility or share of voice drops, a new competitor appears, negative sentiment rises, an AI answer contradicts a brand fact, a new objection is found, AI crawlers hit errors, a log source stalls, or a run or crawl fails. Each project turns rules on or off, edits thresholds and picks recipients; owners and admins connect one Slack incoming webhook for the workspace. Alerts are checked when work finishes, from saved results, and never start a run or spend credits.

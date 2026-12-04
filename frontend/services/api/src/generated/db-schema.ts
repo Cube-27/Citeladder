@@ -2455,6 +2455,25 @@ export interface OwnedDomains {
   workspace_id: string;
 }
 
+export interface PageMetaSuggestions {
+  error_code: string;
+  generated_at: Timestamp | null;
+  id: string;
+  input_hash: string | null;
+  model: string | null;
+  project_id: string;
+  requested_at: Timestamp;
+  requested_by_user_id: string | null;
+  rule_id: string;
+  site_url_id: string;
+  source_crawl_id: string;
+  source_value: string | null;
+  status: string;
+  suggestion: string | null;
+  task_id: string;
+  workspace_id: string;
+}
+
 export interface PageSnapshots {
   action_id: string | null;
   body: Buffer | null;
@@ -4195,6 +4214,7 @@ export interface DB {
   organic_landing_daily: OrganicLandingDaily;
   overview_layouts: OverviewLayouts;
   owned_domains: OwnedDomains;
+  page_meta_suggestions: PageMetaSuggestions;
   page_snapshots: PageSnapshots;
   pending_activations: PendingActivations;
   performance_dimension_stats: PerformanceDimensionStats;

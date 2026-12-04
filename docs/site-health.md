@@ -13,13 +13,13 @@ analyses, rule evaluations, issues, score summaries, snapshots, robots history,
 link metrics, Architecture, Change Intelligence and Internal Links. Other
 owners hold related work:
 
-| Area | Owner |
-|---|---|
-| Deliverables | [Agent](agents.md) |
-| Implementation and verification | [Opportunities](opportunities.md) |
-| Crawler logs | [AI Traffic](ai-traffic.md) |
-| Allowances | [Billing and entitlements](billing-entitlements.md) |
-| Runner start and tick | [Workers runbook](operations/WORKERS_RUNBOOK.md) |
+| Area                            | Owner                                               |
+| ------------------------------- | --------------------------------------------------- |
+| Deliverables                    | [Agent](agents.md)                                  |
+| Implementation and verification | [Opportunities](opportunities.md)                   |
+| Crawler logs                    | [AI Traffic](ai-traffic.md)                         |
+| Allowances                      | [Billing and entitlements](billing-entitlements.md) |
+| Runner start and tick           | [Workers runbook](operations/WORKERS_RUNBOOK.md)    |
 
 Site Health satisfies [invariants](invariants.md) 3–10 and 15; this document
 does not restate them.
@@ -129,14 +129,14 @@ one-active-crawl rule apply unchanged; a crawl already running makes it retry
 after `active_crawl_retry_seconds` instead of skipping the cycle. Skip, retry and turn-off rules are in
 [state machines](state-machines.md) and `config/crawl-schedules.ts`.
 
-| Task kind (`site_crawl_tasks`) | Does |
-|---|---|
-| `site_setup` | robots.txt, crawler stance, llms.txt; a full crawl's discovery: the sitemap walk and tracked-set fill, or the HTML walk's start |
-| `discover` | an HTML walk or sample only: fetches a page; one parse for links and facts; admits children; marks it a document, an alias or for analysis |
-| `analyze` | classifies, evaluates and provisionally scores one monitored page |
-| `finalize` | one per drained crawl (and one per cancelled crawl with evidence): cross-page checks, final revisions in batches, then the terminal publication; `max_attempts` 3 |
-| `link_metrics` → `architecture` | post-terminal link metrics, then the Architecture projection |
-| `change_intel` | post-terminal change snapshot and analytics handoff |
+| Task kind (`site_crawl_tasks`)  | Does                                                                                                                                                              |
+| ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `site_setup`                    | robots.txt, crawler stance, llms.txt; a full crawl's discovery: the sitemap walk and tracked-set fill, or the HTML walk's start                                   |
+| `discover`                      | an HTML walk or sample only: fetches a page; one parse for links and facts; admits children; marks it a document, an alias or for analysis                        |
+| `analyze`                       | classifies, evaluates and provisionally scores one monitored page                                                                                                 |
+| `finalize`                      | one per drained crawl (and one per cancelled crawl with evidence): cross-page checks, final revisions in batches, then the terminal publication; `max_attempts` 3 |
+| `link_metrics` → `architecture` | post-terminal link metrics, then the Architecture projection                                                                                                      |
+| `change_intel`                  | post-terminal change snapshot and analytics handoff                                                                                                               |
 
 `admission-writes.ts` is the only writer of these tasks, of URL identities
 (`site_urls`), observations and system memberships. A task's slot
@@ -484,13 +484,13 @@ impersonate a browser. Every fetch applies DNS pinning, SSRF checks, ports
 worker. A fail-closed durable suppression check runs before every URL and
 redirect hop.
 
-| robots.txt | Behavior |
-|---|---|
-| 2xx | Rules honored; an empty body allows all |
-| 401 / 403 | Host blocked (`access_blocked`) |
-| other 4xx | No rules (`not_found`) |
-| 429, 5xx, network failure | Retried up to `robots_transient_attempts` times with exponential backoff from `robots_transient_backoff_seconds`; still failing, the page fails retryable (`robots_unavailable`) and the result is never cached |
-| Refused by the fetcher (too large, redirect limit, blocked address, suppression) | Unreadable, asked once and cached like a readable answer; the page fails `robots_unavailable`, not retryable |
+| robots.txt                                                                       | Behavior                                                                                                                                                                                                        |
+| -------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2xx                                                                              | Rules honored; an empty body allows all                                                                                                                                                                         |
+| 401 / 403                                                                        | Host blocked (`access_blocked`)                                                                                                                                                                                 |
+| other 4xx                                                                        | No rules (`not_found`)                                                                                                                                                                                          |
+| 429, 5xx, network failure                                                        | Retried up to `robots_transient_attempts` times with exponential backoff from `robots_transient_backoff_seconds`; still failing, the page fails retryable (`robots_unavailable`) and the result is never cached |
+| Refused by the fetcher (too large, redirect limit, blocked address, suppression) | Unreadable, asked once and cached like a readable answer; the page fails `robots_unavailable`, not retryable                                                                                                    |
 
 Readable policies are cached for `robots_cache_ttl_seconds`. A crawl delay
 above `max_crawl_delay_seconds` blocks the host. A missing file never permits
@@ -552,7 +552,6 @@ These fields describe directives, not indexing or actual visits.
 workspace, project, origin and the full-body SHA-256. The stored body is cut at
 `robots_snapshot_max_bytes`. Each crawl keeps `robots_snapshot_id` and
 `robots_observed_at`.
-
 
 ## Page analysis
 
@@ -805,11 +804,11 @@ failed.
 
 `coverage.ts` persists crawl coverage with the snapshot:
 
-| State | When |
-|---|---|
-| `partial` | the frontier limit was reached, the frontier was not exhausted (`requested_page_limit_reached` when the page limit left frontier URLs), or discovery was bounded (sample, non-`auto`, cancelled); for a sitemap crawl, a safety ceiling or an off-domain index entry cut the read short, a document went unread, or it lists URLs the crawl does not audit |
-| `unknown` | discovery failed, observed nothing or did not complete |
-| `complete` | the frontier was exhausted, or the crawl observed every URL of a sitemap read in full |
+| State      | When                                                                                                                                                                                                                                                                                                                                                       |
+| ---------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `partial`  | the frontier limit was reached, the frontier was not exhausted (`requested_page_limit_reached` when the page limit left frontier URLs), or discovery was bounded (sample, non-`auto`, cancelled); for a sitemap crawl, a safety ceiling or an off-domain index entry cut the read short, a document went unread, or it lists URLs the crawl does not audit |
+| `unknown`  | discovery failed, observed nothing or did not complete                                                                                                                                                                                                                                                                                                     |
+| `complete` | the frontier was exhausted, or the crawl observed every URL of a sitemap read in full                                                                                                                                                                                                                                                                      |
 
 The evidence records `observation_count`, `analyzed_url_count`,
 `failed_url_count` and `automatic_limit`, which is `null` (never 0) when no
@@ -861,12 +860,26 @@ runs on a read. TypeScript owns admission, retrieval, reads and publication;
 JEV judges pairs through the analytics queue. Limits are in
 `config/internal-links.ts`.
 
-| Stage | Behavior |
-|---|---|
-| Candidates | Eligible pages are selected before the cap, and passages are exact spans into the source artifact; retrieval, anchor and suppression rules live in `internal-link-pages.ts`, `-candidates.ts` and `-placements.ts`. An existing main-content link suppresses a pair; a navigation-only link does not. |
-| Judgment | One JEV request per source: per target, a Noul usefulness question and a placement Choice (including `none`). Publication re-validates the anchor against frozen evidence, never falls back, keeps the higher-ranked suggestion when anchors overlap, and keeps at most `max_links_per_target` suggestions per destination. A source's Action ranks by how far its strongest link clears `accept_threshold`. |
-| Execution | Dispatch events commit before sending. At the deadline, dispatched pairs close as uncertain and are never resent. A missing permission or provider yields unavailable judgments. Cancel stops dispatch; the project's slot stays busy until the judgment task ends. A publication task that fails terminally ends its run `failed` (its compensator), freeing the slot; the task row keeps the error code. |
-| Verification | After the user marks a link implemented, a later complete, compatible crawl confirms a main-content link to the exact destination, with no model call and no CMS publishing. |
+| Stage        | Behavior                                                                                                                                                                                                                                                                                                                                                                                                     |
+| ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Candidates   | Eligible pages are selected before the cap, and passages are exact spans into the source artifact; retrieval, anchor and suppression rules live in `internal-link-pages.ts`, `-candidates.ts` and `-placements.ts`. An existing main-content link suppresses a pair; a navigation-only link does not.                                                                                                        |
+| Judgment     | One JEV request per source: per target, a Noul usefulness question and a placement Choice (including `none`). Publication re-validates the anchor against frozen evidence, never falls back, keeps the higher-ranked suggestion when anchors overlap, and keeps at most `max_links_per_target` suggestions per destination. A source's Action ranks by how far its strongest link clears `accept_threshold`. |
+| Execution    | Dispatch events commit before sending. At the deadline, dispatched pairs close as uncertain and are never resent. A missing permission or provider yields unavailable judgments. Cancel stops dispatch; the project's slot stays busy until the judgment task ends. A publication task that fails terminally ends its run `failed` (its compensator), freeing the slot; the task row keeps the error code.   |
+| Verification | After the user marks a link implemented, a later complete, compatible crawl confirms a main-content link to the exact destination, with no model call and no CMS publishing.                                                                                                                                                                                                                                 |
+
+## Title and meta suggestions
+
+The title and meta description rules (`META_SUGGESTION_RULES` in the
+contracts) offer a drafted replacement per affected page
+([owner](../frontend/services/api/src/site-health/meta-suggestions.ts)). A
+suggestion is saved once per project, page and rule in
+`page_meta_suggestions`, so the Issues table, the Action and the URL drawer
+show the same row; a later request overwrites it. Reads never call a model.
+Generation is one queued `meta_suggestions` task of at most
+`META_SUGGESTION_BATCH_MAX` pages, each a metered gateway call charged in AI
+credits; running out of credits fails the task's remaining rows with that code.
+A draft outside the rule's length range is not saved as ready. A suggestion is
+a draft: CiteLadder never publishes it.
 
 ## Change intelligence
 

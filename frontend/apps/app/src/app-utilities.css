@@ -128,6 +128,9 @@
 @utility table-ground-well {
   --table-ground: var(--color-well);
 }
+@utility table-ground-draft {
+  --table-ground: var(--color-accent-wash);
+}
 @utility check-draw {
   stroke-dashoffset: 1;
   transition: stroke-dashoffset 150ms linear 15ms;
