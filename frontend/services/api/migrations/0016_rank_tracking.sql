@@ -70,6 +70,8 @@ ALTER TABLE ONLY public.rank_checks
 
 CREATE INDEX ix_rank_checks_keyword ON public.rank_checks USING btree (workspace_id, project_id, keyword_id, checked_at DESC, id DESC);
 
+CREATE INDEX ix_rank_checks_artifact ON public.rank_checks USING btree (workspace_id, artifact_id);
+
 CREATE INDEX ix_rank_checks_project_created ON public.rank_checks USING btree (workspace_id, project_id, created_at DESC, id DESC);
 
 ALTER TABLE ONLY public.rank_checks

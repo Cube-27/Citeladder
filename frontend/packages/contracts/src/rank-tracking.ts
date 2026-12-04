@@ -7,7 +7,7 @@ const timestamp = z.string();
 
 export const RANK_KEYWORD_MAX_CHARS = 700;
 export const RANK_KEYWORDS_PER_REQUEST = 1000;
-export const RANK_IMPORT_MAX_CHARS = 200_000;
+const RANK_IMPORT_MAX_CHARS = 200_000;
 
 export const rankDeviceSchema = z.enum(['desktop', 'mobile']);
 export type RankDevice = z.infer<typeof rankDeviceSchema>;
@@ -42,7 +42,7 @@ export type RankKeywordsAdded = z.infer<typeof rankKeywordsAddedSchema>;
 export const rankScheduleRequestSchema = z.object({ cadence: rankCadenceSchema.nullable() });
 export type RankScheduleRequest = z.infer<typeof rankScheduleRequestSchema>;
 
-export const rankAioSchema = z.discriminatedUnion('kind', [
+const rankAioSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('absent') }),
   z.object({ kind: z.literal('cited'), url: z.string() }),
   z.object({ kind: z.literal('not_cited') }),
@@ -69,23 +69,23 @@ const observedCheck = z.object({
   aio: rankAioSchema,
   competitors: z.array(rankCompetitorPositionSchema),
 });
-export const rankRunCheckSchema = z.discriminatedUnion('kind', [failedCheck, observedCheck]);
+const rankRunCheckSchema = z.discriminatedUnion('kind', [failedCheck, observedCheck]);
 export type RankRunCheck = z.infer<typeof rankRunCheckSchema>;
-export const rankCheckSchema = z.discriminatedUnion('kind', [
+const rankCheckSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('not_run') }),
   failedCheck,
   observedCheck,
 ]);
 export type RankCheck = z.infer<typeof rankCheckSchema>;
 
-export const rankMarketSchema = z.object({
+const rankMarketSchema = z.object({
   id: uuid().nullable(),
   label: z.string(),
   country_code: z.string(),
   language_code: z.string(),
 });
 
-export const rankKeywordSchema = z.object({
+const rankKeywordSchema = z.object({
   id: uuid(),
   keyword: z.string(),
   market: rankMarketSchema,
@@ -96,7 +96,7 @@ export const rankKeywordSchema = z.object({
 });
 export type RankKeyword = z.infer<typeof rankKeywordSchema>;
 
-export const rankTrendPointSchema = z.object({
+const rankTrendPointSchema = z.object({
   date: z.string(),
   checked: count,
   ranked: count,
@@ -104,7 +104,7 @@ export const rankTrendPointSchema = z.object({
 });
 export type RankTrendPoint = z.infer<typeof rankTrendPointSchema>;
 
-export const rankSummarySchema = z.object({
+const rankSummarySchema = z.object({
   tracked: count,
   not_run: count,
   failed: count,
@@ -117,7 +117,7 @@ export const rankSummarySchema = z.object({
 });
 export type RankSummary = z.infer<typeof rankSummarySchema>;
 
-export const rankScheduleSchema = z.object({
+const rankScheduleSchema = z.object({
   cadence: rankCadenceSchema,
   enabled: z.boolean(),
   next_run_at: timestamp.nullable(),

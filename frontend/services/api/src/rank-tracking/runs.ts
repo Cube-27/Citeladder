@@ -18,7 +18,7 @@ const TERMINAL = policy.audits.constants.audit_terminal_statuses;
 const statuses = policy.task_queue.statuses;
 const DERIVING = [statuses.queued, statuses.running, statuses.retry_wait];
 
-export function rankAudits(db: Database, scope: Scope) {
+function rankAudits(db: Database, scope: Scope) {
   return db
     .selectFrom('audits')
     .where('workspace_id', '=', scope.workspaceId)
@@ -46,7 +46,7 @@ export async function rankRunning(db: Database, scope: Scope) {
   return auditing !== undefined || deriving !== undefined;
 }
 
-export async function measurableMarkets(db: Database, scope: Scope) {
+async function measurableMarkets(db: Database, scope: Scope) {
   const rows = await activeKeywords(db, scope).select('market_id').distinct().execute();
   const markets = await resolveMarkets(
     db,

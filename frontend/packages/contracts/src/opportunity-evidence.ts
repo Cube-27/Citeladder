@@ -248,7 +248,7 @@ const rankCheckFacts = z.object({
   url: z.string().nullable(),
   aio_cited: z.boolean().nullable(),
 });
-export const rankKeywordEvidenceSchema = z.object({
+const rankKeywordEvidenceSchema = z.object({
   keyword_id: z.string(),
   keyword: z.string(),
   market: z.object({ country_code: z.string(), language_code: z.string() }),

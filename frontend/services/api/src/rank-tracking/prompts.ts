@@ -46,6 +46,7 @@ export async function rankPrompts(
     buyer_stage: '',
     prompt_intent: '',
     cohort: rt.cohort,
+    persona: null,
     generation_evidence: {
       rank: { keyword_id: row.id, device: rankDeviceSchema.parse(row.device) },
     },

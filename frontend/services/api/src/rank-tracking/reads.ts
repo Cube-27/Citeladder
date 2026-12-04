@@ -65,7 +65,7 @@ const trendView = (rows: Awaited<ReturnType<typeof trendOf>>): RankTrendPoint[] 
       row.average_position === null ? null : Math.round(Number(row.average_position) * 10) / 10,
   }));
 
-export function summarize(latest: readonly RankCheck[]): RankSummary {
+function summarize(latest: readonly RankCheck[]): RankSummary {
   const observed = latest.flatMap((check) => (check.kind === 'observed' ? [check] : []));
   const positions = observed.flatMap((check) => (check.position === null ? [] : [check.position]));
   return {

@@ -18,8 +18,7 @@ import { resolveMarkets } from '../projects/markets.ts';
 
 const rt = policy.rank_tracking;
 
-export const keywordKey = (keyword: string) =>
-  casefold(keyword.split(/\s+/u).filter(Boolean).join(' '));
+const keywordKey = (keyword: string) => casefold(keyword.split(/\s+/u).filter(Boolean).join(' '));
 
 export function rankKeywords(db: Database, scope: Scope) {
   return db
@@ -32,7 +31,7 @@ export function activeKeywords(db: Database, scope: Scope) {
   return rankKeywords(db, scope).where('stopped_at', 'is', null);
 }
 
-export function csvKeywords(csv: string): string[] {
+function csvKeywords(csv: string): string[] {
   let rows: unknown;
   try {
     rows = parse(csv, { relax_column_count: true, skip_empty_lines: true, trim: true, bom: true });
@@ -45,6 +44,41 @@ export function csvKeywords(csv: string): string[] {
   const [first, ...rest] = cells;
   const body = first !== undefined && casefold(first) === casefold(rt.csv_header) ? rest : cells;
   return body.map((cell) => cell.trim()).filter(Boolean);
+}
+
+type KnownKeyword = { id: string; stopped_at: Date | null };
+type KeywordPlan = {
+  fresh: { keyword: string; key: string }[];
+  resumed: string[];
+  existing: number;
+  rejected: RankKeywordsAdded['rejected'];
+};
+
+function planKeywords(
+  keywords: readonly string[],
+  known: ReadonlyMap<string, KnownKeyword>,
+  capacity: number,
+) {
+  let room = capacity;
+  const plan: KeywordPlan = { fresh: [], resumed: [], existing: 0, rejected: [] };
+  const seen = new Set<string>();
+  for (const raw of keywords) {
+    const keyword = raw.trim().split(/\s+/u).join(' ');
+    const key = keywordKey(keyword);
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    const row = known.get(key);
+    if (row?.stopped_at === null) plan.existing++;
+    else if (!row && (Array.from(keyword).length > rt.keyword_max_chars || !fitsIndexKey(key)))
+      plan.rejected.push({ keyword, reason: 'too_long' });
+    else if (room <= 0) plan.rejected.push({ keyword, reason: 'limit' });
+    else {
+      room--;
+      if (row) plan.resumed.push(row.id);
+      else plan.fresh.push({ keyword, key });
+    }
+  }
+  return plan;
 }
 
 export function addKeywords(
@@ -66,46 +100,26 @@ export function addKeywords(
     const existingRows = await rankKeywords(trx, scope)
       .select(['id', 'keyword_key', 'market_id', 'device', 'stopped_at'])
       .execute();
-    const sameTarget = new Map(
-      existingRows
-        .filter((row) => row.market_id === input.market_id && row.device === input.device)
-        .map((row) => [row.keyword_key, row]),
+    const plan = planKeywords(
+      input.keywords,
+      new Map(
+        existingRows
+          .filter((row) => row.market_id === input.market_id && row.device === input.device)
+          .map((row) => [row.keyword_key, row]),
+      ),
+      rt.max_keywords - existingRows.filter((row) => row.stopped_at === null).length,
     );
-    let room = rt.max_keywords - existingRows.filter((row) => row.stopped_at === null).length;
-    const resumed: string[] = [];
-    const rejected: RankKeywordsAdded['rejected'] = [];
-    const seen = new Set<string>();
-    const rows = [];
-    let existing = 0;
-    for (const raw of input.keywords) {
-      const keyword = raw.trim().split(/\s+/u).join(' ');
-      const key = keywordKey(keyword);
-      if (!key || seen.has(key)) continue;
-      seen.add(key);
-      const known = sameTarget.get(key);
-      if (known?.stopped_at === null) existing++;
-      else if (known && room <= 0) rejected.push({ keyword, reason: 'limit' });
-      else if (known) {
-        room--;
-        resumed.push(known.id);
-      } else if (Array.from(keyword).length > rt.keyword_max_chars || !fitsIndexKey(key))
-        rejected.push({ keyword, reason: 'too_long' });
-      else if (room <= 0) rejected.push({ keyword, reason: 'limit' });
-      else {
-        room--;
-        rows.push({
-          id: randomUUID(),
-          workspace_id: scope.workspaceId,
-          project_id: scope.projectId,
-          keyword,
-          keyword_key: key,
-          market_id: input.market_id,
-          device: input.device,
-          created_by_user_id: input.userId,
-          created_at: at,
-        });
-      }
-    }
+    const rows = plan.fresh.map(({ keyword, key }) => ({
+      id: randomUUID(),
+      workspace_id: scope.workspaceId,
+      project_id: scope.projectId,
+      keyword,
+      keyword_key: key,
+      market_id: input.market_id,
+      device: input.device,
+      created_by_user_id: input.userId,
+      created_at: at,
+    }));
     const inserted = rows.length
       ? await trx
           .insertInto('rank_keywords')
@@ -114,18 +128,18 @@ export function addKeywords(
           .returning('id')
           .execute()
       : [];
-    if (resumed.length)
+    if (plan.resumed.length)
       await trx
         .updateTable('rank_keywords')
         .set({ stopped_at: null })
         .where('workspace_id', '=', scope.workspaceId)
         .where('project_id', '=', scope.projectId)
-        .where('id', 'in', resumed)
+        .where('id', 'in', plan.resumed)
         .execute();
     return {
-      added: inserted.length + resumed.length,
-      existing: existing + rows.length - inserted.length,
-      rejected,
+      added: inserted.length + plan.resumed.length,
+      existing: plan.existing + rows.length - inserted.length,
+      rejected: plan.rejected,
     };
   });
 }

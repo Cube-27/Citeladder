@@ -661,6 +661,7 @@ describe('analytics kind registry', () => {
         'page_fetch',
         'performance_range_projection',
         'probe_labelling',
+        'rank_tracking_checks',
         'referral_retention_sweep',
         'search_intelligence_acquisition',
         'source_page_inspection',

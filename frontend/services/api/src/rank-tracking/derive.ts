@@ -30,7 +30,7 @@ export function enqueueRankChecks(
   });
 }
 
-export async function rankRoster(db: Database, scope: Scope): Promise<RankRoster> {
+async function rankRoster(db: Database, scope: Scope): Promise<RankRoster> {
   const [project, owned, competitors] = await Promise.all([
     db
       .selectFrom('projects')
@@ -148,11 +148,7 @@ function checkRow(
   };
 }
 
-export async function deriveRankChecks(
-  db: Database,
-  scope: Scope & { auditId: string },
-  at = new Date(),
-) {
+async function deriveRankChecks(db: Database, scope: Scope & { auditId: string }, at = new Date()) {
   const roster = await rankRoster(db, scope);
   let after: string | null = null;
   let written = 0;
