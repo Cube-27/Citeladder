@@ -160,8 +160,9 @@ async function checked(t: Tenant, pages: Record<string, Serp>) {
         await transitionAudit(trx, t.workspaceId, auditId, step, new Date());
     });
   }
+  const deriving = (await rankTracking(db, t.scope)).running;
   await drainWorkspace(db, t.workspaceId, { owner: `rank-${randomUUID()}` });
-  return { run, tasks };
+  return { run, tasks, deriving };
 }
 
 describe('rank tracking', () => {
@@ -175,11 +176,12 @@ describe('rank tracking', () => {
         userId: t.userId,
       }),
     ).toEqual({ added: 2, existing: 0, rejected: [] });
-    const { run, tasks } = await checked(t, {
+    const { run, tasks, deriving } = await checked(t, {
       'Trail running shoes': { acmeAt: 3, aio: 'cited' },
       'carbon racers': { acmeAt: null, aio: 'absent' },
     });
     expect(run.checks).toBe(2);
+    expect(deriving).toBe(true);
     expect(
       tasks.map((task) => {
         const frozen = readFrozenSearchRequest(task.request_snapshot);
@@ -196,6 +198,7 @@ describe('rank tracking', () => {
       userId: t.userId,
     });
     const view = await rankTracking(db, t.scope);
+    expect(view.running).toBe(false);
     expect(view.keywords.map((row) => [row.keyword, row.device, row.latest])).toEqual([
       [
         'Trail running shoes',

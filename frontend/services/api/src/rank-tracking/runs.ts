@@ -15,6 +15,8 @@ import { rankKeywords } from './keywords.ts';
 
 const rt = policy.rank_tracking;
 const TERMINAL = policy.audits.constants.audit_terminal_statuses;
+const statuses = policy.task_queue.statuses;
+const DERIVING = [statuses.queued, statuses.running, statuses.retry_wait];
 
 export function rankAudits(db: Database, scope: Scope) {
   return db
@@ -25,12 +27,23 @@ export function rankAudits(db: Database, scope: Scope) {
 }
 
 export async function rankRunning(db: Database, scope: Scope) {
-  const active = await rankAudits(db, scope)
-    .select('id')
-    .where('status', 'not in', TERMINAL)
-    .limit(1)
-    .executeTakeFirst();
-  return active !== undefined;
+  const [auditing, deriving] = await Promise.all([
+    rankAudits(db, scope)
+      .select('id')
+      .where('status', 'not in', TERMINAL)
+      .limit(1)
+      .executeTakeFirst(),
+    db
+      .selectFrom('analytics_tasks')
+      .select('id')
+      .where('workspace_id', '=', scope.workspaceId)
+      .where('project_id', '=', scope.projectId)
+      .where('task_kind', '=', rt.task_kind)
+      .where('status', 'in', DERIVING)
+      .limit(1)
+      .executeTakeFirst(),
+  ]);
+  return auditing !== undefined || deriving !== undefined;
 }
 
 export async function measurableMarkets(db: Database, scope: Scope) {
