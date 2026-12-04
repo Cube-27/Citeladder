@@ -33,7 +33,10 @@ import type { VerdictOverrideRequest } from '@citeladder/contracts/project-reque
 import { visibilityAdsResponseSchema } from '@citeladder/contracts/visibility-ads';
 import { visibilityTrendListSchema } from '@citeladder/contracts/visibility-trends';
 import { visibilityMatrixSchema } from '@citeladder/contracts/visibility-matrix';
-import { visibilityTopicsSchema } from '@citeladder/contracts/visibility-topics';
+import {
+  visibilityPersonasSchema,
+  visibilityTopicsSchema,
+} from '@citeladder/contracts/visibility-topics';
 import { definedQuery, withQuery } from './shared';
 import type {
   ObservedCompetitor,
@@ -55,6 +58,7 @@ type VisibilityTrendParams = {
   cohort?: VisibilityCohortParam;
   engine?: string;
   topic?: string;
+  persona?: string;
   from?: string;
   to?: string;
   granularity?: string;
@@ -84,6 +88,7 @@ export type ProjectVisibilityParams = {
   cohort?: VisibilityCohortParam;
   engine?: string;
   topic?: string;
+  persona?: string;
   baseline_id?: string;
   selection_mode?: string;
   from?: string;
@@ -378,7 +383,7 @@ export const visibilityApi = {
   },
   getMarketVisibility: async (
     projectId: string,
-    params: { cohort?: string; topic?: string },
+    params: { cohort?: string; topic?: string; persona?: string },
     options?: ApiRequestOptions,
   ) => {
     const result = await apiClient.get(
@@ -395,6 +400,10 @@ export const visibilityApi = {
     const path = withQuery(`/projects/${projectId}/visibility/topics`, definedQuery(params));
     const res = await apiClient.get(path, options);
     return strictValidate(visibilityTopicsSchema, res, 'visibility.getVisibilityTopics');
+  },
+  getVisibilityPersonas: async (projectId: string, options?: ApiRequestOptions) => {
+    const res = await apiClient.get(`/projects/${projectId}/visibility/personas`, options);
+    return strictValidate(visibilityPersonasSchema, res, 'visibility.getVisibilityPersonas');
   },
   getVisibilityMatrix: async (
     projectId: string,

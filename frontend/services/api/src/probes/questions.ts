@@ -32,6 +32,7 @@ export type FrozenPrompt = {
   intent: string;
   buyer_stage: string;
   prompt_intent: string;
+  persona: string | null;
   cohort: string;
   generation_evidence: unknown;
 };
@@ -70,6 +71,7 @@ export function probeQuestions(input: {
     intent: '',
     buyer_stage: '',
     prompt_intent: '',
+    persona: null,
     cohort: probes.cohort,
     generation_evidence: { probe: question, web_search: input.webSearch },
   });

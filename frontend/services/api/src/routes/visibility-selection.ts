@@ -63,6 +63,13 @@ export const TOPIC = {
       "Only answers to prompts filed under this topic when their run froze them. Moving a prompt later doesn't change past runs.",
   },
 } as const satisfies ParamSpecs;
+export const PERSONA = {
+  persona: {
+    scalar: { kind: 'str', minLength: 1, maxLength: policy.prompts.persona_max_chars },
+    description:
+      'Only answers to prompts written for this persona when their run froze them. Prompts without a persona are not applicable to a persona and never count as zero.',
+  },
+} as const satisfies ParamSpecs;
 export const LIMIT = {
   scalar: { kind: 'int', ge: 1, le: policy.visibility.evidence_max_limit },
   default: policy.visibility.evidence_default_limit,
@@ -138,13 +145,20 @@ type SelectionQuery = {
   from_at: RunSelection['fromAt'];
   to_at: RunSelection['toAt'];
   topic?: string | null;
+  persona?: string | null;
 };
 
 export const marketScope = (
   workspaceId: string,
   projectId: string,
-  query: { market: string | null; topic?: string | null },
-) => ({ workspaceId, projectId, marketId: query.market, topicId: query.topic ?? null });
+  query: { market: string | null; topic?: string | null; persona?: string | null },
+) => ({
+  workspaceId,
+  projectId,
+  marketId: query.market,
+  topicId: query.topic ?? null,
+  persona: query.persona ?? null,
+});
 
 export function runSelection(
   workspaceId: string,
@@ -162,6 +176,7 @@ export function runSelection(
     fromAt: query.from_at,
     toAt: query.to_at,
     topicId: query.topic ?? null,
+    persona: query.persona ?? null,
   };
 }
 

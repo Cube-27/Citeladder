@@ -232,6 +232,7 @@ async function persistSnapshots(
     topic_id: prompt.topic_name === null ? null : prompt.topic_id,
     topic_name: prompt.topic_name,
     intent: prompt.intent,
+    persona: prompt.persona?.trim() || null,
     buyer_stage: prompt.buyer_stage,
     prompt_intent: prompt.prompt_intent,
     cohort: prompt.cohort,
