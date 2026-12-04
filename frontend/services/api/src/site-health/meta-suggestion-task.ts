@@ -54,6 +54,18 @@ function pendingRows(db: Database, task: QueueTask) {
     .execute();
 }
 
+async function stillPending(db: Database, task: QueueTask, rowId: string) {
+  const row = await db
+    .selectFrom('page_meta_suggestions')
+    .select('id')
+    .where('workspace_id', '=', task.workspace_id)
+    .where('id', '=', rowId)
+    .where('task_id', '=', task.id)
+    .where('status', '=', 'pending')
+    .executeTakeFirst();
+  return row !== undefined;
+}
+
 function fits(text: string, rule: MetaSuggestionRule) {
   const range = lengthRange(rule);
   const length = [...text].length;
@@ -125,6 +137,7 @@ export function metaSuggestionTask(
     const gateway = meterFor(db, task.workspace_id).gateway(raw, 'meta_suggestions');
     for (const row of pending) {
       await checkCancelled('meta_suggestion_call'); // NOSONAR
+      if (!(await stillPending(db, task, row.id))) continue; // NOSONAR
       const evidence = pages.get(row.site_url_id);
       if (!evidence) {
         await settleSuggestion(db, task, {

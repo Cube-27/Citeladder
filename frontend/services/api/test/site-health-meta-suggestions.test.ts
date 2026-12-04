@@ -224,6 +224,32 @@ describe('Bulk title and meta suggestions', () => {
     ]);
   });
 
+  it('skips a page a newer request took over while the job runs', async () => {
+    const { seed, ids, groupId } = await siteWith(['/a', '/b']);
+    await generate(seed, groupId, { kind: 'all' });
+    const [first] = await db
+      .selectFrom('analytics_tasks')
+      .selectAll()
+      .where('workspace_id', '=', seed.workspaceId)
+      .where('task_kind', '=', 'meta_suggestions')
+      .execute();
+    const later = [...ids].sort()[1]!;
+    let calls = 0;
+    const model = fakeModel([SUGGESTED]);
+    await metaSuggestionTask(model.gateway)(first!, {
+      db,
+      maxAttempts: 3,
+      checkCancelled: async () => {
+        if (calls++ === 0) await generate(seed, groupId, { kind: 'pages', site_url_ids: [later] });
+      },
+    });
+    expect(model.io.fetch).toHaveBeenCalledTimes(1);
+    const read = await suggestions(seed, ids);
+    expect(read.items.map((item) => [item.site_url_id === later, item.suggestion?.status])).toEqual(
+      ids.map((id) => [id === later, id === later ? 'pending' : 'ready']),
+    );
+  });
+
   it('keeps suggestions inside their workspace', async () => {
     const { seed, ids, groupId } = await siteWith(['/a']);
     const other = await fixtures.crawl('completed');
