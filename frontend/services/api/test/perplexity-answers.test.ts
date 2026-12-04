@@ -143,15 +143,22 @@ describe('Perplexity answers through DataForSEO LLM Responses', () => {
   it('reads fan-out queries as search events and maps a refused task to its provider error', async () => {
     const withQueries = recorded();
     withQueries.tasks[0]!.result[0]!.fan_out_queries = ['monzo freelancers uk', ' '] as never;
-    expect((await run(withQueries)).search_events).toEqual([
-      {
-        sequence: 0,
-        query: 'monzo freelancers uk',
-        call_id: '',
-        call_sequence: 0,
-        query_sequence: 0,
-      },
+    const queried = await run(withQueries);
+    expect([queried.search_events, queried.provider_metadata.query_text_available]).toEqual([
+      [
+        {
+          sequence: 0,
+          query: 'monzo freelancers uk',
+          call_id: '',
+          call_sequence: 0,
+          query_sequence: 0,
+        },
+      ],
+      true,
     ]);
+    const blank = recorded();
+    blank.tasks[0]!.result[0]!.fan_out_queries = [' '] as never;
+    expect((await run(blank)).provider_metadata.query_text_available).toBe(false);
     const refused = recorded();
     refused.tasks[0]!.status_code = 40200;
     await expect(run(refused)).rejects.toMatchObject({ code: 'provider_account_unavailable' });

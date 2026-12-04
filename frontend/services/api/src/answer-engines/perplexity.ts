@@ -172,7 +172,7 @@ function parsePerplexity(payload: unknown, request: AnswerRequest, latencyMs: nu
   const searchEvents = fanOutEvents(result.fan_out_queries);
   const usage = usageOf(result, task.cost);
   const model = result.model_name?.trim() || request.transport_model;
-  const queryTextAvailable = Array.isArray(result.fan_out_queries);
+  const queryTextAvailable = searchEvents.length > 0;
   return {
     logical_engine: request.logical_engine,
     transport_provider: request.transport_provider,
