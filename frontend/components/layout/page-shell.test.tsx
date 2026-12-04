@@ -27,26 +27,13 @@ function renderAt(path: string) {
 }
 
 describe('RouteLoadingScreen', () => {
-  it('places the Overview’s default widgets as the grid does, each with its body’s shape', () => {
+  it('draws the Overview as four figures, the channel table, then two panels side by side', () => {
     const { container } = renderAt('/projects');
-    const widgets = [...container.querySelectorAll<HTMLElement>('[data-loading-widget]')];
-    expect(widgets.map((widget) => widget.dataset.loadingWidget)).toEqual([
-      'project_state',
-      'movement',
-      'next_action',
-      'missing_prompts',
-      'ranked_actions',
-      'company_facts',
-    ]);
-    expect(widgets.map((widget) => widget.parentElement?.hasAttribute('data-app-grid'))).toEqual([
-      false,
-      true,
-      true,
-      false,
-      false,
-      false,
-    ]);
-    expect(widgets[0]?.querySelectorAll('[data-figure-cell]')).toHaveLength(4);
+    const strip = container.querySelector('[data-figure-strip]');
+    const grid = container.querySelector('[data-app-grid]');
+    expect(strip?.querySelectorAll('[data-figure-cell]')).toHaveLength(4);
+    expect(grid?.children).toHaveLength(2);
+    expect(strip?.compareDocumentPosition(grid as Node)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
   it('draws a chat as its thread over the docked composer, never as cards', () => {

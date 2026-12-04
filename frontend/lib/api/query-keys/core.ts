@@ -30,7 +30,6 @@ export const projectKeys = {
   detail: (projectId: string) => ['projects', 'detail', projectId] as const,
   isDetail: (key: readonly unknown[]) => key[0] === 'projects' && key[1] === 'detail',
   commandCenter: (scope: ProjectScope) => projects.read('command-center', scope),
-  overviewLayout: (scope: ProjectScope) => projects.read('overview-layout', scope),
   brandProfile: (scope: ProjectScope) => projects.read('brand-profile', scope),
   businessMap: (scope: ProjectScope) => projects.read('business-map', scope),
   brandFacts: (scope: ProjectScope) => projects.read('brand-facts', scope),

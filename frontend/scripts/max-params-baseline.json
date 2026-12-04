@@ -8,7 +8,6 @@
   "components/agent/use-actions-page.ts": 1,
   "components/billing/plan-row.tsx": 1,
   "components/integrations/data-sources.ts": 1,
-  "components/projects/use-command-center-actions.ts": 1,
   "components/runs/launch-dialog.tsx": 1,
   "components/search-intelligence/search-intelligence-overview.tsx": 1,
   "components/site-health/aeo-readiness-panel.tsx": 1,

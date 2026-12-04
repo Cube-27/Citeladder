@@ -450,7 +450,7 @@ cursor for its next rows. A bulk change's filter takes the same fields.
 The Actions screen (`/actions`) is the home for every actionable item in the
 app ([IA1](decisions.md#actions-and-content)): status, then goal, then
 grouping, then the Actions, each open status from its own tree read and never
-from the Issues reads. Overview's ranked actions link to the owning Action at
+from the Issues reads. Overview's top actions link to the owning Action at
 `/actions/{action_id}`, or to the Actions list when an Opportunity has no Action
 yet; an Action's findings are listed on that detail with no drawer.
 

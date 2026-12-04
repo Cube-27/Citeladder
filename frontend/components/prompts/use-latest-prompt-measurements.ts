@@ -11,10 +11,6 @@ import type { PromptChange, PromptMeasurement } from './prompt-table';
 
 type PromptScope = Pick<ActiveProjectScope, 'workspaceId' | 'projectId'>;
 
-export function useLatestPromptMetrics(scope: PromptScope) {
-  return useQuery(visibilityQueries.prompts(scope));
-}
-
 export type PromptMeasurements =
   | { kind: 'loading' }
   | { kind: 'failed'; read: RetryableRead }

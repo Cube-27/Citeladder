@@ -370,9 +370,10 @@ how to add or change an entry.
 - **AR-7** The website and docs keep their look; the app's tokens are its own.
 - **AR-8 Sidebar collapse:** the toggle sits at the end of the Integrations row
   when expanded and on its own row in the icon rail (2026-11-21).
-- **AR-9 Widths:** 1040 column for Overview, Projects, Issues, Actions, Agent,
-  Settings and Agent context; 720 for Billing, Pricing and Runs; 800 for detail
-  pages (AR-22); a Settings section at most 720 (2026-11-27). Settings
+- **AR-9 Widths:** Overview is full width (2026-12-04); 1040 column for
+  Issues, Actions, Agent, Settings and Agent context; 720 for Billing, Pricing
+  and Runs; 800 for detail pages (AR-22); a Settings section at most 720
+  (2026-11-27). Settings
   and Agent context list their sections in a sticky left rail, never a tab row,
   so their header and rail never move; only Business map's content is wider.
   Side space beats space in the middle (2026-11-20 and 2026-11-21).

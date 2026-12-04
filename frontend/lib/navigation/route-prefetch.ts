@@ -58,7 +58,7 @@ const webAnalyticsReads = routeReads(
 
 const ROUTE_READS: Readonly<Partial<Record<AppRoutePath, RouteReads>>> = {
   '/projects': routeReads(
-    () => Promise.all([import('@/lib/api/projects'), import('@/lib/overview/widget-queries')]),
+    () => Promise.all([import('@/lib/api/projects'), import('@/lib/overview/overview-queries')]),
     warmOverview,
   ),
   '/site': routeReads(
@@ -259,24 +259,15 @@ async function warmPrompts(
   if (main) warmQuery(client, promptsQueries.candidates(scope, main.id));
 }
 
-async function warmOverview(
-  [{ projectQueries }, { warmOverviewWidgets }]: [
+function warmOverview(
+  [{ projectQueries }, overview]: [
     typeof import('@/lib/api/projects'),
-    typeof import('@/lib/overview/widget-queries'),
+    typeof import('@/lib/overview/overview-queries'),
   ],
   { client, scope }: WarmContext,
 ) {
   warmQuery(client, projectQueries.commandCenter(scope));
-  const layoutQuery = projectQueries.overviewLayout(scope);
-  warmQuery(client, layoutQuery);
-  if (client.getQueryState(layoutQuery.queryKey)?.status === 'error') return;
-  const layout = await client.ensureQueryData(layoutQuery).catch(() => null);
-  if (layout)
-    await warmOverviewWidgets(
-      client,
-      { id: scope.projectId, workspace_id: scope.workspaceId },
-      layout.widgets,
-    );
+  overview.warmOverview(client, { id: scope.projectId, workspace_id: scope.workspaceId });
 }
 
 async function warmSiteHealth(

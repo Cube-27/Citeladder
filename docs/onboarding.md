@@ -150,20 +150,17 @@ including through a rename. Prompt generation and Site Health archetypes read
 the stored category and facets, so a correction there changes what later
 generation asks.
 
-## Overview layout
+## Overview
 
-Overview is a widget grid, one layout per project
-([layout](../frontend/services/api/src/projects/overview-layout.ts),
-`overview_layouts`). Until someone edits it, the project shows
-`overview_default_layout` (`config/projects.ts`): today's sections. Members and
-Admins edit through the Layout menu: edit, add a widget, or reset to the
-default. While editing, each widget can move, switch between half and full
-width, or be removed; the last widget stays. A save names the version it
-edited (`PUT /projects/{id}/overview/layout`), so a stale save fails with
-`overview_layout_conflict` and shows the layout that won. Viewers see the
-layout without the menu. Each widget appears once. Library widgets read their
-pages' persisted reads with the pages' defaults: latest run, organic prompts,
-default market.
+Overview is one fixed composition (owner, 2026-12-04), full width: a figure
+strip (AI visibility, owned citations, AI readiness, channels live), the
+"Where buyers find <brand>" channel table, then AI visibility by topic beside
+Top actions. It rearranges existing persisted reads and adds no metric; each
+channel row ([rows](../frontend/lib/overview/channels.ts)) shows its module's
+value and measured date, or the step that starts it (run, crawl, connect,
+import, research) when it was never run or connected. The saved widget layout
+(`overview_layouts`, `PUT /projects/{id}/overview/layout`) has no editor in
+the app any more; only the PDF still reads it.
 
 Export PDF (`GET /projects/{id}/overview/report.pdf`,
 [report](../frontend/services/api/src/projects/overview-report.ts)) prints the
