@@ -124,6 +124,21 @@ describe('channelRows', () => {
     expect(stateOf(rows, 'website')).toEqual({ kind: 'loading' });
     expect(stateOf(rows, 'voice')).toEqual({ kind: 'failed' });
     expect(stateOf(rows, 'shopping')).toMatchObject({ kind: 'missing', absence: 'not_run' });
+    const unscored = channelRows(
+      inputs({
+        site: loaded({
+          phase: 'dashboard',
+          crawl: { completed_at: RUN_AT },
+          score_summary: null,
+        }) as unknown as ChannelInputs['site'],
+        perception: loaded({
+          state: 'unavailable',
+          reason: 'model_error',
+        }) as unknown as ChannelInputs['perception'],
+      }),
+    );
+    expect(stateOf(unscored, 'website')).toEqual({ kind: 'failed' });
+    expect(stateOf(unscored, 'perception')).toEqual({ kind: 'failed' });
   });
 
   it('reads connected sources with their imported day and the shelf leader', () => {

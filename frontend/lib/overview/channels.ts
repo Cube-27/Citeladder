@@ -12,7 +12,7 @@ import type { CustomerVoiceOverview } from '@citeladder/contracts/customer-voice
 import type { PerformanceDashboard } from '@/lib/api/performance';
 
 import { formatCount, formatScore, percentText, pluralCount } from '@/lib/format';
-import { shareReading } from '@/lib/visibility/perception';
+import { describesTooFew, shareReading } from '@/lib/visibility/perception';
 import { PROMPT_BUILDER_HREF } from '@/lib/prompts/routes';
 
 export type Read<T> =
@@ -121,6 +121,8 @@ function perceptionState({ data, perception }: ChannelInputs): ChannelState {
   if (!run) return missing('not_run');
   return fromRead(perception, (read) => {
     if (read.state === 'pending') return { kind: 'working', label: 'Classifying' };
+    if (read.state === 'unavailable')
+      return describesTooFew(read) ? missing('too_few') : { kind: 'failed' };
     const score = read.state === 'value' ? (read.brand?.score ?? null) : null;
     if (!score) return missing('none');
     const reading = shareReading(score.positive_share, score.classified);
@@ -150,7 +152,8 @@ function websiteState({ site }: ChannelInputs): ChannelState {
   return fromRead(site, ({ crawl, phase, score_summary: scores }) => {
     if (phase === 'discovering' || phase === 'analyzing')
       return { kind: 'working', label: 'Crawling' };
-    if (!crawl?.completed_at || !scores) return missing('not_run', link('Run crawl', '/site'));
+    if (!crawl?.completed_at) return missing('not_run', link('Run crawl', '/site'));
+    if (!scores) return { kind: 'failed' };
     const fundamentals = formatScore(scores.web_fundamentals_score);
     const readiness = formatScore(scores.aeo_readiness_score);
     return {

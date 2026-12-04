@@ -7,6 +7,7 @@ import { Stack } from '@/components/ui/layout';
 import { MeterRow } from '@/components/ui/meter';
 import { Notice, readErrorProps } from '@/components/ui/notice';
 import { Section, SectionContent, SectionHeader, SectionTitle } from '@/components/ui/section';
+import { Absence } from '@/components/ui/absence';
 import { StateBlock } from '@/components/ui/state-block';
 import { Text } from '@/components/ui/typography';
 import { percentText } from '@/lib/format';
@@ -34,7 +35,12 @@ function TopicRows({ topics }: Readonly<{ topics: UseQueryResult<VisibilityTopic
   if (topics.data === undefined)
     return <StateBlock kind="loading" label="Loading topics" shape={{ kind: 'facts', rows: 5 }} />;
   const rows = rankedTopics(topics.data);
-  if (!rows.length) return <StateBlock kind="empty" inline message="No topic measured yet." />;
+  if (!rows.length)
+    return topics.data.items.some((row) => row.kind === 'measured') ? (
+      <Absence state="unavailable" />
+    ) : (
+      <StateBlock kind="empty" inline message="No topic measured yet." />
+    );
   return (
     <Stack as="ul" aria-label="AI visibility by topic" gap="group">
       {rows.map((row) => (

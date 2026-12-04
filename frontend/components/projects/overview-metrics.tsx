@@ -52,7 +52,8 @@ function readinessFigure({ site }: Inputs): FigureSegment {
     label: 'AI readiness',
     loading: loading(site),
     value: score === null ? null : String(Math.round(score)),
-    missingState: summary ? 'unavailable' : 'not_run',
+    missingState:
+      site.kind === 'loaded' && site.data.crawl?.completed_at ? 'unavailable' : 'not_run',
     sub: summary
       ? `${pluralCount(summary.analyzed_count, 'page')} crawled · Site health`
       : 'Site health',
