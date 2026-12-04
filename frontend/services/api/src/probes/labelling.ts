@@ -169,6 +169,7 @@ async function label(db: Database, gateway: ModelGateway, scope: Scope, launch: 
       const request = {
         user: objectionRequest(probes, {
           brand,
+          question: run.objections[0]!.questionText,
           groups: [...groups, ...named.map((name) => ({ name }))],
           answers: run.objections,
         }),
@@ -192,6 +193,7 @@ async function label(db: Database, gateway: ModelGateway, scope: Scope, launch: 
       const request = {
         user: knownForRequest(probes, {
           brand,
+          question: run.known[0]!.questionText,
           fallback: policy.perception.project_themes.fallback,
           themes,
           answers: run.known,

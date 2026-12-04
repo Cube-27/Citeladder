@@ -36,8 +36,11 @@ const schema = z.strictObject({
 });
 
 const SLOTS = [
-  ['known_for_template', ['{brand}', '{themes}', '{fallback}', '{max_items}', '{answers}']],
-  ['objection_template', ['{brand}', '{groups}', '{max_items}', '{answers}']],
+  [
+    'known_for_template',
+    ['{brand}', '{question}', '{themes}', '{fallback}', '{max_items}', '{answers}'],
+  ],
+  ['objection_template', ['{brand}', '{question}', '{groups}', '{max_items}', '{answers}']],
   ['theme_template', ['{question}', '{max_items}', '{answers}']],
 ] as const;
 

@@ -181,14 +181,17 @@ describe('probe questions and funding', () => {
 });
 
 describe('labelling output mapping', () => {
-  it('sends the labeller every word of a 3,000-word answer', () => {
+  it('sends the labeller the frozen question and every word of a 3,000-word answer', () => {
     const text = `${Array.from({ length: 430 }, (_, n) => `Point ${n} weighs fit, value and comfort.`).join(' ')} Acme ends the answer.`;
+    const question = 'What is Acme (acme.example) known for?';
     const request = knownForRequest(policy.probes, {
       brand: 'Acme',
+      question,
       fallback: 'Other',
       themes: [],
       answers: [{ taskId: 'task-1', text }],
     });
+    expect(request).toContain(question);
     expect(text.split(' ').length).toBeGreaterThan(2_990);
     expect(request.endsWith(`Answer 1:\n${text}`)).toBe(true);
   });
