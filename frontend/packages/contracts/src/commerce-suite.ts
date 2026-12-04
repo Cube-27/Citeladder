@@ -186,6 +186,24 @@ export const commerceShoppingOverviewSchema = z.strictObject({
   }),
   category_shelf: shelfSnapshotSchema.nullable(),
 });
+export const commerceMarketplacesSchema = z.strictObject({
+  window_days: z.number().int(),
+  executions: z.number().int(),
+  top_rank: z.number().int(),
+  prompt_total: z.number().int(),
+  prompts_in_top: z.number().int(),
+  merchants: z.array(z.strictObject({ domain: z.string(), answers: z.number().int() })),
+  prompts: z.array(
+    z.strictObject({
+      prompt_id: uuid.nullable(),
+      text: z.string(),
+      topic: z.string().nullable(),
+      answers: z.number().int(),
+      ranks: z.array(z.strictObject({ domain: z.string(), rank: z.number().int().nullable() })),
+      leader: z.strictObject({ brand: z.string(), owned: z.boolean() }).nullable(),
+    }),
+  ),
+});
 const holderKindSchema = commerceProductRowSchema.shape.kind;
 const positionSchema = z.number().nullable();
 export const commerceProductDetailSchema = z.strictObject({
@@ -264,6 +282,7 @@ export const commerceProductDetailSchema = z.strictObject({
 
 export type CommerceTarget = z.infer<typeof commerceTargetSchema>;
 export type CommerceShoppingOverview = z.infer<typeof commerceShoppingOverviewSchema>;
+export type CommerceMarketplaces = z.infer<typeof commerceMarketplacesSchema>;
 export type CommerceOverviewProduct = z.infer<typeof commerceOverviewProductSchema>;
 export type CommerceOverviewBrand = z.infer<typeof commerceOverviewBrandSchema>;
 export type CommerceProductSource = z.infer<typeof commerceProductSourceSchema>;

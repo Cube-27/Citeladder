@@ -142,6 +142,11 @@ export const commerce = {
     merchant_limit: 10,
     fanout_query_limit: 10,
   },
+  marketplaces: {
+    merchant_limit: 4,
+    prompt_limit: 100,
+    top_rank: 10,
+  },
   import_max_bytes: 2000000,
   import_max_rows: 10000,
   import_error_limit: 100,

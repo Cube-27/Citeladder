@@ -9,6 +9,8 @@ export const commerceKeys = {
   products: (scope: ProjectScope, search: string, cursor: string | null) =>
     commerce.read('products', scope, search, cursor ?? 'first'),
   overview: (scope: ProjectScope, search: string) => commerce.read('overview', scope, search),
+  marketplaces: (scope: ProjectScope, search: string) =>
+    commerce.read('marketplaces', scope, search),
   competitors: (scope: ProjectScope) => commerce.read('competitors', scope),
   buyerPrompts: (scope: ProjectScope) => commerce.read('buyer-prompts', scope),
   discoveryTasks: (scope: ProjectScope, taskIds: readonly string[]) =>

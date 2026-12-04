@@ -120,6 +120,14 @@ const ROUTE_READS: Readonly<Partial<Record<AppRoutePath, RouteReads>>> = {
       warmQuery(client, commerceQueries.overview(scope, overviewSearch(DEFAULT_OVERVIEW_FILTERS)));
     },
   ),
+  '/marketplaces': routeReads(
+    () => Promise.all([import('@/lib/api/commerce'), import('@/lib/products/product-filters')]),
+    ([{ commerceQueries }, { DEFAULT_OVERVIEW_FILTERS, overviewSearch }], { client, scope }) => {
+      const search = overviewSearch(DEFAULT_OVERVIEW_FILTERS);
+      warmQuery(client, commerceQueries.marketplaces(scope, search));
+      warmQuery(client, commerceQueries.overview(scope, search));
+    },
+  ),
   '/agent': routeReads(
     () => import('@/lib/api/actions'),
     ({ actionsQueries }, { client, scope }) => warmQuery(client, actionsQueries.list(scope)),

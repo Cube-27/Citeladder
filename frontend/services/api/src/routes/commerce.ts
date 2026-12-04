@@ -10,6 +10,7 @@ import {
   catalogImportSchema,
   catalogImportStageSchema,
   commerceCatalogSchema,
+  commerceMarketplacesSchema,
   commerceProductDetailSchema,
   commerceProductPageSchema,
   commerceProductSchema,
@@ -39,6 +40,7 @@ import {
 } from '../commerce/edits.ts';
 import { applyImport, stageImport } from '../commerce/import.ts';
 import { fetchShopifyStore } from '../commerce/shopify-store.ts';
+import { marketplaces } from '../commerce/marketplaces.ts';
 import { shoppingOverview } from '../commerce/overview.ts';
 import { productDetail } from '../commerce/product-detail.ts';
 import { productMetrics } from '../commerce/products.ts';
@@ -276,6 +278,15 @@ export const commerceRoutes = [
         windowDays: query.window,
         category: query.category,
       });
+    },
+  }),
+  defineGetRoute({
+    ...family,
+    path: `${root}/marketplaces`,
+    params: { path: projectPath, query: { window: windowParam } },
+    response: commerceMarketplacesSchema,
+    async handle({ c, db }, { path, query }) {
+      return marketplaces(db, projectScopeOf(c, path.project_id), { windowDays: query.window });
     },
   }),
   defineGetRoute({

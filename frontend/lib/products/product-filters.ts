@@ -68,9 +68,13 @@ export function overviewSearch(filters: OverviewFilters): string {
   return params.toString();
 }
 
+export function useProductWindow() {
+  return useUrlState('window', WINDOW_CODEC);
+}
+
 export function useOverviewFilters() {
   const [category, setCategory] = useUrlState('category', optionalStringUrlCodec);
-  const [windowDays, setWindow] = useUrlState('window', WINDOW_CODEC);
+  const [windowDays, setWindow] = useProductWindow();
   const filters: OverviewFilters = { category, window: windowDays };
   return { filters, setCategory, setWindow };
 }

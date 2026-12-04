@@ -27,6 +27,7 @@ import {
   catalogImportSchema,
   catalogImportStageSchema,
   commerceCatalogSchema,
+  commerceMarketplacesSchema,
   commerceProductDetailSchema,
   commerceProductPageSchema,
   commerceProductSchema,
@@ -214,6 +215,12 @@ export const commerceApi = {
       await apiClient.get(`${path(projectId, 'overview')}?${search}`, options),
       'commerce.overview',
     ),
+  marketplaces: async (projectId: string, search: string, options?: ApiRequestOptions) =>
+    strictValidate(
+      commerceMarketplacesSchema,
+      await apiClient.get(`${path(projectId, 'marketplaces')}?${search}`, options),
+      'commerce.marketplaces',
+    ),
   productDetail: async (
     projectId: string,
     holderId: string,
@@ -258,6 +265,14 @@ export const commerceQueries = {
     queryOptions({
       queryKey: queryKeys.commerce.overview(scope, search),
       queryFn: ({ signal }) => commerceApi.overview(scope.projectId, search, scoped(scope, signal)),
+      placeholderData: (previous, previousQuery) =>
+        retainPreviousDataForScope(scope.projectId, previous, previousQuery),
+    }),
+  marketplaces: (scope: ProjectScope, search: string) =>
+    queryOptions({
+      queryKey: queryKeys.commerce.marketplaces(scope, search),
+      queryFn: ({ signal }) =>
+        commerceApi.marketplaces(scope.projectId, search, scoped(scope, signal)),
       placeholderData: (previous, previousQuery) =>
         retainPreviousDataForScope(scope.projectId, previous, previousQuery),
     }),
