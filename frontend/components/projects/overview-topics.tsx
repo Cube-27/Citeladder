@@ -46,7 +46,7 @@ function TopicRows({ topics }: Readonly<{ topics: UseQueryResult<VisibilityTopic
       {rows.map((row) => (
         <li key={row.id}>
           <MeterRow
-            layout="ranked"
+            wide
             name={row.name}
             figure={percentText(row.rate)}
             value={row.rate * 100}
