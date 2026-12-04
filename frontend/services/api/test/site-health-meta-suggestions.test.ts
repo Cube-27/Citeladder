@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { afterAll, describe, expect, it, vi } from 'vitest';
 import {
   META_SUGGESTION_BATCH_MAX,
+  metaSuggestionRequestResponseSchema,
   metaSuggestionsSchema,
   siteIssuesPageSchema,
 } from '@citeladder/contracts/site-health';
@@ -248,6 +249,21 @@ describe('Bulk title and meta suggestions', () => {
     expect(read.items.map((item) => [item.site_url_id === later, item.suggestion?.status])).toEqual(
       ids.map((id) => [id === later, id === later ? 'pending' : 'ready']),
     );
+  });
+
+  it('queues a page once when two generate-all requests race', async () => {
+    const { seed, groupId } = await siteWith(['/a']);
+    const answers = await Promise.all([
+      generate(seed, groupId, { kind: 'all' }),
+      generate(seed, groupId, { kind: 'all' }),
+    ]);
+    const queued = await Promise.all(
+      answers.map(
+        async (answer) =>
+          metaSuggestionRequestResponseSchema.parse(await answer.json()).queued_count,
+      ),
+    );
+    expect(queued.toSorted()).toEqual([0, 1]);
   });
 
   it('keeps suggestions inside their workspace', async () => {

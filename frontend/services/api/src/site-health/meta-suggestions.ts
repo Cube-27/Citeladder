@@ -236,7 +236,7 @@ export async function requestMetaSuggestions(
   const field = metaSuggestionField(ruleId);
   const pages = await pageEvidence(db, crawl, picked);
   const now = new Date();
-  await db.transaction().execute(async (trx) => {
+  const claimed = await db.transaction().execute(async (trx) => {
     const taskId = await enqueueTask(trx, {
       workspaceId: input.workspaceId,
       projectId: crawl.project_id,
@@ -246,7 +246,7 @@ export async function requestMetaSuggestions(
       maxAttempts: P.task_max_attempts,
     });
     if (taskId === null) throw new Error('Meta suggestion task was not enqueued');
-    await trx
+    return trx
       .insertInto('page_meta_suggestions')
       .values(
         picked.map((siteUrlId) => ({
@@ -268,22 +268,28 @@ export async function requestMetaSuggestions(
           generated_at: null,
         })),
       )
-      .onConflict((conflict) =>
-        conflict.columns(['workspace_id', 'project_id', 'site_url_id', 'rule_id']).doUpdateSet({
-          status: 'pending',
-          task_id: (eb) => eb.ref('excluded.task_id'),
-          source_crawl_id: (eb) => eb.ref('excluded.source_crawl_id'),
-          source_value: (eb) => eb.ref('excluded.source_value'),
-          suggestion: null,
-          model: null,
-          input_hash: null,
-          error_code: '',
-          requested_by_user_id: (eb) => eb.ref('excluded.requested_by_user_id'),
-          requested_at: (eb) => eb.ref('excluded.requested_at'),
-          generated_at: null,
-        }),
-      )
+      .onConflict((conflict) => {
+        const replace = conflict
+          .columns(['workspace_id', 'project_id', 'site_url_id', 'rule_id'])
+          .doUpdateSet({
+            status: 'pending',
+            task_id: (eb) => eb.ref('excluded.task_id'),
+            source_crawl_id: (eb) => eb.ref('excluded.source_crawl_id'),
+            source_value: (eb) => eb.ref('excluded.source_value'),
+            suggestion: null,
+            model: null,
+            input_hash: null,
+            error_code: '',
+            requested_by_user_id: (eb) => eb.ref('excluded.requested_by_user_id'),
+            requested_at: (eb) => eb.ref('excluded.requested_at'),
+            generated_at: null,
+          });
+        return request.kind === 'all'
+          ? replace.where('page_meta_suggestions.status', '=', 'failed')
+          : replace;
+      })
+      .returning('site_url_id')
       .execute();
   });
-  return { rule_id: ruleId, queued_count: picked.length, remaining_count: remaining };
+  return { rule_id: ruleId, queued_count: claimed.length, remaining_count: remaining };
 }
