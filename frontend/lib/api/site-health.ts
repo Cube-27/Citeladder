@@ -32,7 +32,6 @@ import type {
   MetaSuggestionGenerateRequest,
   SiteCrawlCreateRequest,
 } from '@citeladder/contracts/site-health-requests';
-import type { MetaSuggestionRule } from '@citeladder/contracts/site-health';
 import { strictValidate } from '@citeladder/contracts/validation';
 import { definedQuery, withQuery } from './shared';
 import type {
@@ -218,12 +217,12 @@ export const siteHealthApi = {
   },
   getMetaSuggestions: async (
     crawlId: string,
-    query: Readonly<{ rule: MetaSuggestionRule; siteUrlIds: readonly string[] }>,
+    query: Readonly<{ groupId: string; siteUrlIds: readonly string[] }>,
     options?: ApiRequestOptions,
   ) => {
     const path = withQuery(
-      `/site-crawls/${crawlId}/meta-suggestions`,
-      definedQuery({ rule: query.rule, site_url_ids: query.siteUrlIds.join(',') }),
+      `/site-crawls/${crawlId}/issues/${query.groupId}/meta-suggestions`,
+      definedQuery({ site_url_ids: query.siteUrlIds.join(',') }),
     );
     const res = await apiClient.get(path, options);
     return strictValidate(metaSuggestionsSchema, res, 'siteHealth.getMetaSuggestions');

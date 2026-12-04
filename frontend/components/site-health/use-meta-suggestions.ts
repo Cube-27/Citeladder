@@ -34,7 +34,7 @@ export function useMetaSuggestions({
   siteUrlIds: readonly string[];
 }>) {
   const read = useQuery(
-    siteHealthQueries.metaSuggestions(workspaceId, crawlId, { rule, siteUrlIds }),
+    siteHealthQueries.metaSuggestions(workspaceId, crawlId, { groupId, siteUrlIds }),
   );
   const mutation = useMutation(
     siteHealthMutations.requestMetaSuggestions(workspaceId, crawlId, groupId),

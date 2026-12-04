@@ -4,7 +4,6 @@ import {
   issueFixesSchema,
   issueFixProgressSchema,
   issueRerunResponseSchema,
-  META_SUGGESTION_RULES,
   metaSuggestionRequestResponseSchema,
   metaSuggestionsSchema,
   monitoredUrlsResponseSchema,
@@ -206,21 +205,18 @@ export const siteHealthCrawlRoutes = [
   }),
   defineGetRoute({
     family,
-    path: '/api/v1/site-crawls/{crawl_id}/meta-suggestions',
+    path: '/api/v1/site-crawls/{crawl_id}/issues/{group_id}/meta-suggestions',
     params: {
-      path: { crawl_id: uuid },
-      query: {
-        rule: { scalar: { kind: 'literal', values: META_SUGGESTION_RULES }, required: true },
-        site_url_ids: { scalar: { kind: 'str' }, required: true },
-      },
+      path: { crawl_id: uuid, group_id: uuid },
+      query: { site_url_ids: { scalar: { kind: 'str' } } },
     },
     response: metaSuggestionsSchema,
     handle: ({ c, db }, { path, query }) =>
       metaSuggestions(db, {
         workspaceId: c.get('workspace').workspaceId,
         crawlId: path.crawl_id,
-        ruleId: query.rule,
-        siteUrlIds: parseSiteUrlIds(query.site_url_ids),
+        groupId: path.group_id,
+        siteUrlIds: query.site_url_ids ? parseSiteUrlIds(query.site_url_ids) : [],
       }),
   }),
   definePostRoute({

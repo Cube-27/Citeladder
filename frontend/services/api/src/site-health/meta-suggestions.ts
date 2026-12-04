@@ -20,7 +20,7 @@ import { ApiError } from '../errors.ts';
 import { enqueueTask } from '../queue/enqueue.ts';
 import type { QueueTask } from '../queue/task-queue.ts';
 import { compareText, scalarText } from '../text-order.ts';
-import { latestPagesQuery, loadCrawl, type ViewCrawl } from './reads/crawl.ts';
+import { latestPagesQuery, type ViewCrawl } from './reads/crawl.ts';
 import { issueGroup } from './reads/issues.ts';
 
 const P = policy.meta_suggestions;
@@ -143,18 +143,25 @@ function suggestionView(row: {
   return { status: 'pending', requested_at: row.requested_at.toISOString() };
 }
 
+type GroupScope = Readonly<{ workspaceId: string; crawlId: string; groupId: string }>;
+
+async function suggestionGroup(db: Database, scope: GroupScope) {
+  const group = await issueGroup(db, scope);
+  const ruleId = group.representative.rule_id;
+  if (!isMetaSuggestionRule(ruleId))
+    throw refused('This issue has no title or meta description to suggest', 'meta_suggestion_rule');
+  return { group, ruleId };
+}
+
 export async function metaSuggestions(
   db: Database,
-  input: Readonly<{
-    workspaceId: string;
-    crawlId: string;
-    ruleId: MetaSuggestionRule;
-    siteUrlIds: readonly string[];
-  }>,
+  input: GroupScope & Readonly<{ siteUrlIds: readonly string[] }>,
 ): Promise<MetaSuggestions> {
-  const crawl = await loadCrawl(db, input.workspaceId, input.crawlId);
-  const field = metaSuggestionField(input.ruleId);
+  const { group, ruleId } = await suggestionGroup(db, input);
+  const { crawl } = group;
+  const field = metaSuggestionField(ruleId);
   const ids = [...new Set(input.siteUrlIds)];
+  if (!ids.length) return { crawl_id: crawl.id, rule_id: ruleId, field, items: [] };
   const [pages, saved] = await Promise.all([
     pageEvidence(db, crawl, ids),
     db
@@ -162,14 +169,14 @@ export async function metaSuggestions(
       .selectAll()
       .where('workspace_id', '=', input.workspaceId)
       .where('project_id', '=', crawl.project_id)
-      .where('rule_id', '=', input.ruleId)
+      .where('rule_id', '=', ruleId)
       .where('site_url_id', 'in', ids)
       .execute(),
   ]);
   const bySite = new Map(saved.map((row) => [row.site_url_id, row]));
   return {
     crawl_id: crawl.id,
-    rule_id: input.ruleId,
+    rule_id: ruleId,
     field,
     items: ids.flatMap((id) => {
       const page = pages.get(id);
@@ -213,18 +220,9 @@ async function eligiblePages(
 
 export async function requestMetaSuggestions(
   db: Database,
-  input: Readonly<{
-    workspaceId: string;
-    crawlId: string;
-    groupId: string;
-    userId: string | null;
-    request: MetaSuggestionGenerateRequest;
-  }>,
+  input: GroupScope & Readonly<{ userId: string | null; request: MetaSuggestionGenerateRequest }>,
 ): Promise<MetaSuggestionRequestResponse> {
-  const group = await issueGroup(db, input);
-  const ruleId = group.representative.rule_id;
-  if (!isMetaSuggestionRule(ruleId))
-    throw refused('This issue has no title or meta description to suggest', 'meta_suggestion_rule');
+  const { group, ruleId } = await suggestionGroup(db, input);
   const { request } = input;
   const eligible = await eligiblePages(db, group, request);
   if (request.kind === 'pages' && eligible.length !== new Set(request.site_url_ids).size)

@@ -6,7 +6,7 @@ import {
   META_SUGGESTION_POLL_MS,
   RERUN_POLL_INTERVAL_MS,
 } from '@/lib/config/site-health';
-import type { MetaSuggestionRule, MetaSuggestions } from '@citeladder/contracts/site-health';
+import type { MetaSuggestions } from '@citeladder/contracts/site-health';
 import type { MetaSuggestionGenerateRequest } from '@citeladder/contracts/site-health-requests';
 import { queryKeys } from './query-keys';
 import type { ProjectScope } from './query-keys/scope';
@@ -222,7 +222,7 @@ export const siteHealthQueries = {
   metaSuggestions: (
     workspaceId: string | null,
     crawlId: string,
-    query: Readonly<{ rule: MetaSuggestionRule; siteUrlIds: readonly string[] }>,
+    query: Readonly<{ groupId: string; siteUrlIds: readonly string[] }>,
   ) =>
     queryOptions({
       queryKey: queryKeys.siteHealth.metaSuggestions(workspaceId, crawlId, query),

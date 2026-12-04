@@ -166,10 +166,10 @@ const generate = (seed: SiteSeed, groupId: string, body: unknown) =>
     body,
   });
 
-async function suggestions(seed: SiteSeed, ids: readonly string[]) {
+async function suggestions(seed: SiteSeed, groupId: string, ids: readonly string[]) {
   const response = await request(
     seed,
-    `/site-crawls/${seed.crawlId}/meta-suggestions?rule=${TITLE}&site_url_ids=${ids.join(',')}`,
+    `/site-crawls/${seed.crawlId}/issues/${groupId}/meta-suggestions?site_url_ids=${ids.join(',')}`,
   );
   expect(response.status, await response.clone().text()).toBe(200);
   return metaSuggestionsSchema.parse(await response.json());
@@ -184,7 +184,7 @@ describe('Bulk title and meta suggestions', () => {
       expect(queued.status, await queued.clone().text()).toBe(202);
       expect(await queued.json()).toEqual({ rule_id: TITLE, queued_count: 1, remaining_count: 0 });
     }
-    const pending = await suggestions(seed, [a, b]);
+    const pending = await suggestions(seed, groupId, [a, b]);
     expect(
       pending.items.map((item) => [item.site_url_id, item.suggestion?.status ?? null]),
     ).toEqual([
@@ -194,7 +194,7 @@ describe('Bulk title and meta suggestions', () => {
     const model = fakeModel([SUGGESTED]);
     expect(await runTasks(seed, model.gateway)).toBe(2);
     expect(model.io.fetch).toHaveBeenCalledTimes(1);
-    const read = await suggestions(seed, [a, b]);
+    const read = await suggestions(seed, groupId, [a, b]);
     expect(read.items).toEqual([
       {
         site_url_id: a,
@@ -245,7 +245,7 @@ describe('Bulk title and meta suggestions', () => {
       },
     });
     expect(model.io.fetch).toHaveBeenCalledTimes(1);
-    const read = await suggestions(seed, ids);
+    const read = await suggestions(seed, groupId, ids);
     expect(read.items.map((item) => [item.site_url_id === later, item.suggestion?.status])).toEqual(
       ids.map((id) => [id === later, id === later ? 'pending' : 'ready']),
     );
@@ -271,7 +271,7 @@ describe('Bulk title and meta suggestions', () => {
     const other = await fixtures.crawl('completed');
     const foreignRead = await request(
       other,
-      `/site-crawls/${seed.crawlId}/meta-suggestions?rule=${TITLE}&site_url_ids=${ids[0]}`,
+      `/site-crawls/${seed.crawlId}/issues/${groupId}/meta-suggestions?site_url_ids=${ids[0]}`,
     );
     const foreignWrite = await generate(other, groupId, { kind: 'all' });
     const own = await generate(seed, groupId, { kind: 'all' });
