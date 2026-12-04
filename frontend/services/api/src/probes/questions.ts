@@ -42,7 +42,7 @@ function probeCategory(context: unknown, industry: string) {
 
 function siteOf(url: string) {
   try {
-    return new URL(url).hostname.replace(/^www\./u, '');
+    return new URL(url.includes('://') ? url : `https://${url}`).hostname.replace(/^www\./u, '');
   } catch {
     return '';
   }

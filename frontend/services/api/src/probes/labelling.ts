@@ -124,8 +124,8 @@ async function runJobs(jobs: readonly (() => Promise<void>)[]) {
 }
 
 type RunLabels = {
-  known: LabelAnswer[];
-  objections: LabelAnswer[];
+  known: Launch['answers'];
+  objections: Launch['answers'];
   knownCalls: ModelCall[];
   objectionCalls: ModelCall[];
   labels: Labels['known'];
@@ -144,7 +144,7 @@ async function label(db: Database, gateway: ModelGateway, scope: Scope, launch: 
   const max = probes.max_items_per_answer;
   const runs = [...Map.groupBy(launch.answers, (answer) => answer.auditId).values()].map(
     (run): RunLabels => {
-      const of = (question: string): LabelAnswer[] =>
+      const of = (question: string): Launch['answers'] =>
         run.filter((answer) => answer.question.question === question);
       const [known, objections] = [of('known_for'), of('objection')];
       return { known, objections, knownCalls: [], objectionCalls: [], labels: [] };
@@ -164,12 +164,13 @@ async function label(db: Database, gateway: ModelGateway, scope: Scope, launch: 
   let objections: Labels['objections'] = { items: [], newGroups: [] };
   const objectionChain = async () => {
     for (const run of runs) {
-      if (!run.objections.length) continue;
+      const [first] = run.objections;
+      if (!first) continue;
       const named = objections.newGroups;
       const request = {
         user: objectionRequest(probes, {
           brand,
-          question: run.objections[0]!.questionText,
+          question: first.questionText,
           groups: [...groups, ...named.map((name) => ({ name }))],
           answers: run.objections,
         }),
@@ -187,23 +188,27 @@ async function label(db: Database, gateway: ModelGateway, scope: Scope, launch: 
       objections = { items: [...objections.items, ...mapped.items], newGroups: mapped.newGroups };
     }
   };
-  const knownJobs = runs
-    .filter((run) => run.known.length)
-    .map((run) => async () => {
-      const request = {
-        user: knownForRequest(probes, {
-          brand,
-          question: run.known[0]!.questionText,
-          fallback: policy.perception.project_themes.fallback,
-          themes,
-          answers: run.known,
-        }),
-        schema: covering(knownForOutput, run.known.length),
-      };
-      const accept = (value: z.infer<typeof knownForOutput>) =>
-        mapKnownFor(value, run.known, { themes, maxItems: max });
-      run.labels = await ask(gateway, run.knownCalls, request, accept);
-    });
+  const knownJobs = runs.flatMap((run) => {
+    const [first] = run.known;
+    if (!first) return [];
+    return [
+      async () => {
+        const request = {
+          user: knownForRequest(probes, {
+            brand,
+            question: first.questionText,
+            fallback: policy.perception.project_themes.fallback,
+            themes,
+            answers: run.known,
+          }),
+          schema: covering(knownForOutput, run.known.length),
+        };
+        const accept = (value: z.infer<typeof knownForOutput>) =>
+          mapKnownFor(value, run.known, { themes, maxItems: max });
+        run.labels = await ask(gateway, run.knownCalls, request, accept);
+      },
+    ];
+  });
   const themeJobs = questions.map((asked) => async () => {
     const request = {
       user: themeRequest(probes, { question: asked.question, answers: asked.answers }),
