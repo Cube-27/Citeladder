@@ -8,9 +8,11 @@ export interface ApiHostEnv {
   PUBLIC_API_HOST: string;
   LOCAL_WORKER_ORIGIN?: string;
   OPENAI_APPS_CHALLENGE?: string;
+  MUSE_CHALLENGE?: string;
 }
 
 const OPENAI_APPS_CHALLENGE_PATH = '/.well-known/openai-apps-challenge';
+const MUSE_CHALLENGE_PREFIX = '/.well-known/muse-challenge/';
 const API_DOCS_URL = 'https://docs.citeladder.com/api/';
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
@@ -42,6 +44,14 @@ export async function routeApiHostRequest(request: Request, env: ApiHostEnv): Pr
   if (url.pathname === OPENAI_APPS_CHALLENGE_PATH)
     return request.method === 'GET' && env.OPENAI_APPS_CHALLENGE
       ? new Response(env.OPENAI_APPS_CHALLENGE, {
+          headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
+        })
+      : notFound();
+  if (url.pathname.startsWith(MUSE_CHALLENGE_PREFIX))
+    return request.method === 'GET' &&
+      env.MUSE_CHALLENGE &&
+      url.pathname === MUSE_CHALLENGE_PREFIX + env.MUSE_CHALLENGE
+      ? new Response(`muse-challenge=${env.MUSE_CHALLENGE}`, {
           headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' },
         })
       : notFound();
