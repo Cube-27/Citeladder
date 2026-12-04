@@ -192,7 +192,9 @@ export const commerceMarketplacesSchema = z.strictObject({
   top_rank: z.number().int(),
   prompt_total: z.number().int(),
   prompts_in_top: z.number().int(),
-  merchants: z.array(z.strictObject({ domain: z.string(), answers: z.number().int() })),
+  merchants: z.array(
+    z.strictObject({ domain: z.string(), answers: z.number().int(), named: z.boolean() }),
+  ),
   prompts: z.array(
     z.strictObject({
       prompt_id: uuid.nullable(),

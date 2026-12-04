@@ -80,7 +80,8 @@ export async function marketplaces(
     SELECT e.n AS executions,
       (SELECT count(*) FROM prompt_rows)::int AS prompt_total,
       (SELECT count(*) FROM prompt_rows WHERE best <= ${limits.top_rank})::int AS prompts_in_top,
-      (SELECT coalesce(json_agg(json_build_object('domain', m.domain, 'answers', m.answers)
+      (SELECT coalesce(json_agg(json_build_object('domain', m.domain, 'answers', m.answers,
+                'named', EXISTS (SELECT 1 FROM cells c WHERE c.domain = m.domain))
               ORDER BY m.answers DESC, m.domain), '[]'::json) FROM merchants m) AS merchants,
       (SELECT coalesce(json_agg(json_build_object(
                 'prompt_id', r.prompt_id, 'text', r.text, 'topic', r.topic, 'answers', r.answers,

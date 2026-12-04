@@ -111,9 +111,11 @@ function Figures({
   data,
   overview,
 }: Readonly<{ data: CommerceMarketplaces; overview: CommerceShoppingOverview }>) {
-  const share = overview.brands.find((brand) => brand.owned)?.share_of_shelf ?? null;
-  const named = new Set(data.prompts.flatMap((prompt) => prompt.ranks.map((rank) => rank.domain)));
-  const unlisted = data.merchants.filter(({ domain }) => !named.has(domain)).length;
+  const owned = overview.brands.filter((brand) => brand.owned && brand.share_of_shelf !== null);
+  const share = owned.length
+    ? owned.reduce((sum, brand) => sum + (brand.share_of_shelf ?? 0), 0)
+    : null;
+  const unlisted = data.merchants.filter((merchant) => !merchant.named).length;
   return (
     <FigureStrip
       segments={[
