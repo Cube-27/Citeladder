@@ -39,14 +39,6 @@ catalog:
   '@vitest/coverage-istanbul': 5.1.0
   '@types/react': 19.3.3
   '@types/react-dom': 19.3.0
-# These Amplitude packages import tslib without declaring it.
-packageExtensions:
-  '@amplitude/unified':
-    dependencies:
-      tslib: ^2.8.1
-  '@amplitude/plugin-experiment-browser':
-    dependencies:
-      tslib: ^2.8.1
 peerDependencyRules:
   allowAny:
     - vite

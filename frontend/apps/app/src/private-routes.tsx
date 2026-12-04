@@ -9,6 +9,7 @@ import { RouteLoadingScreen } from '@/components/layout/page-shell';
 import { UserMenuController } from '@/components/layout/user-menu';
 import { ToastProvider } from '@/components/ui/toast';
 import { SessionGuard } from '@/lib/auth/session-guard';
+import { ProductAnalytics } from '@/components/analytics/product-analytics';
 import { PolicyAcceptanceGate } from '@/components/auth/policy-acceptance';
 import { EntitlementProvider } from '@/lib/billing/entitlement-context';
 import { isFlowPath } from '@/lib/navigation/app-routes';
@@ -27,6 +28,7 @@ export function PrivateRouteLayout() {
         <SessionGuard fallback={sessionFallback}>
           <WorkspaceAccessGate>
             <PolicyAcceptanceGate>
+              <ProductAnalytics />
               <EntitlementProvider>
                 <UserMenuController>
                   {flow ? (

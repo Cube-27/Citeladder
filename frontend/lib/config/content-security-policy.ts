@@ -18,15 +18,6 @@ const CLOUDFLARE_BEACON_SOURCES = [
   'https://static.cloudflareinsights.com/beacon.min.js/',
 ];
 
-const AMPLITUDE_CONNECT_SOURCES = [
-  'https://api2.amplitude.com',
-  'https://api-sr.amplitude.com',
-  'https://sr-client-cfg.amplitude.com',
-  'https://api.lab.amplitude.com',
-  'https://flag.lab.amplitude.com',
-  'https://diagnostics.prod.us-west-2.amplitude.com',
-];
-
 const REPORT_ENDPOINT = 'csp';
 export const APP_REPORTING_ENDPOINTS = `${REPORT_ENDPOINT}="${CSP_REPORTS_PATH}"`;
 
@@ -34,7 +25,7 @@ export const APP_CONTENT_SECURITY_POLICY = [
   ...DOCUMENT_DIRECTIVES,
   `script-src 'self' ${RAZORPAY_CHECKOUT_SCRIPT} ${TURNSTILE_ORIGIN} ${CLOUDFLARE_BEACON_SOURCES.join(' ')}`,
   "img-src 'self' data: blob: https://img.logo.dev",
-  `connect-src 'self' https://api.razorpay.com https://cloudflareinsights.com/cdn-cgi/rum ${AMPLITUDE_CONNECT_SOURCES.join(' ')}`,
+  `connect-src 'self' https://api.razorpay.com https://cloudflareinsights.com/cdn-cgi/rum https://api2.amplitude.com`,
   `frame-src https://api.razorpay.com ${TURNSTILE_ORIGIN}`,
   "form-action 'self'",
   `report-to ${REPORT_ENDPOINT}`,

@@ -185,8 +185,8 @@ export const SUBPROCESSORS: LegalDocument = {
           ],
           [
             'Amplitude',
-            'Product analytics and session replay in the hosted application',
-            'Pages viewed, clicks, session events and session recordings with on-screen text and form inputs masked, with a device identifier and browser information',
+            'Product analytics in the hosted application',
+            'Pages viewed, sessions and form submissions, linked to the account ID and a device identifier, with browser information',
             'United States',
           ],
           [

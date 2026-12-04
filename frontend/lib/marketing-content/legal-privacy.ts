@@ -21,7 +21,7 @@ This Policy covers the CiteLadder website, hosted application, account administr
 - Connected sources: selected properties, encrypted credentials, search and analytics data, imported payloads and sync history, used for authorised integrations and analysis.
 - Server logs you send us: if you connect AI crawler logs, your CDN or server sends request records for your site. We use the client IP address only while processing a record, to verify that a crawler is genuine, and do not store it. We store the crawler identity, the time, the response status and the page path without its query string (URLs that look like secrets are redacted). Detailed request records are deleted after 90 days; daily summaries are kept as project data under this policy’s retention terms.
 - Usage and security: IP address, timestamps, device and browser information, requests, errors and operational events, used for security, abuse prevention and reliability.
-- Product usage: in the hosted application, pages viewed, clicks, session events and session recordings in which on-screen text and form inputs are masked, with a device identifier and browser information, collected through Amplitude to understand and improve how the product is used.
+- Product usage: in the hosted application, after you accept our Terms, the pages you view (without query strings or fragments), sessions and form submissions, linked to your account ID and a device identifier, with browser information. Amplitude collects it for us to understand and improve how the product is used; it is deleted with your account data on request.
 - Support: messages and any details you choose to provide, used to help you and handle complaints.
 - Cookies and browser storage: described in our Cookie Policy at /cookies.
 

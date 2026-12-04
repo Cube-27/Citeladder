@@ -5,7 +5,6 @@ import { QueryClientProvider } from '@tanstack/react-query';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 
 import './app.css';
-import { startAmplitude } from '@/lib/analytics/amplitude';
 import { getAppQueryClient } from '@/lib/api/query-client';
 import { installClientErrorListeners } from '@/lib/client-errors';
 import { installInteractionTiming } from '@/lib/interaction-timing';
@@ -19,7 +18,6 @@ function mountApp(): void {
   installClientErrorListeners();
   installTrustedTypesPolicy();
   installInteractionTiming();
-  startAmplitude(process.env.NEXT_PUBLIC_AMPLITUDE_API_KEY);
   const queryClient = getAppQueryClient();
   const router = createBrowserRouter(appRoutes);
   setUrlStateRouter(router);

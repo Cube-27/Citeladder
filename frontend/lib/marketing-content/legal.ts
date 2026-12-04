@@ -109,7 +109,7 @@ export const COOKIE_POLICY: LegalDocument = {
           ],
           [
             'AMP_*',
-            'Identifies the device and session for Amplitude product analytics in the hosted application, and holds events and masked session recordings until they are sent.',
+            'Identifies the device and session for Amplitude product analytics in the hosted application, and holds events until they are sent.',
             'Up to 1 year by default',
             'Product analytics cookie and browser storage',
           ],
