@@ -6,7 +6,7 @@ import type { Database } from '../db/database.ts';
 import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
 import type { Market } from '../projects/markets.ts';
 import type { FrozenPrompt } from '../probes/questions.ts';
-import { rankKeywords } from './keywords.ts';
+import { activeKeywords } from './keywords.ts';
 
 const rt = policy.rank_tracking;
 
@@ -29,7 +29,7 @@ export async function rankPrompts(
   scope: Scope,
   market: Market,
 ): Promise<FrozenPrompt[]> {
-  const rows = await rankKeywords(db, scope)
+  const rows = await activeKeywords(db, scope)
     .select(['id', 'keyword', 'device'])
     .where('market_id', 'is not distinct from', market.id)
     .orderBy('created_at')

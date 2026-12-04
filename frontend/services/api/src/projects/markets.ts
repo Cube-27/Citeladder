@@ -103,6 +103,15 @@ export function deleteMarket(db: Database, scope: ProjectScope, marketId: string
       .executeTakeFirst();
     if (!deleted) throw notFound('Market');
     const removed = JSON.stringify(marketId);
+    const at = new Date();
+    await trx
+      .updateTable('rank_keywords')
+      .set({ stopped_at: at })
+      .where('workspace_id', '=', scope.workspaceId)
+      .where('project_id', '=', scope.projectId)
+      .where('market_id', '=', marketId)
+      .where('stopped_at', 'is', null)
+      .execute();
     await trx
       .updateTable('audit_schedules')
       .set({
@@ -110,7 +119,7 @@ export function deleteMarket(db: Database, scope: ProjectScope, marketId: string
           (select jsonb_agg(kept) from jsonb_array_elements(market_ids) as kept
             where kept <> ${removed}::jsonb),
           '[null]'::jsonb)`,
-        updated_at: new Date(),
+        updated_at: at,
       })
       .where('workspace_id', '=', scope.workspaceId)
       .where('project_id', '=', scope.projectId)

@@ -2950,6 +2950,7 @@ export interface RankKeywords {
   keyword_key: string;
   market_id: string | null;
   project_id: string;
+  stopped_at: Timestamp | null;
   workspace_id: string;
 }
 

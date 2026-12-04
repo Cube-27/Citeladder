@@ -12,7 +12,7 @@ updated: '2026-12-05'
 
 **Add keywords** takes one keyword per line; **Import CSV** reads the first column of a file, with or without a `keyword` header. Add keywords you don't rank for yet too. Each keyword is checked in one market (one of your project's markets) and on one device, **Desktop** by default or **Mobile**. The same keyword can be tracked in several markets and on both devices. A project tracks up to 500 keywords; a keyword already tracked for that market and device is skipped, and the drawer reports what was added, already tracked or not added.
 
-Open a keyword and choose **Stop tracking** to remove it with its history.
+Open a keyword and choose **Stop tracking** to remove it from the list. Its history is kept, and adding the same keyword for the same market and device again brings it back with that history.
 
 ## Check positions
 

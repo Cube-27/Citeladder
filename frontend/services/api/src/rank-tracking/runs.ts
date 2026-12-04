@@ -11,7 +11,7 @@ import { ApiError } from '../errors.ts';
 import { promptSetOf } from '../probes/plan.ts';
 import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
 import { resolveMarkets } from '../projects/markets.ts';
-import { rankKeywords } from './keywords.ts';
+import { activeKeywords } from './keywords.ts';
 
 const rt = policy.rank_tracking;
 const TERMINAL = policy.audits.constants.audit_terminal_statuses;
@@ -47,7 +47,7 @@ export async function rankRunning(db: Database, scope: Scope) {
 }
 
 export async function measurableMarkets(db: Database, scope: Scope) {
-  const rows = await rankKeywords(db, scope).select('market_id').distinct().execute();
+  const rows = await activeKeywords(db, scope).select('market_id').distinct().execute();
   const markets = await resolveMarkets(
     db,
     scope,

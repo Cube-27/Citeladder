@@ -326,8 +326,10 @@ SERP once and appends one `rank_checks` row per task: `observed` (best organic
 whether an AI Overview showed and cited an owned domain), or `failed` with the
 task's error or `parser_error`. A keyword with no row reads `not_run`; an observed
 null position means not in the results read, never zero. Rows are append-only
-(the app role cannot update or delete them) and go only when their keyword is
-deleted. The schedule is an `audit_schedules` row with scope `rank`, off until set,
+(the app role cannot update or delete them) and go only with their project. Stop
+tracking and deleting a market set `stopped_at` on the keyword instead of deleting it,
+so runs, the table and Actions skip it while its checks stay; adding the same
+keyword, market and device again clears `stopped_at` and keeps the history. The schedule is an `audit_schedules` row with scope `rank`, off until set,
 daily, weekly or monthly, edited only from Rank tracking; the scheduler measures the
 keywords' markets when it fires. Thresholds and limits live in the
 [rank tracking config](../frontend/services/api/src/config/rank-tracking.json).

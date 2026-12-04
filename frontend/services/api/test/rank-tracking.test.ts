@@ -8,7 +8,7 @@ import { transitionAudit } from '../src/audits/state.ts';
 import { createConnection } from '../src/providers/connections.ts';
 import { createConnectionInput } from '../src/providers/inputs.ts';
 import { probeConnection } from '../src/providers/probes.ts';
-import { addKeywords, deleteKeyword, importKeywords } from '../src/rank-tracking/keywords.ts';
+import { addKeywords, importKeywords, stopKeyword } from '../src/rank-tracking/keywords.ts';
 import { rankHistory, rankTracking } from '../src/rank-tracking/reads.ts';
 import { runRankCheck } from '../src/rank-tracking/runs.ts';
 import { readRankSerp } from '../src/rank-tracking/serp.ts';
@@ -247,6 +247,29 @@ describe('rank tracking', () => {
     expect(view.trend).toEqual([
       { date: expect.any(String), checked: 2, ranked: 1, average_position: 3 },
     ]);
+    const racers = view.keywords.find((row) => row.keyword === 'carbon racers')!;
+    await stopKeyword(db, t.scope, racers.id);
+    const stopped = await rankTracking(db, t.scope);
+    expect(stopped.keywords.map((row) => row.keyword)).toEqual([
+      'Trail running shoes',
+      'trail shoes for women',
+    ]);
+    expect(stopped.trend).toEqual([
+      { date: expect.any(String), checked: 1, ranked: 1, average_position: 3 },
+    ]);
+    expect(
+      (await rankHistory(db, { ...t.scope, keywordId: racers.id })).checks.map((c) => c.kind),
+    ).toEqual(['observed']);
+    expect(
+      await addKeywords(db, t.scope, {
+        keywords: ['Carbon Racers'],
+        market_id: null,
+        device: 'desktop',
+        userId: t.userId,
+      }),
+    ).toEqual({ added: 1, existing: 0, rejected: [] });
+    const resumed = (await rankTracking(db, t.scope)).keywords.find((row) => row.id === racers.id);
+    expect(resumed?.latest).toMatchObject({ kind: 'observed', position: null });
   });
 
   it('opens an Action when a keyword leaves the top 10 or loses its AI Overview citation', async () => {
@@ -321,14 +344,14 @@ describe('rank tracking', () => {
       (row) => row.keyword === 'Trail shoes',
     );
     expect((await rankTracking(db, other.scope)).keywords).toEqual([]);
-    await expect(deleteKeyword(db, other.scope, first!.id)).rejects.toMatchObject({ status: 404 });
+    await expect(stopKeyword(db, other.scope, first!.id)).rejects.toMatchObject({ status: 404 });
     await expect(rankHistory(db, { ...other.scope, keywordId: first!.id })).rejects.toMatchObject({
       status: 404,
     });
     await expect(runRankCheck(db, other.scope, runtime)).rejects.toMatchObject({
       code: 'rank_keywords_required',
     });
-    await deleteKeyword(db, own.scope, first!.id);
+    await stopKeyword(db, own.scope, first!.id);
     expect((await rankTracking(db, own.scope)).keywords.map((row) => row.keyword)).toEqual([
       'hiking boots',
     ]);

@@ -16,7 +16,7 @@ import { notFound } from '../errors.ts';
 import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
 import { listMarkets } from '../projects/markets.ts';
 import { CHECK_COLUMNS, checkView, latestPairs } from './checks.ts';
-import { rankKeywords } from './keywords.ts';
+import { activeKeywords, rankKeywords } from './keywords.ts';
 import { rankRunning, rankSchedules } from './runs.ts';
 
 const rt = policy.rank_tracking;
@@ -36,6 +36,9 @@ function trendOf(db: Database, scope: Scope & { keywordId?: string }, since: Dat
         .where('project_id', '=', scope.projectId)
         .$if(scope.keywordId !== undefined, (query) =>
           query.where('keyword_id', '=', scope.keywordId ?? ''),
+        )
+        .$if(scope.keywordId === undefined, (query) =>
+          query.where('keyword_id', 'in', activeKeywords(db, scope).select('id')),
         )
         .where('checked_at', '>=', since)
         .orderBy('keyword_id')
@@ -98,7 +101,7 @@ export async function rankTracking(
   at = new Date(),
 ): Promise<RankTracking> {
   const [keywords, checks, markets, trend, schedule, running] = await Promise.all([
-    rankKeywords(db, scope)
+    activeKeywords(db, scope)
       .select(['id', 'keyword', 'market_id', 'device', 'created_at'])
       .orderBy('created_at')
       .orderBy('id')

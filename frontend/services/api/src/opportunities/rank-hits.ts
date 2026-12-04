@@ -82,6 +82,7 @@ export async function rankHits(db: Database, scope: Scope, source: RankSource | 
       .select(['id', 'keyword', 'market_id', 'device'])
       .where('workspace_id', '=', scope.workspaceId)
       .where('project_id', '=', scope.projectId)
+      .where('stopped_at', 'is', null)
       .orderBy('id')
       .execute(),
     listMarkets(db, scope),

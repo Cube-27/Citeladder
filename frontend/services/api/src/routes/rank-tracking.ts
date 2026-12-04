@@ -10,7 +10,7 @@ import {
 import { z } from 'zod';
 
 import { readBody } from '../http/body.ts';
-import { addKeywords, deleteKeyword, importKeywords } from '../rank-tracking/keywords.ts';
+import { addKeywords, importKeywords, stopKeyword } from '../rank-tracking/keywords.ts';
 import { rankHistory, rankTracking } from '../rank-tracking/reads.ts';
 import { runRankCheck, setRankSchedule } from '../rank-tracking/runs.ts';
 import {
@@ -84,7 +84,7 @@ export const rankTrackingRoutes = [
     capability: 'write',
     params: { path: keywordPath, query: {} },
     handle: ({ c, db }, { path }) =>
-      deleteKeyword(db, projectScopeOf(c, path.project_id), path.keyword_id),
+      stopKeyword(db, projectScopeOf(c, path.project_id), path.keyword_id),
   }),
   definePostRoute({
     ...activeProject,

@@ -8,6 +8,7 @@ CREATE TABLE public.rank_keywords (
     device character varying(8) NOT NULL,
     created_by_user_id uuid,
     created_at timestamp with time zone NOT NULL,
+    stopped_at timestamp with time zone,
     CONSTRAINT ck_rank_keywords_device CHECK (device IN ('desktop', 'mobile')),
     CONSTRAINT ck_rank_keywords_keyword CHECK (btrim(keyword) <> '' AND keyword_key <> '' AND octet_length(keyword_key) <= 2048)
 );
@@ -23,9 +24,6 @@ ALTER TABLE ONLY public.rank_keywords
 
 ALTER TABLE ONLY public.rank_keywords
     ADD CONSTRAINT rank_keywords_workspace_id_project_id_fkey FOREIGN KEY (workspace_id, project_id) REFERENCES public.projects(workspace_id, id) ON DELETE CASCADE;
-
-ALTER TABLE ONLY public.rank_keywords
-    ADD CONSTRAINT rank_keywords_market_fkey FOREIGN KEY (workspace_id, project_id, market_id) REFERENCES public.project_markets(workspace_id, project_id, id) ON DELETE CASCADE;
 
 ALTER TABLE ONLY public.rank_keywords
     ADD CONSTRAINT rank_keywords_created_by_user_id_fkey FOREIGN KEY (created_by_user_id) REFERENCES public.users(id) ON DELETE SET NULL;
@@ -75,7 +73,10 @@ CREATE INDEX ix_rank_checks_keyword ON public.rank_checks USING btree (workspace
 CREATE INDEX ix_rank_checks_project_created ON public.rank_checks USING btree (workspace_id, project_id, created_at DESC, id DESC);
 
 ALTER TABLE ONLY public.rank_checks
-    ADD CONSTRAINT rank_checks_keyword_fkey FOREIGN KEY (workspace_id, project_id, keyword_id) REFERENCES public.rank_keywords(workspace_id, project_id, id) ON DELETE CASCADE;
+    ADD CONSTRAINT rank_checks_project_fkey FOREIGN KEY (workspace_id, project_id) REFERENCES public.projects(workspace_id, id) ON DELETE CASCADE;
+
+ALTER TABLE ONLY public.rank_checks
+    ADD CONSTRAINT rank_checks_keyword_fkey FOREIGN KEY (workspace_id, project_id, keyword_id) REFERENCES public.rank_keywords(workspace_id, project_id, id);
 
 ALTER TABLE ONLY public.rank_checks
     ADD CONSTRAINT rank_checks_task_fkey FOREIGN KEY (workspace_id, project_id, audit_id, task_id) REFERENCES public.audit_tasks(workspace_id, project_id, audit_id, id) ON DELETE CASCADE;
