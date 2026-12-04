@@ -16,6 +16,7 @@ import {
   policyKeys,
   mcpConnectionKeys,
   apiKeyKeys,
+  alertKeys,
 } from './query-keys/core';
 import { integrationKeys } from './query-keys/integrations';
 import { runKeys, visibilityKeys } from './query-keys/runs';
@@ -25,6 +26,7 @@ import { webAnalyticsKeys } from './query-keys/web-analytics';
 
 export const queryKeys = {
   auth: authKeys,
+  alerts: alertKeys,
   policies: policyKeys,
   mcpConnections: mcpConnectionKeys,
   apiKeys: apiKeyKeys,

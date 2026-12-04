@@ -9,6 +9,7 @@ import { McpConnections } from '@/components/settings/mcp-connections';
 import { ApiKeys } from '@/components/settings/api-keys';
 import { ProviderSettings } from '@/components/settings/provider-settings';
 import { TimeZoneSetting } from '@/components/settings/time-zone-setting';
+import { AlertSettingsPanel } from '@/components/settings/alert-settings';
 import AccountSecurity from '@/components/settings/account-security';
 import { TabPanel, TabRail, TabsRoot } from '@/components/ui/tabs';
 import { SettingsPage } from '@/components/templates/settings-page';
@@ -155,6 +156,10 @@ export function SettingsScreen() {
             <WorkspacePanel />
             <ProjectDeletionControls />
           </SectionStack>
+        </TabPanel>
+
+        <TabPanel value="alerts">
+          <AlertSettingsPanel />
         </TabPanel>
 
         <TabPanel value="providers" forceMount>

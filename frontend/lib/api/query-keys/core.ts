@@ -87,6 +87,10 @@ export const apiKeyKeys = {
   list: (workspaceId: string) => ['api-keys', workspaceId] as const,
 };
 
+export const alertKeys = {
+  all: ['alerts'] as const,
+  settings: (projectId: string) => ['alerts', 'settings', projectId] as const,
+};
 export const mcpConnectionKeys = {
   all: ['mcp-connections'] as const,
   list: (workspaceId?: string) => ['mcp-connections', workspaceId ?? 'account'] as const,
