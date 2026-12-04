@@ -68,7 +68,7 @@ function NoteRows({
   if (!notes.length) return null;
   return (
     <DataTable label="Notes" columns={onDelete ? COLUMNS : COLUMNS.slice(0, -1)}>
-      {notes.toReversed().map((note) => (
+      {[...notes].reverse().map((note) => (
         <TableRow key={note.id}>
           <TableCell>{formatWindowDate(note.noted_on)}</TableCell>
           <TableCell>
@@ -102,7 +102,7 @@ const COLUMNS: readonly DataTableColumn[] = [
   { key: 'manage', label: 'Manage', kind: 'actions', width: 'rowActions', hideLabel: true },
 ];
 
-function NotesDialog({ open, onClose }: Readonly<{ open: boolean; onClose: () => void }>) {
+function NotesDialog({ onClose }: Readonly<{ onClose: () => void }>) {
   const scope = useProjectScope();
   const mayWrite = useWorkspaceCapability('write');
   const timeZone = useDisplayTimeZone();
@@ -112,17 +112,11 @@ function NotesDialog({ open, onClose }: Readonly<{ open: boolean; onClose: () =>
   const [day, setDay] = useState(() => dayInZone(new Date(), timeZone));
   const [text, setText] = useState('');
   const ready = isIsoDay(day) && text.trim() !== '';
-  const close = () => {
-    setText('');
-    create.reset();
-    remove.reset();
-    onClose();
-  };
   return (
     <Dialog
-      open={open}
+      open
       onOpenChange={(next) => {
-        if (!next) close();
+        if (!next) onClose();
       }}
       title="Notes"
       width="wide"
@@ -173,7 +167,7 @@ export function ChartNotesAction() {
       <Button variant="secondary" onClick={() => setOpen(true)}>
         Notes
       </Button>
-      <NotesDialog open={open} onClose={() => setOpen(false)} />
+      {open ? <NotesDialog onClose={() => setOpen(false)} /> : null}
     </>
   );
 }

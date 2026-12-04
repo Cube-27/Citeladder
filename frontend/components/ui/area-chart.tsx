@@ -16,6 +16,7 @@ import {
   chartRows,
   distinctTicks,
   eventsInSpan,
+  legendEvents,
   gapRanges,
   isolated,
   niceTicks,
@@ -196,10 +197,7 @@ export function AreaChart({
         {note === 'caption' ? (
           <ChartBreakNote data={data} lines={lines} placement="caption" bridged />
         ) : null}
-        <EventLegend
-          events={eventLegend ? placed : placed.filter((event) => event.kind === 'note')}
-          shown
-        />
+        <EventLegend events={legendEvents(placed, eventLegend)} shown />
       </div>
       {table}
     </ChartFrame>

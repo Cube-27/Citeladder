@@ -11,7 +11,7 @@ import { useProjectScope } from '@/lib/project/active-project-scope';
 
 const NO_NOTES: readonly TrendEvent[] = [];
 
-export function noteEvents(notes: readonly ProjectNote[]): TrendEvent[] {
+function noteEvents(notes: readonly ProjectNote[]): TrendEvent[] {
   return notes.map((note) => ({
     key: `note:${note.id}`,
     timestamp: isoDayTimestamp(note.noted_on),

@@ -11,7 +11,7 @@ import { defineDeleteRoute, defineGetRoute, definePostRoute } from './define.ts'
 const uuid = { scalar: { kind: 'uuid' }, required: true } as const;
 const projectPath = { project_id: uuid } as const;
 const root = '/api/v1/projects/{project_id}/notes';
-const notes = { family: 'projects', authorize: 'active-project' } as const;
+const notes = { family: 'project-notes', authorize: 'active-project' } as const;
 
 export const projectNoteRoutes = [
   defineGetRoute({
