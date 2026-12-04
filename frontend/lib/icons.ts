@@ -1,5 +1,6 @@
 import {
   IconActivity,
+  IconBuildingStore,
   IconAlertCircle,
   IconAlertOctagon,
   IconAlertTriangle,
@@ -188,6 +189,7 @@ export const ICONS = {
   promptBuilder: IconSparkles,
   competitors: IconSwords,
   customerVoice: IconSpeakerphone,
+  marketplaces: IconBuildingStore,
   searchIntelligence: IconTelescope,
   aiTraffic: IconActivity,
   webAnalytics: IconChartBar,

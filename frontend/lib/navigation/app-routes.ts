@@ -103,6 +103,7 @@ const screens = {
     'CustomerVoiceScreen',
   ),
   competitor: pick(() => import('@/components/brand/competitor-screen'), 'CompetitorScreen'),
+  marketplaces: pick(() => import('@/components/brand/marketplaces-screen'), 'MarketplacesScreen'),
   prompts: pick(() => import('@/components/prompts/prompt-library'), 'PromptLibrary'),
   promptBuilder: pick(
     () => import('@/components/prompts/prompt-builder-page'),
@@ -310,6 +311,13 @@ export const APP_ROUTES = [
     screen: screens.customerVoice,
     loading: cards([figures(4), table(6)], { tabs: held('tab', CUSTOMER_VOICE_TABS) }),
     nav: [listed('Customer voice', 'customerVoice', 'brand')],
+  }),
+  page({
+    path: '/marketplaces',
+    title: 'Marketplaces',
+    screen: screens.marketplaces,
+    loading: cards([figures(4), table(7), facts(5)], { filters: true }),
+    nav: [listed('Marketplaces', 'marketplaces', 'brand')],
   }),
   page({
     path: '/agent',

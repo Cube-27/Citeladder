@@ -230,6 +230,18 @@ project is not found (404); a category no audit measured has no snapshot
 (null, "not measured"), and one measured with no successful answer reports
 visibility unavailable. The overview shows no previous-period deltas (CM8).
 
+## Marketplaces
+
+`GET /commerce/marketplaces?window=`
+([marketplaces read](../frontend/services/api/src/commerce/marketplaces.ts)) draws the
+Brand group's Marketplaces screen from the same scoped answers and slots; it measures
+no marketplace search. Columns are the merchant domains the answers name most
+(`marketplaces` in `config/commerce.ts`); a cell is the best rank of the
+project's own products in answers that linked them to that merchant, absent when
+none did. "Top slot held by" is the brand holding rank 1 in the most of the prompt's
+answers. Shelf share comes from the Shopping overview read. No marketplace
+ranks or listings are collected, so the screen has no listing checks.
+
 ## Competitors
 
 Discovery runs as a queued, versioned attempt whose status is exposed until it

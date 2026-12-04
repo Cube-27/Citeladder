@@ -1,5 +1,8 @@
 import { randomUUID } from 'node:crypto';
-import type { CommerceShoppingOverview } from '@citeladder/contracts/commerce-suite';
+import type {
+  CommerceMarketplaces,
+  CommerceShoppingOverview,
+} from '@citeladder/contracts/commerce-suite';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { createApp } from '../src/app.ts';
@@ -59,6 +62,14 @@ async function read(t: Tenant, query = '', workspace = t.workspaceId) {
     { headers: { 'x-workspace-id': workspace, cookie: `${config.session.cookieName}=${token}` } },
   );
   return { status: response.status, body: (await response.json()) as CommerceShoppingOverview };
+}
+
+async function marketplaces(t: Tenant, workspace = t.workspaceId) {
+  const token = await sessionToken({ sub: t.userId, ver: 0 });
+  const response = await app.request(`/api/v1/projects/${t.projectId}/commerce/marketplaces`, {
+    headers: { 'x-workspace-id': workspace, cookie: `${config.session.cookieName}=${token}` },
+  });
+  return { status: response.status, body: (await response.json()) as CommerceMarketplaces };
 }
 
 const names = (rows: { name: string }[]) => rows.map((row) => row.name);
@@ -315,5 +326,35 @@ describe('Shopping overview read', () => {
       slots: 0,
       brands: [{ brand: 'Acme', visibility: null, share_of_shelf: null }],
     });
+  });
+});
+
+describe('Marketplaces read', () => {
+  it('ranks the brand per prompt and merchant over the same answers, per workspace', async () => {
+    const ours = await marketplaces(t);
+    expect(ours.status).toBe(200);
+    expect(ours.body).toEqual({
+      window_days: 30,
+      executions: 3,
+      top_rank: 10,
+      prompt_total: 1,
+      prompts_in_top: 1,
+      merchants: [
+        { domain: 'runnerstore.com', answers: 2, named: true },
+        { domain: 'rival.example', answers: 1, named: false },
+      ],
+      prompts: [
+        expect.objectContaining({
+          prompt_id: t.promptId,
+          answers: 3,
+          ranks: [{ domain: 'runnerstore.com', rank: 1 }],
+          leader: { brand: 'Acme', owned: true },
+        }),
+      ],
+    });
+    const theirs = await marketplaces(foreign);
+    expect(theirs.body).toMatchObject({ executions: 1, prompts_in_top: 0, merchants: [] });
+    expect(theirs.body.prompts[0]).toMatchObject({ ranks: [], leader: { brand: 'Acme' } });
+    expect((await marketplaces(t, foreign.workspaceId)).status).toBe(404);
   });
 });
