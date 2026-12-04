@@ -30,7 +30,7 @@
     "ai_referral_landing_daily": ["src/referrals/landing.ts"],
     "ai_referrals_snapshots": ["src/referrals/snapshot.ts"],
     "ai_traffic_insights": ["src/ai-traffic/insights.ts"],
-    "alert_deliveries": ["src/alerts/delivery.ts", "src/alerts/emit.ts"],
+    "alert_deliveries": ["src/alerts/delivery.ts"],
     "alerts": ["src/alerts/emit.ts"],
     "aio_entity_links": ["src/audits/surface-persistence.ts"],
     "aio_observations": ["src/audits/surface-persistence.ts"],

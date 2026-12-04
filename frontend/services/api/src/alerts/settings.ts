@@ -68,9 +68,9 @@ export async function readAlertSettings(db: Database, scope: ProjectScope): Prom
   ]);
   const selected = new Set(recipients.flatMap((row) => (row.user_id ? [row.user_id] : [])));
   return {
-    rules: ALERT_RULE_KINDS.map((kind) => ({
+    rules: [...rules].map(([kind, rule]) => ({
       kind,
-      ...rules.get(kind)!,
+      ...rule,
       default_enabled: alerts.rules[kind].enabled,
       default_threshold: alerts.rules[kind].threshold,
     })),

@@ -16,6 +16,7 @@ const APPEND_ONLY = [
   'agent_proposal_outcomes',
   'agent_tool_attempts',
   'aio_observations',
+  'alerts',
   'answer_ad_observations',
   'answer_untracked_names',
   'billing_catalog_imports',

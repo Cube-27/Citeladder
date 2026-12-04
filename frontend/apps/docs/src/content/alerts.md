@@ -12,18 +12,18 @@ updated: '2026-12-05'
 
 Each rule has a switch. Four take a threshold you can edit:
 
-| Rule | Fires when | Default |
-|---|---|---|
-| **Visibility dropped** | the visibility score falls by at least the threshold against the previous run of the same kind | 10 points |
-| **Share of voice dropped** | your share of voice falls by at least the threshold | 10 points |
-| **Negative sentiment rose** | the share of negative mentions of your brand rises by at least the threshold | 15 points |
-| **AI crawler errors** | at least this share of AI crawler requests on the latest day returned an error | 20% |
-| **New competitor** | a run finds competitors you have not reviewed yet | |
-| **Fact contradicted** | an AI answer contradicts one of your brand facts | |
-| **New objection** | a market probe or Customer voice research finds a new objection | |
-| **Log source stalled** | a crawl-log source stops sending | |
-| **Run, probe or Customer voice failed** | a run ends failed | |
-| **Crawl failed** | a Site Health crawl fails | |
+| Rule                                    | Fires when                                                                                     | Default   |
+| --------------------------------------- | ---------------------------------------------------------------------------------------------- | --------- |
+| **Visibility dropped**                  | the visibility score falls by at least the threshold against the previous run of the same kind | 10 points |
+| **Share of voice dropped**              | your share of voice falls by at least the threshold                                            | 10 points |
+| **Negative sentiment rose**             | the share of negative mentions of your brand rises by at least the threshold                   | 15 points |
+| **AI crawler errors**                   | at least this share of AI crawler requests on the latest day returned an error                 | 20%       |
+| **New competitor**                      | a run finds competitors you have not reviewed yet                                              |           |
+| **Fact contradicted**                   | an AI answer contradicts one of your brand facts                                               |           |
+| **New objection**                       | a market probe or Customer voice research finds a new objection                                |           |
+| **Log source stalled**                  | a crawl-log source stops sending                                                               |           |
+| **Run, probe or Customer voice failed** | a run ends failed                                                                              |           |
+| **Crawl failed**                        | a Site Health crawl fails                                                                      |           |
 
 Every rule starts on. A finding is alerted once: running the same check again does not repeat it.
 

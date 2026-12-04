@@ -1,9 +1,13 @@
+import { randomUUID } from 'node:crypto';
+
 import { policy, loadConfig, type ServiceConfig } from '../config.ts';
 import { sendAuthMail } from '../auth/mail.ts';
 import { inReservedDomain } from '../auth/reserved-domains.ts';
 import type { Database } from '../db/database.ts';
 import { createSecretCipher } from '../integrations/fernet.ts';
 import { failureFacts, getLogger } from '../logging.ts';
+import type { ProjectScope } from '../projects/brand-profile.ts';
+import { enqueueTask } from '../queue/enqueue.ts';
 import { payloadString, type Executor } from '../queue/executor.ts';
 import { alertDetailSchema } from './detail.ts';
 import { alertMessage } from './message.ts';
@@ -22,6 +26,44 @@ type Message = ReturnType<typeof alertMessage>;
 
 const SLACK_ESCAPES: Record<string, string> = { '&': '&amp;', '<': '&lt;', '>': '&gt;' };
 const slackText = (text: string) => text.replaceAll(/[&<>]/gu, (c) => SLACK_ESCAPES[c] ?? c);
+
+export async function queueDelivery(
+  trx: Database,
+  input: {
+    scope: ProjectScope;
+    alertId: string;
+    recipients: readonly { channel: string; user_id: string | null }[];
+    at: Date;
+  },
+) {
+  const { scope, alertId, at } = input;
+  await trx
+    .insertInto('alert_deliveries')
+    .values(
+      input.recipients.map((recipient) => ({
+        id: randomUUID(),
+        workspace_id: scope.workspaceId,
+        project_id: scope.projectId,
+        alert_id: alertId,
+        channel: recipient.channel,
+        user_id: recipient.user_id,
+        status: 'pending',
+        attempt_count: 0,
+        error_code: '',
+        created_at: at,
+        updated_at: at,
+      })),
+    )
+    .execute();
+  await enqueueTask(trx, {
+    workspaceId: scope.workspaceId,
+    projectId: scope.projectId,
+    kind: alerts.delivery_task_kind,
+    payload: { alert_id: alertId },
+    keyParts: [alertId],
+    maxAttempts: alerts.task_max_attempts,
+  });
+}
 
 async function settle(db: Database, delivery: Delivery, outcome: Outcome) {
   const at = new Date();

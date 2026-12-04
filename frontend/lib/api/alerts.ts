@@ -13,7 +13,7 @@ import { queryKeys } from './query-keys';
 const settingsPath = (projectId: string) => `/projects/${projectId}/alerts/settings`;
 const WEBHOOK_PATH = '/alerts/slack-webhook';
 
-export const alertsApi = {
+const alertsApi = {
   settings: async (projectId: string, signal?: AbortSignal) =>
     strictValidate(
       alertSettingsSchema,

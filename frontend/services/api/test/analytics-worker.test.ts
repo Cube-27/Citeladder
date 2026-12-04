@@ -637,6 +637,8 @@ describe('analytics kind registry', () => {
       [
         'ai_referrals_snapshot_refresh',
         'ai_traffic_insights_refresh',
+        'alert_delivery',
+        'alert_evaluation',
         'answer_perception',
         'bot_ip_range_refresh',
         'bot_request_retention_sweep',

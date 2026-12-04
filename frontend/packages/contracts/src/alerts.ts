@@ -12,7 +12,7 @@ export const ALERT_RULE_KINDS = [
   'run_failed',
   'crawl_failed',
 ] as const;
-export const alertRuleKindSchema = z.enum(ALERT_RULE_KINDS);
+const alertRuleKindSchema = z.enum(ALERT_RULE_KINDS);
 export type AlertRuleKind = z.infer<typeof alertRuleKindSchema>;
 
 export const ALERT_THRESHOLD_MAX = 100;
@@ -21,16 +21,15 @@ export const ALERT_RECIPIENTS_MAX = 50;
 
 const thresholdSchema = z.number().min(0).max(ALERT_THRESHOLD_MAX);
 
-export const alertRuleSchema = z.object({
+const alertRuleSchema = z.object({
   kind: alertRuleKindSchema,
   enabled: z.boolean(),
   threshold: thresholdSchema.nullable(),
   default_enabled: z.boolean(),
   default_threshold: thresholdSchema.nullable(),
 });
-export type AlertRule = z.infer<typeof alertRuleSchema>;
 
-export const alertMemberSchema = z.object({
+const alertMemberSchema = z.object({
   user_id: z.uuid(),
   email: z.string(),
   selected: z.boolean(),
@@ -61,6 +60,5 @@ export type AlertSettingsRequest = z.infer<typeof alertSettingsRequestSchema>;
 export const alertWebhookRequestSchema = z.object({
   url: z.string().trim().min(1).max(ALERT_WEBHOOK_URL_MAX_CHARS),
 });
-export type AlertWebhookRequest = z.infer<typeof alertWebhookRequestSchema>;
 
 export const alertWebhookSchema = z.object({ webhook_set: z.boolean() });

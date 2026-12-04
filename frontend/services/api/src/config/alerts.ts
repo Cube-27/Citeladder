@@ -38,4 +38,3 @@ function loadAlerts(input: unknown) {
 }
 
 export const alerts = loadAlerts(value);
-export type AlertPolicy = typeof alerts;

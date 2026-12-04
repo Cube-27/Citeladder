@@ -95,7 +95,7 @@ async function trendFindings(
   return findings;
 }
 
-export async function newCompetitorFindings(
+async function newCompetitorFindings(
   db: Database,
   scope: ProjectScope,
   input: { auditId: string; rules: Rules },

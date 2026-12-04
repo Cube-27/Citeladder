@@ -16,28 +16,38 @@ const RUN_NAMES = {
 };
 const RUN_LINKS = { audit: '/runs', probe: '/perception', customer_voice: '/customer-voice' };
 
+type Change = Extract<AlertDetail, { previous: number }>;
+
+const CHANGES = {
+  visibility_drop: { lead: 'Visibility fell', format: String },
+  share_of_voice_drop: { lead: 'Share of voice fell', format: percent },
+  sentiment_shift: { lead: 'Negative answers about your brand rose', format: percent },
+} satisfies Record<Change['kind'], { lead: string; format: (value: number) => string }>;
+const ORIGINS = { probe: 'A probe', customer_voice: 'Customer voice' };
+const failure = (error: string) => (error ? `: ${error}` : '.');
+
+function changeSentence(detail: Change): string {
+  const { lead, format } = CHANGES[detail.kind];
+  return `${lead} from ${format(detail.previous)} to ${format(detail.current)}${limit(detail.threshold, 'points')}.`;
+}
+
 function sentence(detail: AlertDetail): string {
+  if ('previous' in detail) return changeSentence(detail);
   switch (detail.kind) {
-    case 'visibility_drop':
-      return `Visibility fell from ${detail.previous} to ${detail.current}${limit(detail.threshold, 'points')}.`;
-    case 'share_of_voice_drop':
-      return `Share of voice fell from ${percent(detail.previous)} to ${percent(detail.current)}${limit(detail.threshold, 'points')}.`;
-    case 'sentiment_shift':
-      return `Negative answers about your brand rose from ${percent(detail.previous)} to ${percent(detail.current)}${limit(detail.threshold, 'points')}.`;
     case 'new_competitor':
       return `New competitors appeared in answers: ${listed(detail.names, detail.total)}.`;
     case 'contradicted_fact':
       return `Answers contradicted your brand facts: ${listed(detail.names, detail.total)}.`;
     case 'new_objection':
-      return `${detail.origin === 'probe' ? 'A probe' : 'Customer voice'} found new objections: ${listed(detail.names, detail.total)}.`;
+      return `${ORIGINS[detail.origin]} found new objections: ${listed(detail.names, detail.total)}.`;
     case 'crawler_errors':
       return `On ${detail.reporting_date}, ${detail.errors} of ${detail.requests} AI crawler requests returned an error${limit(detail.threshold, '%')}.`;
     case 'log_source_stalled':
       return `Log source ${detail.source_name} stopped sending logs (${detail.reason}).`;
     case 'run_failed':
-      return `${RUN_NAMES[detail.run]} failed${detail.error ? `: ${detail.error}` : '.'}`;
+      return `${RUN_NAMES[detail.run]} failed${failure(detail.error)}`;
     case 'crawl_failed':
-      return `A Site Health crawl failed${detail.error ? `: ${detail.error}` : '.'}`;
+      return `A Site Health crawl failed${failure(detail.error)}`;
     default: {
       const unhandled: never = detail;
       return unhandled;

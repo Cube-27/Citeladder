@@ -1,12 +1,9 @@
 import { randomUUID } from 'node:crypto';
 
-import { policy } from '../config.ts';
 import { inTransaction, type Database } from '../db/database.ts';
 import type { ProjectScope } from '../projects/brand-profile.ts';
-import { enqueueTask } from '../queue/enqueue.ts';
+import { queueDelivery } from './delivery.ts';
 import type { Finding } from './detail.ts';
-
-const { alerts } = policy;
 
 async function targets(trx: Database, scope: ProjectScope) {
   const [recipients, webhook] = await Promise.all([
@@ -58,32 +55,7 @@ export function emitFindings(
       if (!inserted) continue;
       emitted.push(inserted.id);
       if (!recipients.length) continue;
-      await trx
-        .insertInto('alert_deliveries')
-        .values(
-          recipients.map((recipient) => ({
-            id: randomUUID(),
-            workspace_id: scope.workspaceId,
-            project_id: scope.projectId,
-            alert_id: inserted.id,
-            channel: recipient.channel,
-            user_id: recipient.user_id,
-            status: 'pending',
-            attempt_count: 0,
-            error_code: '',
-            created_at: at,
-            updated_at: at,
-          })),
-        )
-        .execute();
-      await enqueueTask(trx, {
-        workspaceId: scope.workspaceId,
-        projectId: scope.projectId,
-        kind: alerts.delivery_task_kind,
-        payload: { alert_id: inserted.id },
-        keyParts: [inserted.id],
-        maxAttempts: alerts.task_max_attempts,
-      });
+      await queueDelivery(trx, { scope, alertId: inserted.id, recipients, at });
     }
     return emitted;
   });

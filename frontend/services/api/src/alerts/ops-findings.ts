@@ -156,18 +156,24 @@ async function stallFindings(db: Database, scope: ProjectScope, rules: Rules): P
     .where('stall_reason', 'is not', null)
     .where('stalled_at', 'is not', null)
     .execute();
-  return sources.map((source) => ({
-    sourceKind: 'crawl_log_source',
-    sourceId: source.id,
-    dedupeKey: `log_source_stalled:${source.id}:${source.stalled_at!.toISOString()}`,
-    subjectIds: [],
-    detail: {
-      kind: 'log_source_stalled',
-      source_name: source.host,
-      reason: source.stall_reason!,
-      threshold: rule.threshold,
-    },
-  }));
+  return sources.flatMap(({ id, host, stall_reason: reason, stalled_at: at }) =>
+    reason && at
+      ? [
+          {
+            sourceKind: 'crawl_log_source',
+            sourceId: id,
+            dedupeKey: `log_source_stalled:${id}:${at.toISOString()}`,
+            subjectIds: [],
+            detail: {
+              kind: 'log_source_stalled',
+              source_name: host,
+              reason,
+              threshold: rule.threshold,
+            },
+          } satisfies Finding,
+        ]
+      : [],
+  );
 }
 
 async function crawlerErrorFindings(

@@ -57,7 +57,7 @@ export const alertDetailSchema = z.discriminatedUnion('kind', [
 ]);
 export type AlertDetail = z.infer<typeof alertDetailSchema>;
 
-export type AlertSourceKind =
+type AlertSourceKind =
   | 'audit'
   | 'probe_launch'
   | 'customer_voice_run'
