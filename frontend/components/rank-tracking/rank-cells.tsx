@@ -46,6 +46,8 @@ export function RankAio({ check }: Readonly<{ check: RankCheck }>) {
 const positionOf = (check: RankCheck) => (check.kind === 'observed' ? check.position : undefined);
 
 export function RankChange({ row }: Readonly<{ row: Pick<RankKeyword, 'latest' | 'previous'> }>) {
+  if (row.latest.kind === 'failed' || row.previous.kind === 'failed')
+    return <Absence state="unavailable" />;
   const latest = positionOf(row.latest);
   const previous = positionOf(row.previous);
   if (latest === undefined || previous === undefined) return <Absence state="not_run" />;

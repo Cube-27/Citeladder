@@ -1,7 +1,9 @@
 import type { RankTracking } from '@citeladder/contracts/rank-tracking';
 
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
+import { Pressable } from '@/components/ui/pressable';
 import { TableCell, TableRow } from '@/components/ui/table';
+import { TextLink } from '@/components/ui/text-link';
 
 import {
   DEVICE_LABELS,
@@ -31,7 +33,20 @@ export function RankKeywordTable({
     <DataTable title="Keywords" columns={COLUMNS}>
       {data.keywords.map((row) => (
         <TableRow key={row.id} onOpen={() => onOpen(row.id)}>
-          <TableCell>{row.keyword}</TableCell>
+          <TableCell>
+            <TextLink asChild underline="hover">
+              <Pressable
+                aria-haspopup="dialog"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  onOpen(row.id);
+                }}
+                box="target-shrink"
+              >
+                {row.keyword}
+              </Pressable>
+            </TextLink>
+          </TableCell>
           <TableCell>{row.market.label}</TableCell>
           <TableCell>{DEVICE_LABELS[row.device]}</TableCell>
           <TableCell numeric>

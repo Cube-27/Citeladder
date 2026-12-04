@@ -160,6 +160,7 @@ function RankBody({
 function RankFigures({ data }: Readonly<{ data: RankTracking }>) {
   const { summary } = data;
   const measured = summary.observed > 0;
+  const unmeasured = summary.failed > 0 ? 'unavailable' : 'not_run';
   const segments: FigureSegment[] = [
     { key: 'tracked', label: 'Keywords', value: formatCount(summary.tracked) },
     measured
@@ -168,13 +169,18 @@ function RankFigures({ data }: Readonly<{ data: RankTracking }>) {
           label: `In top ${data.top_position}`,
           value: `${formatCount(summary.in_top)} of ${formatCount(summary.observed)}`,
         }
-      : { key: 'top', label: `In top ${data.top_position}`, value: null, missingState: 'not_run' },
+      : {
+          key: 'top',
+          label: `In top ${data.top_position}`,
+          value: null,
+          missingState: unmeasured,
+        },
     summary.average_position === null
       ? {
           key: 'average',
           label: 'Average position',
           value: null,
-          missingState: measured ? 'none' : 'not_run',
+          missingState: measured ? 'none' : unmeasured,
           missingLabel: measured ? 'Not ranked' : undefined,
         }
       : { key: 'average', label: 'Average position', value: formatMean(summary.average_position) },
@@ -188,7 +194,7 @@ function RankFigures({ data }: Readonly<{ data: RankTracking }>) {
           key: 'aio',
           label: 'Cited in AI Overview',
           value: null,
-          missingState: measured ? 'none' : 'not_run',
+          missingState: measured ? 'none' : unmeasured,
           missingLabel: measured ? 'No AI Overview' : undefined,
         },
     { key: 'not_run', label: 'Not run yet', value: formatCount(summary.not_run) },

@@ -44,10 +44,11 @@ describe('rank cells', () => {
         [observed(null), observed(5)],
         [observed(null), observed(null)],
         [notRun, notRun],
+        [observed(3), failed],
       ].map(([previous, latest]) =>
         shown(<RankChange row={{ previous: previous!, latest: latest! }} />),
       ),
-    ).toEqual(['up +4', 'Dropped', 'Entered', '—None', '—Not run yet']);
+    ).toEqual(['up +4', 'Dropped', 'Entered', '—None', '—Not run yet', '—Unavailable']);
     const { container } = render(
       <RankChange row={{ previous: observed(3), latest: observed(7) }} />,
     );

@@ -62,6 +62,11 @@ function HistoryBody({
   return <HistoryView scope={scope} data={history.data} onRemoved={onRemoved} />;
 }
 
+function emptyTrend(checks: RankHistory['checks']) {
+  if (checks.some((check) => check.kind === 'observed')) return 'Not ranked';
+  return checks.length ? 'Unavailable' : 'Not run yet';
+}
+
 function HistoryView({
   scope,
   data,
@@ -82,7 +87,7 @@ function HistoryView({
         }))}
         yFormat={formatCount}
         you={false}
-        empty="Not run yet"
+        empty={emptyTrend(data.checks)}
       />
       <DataTable label="Checks" columns={COLUMNS}>
         {data.checks.map((check) => (
