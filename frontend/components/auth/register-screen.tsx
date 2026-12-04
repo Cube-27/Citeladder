@@ -5,6 +5,7 @@ import { useForm } from 'react-hook-form';
 import { AuthEmailField, AuthFormShell, AuthPasswordField } from '@/components/auth/auth-form';
 import { AuthSwitchOnly } from '@/components/auth/auth-switch';
 import { TextLink } from '@/components/ui/text-link';
+import { trackSignedUp } from '@/lib/analytics/amplitude';
 import { authApi } from '@/lib/api/auth';
 import { websiteHref } from '@/lib/config/app-link';
 import { usePublishedTerms } from '@/lib/auth/terms-consent';
@@ -56,7 +57,10 @@ export function RegisterScreen({
           returnTo,
         })
         .catch(terms.refreshOnRevisionChange),
-    onSuccess: () => replace(withAuthReturnPath('/login?registered=1', returnTo)),
+    onSuccess: () => {
+      trackSignedUp();
+      replace(withAuthReturnPath('/login?registered=1', returnTo));
+    },
     onSettled: () => verification.reset(),
   });
   const emailRefusal = mutation.isError ? signupEmailFieldError(mutation.error) : undefined;

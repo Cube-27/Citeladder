@@ -55,6 +55,7 @@
     "billing:test": "node ../scripts/billing-test.mjs"
   },
   "dependencies": {
+    "@amplitude/analytics-browser": "2.52.0",
     "@astrojs/cloudflare": "14.4.9",
     "@astrojs/markdown-satteri": "0.4.10",
     "@astrojs/react": "^7.1.9",

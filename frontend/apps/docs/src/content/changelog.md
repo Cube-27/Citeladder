@@ -3,10 +3,16 @@ title: 'Changelog'
 description: 'Product changes and what they mean for your workflow.'
 group: 'Updates'
 order: 400
-updated: '2026-11-29'
+updated: '2026-12-04'
 ---
 
 These notes describe implemented changes in the codebase. Dates are the recorded commit dates; availability in your workspace depends on deployment, access and configuration.
+
+## December 4, 2026: Product analytics
+
+The app now measures how it is used with Amplitude: the pages you view (without query strings), sessions, form submissions and sign-ups, linked to your account. It does not record screen content, clicks or session replays. The [Terms](https://citeladder.com/terms), [Privacy Policy](https://citeladder.com/privacy), [Cookie Policy](https://citeladder.com/cookies) and [Subprocessors](https://citeladder.com/subprocessors) list Amplitude.
+
+**For your team:** nothing to change.
 
 ## November 29, 2026: Customer voice
 

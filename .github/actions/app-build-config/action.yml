@@ -11,6 +11,10 @@ inputs:
   turnstile-site-key:
     description: Public Turnstile site key for sign-up and email-link forms (vars.APP_TURNSTILE_SITE_KEY).
     required: true
+  amplitude-api-key:
+    description: Public, ingestion-only Amplitude project API key (vars.AMPLITUDE_API_KEY); empty leaves Amplitude off.
+    required: false
+    default: ''
   self-serve-signup:
     description: >-
       vars.SELF_SERVE_SIGNUP; empty means closed. Sign-up opens only together
@@ -31,6 +35,7 @@ runs:
       shell: bash
       env:
         LOGO_DEV_PUBLISHABLE: ${{ inputs.logo-dev-publishable }}
+        AMPLITUDE_API_KEY: ${{ inputs.amplitude-api-key }}
         TURNSTILE_SITE_KEY: ${{ inputs.turnstile-site-key }}
         SELF_SERVE_SIGNUP: ${{ inputs.self-serve-signup || 'false' }}
       run: |
@@ -44,10 +49,11 @@ runs:
           echo 'NEXT_PUBLIC_DEMO_MODE=false'
           echo "NEXT_PUBLIC_SELF_SERVE_SIGNUP=$SELF_SERVE_SIGNUP"
           echo "NEXT_PUBLIC_LOGO_DEV_PUBLISHABLE=$LOGO_DEV_PUBLISHABLE"
+          echo "NEXT_PUBLIC_AMPLITUDE_API_KEY=$AMPLITUDE_API_KEY"
           echo 'PUBLIC_WEBSITE_ORIGIN=https://citeladder.com'
           echo 'PUBLIC_APP_ORIGIN=https://app.citeladder.com'
           echo 'PUBLIC_API_ORIGIN=https://api.citeladder.com'
           echo "PUBLIC_TURNSTILE_SITE_KEY=$TURNSTILE_SITE_KEY"
         } >> "$GITHUB_ENV"
         values=$'https://citeladder.com\nhttps://app.citeladder.com\nhttps://api.citeladder.com'
-        echo "fingerprint=$(printf 'origins=%s\ndemo=false\nlogo=%s\nsignup=%s\nturnstile=%s\n' "$values" "$LOGO_DEV_PUBLISHABLE" "$SELF_SERVE_SIGNUP" "$TURNSTILE_SITE_KEY" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+        echo "fingerprint=$(printf 'origins=%s\ndemo=false\nlogo=%s\nsignup=%s\nturnstile=%s\namplitude=%s\n' "$values" "$LOGO_DEV_PUBLISHABLE" "$SELF_SERVE_SIGNUP" "$TURNSTILE_SITE_KEY" "$AMPLITUDE_API_KEY" | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"

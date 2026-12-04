@@ -25,7 +25,7 @@ export const APP_CONTENT_SECURITY_POLICY = [
   ...DOCUMENT_DIRECTIVES,
   `script-src 'self' ${RAZORPAY_CHECKOUT_SCRIPT} ${TURNSTILE_ORIGIN} ${CLOUDFLARE_BEACON_SOURCES.join(' ')}`,
   "img-src 'self' data: blob: https://img.logo.dev",
-  "connect-src 'self' https://api.razorpay.com https://cloudflareinsights.com/cdn-cgi/rum",
+  `connect-src 'self' https://api.razorpay.com https://cloudflareinsights.com/cdn-cgi/rum https://api2.amplitude.com`,
   `frame-src https://api.razorpay.com ${TURNSTILE_ORIGIN}`,
   "form-action 'self'",
   `report-to ${REPORT_ENDPOINT}`,

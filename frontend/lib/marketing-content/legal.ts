@@ -44,7 +44,7 @@ const contact = PARENT_COMPANY.email;
 export const COOKIE_POLICY: LegalDocument = {
   path: '/cookies',
   metaTitle: 'Cookie Policy · CiteLadder',
-  updated: '2026-10-12',
+  updated: '2026-12-04',
   title: 'Cookie Policy',
   navLabel: 'Cookies',
   description: 'How CiteLadder uses cookies and similar technologies on the website and platform.',
@@ -54,7 +54,7 @@ export const COOKIE_POLICY: LegalDocument = {
       title: 'Introduction',
       paragraphs: [
         `This Cookie Policy explains how ${PARENT_COMPANY.legalName} (“Cube27”, “CiteLadder”, “we”, “us”) uses cookies and similar browser storage to operate CiteLadder. Read it with our Privacy Policy at /privacy.`,
-        'Cookies are small text files stored on your device. We also use browser storage for your consent choice and product settings. Google Analytics is enabled only after you accept optional analytics.',
+        'Cookies are small text files stored on your device. We also use browser storage for your consent choice and product settings. Google Analytics on the website is enabled only after you accept optional analytics. Amplitude product analytics runs in the hosted application as part of the Service.',
       ],
     },
     {
@@ -64,6 +64,7 @@ export const COOKIE_POLICY: LegalDocument = {
         'Strictly necessary: session, sign-in transaction, and consent-choice storage needed to provide the service and honour your choice.',
         'Preferences: browser storage remembers settings you choose inside the product, such as your active workspace.',
         'Analytics: when configured, Google Analytics measures website visits only after you accept optional cookies.',
+        'Product analytics: in the hosted application, Amplitude measures how the product is used, as our Terms of Service describe. It is part of the Service and does not depend on the website’s optional-analytics choice.',
       ],
     },
     {
@@ -106,6 +107,12 @@ export const COOKIE_POLICY: LegalDocument = {
             'Up to 2 years by default',
             'Optional analytics cookie',
           ],
+          [
+            'AMP_*',
+            'Identifies the device and session for Amplitude product analytics in the hosted application, and holds events until they are sent.',
+            'Up to 1 year by default',
+            'Product analytics cookie and browser storage',
+          ],
         ],
       },
     },
@@ -114,14 +121,14 @@ export const COOKIE_POLICY: LegalDocument = {
       title: 'How to manage cookies',
       paragraphs: [
         'You can control cookies through your browser settings (block, delete, or alert on cookies). Blocking essential cookies may prevent sign-in or break core features.',
-        'On your first visit we ask whether you accept optional analytics. We do not load Google Analytics or set its cookies before you accept; rejecting leaves it off. Essential cookies and storage can run either way. To change your answer, clear this site’s data in your browser and we will ask again.',
+        'On your first visit we ask whether you accept optional analytics. We do not load Google Analytics or set its cookies before you accept; rejecting leaves it off. Essential cookies and storage, and Amplitude product analytics in the hosted application, run either way. To change your answer, clear this site’s data in your browser and we will ask again.',
       ],
     },
     {
       id: 'third-parties',
       title: 'Third parties',
       paragraphs: [
-        'Google Analytics processes website usage only after you accept optional analytics. An external payment, sign-in or connected-provider page may use its own storage under its own policy.',
+        'Google Analytics processes website usage only after you accept optional analytics. Amplitude processes usage of the hosted application as our product analytics provider. An external payment, sign-in or connected-provider page may use its own storage under its own policy.',
       ],
     },
     {

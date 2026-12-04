@@ -127,7 +127,7 @@ export const DATA_PROCESSING_AGREEMENT: LegalDocument = {
 export const SUBPROCESSORS: LegalDocument = {
   path: '/subprocessors',
   metaTitle: 'Subprocessors · CiteLadder',
-  updated: '2026-11-30',
+  updated: '2026-12-04',
   title: 'Subprocessors',
   description: 'The service providers that process data for CiteLadder, and why.',
   sections: [
@@ -181,6 +181,12 @@ export const SUBPROCESSORS: LegalDocument = {
             'Resend',
             'Sending account emails: sign-in and verification links, password resets and workspace invitations',
             'The recipient’s email address and the message',
+            'United States',
+          ],
+          [
+            'Amplitude',
+            'Product analytics in the hosted application',
+            'Pages viewed, sessions and form submissions, linked to the account ID and a device identifier, with browser information',
             'United States',
           ],
           [

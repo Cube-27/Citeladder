@@ -76,6 +76,7 @@ jobs:
       - uses: ./.github/actions/app-build-config
         with:
           logo-dev-publishable: ${{ vars.LOGO_DEV_PUBLISHABLE }}
+          amplitude-api-key: ${{ vars.AMPLITUDE_API_KEY }}
           turnstile-site-key: ${{ vars.APP_TURNSTILE_SITE_KEY }}
           self-serve-signup: ${{ vars.SELF_SERVE_SIGNUP }}
       - name: Design policy tests
