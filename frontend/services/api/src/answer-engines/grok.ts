@@ -174,11 +174,14 @@ function record(value: unknown) {
   return z.record(z.string(), z.unknown()).safeParse(value).data ?? {};
 }
 
-function usageOf(raw: Record<string, unknown>, webSearchCalls: number): Usage {
+function usageOf(
+  raw: Record<string, unknown>,
+  tools: Record<string, unknown>,
+  webSearchCalls: number,
+): Usage {
   const input = usageCount(raw.input_tokens);
   const cached = usageCount(record(raw.input_tokens_details).cached_tokens);
   const ticks = usageCount(raw.cost_in_usd_ticks);
-  const tools = record(raw.server_side_tool_usage_details);
   return {
     uncached_input_tokens: input !== null && cached !== null ? Math.max(0, input - cached) : input,
     cached_input_tokens: cached,
@@ -201,10 +204,11 @@ export function parseGrok(payload: unknown, request: AnswerRequest, latencyMs = 
     .filter((block) => block.type === 'output_text');
   const citations = blocks.flatMap(numberedLinks).map((item, ordinal) => ({ ...item, ordinal }));
   const events = searchEvents(calls);
-  const usage = usageOf(source.usage ?? {}, webSearches.length);
+  const rawUsage = source.usage ?? {};
+  const toolUsage = record(rawUsage.server_side_tool_usage_details);
+  const usage = usageOf(rawUsage, toolUsage, webSearches.length);
   const rawFinish = source.incomplete_details?.reason?.trim() || source.status?.trim() || '';
   const model = source.model?.trim() || request.transport_model;
-  const toolUsage = record(record(source.usage).server_side_tool_usage_details);
   return {
     logical_engine: request.logical_engine,
     transport_provider: request.transport_provider,
