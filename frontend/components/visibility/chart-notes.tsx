@@ -9,7 +9,7 @@ import { DateField } from '@/components/ui/date-field';
 import { Dialog } from '@/components/ui/dialog';
 import { Field } from '@/components/ui/field';
 import { Stack } from '@/components/ui/layout';
-import { Notice } from '@/components/ui/notice';
+import { Notice, readErrorProps } from '@/components/ui/notice';
 import { TableActionsCell, TableCell, TableRow } from '@/components/ui/table';
 import { Textarea } from '@/components/ui/textarea';
 import { dayInZone } from '@/components/settings/api-key-expiry';
@@ -132,7 +132,15 @@ function NotesDialog({ open, onClose }: Readonly<{ open: boolean; onClose: () =>
             variant="primary"
             pending={create.isPending}
             disabled={!ready}
-            onClick={() => create.mutate({ noted_on: day, text }, { onSuccess: () => setText('') })}
+            onClick={() =>
+              create.mutate(
+                { noted_on: day, text },
+                {
+                  onSuccess: (_note, sent) =>
+                    setText((draft) => (draft === sent.text ? '' : draft)),
+                },
+              )
+            }
           >
             Add note
           </Button>
@@ -142,6 +150,14 @@ function NotesDialog({ open, onClose }: Readonly<{ open: boolean; onClose: () =>
       {mayWrite ? <NoteForm day={day} onDay={setDay} text={text} onText={setText} /> : null}
       <Notice kind="mutation" error={create.error} act="add the note" />
       <Notice kind="mutation" error={remove.error} act="delete the note" />
+      {notes.isError ? (
+        <Notice
+          kind="read"
+          {...readErrorProps(notes)}
+          title="Couldn't load the notes"
+          fallback="The request failed or timed out."
+        />
+      ) : null}
       <NoteRows
         notes={notes.data?.items ?? []}
         onDelete={mayWrite ? (note) => remove.mutate(note.id) : null}
