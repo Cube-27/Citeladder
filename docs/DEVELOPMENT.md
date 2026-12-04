@@ -371,7 +371,7 @@ At execution, that reference must exactly match the corresponding
 `DATAFORSEO_PLATFORM_CREDENTIAL_REF`), and the key comes from
 `PROVIDER_PLATFORM_<TRANSPORT>_API_KEY` (DataForSEO: the `DATAFORSEO_API_*`
 pair). In production the deploy workflow sets the references from `gcp-demo`
-environment variables and copies the OpenAI, Google and Anthropic keys from
+environment variables and copies the OpenAI, Google, Anthropic and xAI keys from
 environment secrets into optional Secret Manager secrets
 ([GCP runbook](operations/GCP_RUNBOOK.md#13-github-gcp-demo-environment-variables)).
 Never pass a raw provider key to the provisioning command. Creation and credential rotation
