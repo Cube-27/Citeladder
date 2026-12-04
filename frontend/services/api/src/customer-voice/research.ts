@@ -40,7 +40,7 @@ function settled<Result>(work: Promise<Result>): Promise<PromiseSettledResult<Re
   );
 }
 
-async function pooled<Item, Result>(
+export async function pooled<Item, Result>(
   items: readonly Item[],
   work: (item: Item) => Promise<Result>,
   done: () => boolean = () => false,

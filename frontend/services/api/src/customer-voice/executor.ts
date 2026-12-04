@@ -22,7 +22,8 @@ import type { QueueTask } from '../queue/task-queue.ts';
 import { extractMentions } from './extract.ts';
 import type { Spend } from './model.ts';
 import { persistRun, praiseGroups } from './persist.ts';
-import { hostOf, monthsBefore, planQueries } from './plan.ts';
+import { hostOf, listingCalls, monthsBefore, planQueries } from './plan.ts';
+import { listingChannels, mostVisibleProducts, researchListings } from './products.ts';
 import { readPages, searchCandidates, typeCandidates } from './research.ts';
 import { runSources } from './run-views.ts';
 import { projectSites } from './sites.ts';
@@ -94,11 +95,21 @@ export function customerVoiceRun(deps: RunDependencies = LIVE): Executor {
     const since = monthsBefore(run.created_at, run.months);
     const meter = meterFor(db, task.workspace_id, { held: true });
     const gateway = meter.gateway(raw, 'customer_voice_research');
+    const metered = { meter, feature: 'customer_voice_research' } as const;
     const client = createResearchClient(
       settings,
       new ResearchBudget(depth.searches + depth.pages),
       deps.transport,
-      { meter, feature: 'customer_voice_research' },
+      metered,
+    );
+    const shelf = await mostVisibleProducts(db, scope);
+    const channels = listingChannels(run.country_code, ownDomain(run.website_url));
+    const calls = listingCalls(shelf.length, channels.length - 1);
+    const listingClient = createResearchClient(
+      settings,
+      new ResearchBudget(calls.searches + calls.pages),
+      deps.transport,
+      metered,
     );
     const spend: Spend = { microusd: 0 };
     const flush = async () => {
@@ -161,15 +172,30 @@ export function customerVoiceRun(deps: RunDependencies = LIVE): Executor {
         listGroups(db, scope),
         listGroups(db, praiseGroups(scope)),
       ]);
-      const extraction = await extractMentions(gateway, {
-        brand: run.brand_name,
-        website: run.website_url,
-        pages: read,
-        objectionGroups,
-        praiseGroups: praise,
-        spend,
-        beforeCall: () => checkCancelled('customer_voice_extract'),
-      });
+      let stopped = false;
+      const [extracted, listed] = await Promise.allSettled([
+        extractMentions(gateway, {
+          brand: run.brand_name,
+          website: run.website_url,
+          pages: read,
+          objectionGroups,
+          praiseGroups: praise,
+          spend,
+          beforeCall: () => checkCancelled('customer_voice_extract'),
+        }).catch((error: unknown) => {
+          stopped = true;
+          throw error;
+        }),
+        researchListings(listingClient, {
+          products: shelf,
+          channels,
+          brand: run.brand_name,
+          spend,
+          stopped: () => stopped,
+        }),
+      ]);
+      if (extracted.status === 'rejected') throw extracted.reason;
+      const extraction = extracted.value;
       if (extraction.unanswered)
         throw new TerminalExecutorError('customer_voice_extraction_failed');
       await stage({ stage: 'matching' });
@@ -183,6 +209,7 @@ export function customerVoiceRun(deps: RunDependencies = LIVE): Executor {
           quotesTotal: extraction.total,
           newObjectionGroups: extraction.newObjectionGroups,
           newPraiseGroups: extraction.newPraiseGroups,
+          listings: listed.status === 'fulfilled' ? listed.value : [],
           model: { provider: raw.adapter, model: raw.model },
         }),
       };

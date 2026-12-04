@@ -1751,6 +1751,28 @@ export interface CustomerVoicePages {
   workspace_id: string;
 }
 
+export interface CustomerVoiceProductListings {
+  channel_domain: string;
+  channel_kind: string;
+  channel_name: string;
+  channel_rank: number;
+  created_at: Timestamp;
+  evidence: string;
+  fetched_at: Timestamp | null;
+  id: string;
+  outcome: string;
+  product_id: string;
+  product_name: string;
+  product_rank: number;
+  product_url: string;
+  project_id: string;
+  rating: number | null;
+  review_count: number | null;
+  run_id: string;
+  url: string | null;
+  workspace_id: string;
+}
+
 export interface CustomerVoicePraiseGroups {
   created_at: Timestamp;
   id: string;
@@ -4025,6 +4047,7 @@ export interface DB {
   customer_voice_mentions: CustomerVoiceMentions;
   customer_voice_pages: CustomerVoicePages;
   customer_voice_praise_groups: CustomerVoicePraiseGroups;
+  customer_voice_product_listings: CustomerVoiceProductListings;
   customer_voice_run_pages: CustomerVoiceRunPages;
   customer_voice_runs: CustomerVoiceRuns;
   customer_voice_schedules: CustomerVoiceSchedules;

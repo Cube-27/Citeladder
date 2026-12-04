@@ -14,7 +14,24 @@ const domain = z.string().regex(/^[a-z0-9.-]+\.[a-z]{2,}$/u);
 const sourceType = customerVoiceSourceSchema;
 const depth = z.strictObject({ searches: positive, results_per_search: positive, pages: positive });
 const cadence = z.strictObject({ days: z.int().nonnegative(), months: z.int().nonnegative() });
-const market = z.strictObject({ review_sites: z.array(domain).min(1), forums: z.array(domain) });
+const marketplace = z.strictObject({ domain, name: z.string().trim().min(1).max(64) });
+const market = z.strictObject({
+  review_sites: z.array(domain).min(1),
+  forums: z.array(domain),
+  marketplaces: z.array(marketplace).min(1),
+});
+const pattern = z.string().min(1);
+const products = z.strictObject({
+  max_products: positive,
+  window_days: positive,
+  results_per_search: positive,
+  page_text_max_chars: positive,
+  min_name_overlap: z.number().gt(0).max(1),
+  few_reviews_below: positive,
+  query_template: template,
+  review_tiers: z.array(z.array(pattern).min(1)).min(1),
+  rating_patterns: z.array(pattern).min(1),
+});
 const query = z.strictObject({
   template,
   site: domain.optional(),
@@ -60,6 +77,7 @@ const schema = z.strictObject({
     max_consecutive_failures: positive,
   }),
   markets: z.object({ default: market }).catchall(market),
+  products,
   queries: z.record(sourceType, queries),
   domain_types: z.record(domain, sourceType),
   system_template: template,
@@ -103,6 +121,21 @@ function checkQueries(config: Config) {
   }
 }
 
+function checkPatterns(config: Config) {
+  const { review_tiers, rating_patterns, query_template } = config.products;
+  if (!query_template.includes('{brand}') || !query_template.includes('{product}'))
+    throw new ConfigError('Customer voice product query needs {brand} and {product}');
+  for (const source of [...review_tiers.flat(), ...rating_patterns]) {
+    try {
+      new RegExp(source, 'iu');
+    } catch {
+      throw new ConfigError(`Customer voice product pattern does not compile: ${source}`);
+    }
+  }
+  if (rating_patterns.some((source) => !source.includes('(?<rating>')))
+    throw new ConfigError('Customer voice rating pattern is missing its rating group');
+}
+
 function loadCustomerVoice(input: unknown) {
   const result = schema.safeParse(input);
   if (!result.success)
@@ -117,6 +150,7 @@ function loadCustomerVoice(input: unknown) {
     throw new ConfigError('Customer voice reuse_window_days must be shorter than every cadence');
   checkTemplates(config);
   checkQueries(config);
+  checkPatterns(config);
   return config;
 }
 

@@ -6,6 +6,7 @@ import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
 import { idsByName, nameKey } from '../projects/themes.ts';
 import type { Mention } from './extract.ts';
 import { insertMentions, type MentionRow } from './mentions.ts';
+import type { Listing } from './products.ts';
 import type { ReadPage } from './research.ts';
 import { ACTIVE_RUN_STATUSES, endRun, lockRun, type reusablePages } from './runs.ts';
 
@@ -71,8 +72,36 @@ type RunResult = {
   quotesTotal: number;
   newObjectionGroups: readonly string[];
   newPraiseGroups: readonly string[];
+  listings: readonly Listing[];
   model: { provider: string; model: string };
 };
+
+function listingRows(scope: Scope & { runId: string; at: Date }, listings: readonly Listing[]) {
+  return listings.map(({ product, channel, channelRank, outcome }) => {
+    const listed = outcome.kind === 'listed' ? outcome : null;
+    return {
+      id: randomUUID(),
+      workspace_id: scope.workspaceId,
+      project_id: scope.projectId,
+      run_id: scope.runId,
+      product_id: product.id,
+      product_name: product.name.slice(0, 512),
+      product_url: product.url.slice(0, 2048),
+      product_rank: product.rank,
+      channel_kind: channel.kind,
+      channel_domain: channel.domain.slice(0, 255),
+      channel_name: channel.name.slice(0, 255),
+      channel_rank: channelRank,
+      outcome: outcome.kind,
+      url: listed?.url.slice(0, 2048) ?? null,
+      review_count: listed?.figures.reviewCount ?? null,
+      rating: listed?.figures.rating ?? null,
+      evidence: listed?.figures.evidence ?? '',
+      fetched_at: listed?.fetchedAt ?? null,
+      created_at: scope.at,
+    };
+  });
+}
 
 function usedNames(
   mentions: readonly Mention[],
@@ -119,6 +148,9 @@ export function persistRun(scope: Scope & { runId: string }, result: RunResult) 
     }));
     if (runPages.length)
       await trx.insertInto('customer_voice_run_pages').values(runPages).execute();
+    const listings = listingRows({ ...scope, runId: run.id, at }, result.listings);
+    if (listings.length)
+      await trx.insertInto('customer_voice_product_listings').values(listings).execute();
     const before = new Set((await listGroups(trx, scope)).map((group) => group.id));
     const [objectionIds, praiseIds, copied] = await Promise.all([
       saveGroups(

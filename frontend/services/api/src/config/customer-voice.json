@@ -74,24 +74,222 @@
         "wordofmouth.com.au",
         "canstarblue.com.au"
       ],
-      "forums": ["ozbargain.com.au", "forums.whirlpool.net.au"]
+      "forums": ["ozbargain.com.au", "forums.whirlpool.net.au"],
+      "marketplaces": [
+        {
+          "domain": "amazon.com.au",
+          "name": "Amazon"
+        },
+        {
+          "domain": "ebay.com.au",
+          "name": "eBay"
+        },
+        {
+          "domain": "bigw.com.au",
+          "name": "Big W"
+        },
+        {
+          "domain": "myer.com.au",
+          "name": "Myer"
+        }
+      ]
     },
     "GB": {
       "review_sites": ["trustpilot.com", "reviews.io", "feefo.com"],
-      "forums": ["moneysavingexpert.com", "mumsnet.com"]
+      "forums": ["moneysavingexpert.com", "mumsnet.com"],
+      "marketplaces": [
+        {
+          "domain": "amazon.co.uk",
+          "name": "Amazon"
+        },
+        {
+          "domain": "argos.co.uk",
+          "name": "Argos"
+        },
+        {
+          "domain": "johnlewis.com",
+          "name": "John Lewis"
+        },
+        {
+          "domain": "ebay.co.uk",
+          "name": "eBay"
+        }
+      ]
     },
     "US": {
       "review_sites": ["trustpilot.com", "sitejabber.com", "bbb.org", "consumeraffairs.com"],
-      "forums": ["quora.com"]
+      "forums": ["quora.com"],
+      "marketplaces": [
+        {
+          "domain": "amazon.com",
+          "name": "Amazon"
+        },
+        {
+          "domain": "walmart.com",
+          "name": "Walmart"
+        },
+        {
+          "domain": "target.com",
+          "name": "Target"
+        },
+        {
+          "domain": "etsy.com",
+          "name": "Etsy"
+        }
+      ]
     },
     "default": {
       "review_sites": ["trustpilot.com", "sitejabber.com"],
-      "forums": ["quora.com"]
+      "forums": ["quora.com"],
+      "marketplaces": [
+        {
+          "domain": "amazon.com",
+          "name": "Amazon"
+        }
+      ]
     },
     "IN": {
       "review_sites": ["mouthshut.com", "amazon.in", "nykaa.com", "flipkart.com"],
-      "forums": ["quora.com"]
+      "forums": ["quora.com"],
+      "marketplaces": [
+        {
+          "domain": "amazon.in",
+          "name": "Amazon"
+        },
+        {
+          "domain": "flipkart.com",
+          "name": "Flipkart"
+        },
+        {
+          "domain": "firstcry.com",
+          "name": "FirstCry"
+        },
+        {
+          "domain": "myntra.com",
+          "name": "Myntra"
+        }
+      ]
+    },
+    "CA": {
+      "review_sites": ["trustpilot.com", "sitejabber.com"],
+      "forums": ["quora.com"],
+      "marketplaces": [
+        {
+          "domain": "amazon.ca",
+          "name": "Amazon"
+        },
+        {
+          "domain": "walmart.ca",
+          "name": "Walmart"
+        },
+        {
+          "domain": "bestbuy.ca",
+          "name": "Best Buy"
+        },
+        {
+          "domain": "etsy.com",
+          "name": "Etsy"
+        }
+      ]
+    },
+    "NZ": {
+      "review_sites": ["trustpilot.com"],
+      "forums": ["quora.com"],
+      "marketplaces": [
+        {
+          "domain": "trademe.co.nz",
+          "name": "Trade Me"
+        },
+        {
+          "domain": "mightyape.co.nz",
+          "name": "Mighty Ape"
+        },
+        {
+          "domain": "thewarehouse.co.nz",
+          "name": "The Warehouse"
+        }
+      ]
+    },
+    "IE": {
+      "review_sites": ["trustpilot.com"],
+      "forums": ["quora.com"],
+      "marketplaces": [
+        {
+          "domain": "amazon.co.uk",
+          "name": "Amazon"
+        },
+        {
+          "domain": "argos.ie",
+          "name": "Argos"
+        },
+        {
+          "domain": "ebay.ie",
+          "name": "eBay"
+        }
+      ]
+    },
+    "SG": {
+      "review_sites": ["trustpilot.com"],
+      "forums": ["quora.com"],
+      "marketplaces": [
+        {
+          "domain": "shopee.sg",
+          "name": "Shopee"
+        },
+        {
+          "domain": "lazada.sg",
+          "name": "Lazada"
+        },
+        {
+          "domain": "amazon.sg",
+          "name": "Amazon"
+        }
+      ]
+    },
+    "ZA": {
+      "review_sites": ["hellopeter.com", "trustpilot.com"],
+      "forums": ["quora.com"],
+      "marketplaces": [
+        {
+          "domain": "takealot.com",
+          "name": "Takealot"
+        },
+        {
+          "domain": "amazon.co.za",
+          "name": "Amazon"
+        },
+        {
+          "domain": "makro.co.za",
+          "name": "Makro"
+        }
+      ]
     }
+  },
+  "products": {
+    "max_products": 20,
+    "window_days": 30,
+    "results_per_search": 5,
+    "page_text_max_chars": 8000,
+    "min_name_overlap": 0.6,
+    "few_reviews_below": 5,
+    "query_template": "\"{brand}\" {product}",
+    "review_tiers": [
+      [
+        "(?<count>\\d[\\d,]*(?:\\.\\d+)?\\s?k?)\\s+(?:customer\\s+|verified\\s+|product\\s+|written\\s+)?reviews?\\b",
+        "\\bno\\s+(?:customer\\s+)?reviews(?:\\s+yet)?\\b",
+        "\\bbe\\s+the\\s+first\\s+to\\s+(?:write\\s+a\\s+)?review\\b"
+      ],
+      [
+        "(?<count>\\d[\\d,]*(?:\\.\\d+)?\\s?k?)\\s+(?:global\\s+|customer\\s+|verified\\s+)?ratings?\\b",
+        "\\bno\\s+ratings(?:\\s+yet)?\\b"
+      ]
+    ],
+    "rating_patterns": [
+      "(?<rating>[0-5](?:\\.\\d{1,2})?)\\s*out\\s+of\\s+5\\b",
+      "(?<rating>[0-5](?:\\.\\d{1,2})?)\\s*/\\s*5\\b",
+      "(?<rating>[0-5]\\.\\d)\\s*★",
+      "\\brated\\s+(?<rating>[0-5](?:\\.\\d{1,2})?)\\b"
+    ]
   },
   "queries": {
     "review_site": [

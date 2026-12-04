@@ -59,10 +59,11 @@ export function reusablePages(
     .execute();
 }
 
-function quote(choice: Pick<RunChoice, 'depth'>) {
+function quote(choice: Pick<RunChoice, 'depth'>, countryCode: string) {
   const gateway = gatewaySettings();
   return estimateCredits({
     depth: choice.depth,
+    countryCode,
     model: gateway.model,
     maxOutputTokens: gateway.maxOutputTokens,
   });
@@ -83,13 +84,13 @@ export async function estimateRun(
     aiCreditBalance(db, scope.workspaceId, new Date()),
   ]);
   if (!project) throw notFound('Project');
-  const estimate = quote(choice);
+  const estimate = quote(choice, project.country_code);
   const sites = await projectSites(db, scope, project.country_code);
   return {
     depth: choice.depth,
     sources: [...choice.sources],
-    searches: estimate.searches,
-    pages_max: estimate.pagesMax,
+    searches: estimate.searches + estimate.listingSearches,
+    pages_max: estimate.pagesMax + estimate.listingPages,
     sites,
     credits: estimate.credits,
     balance,
@@ -122,7 +123,7 @@ export function createRun(
       throw new ApiError(409, 'Customer voice research is already running for this project', {
         code: asApiErrorCode('customer_voice_run_active'),
       });
-    const estimate = quote(input);
+    const estimate = quote(input, project.country_code);
     const id = randomUUID();
     const scheduled = input.trigger.kind === 'scheduled' ? input.trigger : null;
     await trx
