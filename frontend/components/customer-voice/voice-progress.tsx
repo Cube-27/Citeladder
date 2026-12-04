@@ -4,14 +4,13 @@ import type { CustomerVoiceRun } from '@citeladder/contracts/customer-voice';
 
 import { Button } from '@/components/ui/button';
 import { Notice } from '@/components/ui/notice';
-import { RungTrail } from '@/components/ui/rung-trail';
 import { StateBlock } from '@/components/ui/state-block';
 import { useToast } from '@/components/ui/toast';
 import { countMeter, WorkProgress } from '@/components/ui/work-progress';
 import { customerVoiceMutations } from '@/lib/api/customer-voice';
 import { humanizeApiError } from '@/lib/api/errors';
 import type { ProjectScope } from '@/lib/api/query-keys/scope';
-import { STAGE_COUNT, stageOf, stageSteps } from '@/lib/customer-voice/view';
+import { STAGE_COUNT, stageOf } from '@/lib/customer-voice/view';
 import { useDisplayTimeZone } from '@/lib/display-timezone';
 import { formatCount, formatDisplayDate } from '@/lib/format';
 import { useWorkspaceCapability } from '@/lib/project/project-scope';
@@ -22,6 +21,7 @@ export function ResearchProgress({
 }: Readonly<{ scope: ProjectScope; run: CustomerVoiceRun }>) {
   const stage = stageOf(run);
   const pages = `${formatCount(run.pages_read)} of ${formatCount(run.pages_planned)} pages read`;
+  const stepsDone = stage ? stage.number - 1 : 0;
   return (
     <WorkProgress
       label="Research progress"
@@ -29,12 +29,14 @@ export function ResearchProgress({
       meter={
         run.stage === 'reading'
           ? countMeter({ done: run.pages_read, total: run.pages_planned, label: pages })
-          : null
+          : countMeter({
+              done: stepsDone,
+              total: STAGE_COUNT,
+              label: `${stepsDone} of ${STAGE_COUNT} steps done`,
+            })
       }
       action={<CancelRun scope={scope} runId={run.id} />}
-    >
-      <RungTrail label="Research steps" orientation="horizontal" steps={stageSteps(run)} />
-    </WorkProgress>
+    />
   );
 }
 

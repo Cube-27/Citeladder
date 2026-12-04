@@ -134,16 +134,6 @@ const STAGES = [
   { stage: 'matching', label: 'Matching objections' },
 ] as const satisfies readonly { stage: NonNullable<CustomerVoiceRun['stage']>; label: string }[];
 
-type StageStep = Readonly<{ label: string; status: 'done' | 'running' | 'pending' }>;
-
-export function stageSteps(run: Pick<CustomerVoiceRun, 'stage'>): StageStep[] {
-  const current = STAGES.findIndex((step) => step.stage === run.stage);
-  return STAGES.map((step, index) => {
-    if (current === -1 || index > current) return { label: step.label, status: 'pending' };
-    return { label: step.label, status: index < current ? 'done' : 'running' };
-  });
-}
-
 export function stageOf(run: Pick<CustomerVoiceRun, 'stage'>) {
   const index = STAGES.findIndex((step) => step.stage === run.stage);
   const stage = STAGES[index];

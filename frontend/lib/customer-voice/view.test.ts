@@ -1,30 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { failedSince, groupsOf, pagesByTypeLine, sourcesOf, stageSteps, trendView } from './view';
+import { failedSince, groupsOf, pagesByTypeLine, sourcesOf, trendView } from './view';
 
 describe('trendView', () => {
   it('keeps an unknown trend apart from steady', () => {
     expect(trendView('unknown', 'objection')).toEqual({ kind: 'unknown' });
-  });
-});
-
-describe('stageSteps', () => {
-  it('marks earlier stages done and the current one running', () => {
-    expect(stageSteps({ stage: 'grouping' }).map((step) => step.status)).toEqual([
-      'done',
-      'done',
-      'running',
-      'pending',
-    ]);
-  });
-
-  it('leaves every stage pending while queued', () => {
-    expect(stageSteps({ stage: null }).map((step) => step.status)).toEqual([
-      'pending',
-      'pending',
-      'pending',
-      'pending',
-    ]);
   });
 });
 
