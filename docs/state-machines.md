@@ -414,3 +414,10 @@ The claim, replay and release states are in [public API](public-api.md)
 | `prompts.status` ∈ `active`/`archived` | `updatePrompt` `prompts/prompts.ts` (project lock, then the prompt re-read `FOR UPDATE`, binding check), `bulkSetStatus` (project + set lock, binding check); inserts `active` | DB `ck_prompts_status`; App edges; occupancy counts every prompt (B27) |
 | `prompt_candidates.disposition` | `pending` → `accepted`/`rejected`/`deleted` `prompts/candidates.ts:183-289` (project + set locks, pending rows `FOR UPDATE`) | DB `uq_prompt_candidate_pending_text`; `pending`/`accepted`/`rejected`/`gate_rejected` `ck_prompt_candidates_disposition` |
 | Brand facts | `draft` → `confirmed` → `retired` (terminal; the UI calls it Retire, and its Undo creates a new fact with the same topic, statement, source and status); a typed fact may be created `confirmed`, imports start `draft`; `expected_revision` under project lock `projects/brand-facts.ts:114-200` | DB `ck_brand_fact_status`, `ck_brand_fact_revision_status`; revision unique |
+
+### 7.4 Alerts (`src/alerts/`, [owner](alerts.md))
+
+| Machine | States and transitions | Enforced |
+|---|---|---|
+| `alerts` | append-only; ∅ → row once per dedupe key `emit.ts` `emitFindings` (`ON CONFLICT DO NOTHING`), with its deliveries and one `alert_delivery` task in the same transaction | DB `uq_alerts_dedupe`, no UPDATE/DELETE grant |
+| `alert_deliveries.status` ∈ `pending`/`sent`/`failed`/`skipped` | ∅ → `pending` `emitFindings`; `pending`/`failed` → `sent`/`failed`/`skipped` `delivery.ts` `settle` (attempt counted); `sent` and `skipped` are terminal | DB `ck_alert_deliveries_status`, `ck_alert_deliveries_sent`, one row per alert, channel and user; edges App |

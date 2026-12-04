@@ -8,6 +8,14 @@ updated: '2026-12-05'
 
 These notes describe implemented changes in the codebase. Dates are the recorded commit dates; availability in your workspace depends on deployment, access and configuration.
 
+## December 5, 2026: Alerts
+
+**Settings → Alerts** sends email or Slack messages when visibility or share of voice drops, a new competitor appears, negative sentiment rises, an AI answer contradicts a brand fact, a new objection is found, AI crawlers hit errors, a log source stalls, or a run or crawl fails. Each project turns rules on or off, edits thresholds and picks recipients; owners and admins connect one Slack incoming webhook for the workspace. Alerts are checked when work finishes, from saved results, and never start a run or spend credits.
+
+**For your team:** pick recipients for each project; until you do, nothing is sent.
+
+[Alerts](/alerts/)
+
 ## December 5, 2026: Change against the previous period in Commerce
 
 The **Ranking** on **Commerce → Overview** gains a **Change** column: each brand's and product's visibility change, in points, against the previous 7, 30 or 90 days. It is compared only when both periods have answers and were measured with the same settings; otherwise it reads **Not measured** and says why.

@@ -45,6 +45,7 @@ to weaken a constraint.
 | Commercial accounts, access and usage accounting | [Billing and entitlements](billing-entitlements.md) |
 | Catalog, competitors, buyer prompts and AI Shelf | [Commerce](commerce-intelligence.md) |
 | Agent chats, context, internal skills and deliverables | [Agent](agents.md) |
+| Alert rules, evaluation and email and Slack delivery | [Alerts](alerts.md) |
 | Hosted MCP tools, OAuth grants and confirmed changes | [MCP](mcp.md) |
 | API keys, the public REST API and the command layer | [Public API](public-api.md) |
 | Sessions, projects, memberships and roles | [Workspace access](workspace-access.md) |
