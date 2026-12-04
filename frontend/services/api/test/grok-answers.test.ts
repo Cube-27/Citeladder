@@ -28,11 +28,20 @@ function request(): AnswerRequest {
   });
 }
 
-type Recorded = typeof recordedGrok;
-const message = (body: Recorded) =>
-  body.output[3] as (typeof body.output)[3] & {
-    content: { text: string; annotations: unknown[] }[];
+function withAnswer(content: { text: string; annotations: unknown[] }) {
+  const body = structuredClone(recordedGrok);
+  return {
+    ...body,
+    output: body.output.map((item) =>
+      item.type === 'message'
+        ? { ...item, content: [{ type: 'output_text', logprobs: [], ...content }] }
+        : item,
+    ),
   };
+}
+const recordedText = recordedGrok.output.flatMap((item) =>
+  (item.content ?? []).map((block) => block.text),
+)[0]!;
 
 async function run(body: unknown, sent: { url: string; init: RequestInit }[] = []) {
   return executeAnswer(
@@ -118,14 +127,16 @@ describe('Grok answers through the xAI Responses API', () => {
   });
 
   it('records zero citations when Grok searched but wrote no numbered link', async () => {
-    const unlinked = structuredClone(recordedGrok);
-    message(unlinked).content[0]!.text = 'Acme Desk is a common pick for small teams.';
-    const plain = await run(unlinked);
-    const unplaced = structuredClone(recordedGrok);
-    message(unplaced).content[0]!.annotations = [
-      { type: 'url_citation', url: 'https://acme.example/pricing', title: '1' },
-      { type: 'url_citation', url: 'https://beta-help.example/', start_index: 0, end_index: 9 },
-    ];
+    const plain = await run(
+      withAnswer({ text: 'Acme Desk is a common pick for small teams.', annotations: [] }),
+    );
+    const unplaced = withAnswer({
+      text: recordedText,
+      annotations: [
+        { type: 'url_citation', url: 'https://acme.example/pricing', title: '1' },
+        { type: 'url_citation', url: 'https://beta-help.example/', start_index: 0, end_index: 9 },
+      ],
+    });
     const listed = await run(unplaced);
     expect([plain.citations, listed.citations, plain.search_used, listed.search_used]).toEqual([
       [],
