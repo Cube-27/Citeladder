@@ -23,6 +23,7 @@ import { runKeys, visibilityKeys } from './query-keys/runs';
 import { siteHealthKeys } from './query-keys/site-health';
 import { performanceKeys } from './query-keys/performance';
 import { webAnalyticsKeys } from './query-keys/web-analytics';
+import { projectNoteKeys } from './query-keys/project-notes';
 
 export const queryKeys = {
   auth: authKeys,
@@ -46,6 +47,7 @@ export const queryKeys = {
   searchIntelligence: searchIntelligenceKeys,
   aiTraffic: aiTrafficKeys,
   webAnalytics: webAnalyticsKeys,
+  projectNotes: projectNoteKeys,
   actions: actionKeys,
   agent: agentKeys,
   commerce: commerceKeys,

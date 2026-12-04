@@ -36,6 +36,8 @@ Each measure keeps its own empty states. Sentiment reads **Too few classified** 
 
 Markers on the trend show the days your prompt set changed, a model an engine runs on changed, or an Action went live. A marker shows when something changed, not that it moved your rates; a movement that lines up with one may come from what was measured rather than from how engines answered. A break in the line means the two runs cannot be compared directly.
 
+**Notes** in the trend's head adds a dated note to the project, such as a launch or a site change; it records who added it. Every trend chart in the project shows notes inside its period as markers, with the note in the list under the chart. Anyone who can edit the workspace can add or delete a note.
+
 ## Compare engines, markets and topics
 
 - **By topic** lists prompt runs, visibility, share of voice, position and your rank in each topic of your brand prompts. Commerce topics and runs are left out of every Brand page.

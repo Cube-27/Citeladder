@@ -19,6 +19,7 @@ import { internalLinkRoutes } from './internal-links.ts';
 import { siteHealthRoutes } from './site-health.ts';
 import { siteHealthCrawlRoutes } from './site-health-crawls.ts';
 import { projectRoutes } from './projects.ts';
+import { projectNoteRoutes } from './project-notes.ts';
 import { brandDiscoveryRoutes } from './brand-discoveries.ts';
 import { integrationRoutes } from './integrations.ts';
 import { authRoutes } from './auth.ts';
@@ -43,6 +44,7 @@ export const ROUTE_MODULES: Readonly<Record<string, readonly ProductRoute[]>> = 
   'routes/api-keys.ts': API_KEY_ROUTES,
   'routes/billing.ts': billingRoutes,
   'routes/projects.ts': projectRoutes,
+  'routes/project-notes.ts': projectNoteRoutes,
   'routes/brand-discoveries.ts': brandDiscoveryRoutes,
   'routes/auth.ts': authRoutes,
   'routes/client-errors.ts': clientErrorRoutes,

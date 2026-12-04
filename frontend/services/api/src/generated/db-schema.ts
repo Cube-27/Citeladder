@@ -2651,6 +2651,16 @@ export interface Projects {
   workspace_id: string;
 }
 
+export interface ProjectNotes {
+  author_user_id: string | null;
+  created_at: Timestamp;
+  id: string;
+  noted_on: Timestamp;
+  project_id: string;
+  text: string;
+  workspace_id: string;
+}
+
 export interface ProjectThemes {
   created_at: Timestamp;
   id: string;
@@ -4156,6 +4166,7 @@ export interface DB {
   project_alert_recipients: ProjectAlertRecipients;
   project_alert_rules: ProjectAlertRules;
   project_markets: ProjectMarkets;
+  project_notes: ProjectNotes;
   project_themes: ProjectThemes;
   projects: Projects;
   prompt_candidates: PromptCandidates;

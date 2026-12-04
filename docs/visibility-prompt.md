@@ -962,6 +962,11 @@ counts, average position and model provenance across its runs and omits citation
 totals. Overview reads one run's persisted projection without a baseline
 comparison, from completed and partially completed runs, like the Sources page.
 
+Project notes (`projects/notes.ts`) are dated, user-written annotations scoped to
+the workspace and project, with the author recorded. Every timed trend chart draws
+the notes inside its span beside the automatic markers; they never feed a metric,
+a trend point or comparability.
+
 A run's comparable baseline follows one rule, the comparison walk
 (`visibility/comparison.ts`): the nearest earlier run in the same market whose
 versions match and whose frozen identity matches exactly, or shares the context

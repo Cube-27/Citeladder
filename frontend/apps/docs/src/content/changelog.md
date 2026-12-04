@@ -31,6 +31,13 @@ The **Ranking** on **Commerce → Overview** gains a **Change** column: each bra
 **For your team:** tick Perplexity API when you launch a run or edit a schedule; with your own DataForSEO credentials, re-save the connection in Providers first so it gains the Perplexity route.
 
 [Runs](/runs/)
+## December 5, 2026: Notes on trend charts
+
+**Notes** on **Your brand over time** adds a dated note to the project, such as a launch, a migration or a campaign, and records who added it. Every trend chart in the project, from Insights and prompts to Search Console, Web analytics, AI traffic and backlinks, marks the notes inside its period next to the prompt set, model and Action markers.
+
+**For your team:** add a note on the day you ship a change, so a later movement on any chart can be read against it.
+
+[Insights](/insights/#follow-the-trend)
 
 ## December 4, 2026: Product analytics
 
