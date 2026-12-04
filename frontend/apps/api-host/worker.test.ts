@@ -184,6 +184,23 @@ describe('API host route ownership', () => {
     expect((await challenge('GET', env)).status).toBe(404);
     expect(sent).toHaveLength(0);
   });
+  it('answers the Muse challenge only at its token path without reaching the origin', async () => {
+    const sent = captureUpstream();
+    const challenge = (method: string, token: string, config: ApiHostEnv) =>
+      routeApiHostRequest(
+        new Request(`https://api.citeladder.com/.well-known/muse-challenge/${token}`, { method }),
+        config,
+      );
+    const configured = { ...env, MUSE_CHALLENGE: 'ab12' };
+    const response = await challenge('GET', 'ab12', configured);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe('muse-challenge=ab12');
+    expect(response.headers.get('content-type')).toBe('text/plain; charset=utf-8');
+    expect((await challenge('GET', 'cd34', configured)).status).toBe(404);
+    expect((await challenge('POST', 'ab12', configured)).status).toBe(404);
+    expect((await challenge('GET', 'ab12', env)).status).toBe(404);
+    expect(sent).toHaveLength(0);
+  });
   it('refuses plain HTTP unless local Wrangler opts in', async () => {
     const sent = captureUpstream();
     const request = () =>

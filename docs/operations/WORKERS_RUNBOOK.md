@@ -116,6 +116,9 @@ deliveries to this host do. It uses the same origin token as the other Workers.
   `GET /.well-known/openai-apps-challenge` is answered by the Worker itself
   with the `OPENAI_APPS_CHALLENGE` secret (OpenAI's plugin domain
   verification), never forwarded; it is a 404 while the secret is unset.
+  `GET /.well-known/muse-challenge/{token}` works the same way with the
+  `MUSE_CHALLENGE` secret holding the token (Muse MCP server verification):
+  it answers `muse-challenge={token}` only when the path token matches.
   Anything else is
   `404 {"error":{"code":"not_found"}}`. Cookies are neither read nor forwarded.
 - Any other hostname (a `workers.dev` or preview URL) gets the same 404.
