@@ -14,7 +14,7 @@ import type { ResearchClient } from '../projects/research-evidence.ts';
 import { publicUrl } from '../safe-fetch.ts';
 import { askModel, type Spend } from './model.ts';
 import { covers, hostOf, tableType, type PlannedQuery } from './plan.ts';
-import { normalised } from './quotes.ts';
+import { mentionsBrand, normalised } from './quotes.ts';
 
 const cv = policy.customer_voice;
 const logger = getLogger('app.customer_voice.research');
@@ -63,12 +63,16 @@ async function pooled<Item, Result>(
 
 type SearchHit = Awaited<ReturnType<ResearchClient['search']>>[number];
 
-function candidateOf(result: SearchHit, ownDomain: string): Candidate | null {
+function candidateOf(
+  result: SearchHit,
+  site: { ownDomain: string; brand: string },
+): Candidate | null {
+  if (!mentionsBrand(`${result.title} ${result.url} ${result.text}`, site.brand)) return null;
   try {
     const canonical = publicUrl(result.url);
     canonical.hash = '';
     const domain = hostOf(result.url);
-    if (covers(domain, ownDomain)) return null;
+    if (covers(domain, site.ownDomain)) return null;
     return {
       url: result.url,
       urlHash: hash(canonical.href),
@@ -91,6 +95,7 @@ export async function searchCandidates(
     perSearch: number;
     since: Date;
     ownDomain: string;
+    brand: string;
     spend: Spend;
   },
 ) {
@@ -109,7 +114,7 @@ export async function searchCandidates(
   const candidates = succeeded
     .flatMap((outcome) => outcome.value)
     .flatMap((result) => {
-      const candidate = candidateOf(result, input.ownDomain);
+      const candidate = candidateOf(result, input);
       if (!candidate || seen.has(candidate.urlHash) || before(candidate, input.since)) return [];
       seen.add(candidate.urlHash);
       return [candidate];
@@ -175,7 +180,7 @@ export async function typeCandidates(
 
 export async function readPages(
   client: ResearchClient,
-  input: { pages: readonly Typed[]; limit: number; spend: Spend },
+  input: { pages: readonly Typed[]; brand: string; limit: number; spend: Spend },
 ): Promise<ReadPage[]> {
   let claimed = 0;
   const outcomes = await pooled(
@@ -185,6 +190,7 @@ export async function readPages(
       try {
         const fetched = await client.fetch(page.url, cv.page_text_max_chars);
         input.spend.microusd += KEENABLE_FEE;
+        if (!mentionsBrand(fetched.text, input.brand)) throw new Error('page_off_brand');
         return fetched;
       } catch (error) {
         claimed--;

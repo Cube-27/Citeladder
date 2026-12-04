@@ -71,7 +71,16 @@ const SLOTS = [
   ['classify_template', ['{domains}']],
   [
     'extract_template',
-    ['{brand}', '{groups}', '{praise}', '{quote_max}', '{max_items}', '{max_phrases}', '{pages}'],
+    [
+      '{brand}',
+      '{website}',
+      '{groups}',
+      '{praise}',
+      '{quote_max}',
+      '{max_items}',
+      '{max_phrases}',
+      '{pages}',
+    ],
   ],
 ] as const;
 

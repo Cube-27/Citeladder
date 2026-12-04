@@ -10,6 +10,13 @@ export function normalised(text: string) {
     .trim();
 }
 
+export function mentionsBrand(text: string, brand: string) {
+  const words = normalised(brand);
+  if (!words) return false;
+  const padded = ` ${normalised(text)} `;
+  return padded.includes(` ${words} `) || padded.includes(` ${words.replaceAll(' ', '')} `);
+}
+
 export function verifiedQuote(quote: string, pageText: string): string | null {
   const clean = Array.from(quote.trim().replaceAll(/\s+/gu, ' '))
     .slice(0, cv.quote_max_chars)
