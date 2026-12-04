@@ -667,4 +667,9 @@ IDs from the 2026-11-12 codebase audit; "AR" here predates the app design's.
   in the run drawer, seeded with the market defaults; a mistyped or unreachable
   site is refused, not saved. Praise themes have no Ask agent action. The
   Sources table pages at 10 rows and expands each site into its pages (owner,
-  2026-11-29).
+  2026-11-29). A Products tab after Sources shows review counts and ratings for
+  the 20 products most visible on the AI shelf, per channel (the brand's own
+  product page and each marketplace of the project's market). Each run collects
+  them as part of the run, paid in AI credits. India's marketplaces are Amazon,
+  Flipkart, FirstCry and Myntra; the top English-speaking markets get their own
+  lists, picked by the project's country (owner, 2026-12-04).
