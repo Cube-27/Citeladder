@@ -43,6 +43,8 @@ async function sentimentFindings(
     .where('s.workspace_id', '=', scope.workspaceId)
     .where('p.project_id', '=', scope.projectId)
     .where('s.entity_kind', '=', 'brand')
+    .where('s.low_confidence', '=', false)
+    .where('s.model_omitted', '=', false)
     .where('a.audit_scope', '=', audit.audit_scope)
     .where('a.created_at', '<=', audit.created_at)
     .groupBy(['p.audit_id', 'a.created_at'])

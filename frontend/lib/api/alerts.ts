@@ -26,13 +26,13 @@ export const alertsApi = {
       await apiClient.put(settingsPath(projectId), request),
       'alerts.settings',
     ),
-  saveWebhook: async (url: string) =>
+  saveWebhook: async (workspaceId: string, url: string) =>
     strictValidate(
       alertWebhookSchema,
-      await apiClient.put(WEBHOOK_PATH, { url }),
+      await apiClient.put(WEBHOOK_PATH, { url }, { workspaceId }),
       'alerts.webhook',
     ),
-  removeWebhook: () => apiClient.delete<void>(WEBHOOK_PATH),
+  removeWebhook: (workspaceId: string) => apiClient.delete<void>(WEBHOOK_PATH, { workspaceId }),
 };
 
 export const alertQueries = {
@@ -52,17 +52,17 @@ export const alertMutations = {
         client.setQueryData(queryKeys.alerts.settings(projectId), settings);
       },
     }),
-  saveWebhook: () =>
+  saveWebhook: (workspaceId: string) =>
     mutationOptions({
-      mutationFn: (url: string) => alertsApi.saveWebhook(url),
+      mutationFn: (url: string) => alertsApi.saveWebhook(workspaceId, url),
       // oxlint-disable-next-line max-params
       onSuccess: (_data, _url, _result, { client }) => {
         void client.invalidateQueries({ queryKey: queryKeys.alerts.all });
       },
     }),
-  removeWebhook: () =>
+  removeWebhook: (workspaceId: string) =>
     mutationOptions({
-      mutationFn: () => alertsApi.removeWebhook(),
+      mutationFn: () => alertsApi.removeWebhook(workspaceId),
       // oxlint-disable-next-line max-params
       onSuccess: (_data, _input, _result, { client }) => {
         void client.invalidateQueries({ queryKey: queryKeys.alerts.all });

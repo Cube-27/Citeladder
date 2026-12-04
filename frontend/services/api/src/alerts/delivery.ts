@@ -73,7 +73,12 @@ async function sendSlack(
     .executeTakeFirst();
   if (!webhook) return { status: 'skipped', code: 'webhook_missing' };
   const key = String(config.settings.of(policy.settings.encryption_key));
-  const url = slackWebhookUrl(createSecretCipher(key).decrypt(webhook.webhook_url_encrypted));
+  let url: URL;
+  try {
+    url = slackWebhookUrl(createSecretCipher(key).decrypt(webhook.webhook_url_encrypted));
+  } catch {
+    return { status: 'skipped', code: 'webhook_unreadable' };
+  }
   try {
     const response = await (config.auth.fetch ?? fetch)(url, {
       method: 'POST',

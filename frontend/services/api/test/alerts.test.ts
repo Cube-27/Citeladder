@@ -146,7 +146,7 @@ describe('alert delivery', () => {
     for (const [index, user] of [t.userId, colleague].entries())
       await db
         .updateTable('users')
-        .set({ email: `person${index}@acme-alerts.com` })
+        .set({ email: `person${index}-${t.workspaceId}@acme-alerts.com` })
         .where('id', '=', user)
         .execute();
     await db

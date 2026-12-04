@@ -15,14 +15,15 @@ import {
   SettingsGroup,
 } from '@/components/ui/setting-row';
 import { alertMutations } from '@/lib/api/alerts';
-import { useWorkspaceCapability } from '@/lib/project/project-context';
+import { useActiveWorkspaceId, useWorkspaceCapability } from '@/lib/project/project-context';
 
 export function AlertWebhook({ webhookSet }: Readonly<{ webhookSet: boolean }>) {
   const canManage = useWorkspaceCapability('manage_credentials');
+  const workspaceId = useActiveWorkspaceId() ?? '';
   const [url, setUrl] = useState('');
   const [confirming, setConfirming] = useState(false);
-  const save = useMutation(alertMutations.saveWebhook());
-  const remove = useMutation(alertMutations.removeWebhook());
+  const save = useMutation(alertMutations.saveWebhook(workspaceId));
+  const remove = useMutation(alertMutations.removeWebhook(workspaceId));
   const submitted = url.trim();
   return (
     <SettingsGroup title="Slack webhook">
@@ -56,7 +57,7 @@ export function AlertWebhook({ webhookSet }: Readonly<{ webhookSet: boolean }>) 
                 kind="delete"
                 label="Remove webhook"
                 onClick={() => setConfirming(true)}
-                disabled={remove.isPending}
+                disabled={remove.isPending || save.isPending}
               />
             ) : null
           }
