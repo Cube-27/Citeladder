@@ -12,6 +12,7 @@ export type TargetRef =
   | { kind: 'category'; category_id: string }
   | { kind: 'earned_page'; url_hash: string; url: string; theme: string | null }
   | { kind: 'search_gap'; terms: string; keyword: string; url: string | null }
+  | { kind: 'rank_keyword'; keyword_id: string; keyword: string; url: string | null }
   | { kind: 'planned_page'; key: string; label: string };
 
 type TargetColumns = {
@@ -72,6 +73,11 @@ export function targetColumns(target: TargetRef): TargetColumns {
       });
     case 'search_gap':
       return columns(`search-gap:${target.terms}`, {
+        target_url: target.url,
+        target_theme: target.keyword,
+      });
+    case 'rank_keyword':
+      return columns(`rank-keyword:${target.keyword_id}`, {
         target_url: target.url,
         target_theme: target.keyword,
       });

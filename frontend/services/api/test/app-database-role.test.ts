@@ -35,6 +35,7 @@ const APPEND_ONLY = [
   'integration_import_artifacts',
   'page_snapshots',
   'provider_attempts',
+  'rank_checks',
   'raw_response_artifacts',
   'robots_snapshots',
   'search_intelligence_dispatch_attempts',

@@ -102,6 +102,10 @@ export function actionTargetOf(
       const planned = plannedPageKey(ref.keyword);
       return planned ? target(member, planned, 'planned_page') : target(member, key, 'query');
     }
+    case 'rank_keyword':
+      return ref.url
+        ? page(ref.url)
+        : target(member, `query:${ref.keyword.toLowerCase().trim()}`, 'query');
     case 'planned_page':
       return target(member, ref.key, 'planned_page');
     default: {

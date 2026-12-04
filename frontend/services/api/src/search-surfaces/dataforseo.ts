@@ -118,6 +118,7 @@ export function searchPayload(engine: SearchEngine, input: SearchRequest) {
         device: input.device,
         os: c.os_for_device[input.device],
         ...searchPolicy.serp.request_settings[serpEngine(engine)],
+        ...input.request_settings,
       };
 }
 function requireAccepted(envelope: Envelope) {

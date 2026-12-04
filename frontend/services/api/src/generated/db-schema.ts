@@ -2916,6 +2916,43 @@ export interface QueueWorkspaceTurns {
   workspace_id: string;
 }
 
+export interface RankChecks {
+  aio_cited: boolean | null;
+  aio_cited_url: string | null;
+  aio_present: boolean | null;
+  artifact_id: string | null;
+  audit_id: string;
+  checked_at: Timestamp;
+  competitor_positions: Json;
+  created_at: Timestamp;
+  device: string;
+  error_code: string;
+  id: string;
+  keyword_id: string;
+  language_code: string;
+  location_code: number;
+  outcome: string;
+  parser_version: string;
+  position: number | null;
+  project_id: string;
+  serp_depth: number;
+  task_id: string;
+  url: string | null;
+  workspace_id: string;
+}
+
+export interface RankKeywords {
+  created_at: Timestamp;
+  created_by_user_id: string | null;
+  device: string;
+  id: string;
+  keyword: string;
+  keyword_key: string;
+  market_id: string | null;
+  project_id: string;
+  workspace_id: string;
+}
+
 export interface RawResponseArtifacts {
   answer_text: string;
   audit_id: string;
@@ -4185,6 +4222,8 @@ export interface DB {
   query_evidence_rows: QueryEvidenceRows;
   query_evidence_snapshots: QueryEvidenceSnapshots;
   queue_workspace_turns: QueueWorkspaceTurns;
+  rank_checks: RankChecks;
+  rank_keywords: RankKeywords;
   raw_response_artifacts: RawResponseArtifacts;
   referral_classifications: ReferralClassifications;
   referral_events: ReferralEvents;

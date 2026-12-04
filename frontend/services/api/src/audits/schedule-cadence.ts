@@ -41,6 +41,23 @@ function inZone(local: number, zone: string) {
   const exact = candidates.filter((instant) => localTime(instant, zone) === local);
   return exact.length ? Math.min(...exact) : Math.max(...candidates);
 }
+function addMonths(local: number, months: number) {
+  const date = new Date(local);
+  const day = date.getUTCDate();
+  date.setUTCDate(1);
+  date.setUTCMonth(date.getUTCMonth() + months);
+  const last = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth() + 1, 0)).getUTCDate();
+  date.setUTCDate(Math.min(day, last));
+  return date.getTime();
+}
+function nextMonth(anchor: number, now: number, zone: string) {
+  if (anchor > now) return new Date(anchor);
+  const local = localTime(anchor, zone);
+  let months = 1;
+  let candidate = inZone(addMonths(local, months), zone);
+  while (candidate <= now) candidate = inZone(addMonths(local, ++months), zone);
+  return new Date(candidate);
+}
 export function nextRunAfter(schedule: Cadence, after: Date): Date | null {
   if (schedule.cadence === 'one_time') return null;
   const anchor = (schedule.next_run_at ?? after).getTime(),
@@ -51,6 +68,7 @@ export function nextRunAfter(schedule: Cadence, after: Date): Date | null {
     const delta = schedule.interval_minutes * 60000;
     return new Date(anchor + (Math.floor(Math.max(0, now - anchor) / delta) + 1) * delta);
   }
+  if (schedule.cadence === 'monthly') return nextMonth(anchor, now, schedule.timezone);
   const delta = { hourly: 3600000, daily: 86400000, weekly: 7 * 86400000 }[schedule.cadence];
   if (!delta) throw new Error('Unsupported audit schedule cadence');
   if (anchor > now) return new Date(anchor);
