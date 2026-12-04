@@ -181,7 +181,7 @@ describe('customer voice product listing calls', () => {
         if (calls > 1) throw new Error('cancelled');
       },
     });
-    expect(transport.mock.calls.length).toBe(1);
+    expect(transport.mock.calls).toHaveLength(1);
     expect(listings.filter((listing) => listing.outcome.kind === 'unavailable')).toHaveLength(
       listings.length - 1,
     );

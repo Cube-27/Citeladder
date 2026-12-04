@@ -159,10 +159,11 @@ export function MarketplacesScreen() {
   const search = overviewSearch({ window: windowDays, category: null });
   const marketplaces = useQuery(commerceQueries.marketplaces(scope, search));
   const overview = useQuery(commerceQueries.overview(scope, search));
+  const days = Number(windowDays);
   const body = () => {
     const data = marketplaces.data;
     const shelf = overview.data;
-    if (data?.window_days === windowDays && shelf?.window_days === windowDays) {
+    if (data?.window_days === days && shelf?.window_days === days) {
       if (data.executions === 0)
         return (
           <StateBlock
