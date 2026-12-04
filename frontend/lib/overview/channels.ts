@@ -36,7 +36,7 @@ export type ChannelState =
   | Readonly<{ kind: 'working'; label: string }>
   | Readonly<{
       kind: 'missing';
-      absence: 'not_run' | 'not_connected' | 'too_few' | 'none';
+      absence: 'not_run' | 'not_connected' | 'too_few' | 'none' | 'unavailable' | 'not_measured';
       action: ChannelAction | null;
     }>;
 
@@ -102,7 +102,7 @@ function answersState({ data, visibility }: ChannelInputs): ChannelState {
     return missing('not_run', { kind: 'launch' });
   }
   const value = data.state.visibility.value;
-  if (value === null) return { kind: 'failed' };
+  if (value === null) return missing('unavailable');
   const rankings = visibility.kind === 'loaded' ? (visibility.data?.rankings ?? []) : [];
   return {
     kind: 'live',
@@ -139,7 +139,7 @@ function perceptionState({ data, perception }: ChannelInputs): ChannelState {
 function sourcesState({ data }: ChannelInputs): ChannelState {
   const { observed_at: observed, citation_share: share } = data.track;
   if (!observed) return missing('not_run');
-  if (share.value === null) return { kind: 'failed' };
+  if (share.value === null) return missing('unavailable');
   return {
     kind: 'live',
     value: percentOfHundred(share.value),
@@ -153,7 +153,7 @@ function websiteState({ site }: ChannelInputs): ChannelState {
     if (phase === 'discovering' || phase === 'analyzing')
       return { kind: 'working', label: 'Crawling' };
     if (!crawl?.completed_at) return missing('not_run', link('Run crawl', '/site'));
-    if (!scores) return { kind: 'failed' };
+    if (!scores) return missing('unavailable');
     const fundamentals = formatScore(scores.web_fundamentals_score);
     const readiness = formatScore(scores.aeo_readiness_score);
     return {
@@ -225,7 +225,7 @@ function referralState({ analytics }: ChannelInputs): ChannelState {
   return fromRead(analytics, ({ connected, visits, day }) => {
     if (!connected)
       return missing('not_connected', link('Connect Google Analytics', '/ai-traffic'));
-    if (!day) return { kind: 'working', label: 'Importing' };
+    if (!day) return missing('not_measured');
     return {
       kind: 'live',
       value: visits === null ? '—' : pluralCount(visits, 'session'),

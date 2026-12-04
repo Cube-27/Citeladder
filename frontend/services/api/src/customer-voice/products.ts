@@ -89,13 +89,21 @@ export async function researchListings(
     brand: string;
     spend: Spend;
     stopped: () => boolean;
+    beforeCall: () => Promise<void>;
   },
 ): Promise<Listing[]> {
   const jobs = input.products.flatMap((product) =>
     input.channels.map((channel, channelRank) => ({ product, channel, channelRank })),
   );
   const context = { client, brand: input.brand, spend: input.spend };
-  const outcomes = await pooled(jobs, (job) => outcomeOf(context, job), input.stopped);
+  const outcomes = await pooled(
+    jobs,
+    async (job) => {
+      await input.beforeCall();
+      return outcomeOf(context, job);
+    },
+    input.stopped,
+  );
   return jobs.map((job, index) => {
     const outcome = outcomes[index];
     return {

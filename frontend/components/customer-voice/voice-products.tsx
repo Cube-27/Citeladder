@@ -37,11 +37,18 @@ function ProductFigures({ data }: Readonly<{ data: CustomerVoiceProducts }>) {
     {
       key: 'reviews',
       label: 'Reviews',
-      value: formatCount(figures.reviews),
-      sub: `Top ${products} products, all channels`,
+      value: `${formatCount(figures.reviews)}${figures.complete ? '' : '+'}`,
+      sub: figures.complete
+        ? `Top ${products} products, all channels`
+        : 'Some listings unavailable',
     },
     figures.average_rating === null
-      ? { key: 'rating', label: 'Average rating', value: null, missingState: 'none' }
+      ? {
+          key: 'rating',
+          label: 'Average rating',
+          value: null,
+          missingState: figures.rated ? 'none' : 'not_measured',
+        }
       : {
           key: 'rating',
           label: 'Average rating',
@@ -98,7 +105,10 @@ function ProductTable({ data }: Readonly<{ data: CustomerVoiceProducts }>) {
           ))}
           <TableCell numeric>
             {row.rating === null ? (
-              <Absence state="none" label="No rating" />
+              <Absence
+                state={row.rated ? 'none' : 'not_measured'}
+                label={row.rated ? 'No rating' : 'Rating unknown'}
+              />
             ) : (
               formatMean(row.rating)
             )}

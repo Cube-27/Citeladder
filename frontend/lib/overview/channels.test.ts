@@ -137,7 +137,11 @@ describe('channelRows', () => {
         }) as unknown as ChannelInputs['perception'],
       }),
     );
-    expect(stateOf(unscored, 'website')).toEqual({ kind: 'failed' });
+    expect(stateOf(unscored, 'website')).toEqual({
+      kind: 'missing',
+      absence: 'unavailable',
+      action: null,
+    });
     expect(stateOf(unscored, 'perception')).toEqual({ kind: 'failed' });
   });
 

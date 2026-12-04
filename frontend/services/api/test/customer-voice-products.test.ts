@@ -7,7 +7,10 @@ import { policy } from '../src/config.ts';
 import { productListings } from '../src/customer-voice/listing-reads.ts';
 import { matchListing, parseListing } from '../src/customer-voice/listings.ts';
 import { estimateCredits } from '../src/customer-voice/plan.ts';
-import { listingChannels } from '../src/customer-voice/products.ts';
+import { listingChannels, researchListings } from '../src/customer-voice/products.ts';
+import { meterFor } from '../src/billing/metering.ts';
+import { discoverySettings } from '../src/projects/discovery-inputs.ts';
+import { createResearchClient, ResearchBudget } from '../src/projects/research-evidence.ts';
 import { customerVoiceOverview } from '../src/customer-voice/reads.ts';
 import { createRun, estimateRun } from '../src/customer-voice/runs.ts';
 import { auditTenant } from './audit-fixtures.ts';
@@ -150,6 +153,41 @@ function shelfResearch() {
   });
 }
 
+describe('customer voice product listing calls', () => {
+  it('makes no paid listing call once the run is cancelled', async () => {
+    const t = await fixtures.tenant();
+    const transport = shelfResearch();
+    const client = createResearchClient(discoverySettings(), new ResearchBudget(50), transport, {
+      meter: meterFor(db, t.workspaceId, { held: true }),
+      feature: 'customer_voice_research',
+    });
+    let calls = 0;
+    const listings = await researchListings(client, {
+      products: [
+        {
+          id: 'road',
+          name: 'Acme Road Runner',
+          url: 'https://acme.example/products/road',
+          rank: 1,
+        },
+        { id: 'sock', name: 'Acme Sock Liner', url: 'https://acme.example/products/sock', rank: 2 },
+      ],
+      channels: listingChannels('IN', 'acme.example'),
+      brand: 'Acme Corp',
+      spend: { microusd: 0 },
+      stopped: () => false,
+      beforeCall: async () => {
+        calls += 1;
+        if (calls > 1) throw new Error('cancelled');
+      },
+    });
+    expect(transport.mock.calls).toHaveLength(1);
+    expect(listings.filter((listing) => listing.outcome.kind === 'unavailable')).toHaveLength(
+      listings.length - 1,
+    );
+  });
+});
+
 describe('customer voice product listings', () => {
   it('reads the most visible products on the brand site and the market’s marketplaces, inside the workspace', async () => {
     const t = await auditTenant(db, fixtures);
@@ -188,7 +226,16 @@ describe('customer voice product listings', () => {
       'FirstCry',
       'Myntra',
     ]);
-    expect(products.rows.map((row) => [row.name, row.cells, row.rating, row.gap])).toEqual([
+    expect(
+      products.rows.map((row) => [
+        row.name,
+        row.cells,
+        row.rating,
+        row.gap,
+        row.complete,
+        row.rated,
+      ]),
+    ).toEqual([
       [
         'Acme Road Runner',
         [
@@ -200,6 +247,8 @@ describe('customer voice product listings', () => {
         ],
         4.3,
         'none_on_site',
+        false,
+        false,
       ],
       [
         'Acme Trail Climber',
@@ -212,6 +261,8 @@ describe('customer voice product listings', () => {
         ],
         4.5,
         'few_on_site',
+        true,
+        true,
       ],
       [
         'Acme Sock Liner',
@@ -224,11 +275,15 @@ describe('customer voice product listings', () => {
         ],
         null,
         'none_on_site',
+        false,
+        false,
       ],
     ]);
     expect(products.figures).toEqual({
       reviews: 1237,
       average_rating: (4.3 * 1234 + 4.5 * 3) / 1237,
+      complete: false,
+      rated: false,
       none_on_site: 2,
       under_few: 1,
     });
