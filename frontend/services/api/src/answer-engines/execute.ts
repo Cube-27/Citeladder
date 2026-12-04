@@ -6,6 +6,7 @@ import { openaiReasoning, providerPolicy, type ProviderSettings } from '../provi
 import { answerRequestSchema, type Answer, type AnswerRequest } from './contracts.ts';
 import { ProviderError } from '../providers/errors.ts';
 import { parseAnswer } from './parse.ts';
+import { executePerplexity, perplexityPayload } from './perplexity.ts';
 import { boundedJson } from '../providers/response.ts';
 import { isOutOfCredit, mayBeOutOfCredit, OUT_OF_CREDIT_CODE } from '../providers/out-of-credit.ts';
 
@@ -26,6 +27,7 @@ export function answerPayload(request: AnswerRequest): Record<string, unknown> {
     throw new ProviderError('invalid_route');
   if (request.transport_provider === 'openai') return openaiPayload(request);
   if (request.transport_provider === 'google') return googlePayload(request);
+  if (request.transport_provider === 'dataforseo') return perplexityPayload(request);
   return anthropicPayload(request);
 }
 function approximateLocation(request: AnswerRequest) {
@@ -129,6 +131,14 @@ export async function executeAnswer(
 ) {
   const body = answerPayload(request);
   if (!credential.secret) throw new ProviderError('auth_failure');
+  if (request.transport_provider === 'dataforseo') {
+    const routed = await executePerplexity(request, credential, {
+      settings,
+      send,
+      signal: externalSignal,
+    });
+    return finished(routed.answer, routed.payload, settings);
+  }
   const url = approvedEndpoint(request.transport_provider, credential.base_url, settings);
   const headers = authHeaders(request.transport_provider, credential.secret, settings);
   const signal = AbortSignal.any([
@@ -170,6 +180,10 @@ export async function executeAnswer(
   } catch {
     throw new ProviderError('parse_error');
   }
+  return finished(answer, payload, settings);
+}
+
+function finished(answer: Answer, payload: unknown, settings: ProviderSettings) {
   return answered({
     ...answer,
     provider_metadata: {

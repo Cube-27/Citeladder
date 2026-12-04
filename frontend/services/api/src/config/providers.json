@@ -46,6 +46,14 @@
       "max_concurrency": null
     },
     {
+      "logical_engine": "perplexity",
+      "transport_provider": "dataforseo",
+      "capacity": 5.0,
+      "refill_tokens_per_second": 5.0,
+      "max_cooldown_seconds": 60.0,
+      "max_concurrency": 4
+    },
+    {
       "logical_engine": "google_ai_overview",
       "transport_provider": "dataforseo",
       "capacity": 5.0,
@@ -265,6 +273,18 @@
       "surface_kind": "llm",
       "market_support": "none"
     },
+    "perplexity": {
+      "logical_engine": "perplexity",
+      "transport_provider": "dataforseo",
+      "transport_model": "sonar",
+      "retrieval_enabled": true,
+      "reasoning_effort": null,
+      "anthropic_thinking": null,
+      "reasoning_pinnable": null,
+      "representative_status": "unverified",
+      "surface_kind": "llm",
+      "market_support": "web_search_user_location"
+    },
     "google_ai_overview": {
       "logical_engine": "google_ai_overview",
       "transport_provider": "dataforseo",
@@ -361,6 +381,15 @@
       "issuable": false
     },
     {
+      "key": "perplexity",
+      "label": "Perplexity API",
+      "availability": "available",
+      "unavailable_reason": null,
+      "adapter_shipped": true,
+      "grant_key": "provider.perplexity",
+      "issuable": false
+    },
+    {
       "key": "google_ai_overview",
       "label": "Google AI Overview",
       "availability": "available",
@@ -385,15 +414,6 @@
       "unavailable_reason": "provider_unavailable",
       "adapter_shipped": false,
       "grant_key": "provider.grok",
-      "issuable": true
-    },
-    {
-      "key": "perplexity",
-      "label": "Perplexity",
-      "availability": "unavailable",
-      "unavailable_reason": "provider_unavailable",
-      "adapter_shipped": false,
-      "grant_key": "provider.perplexity",
       "issuable": true
     },
     {

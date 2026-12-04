@@ -125,7 +125,7 @@ describe('probe admission', () => {
     expect((await probeStatus(db, t, runtime)).quote.balance).toBe(quote.balance! - quote.credits);
     await managedPlan(db, t.workspaceId);
     const managed = (await probeStatus(db, t, runtime)).quote;
-    expect(managed.answers).toBe((5 + 3) * perMarket);
+    expect(managed.answers).toBe((6 + 4) * perMarket);
   });
 
   it('asks only the chosen engines at their own quote, and cancelling the run releases its hold', async () => {
