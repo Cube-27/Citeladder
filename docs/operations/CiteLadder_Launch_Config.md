@@ -277,9 +277,9 @@ recurring_allowances:
 ### Daily schedule against the prompt-run allowance
 
 Every surface answer is one prompt run. At the configured allowances, a full
-daily schedule of every prompt on all four surfaces needs more runs than any
-plan includes in a 31-day month (Starter 1,240 against 1,000; Growth 3,720
-against 3,000; Scale 7,440 against 6,000). This is not intended; plan
+daily schedule of every prompt on all five surfaces needs more runs than any
+plan includes in a 31-day month (Starter 1,550 against 1,000; Growth 4,650
+against 3,000; Scale 9,300 against 6,000). This is not intended; plan
 allowances are set after testing, sized with the rate card in section 7 (B55).
 
 ## 4. Add-ons and top-ups

@@ -170,7 +170,7 @@ No tracker can claim that. Location, personalisation, grounding and sampling all
 
 ### Which engines does CiteLadder track?
 
-ChatGPT, Gemini, Claude, Perplexity and Google AI Overviews, depending on plan. The free trial covers ChatGPT answers only.
+ChatGPT, Gemini, Claude, Perplexity, Google AI Overviews and Google AI Mode, depending on plan. The free trial covers ChatGPT answers only.
 
 ### Is CiteLadder open source?
 
