@@ -14,6 +14,7 @@ export const ENGINE_NAMES: Readonly<Record<EngineKey, string>> = {
   chatgpt: 'ChatGPT',
   claude: 'Claude',
   gemini: 'Gemini',
+  perplexity: 'Perplexity',
   google: 'Google AI Overviews',
 };
 

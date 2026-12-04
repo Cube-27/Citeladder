@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { cn } from '@/lib/utils';
 
-export type EngineKey = 'chatgpt' | 'claude' | 'gemini' | 'google';
+export type EngineKey = 'chatgpt' | 'claude' | 'gemini' | 'google' | 'perplexity';
 
 const ENGINE_SVG = {
   'aria-hidden': true,

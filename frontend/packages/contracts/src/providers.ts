@@ -8,6 +8,7 @@ export const logicalEngineSchema = z.enum([
   'chatgpt',
   'gemini',
   'claude',
+  'perplexity',
   'google_ai_overview',
   'google_ai_mode',
   'chatgpt_search',

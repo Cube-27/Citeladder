@@ -84,6 +84,7 @@
   --color-brand-chatgpt: var(--ramp-brand-chatgpt);
   --color-brand-claude: var(--ramp-brand-claude);
   --color-brand-gemini: var(--ramp-brand-gemini);
+  --color-brand-perplexity: var(--ramp-brand-perplexity);
   --color-nav-current: transparent;
   --color-table-head: transparent;
 

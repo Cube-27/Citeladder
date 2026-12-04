@@ -19,7 +19,7 @@ export function directRequest(context: ExecutionContext) {
     timeout_seconds: measurement.timeout_seconds,
     max_output_tokens: measurement.max_output_tokens,
     retrieval_enabled: measurement.retrieval_enabled,
-    reasoning_effort: record(context.route).reasoning_effort,
+    reasoning_effort: record(context.route).reasoning_effort ?? '',
     anthropic_thinking: context.route.anthropic_thinking ?? null,
     country_code: config.country_code,
     anthropic_max_uses: config.anthropic_max_uses,

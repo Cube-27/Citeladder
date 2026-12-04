@@ -21,7 +21,7 @@ publication_status: 'editorial_review'
 product:
   heading: 'Skip the plumbing'
   href: '/platform/ai-visibility'
-  body: 'CiteLadder runs the collection, parsing and comparison described on this page for ChatGPT, Claude, Gemini, Google AI Overviews, Google AI Mode, ChatGPT Search and the Gemini app, and keeps every number tied to its stored answer.'
+  body: 'CiteLadder runs the collection, parsing and comparison described on this page for ChatGPT, Claude, Gemini, Perplexity, Google AI Overviews, Google AI Mode, ChatGPT Search and the Gemini app, and keeps every number tied to its stored answer.'
 ---
 
 ## What does it take to build your own AI visibility tracker?
@@ -116,7 +116,7 @@ CiteLadder's Gemini API route has no location setting, so it measures only the p
 
 ### Perplexity and others
 
-Perplexity's migration page says support for Sonar Chat Completions ended on 27 September 2026 and points developers to its Agent API, which returns a `search_results` output item.[\[5\]](#source-5) If you add Perplexity, build against the Agent API and expect the shape to change. CiteLadder does not ship a Perplexity collector.
+Perplexity's migration page says support for Sonar Chat Completions ended on 27 September 2026 and points developers to its Agent API, which returns a `search_results` output item.[\[5\]](#source-5) If you add Perplexity, build against the Agent API and expect the shape to change. CiteLadder collects Perplexity through DataForSEO's Live Perplexity LLM Responses endpoint with the `sonar` model: it sends the market as the `web_search_country_iso_code` parameter, never in the prompt, and drops `[n]` citation markers that point to no returned source.
 
 Whatever the provider, normalise every response into one record before analysis:
 

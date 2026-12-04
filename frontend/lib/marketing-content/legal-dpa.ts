@@ -173,8 +173,8 @@ export const SUBPROCESSORS: LegalDocument = {
           ],
           [
             'DataForSEO',
-            'Google AI Overview and search intelligence data when CiteLadder supplies the account',
-            'Search queries, locations and domains you configure',
+            'Google AI Overview, Perplexity answers and search intelligence data when CiteLadder supplies the account',
+            'Search queries, prompts, locations and domains you configure',
             'Estonia (provider’s registered office)',
           ],
           [
@@ -218,7 +218,7 @@ export const SUBPROCESSORS: LegalDocument = {
       ],
       bullets: [
         'AI answer engines you set in Providers settings under your own API keys, such as OpenAI, Anthropic and Google Gemini. The Agent always uses the platform providers listed above.',
-        'DataForSEO under your own credentials, for Google AI Overview and search intelligence data.',
+        'DataForSEO under your own credentials, for Google AI Overview, Perplexity answers and search intelligence data.',
         'Google Search Console, Google Analytics and Bing Webmaster Tools, for the properties you authorise.',
         'Google sign-in, when you choose it to sign in.',
         'MCP and API clients you authorise, such as an AI assistant, which receive the data they request under their own terms.',

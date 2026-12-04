@@ -20,7 +20,7 @@ publication_status: 'editorial_review'
 product:
   heading: 'Try CiteLadder hosted or self-hosted'
   href: '/open-source'
-  body: 'CiteLadder runs buyer prompts on ChatGPT, Claude, Gemini, Google AI Overviews, Google AI Mode, ChatGPT Search and the Gemini app, keeps every answer with its citations, and turns the evidence into ranked Actions. The open-source page shows how to run it with Docker.'
+  body: 'CiteLadder runs buyer prompts on ChatGPT, Claude, Gemini, Perplexity, Google AI Overviews, Google AI Mode, ChatGPT Search and the Gemini app, keeps every answer with its citations, and turns the evidence into ranked Actions. The open-source page shows how to run it with Docker.'
 ---
 
 ## Which open-source AEO platforms are worth comparing in 2026?
@@ -42,7 +42,7 @@ This page compares them on features, technology and fit. Every statement about a
 
 | Feature                     | OpenSEO                                                                  | Elmo                                                                                                           | CiteLadder                                                                                                                                             | Ansvisor                                                                                                     |
 | --------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------ |
-| Engines in code             | ChatGPT, Gemini, Claude, Perplexity, Google AI Overviews, Google AI Mode | ChatGPT, Gemini, Google AI Overviews, Google AI Mode, Bing AI Mode, plus any model through OpenRouter          | ChatGPT, Claude, Gemini (APIs); Google AI Overviews, Google AI Mode, ChatGPT Search, Gemini app                                                        | ChatGPT, ChatGPT Shopping, Gemini, Google AI Overviews, Google AI Mode, Bing AI Mode, Claude and OpenAI APIs |
+| Engines in code             | ChatGPT, Gemini, Claude, Perplexity, Google AI Overviews, Google AI Mode | ChatGPT, Gemini, Google AI Overviews, Google AI Mode, Bing AI Mode, plus any model through OpenRouter          | ChatGPT, Claude, Gemini, Perplexity (APIs); Google AI Overviews, Google AI Mode, ChatGPT Search, Gemini app                                            | ChatGPT, ChatGPT Shopping, Gemini, Google AI Overviews, Google AI Mode, Bing AI Mode, Claude and OpenAI APIs |
 | How answers are collected   | DataForSEO only: LLM scraper, SERP and LLM response endpoints            | Pluggable: Cloro, Olostep, Bright Data, Oxylabs, SearchAPI, DataForSEO, OpenAI, Anthropic, Mistral, OpenRouter | Model APIs with web search, and DataForSEO for search and app surfaces                                                                                 | Cloro scraping, and OpenAI and Anthropic APIs                                                                |
 | Prompt creation             | Manual, or generated per topic by a model through OpenRouter             | Manual, bulk, or suggested from the brand website                                                              | Prompt Builder: generated from reviewed business facts, topics and personas, optionally seeded by Search Console; reviewed before tracking; CSV import | Suggested from Search Console, topics, pages and the product catalogue                                       |
 | Repeated runs per prompt    | No: one answer per prompt, engine and market, retried only on failure    | Yes: 5 by default, configurable                                                                                | Yes: 1 to 10, 3 by default for API launches                                                                                                            | Not found in code                                                                                            |
@@ -81,7 +81,6 @@ OpenSEO describes itself as an open-source alternative to large SEO suites, and 
 
 **Where it is stronger than CiteLadder.**
 
-- It covers Perplexity, which CiteLadder does not ship.
 - It tracks chosen keyword rankings on a schedule and adds local SEO with Google Maps checks. CiteLadder researches keywords and backlinks on demand but has no scheduled rank tracker or local SEO.
 - One DataForSEO account powers every engine. CiteLadder needs model provider keys for its API engines.
 - Self-hosted installs have user accounts. CiteLadder's self-hosted build has none.
@@ -113,13 +112,13 @@ Elmo is a measurement platform built as a TypeScript monorepo with a web app, a 
 
 CiteLadder is an AI visibility platform with site crawling, crawler logs, ranked Actions and an Agent, published under AGPL-3.0.[\[3\]](#source-3)
 
-**How it collects answers.** ChatGPT, Claude and Gemini are called through their own APIs with web search on. Google AI Overviews, Google AI Mode, ChatGPT Search and the Gemini app come through DataForSEO, and every surface is labelled by how it was collected. Each prompt can run up to ten times per engine. Mentions use word-boundary matching with aliases, and a brand name that is a common word only counts when a context term appears near it. Citations, sources the engine read without citing, and paid ads are three separate records. Each run freezes its model, prompt, market and matching rules, and runs are compared only when those match.
+**How it collects answers.** ChatGPT, Claude and Gemini are called through their own APIs with web search on, and Perplexity's API through DataForSEO's LLM response endpoint. Google AI Overviews, Google AI Mode, ChatGPT Search and the Gemini app come through DataForSEO, and every surface is labelled by how it was collected. Each prompt can run up to ten times per engine. Mentions use word-boundary matching with aliases, and a brand name that is a common word only counts when a context term appears near it. Citations, sources the engine read without citing, and paid ads are three separate records. Each run freezes its model, prompt, market and matching rules, and runs are compared only when those match.
 
 **Beyond measurement.** Site Health crawls the whole site for technical SEO and answer-readiness issues, including AI crawler access, robots.txt and llms.txt. Keyword research covers ranking and missing keywords with volume and difficulty, organic competitors, top pages, backlinks, referring domains and backlink history, through optional DataForSEO datasets priced before collection. Crawl logs arrive from Cloudflare, AWS Firehose, webhooks or file uploads. Search Console, Bing Webmaster Tools and GA4 data feed demand and AI referral reports. Findings become ranked Actions, and a later crawl checks whether a fix landed. The Agent plans and drafts from this evidence but never publishes. A REST API and an MCP server expose the same data.
 
 **Where it is weaker.**
 
-- No Perplexity, Grok or Copilot adapter.
+- No Grok or Copilot adapter.
 - No CMS publishing; Ansvisor does this.
 - No scheduled rank tracking or local SEO; OpenSEO does these.
 - The self-hosted build is one workspace with no login. You need a reverse proxy with authentication before exposing it.
@@ -147,7 +146,7 @@ Ansvisor calls itself an AI search execution platform: track visibility, queue a
 
 ## How to choose
 
-1. **List the engines you must cover.** Perplexity points to OpenSEO. Elmo and Ansvisor track Bing AI Mode; none of the four reaches the signed-in Microsoft Copilot app. Google AI Overviews and AI Mode are covered by all four.
+1. **List the engines you must cover.** Perplexity points to OpenSEO or CiteLadder, which both reach Perplexity's API through DataForSEO. Elmo and Ansvisor track Bing AI Mode; none of the four reaches the signed-in Microsoft Copilot app. Google AI Overviews and AI Mode are covered by all four.
 2. **Decide how much you trust one answer.** If a single answer per prompt is too noisy for you, choose Elmo or CiteLadder, which repeat prompts.
 3. **Decide where the work stops.** Measurement only: Elmo. Measurement plus rank tracking and local SEO: OpenSEO. Measurement, technical SEO, keyword and backlink research and a fix list: CiteLadder. Writing and publishing: Ansvisor.
 4. **Check your hosting constraints.** OpenSEO fits a Cloudflare account. Elmo and CiteLadder need only PostgreSQL. Ansvisor needs Supabase.
@@ -168,7 +167,7 @@ The software is free under its licence. You still pay the providers each one cal
 
 ### Which one tracks the most engines?
 
-Elmo, because it can call any model on OpenRouter as well as scraping services. Among consumer surfaces, OpenSEO is the only one of the four that tracks Perplexity in its current code.
+Elmo, because it can call any model on OpenRouter as well as scraping services. OpenSEO and CiteLadder are the two of the four that track Perplexity in their current code, both through Perplexity's API rather than its consumer app.
 
 ### Can I switch from one to another later?
 

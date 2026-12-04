@@ -20,7 +20,7 @@ publication_status: 'editorial_review'
 product:
   heading: 'Track brand position with the answer in view'
   href: '/platform/ai-visibility'
-  body: 'CiteLadder AI Visibility repeats each buyer prompt across ChatGPT, Claude, Gemini, Google AI Overviews and Google AI Mode, records where your brand and competitors appear, and keeps every position tied to the stored answer and its cited sources.'
+  body: 'CiteLadder AI Visibility repeats each buyer prompt across ChatGPT, Claude, Gemini, Perplexity, Google AI Overviews and Google AI Mode, records where your brand and competitors appear, and keeps every position tied to the stored answer and its cited sources.'
 ---
 
 ## What is an LLM rank tracker?
@@ -119,7 +119,7 @@ Daily, weekly or on demand: the cadence matters less than consistency. Compare r
 
 ## How CiteLadder tracks rank
 
-CiteLadder runs the same prompt portfolio across ChatGPT, Gemini, Claude, Google AI Overviews and Google AI Mode. Each prompt is repeated several times per run to measure consistency, runs can be scheduled once, hourly, daily or weekly, and every metric states how many answers it is based on.[\[15\]](#source-15)
+CiteLadder runs the same prompt portfolio across ChatGPT, Gemini, Claude, Perplexity, Google AI Overviews and Google AI Mode. Each prompt is repeated several times per run to measure consistency, runs can be scheduled once, hourly, daily or weekly, and every metric states how many answers it is based on.[\[15\]](#source-15)
 
 Each recorded answer shows whether your brand was mentioned, where it ranked among the brands named, and whether your own pages were cited. Consumer answers and model APIs are labeled by surface. Query fan-out is shown when an engine exposes the searches it ran and is marked unavailable when it does not. Missing data is shown as missing, never as zero.[\[15\]](#source-15)
 
@@ -135,14 +135,14 @@ The open-source build at [github.com/abhij1306/CiteLadder](https://github.com/ab
 
 ## LLM rank tracker vs SEO rank tracker
 
-| Aspect            | SEO rank tracker                       | LLM rank tracker                                                    |
-| ----------------- | -------------------------------------- | ------------------------------------------------------------------- |
-| Unit tracked      | A keyword                              | A prompt, usually a full question                                   |
-| Position means    | Your URL among ranked results          | Your brand among the brands named in one generated answer           |
-| Possible outcomes | Ranked at N, or not in the top N       | Named, cited, named and cited, absent, or collection failed         |
-| Stability         | One result page per query and location | A distribution; the same prompt gives different answers             |
-| Sources           | The result itself is the URL           | Cited pages are a separate signal from the brand mention            |
-| Engines           | Google, Bing                           | ChatGPT, Claude, Gemini, Google AI Overviews, each on its own terms |
+| Aspect            | SEO rank tracker                       | LLM rank tracker                                                                |
+| ----------------- | -------------------------------------- | ------------------------------------------------------------------------------- |
+| Unit tracked      | A keyword                              | A prompt, usually a full question                                               |
+| Position means    | Your URL among ranked results          | Your brand among the brands named in one generated answer                       |
+| Possible outcomes | Ranked at N, or not in the top N       | Named, cited, named and cited, absent, or collection failed                     |
+| Stability         | One result page per query and location | A distribution; the same prompt gives different answers                         |
+| Sources           | The result itself is the URL           | Cited pages are a separate signal from the brand mention                        |
+| Engines           | Google, Bing                           | ChatGPT, Claude, Gemini, Perplexity, Google AI Overviews, each on its own terms |
 
 Rank tracking is one input to [generative engine optimization](/generative-engine-optimization). For a broader shortlist of [AI visibility platforms](/best-ai-visibility-platforms), see our comparison.
 
@@ -170,7 +170,7 @@ No tracker can claim that. Location, personalisation, grounding and sampling all
 
 ### Which engines does CiteLadder track?
 
-ChatGPT, Gemini, Claude and Google AI Overviews, depending on plan. The free trial covers ChatGPT answers only.
+ChatGPT, Gemini, Claude, Perplexity, Google AI Overviews and Google AI Mode, depending on plan. The free trial covers ChatGPT answers only.
 
 ### Is CiteLadder open source?
 

@@ -16,6 +16,14 @@ The **Ranking** on **Commerce → Overview** gains a **Change** column: each bra
 
 [Commerce](/commerce/#read-the-shopping-overview)
 
+## December 5, 2026: Perplexity answers
+
+**Perplexity API** is a new engine in the run launcher, schedules, probes and every engine filter, listed with the other API answers. Answers come from Perplexity's `sonar` model through DataForSEO with web search on, so the same DataForSEO connection that collects Google AI Overviews collects them. The market you pick is sent as Perplexity's search country, and its cited sources, the pages it read and mentions are recorded like any other engine's.
+
+**For your team:** tick Perplexity API when you launch a run or edit a schedule; with your own DataForSEO credentials, re-save the connection in Providers first so it gains the Perplexity route.
+
+[Runs](/runs/)
+
 ## December 4, 2026: Product analytics
 
 The app now measures how it is used with Amplitude: the pages you view (without query strings), sessions, form submissions and sign-ups, linked to your account. It does not record screen content, clicks or session replays. The [Terms](https://citeladder.com/terms), [Privacy Policy](https://citeladder.com/privacy), [Cookie Policy](https://citeladder.com/cookies) and [Subprocessors](https://citeladder.com/subprocessors) list Amplitude.

@@ -233,8 +233,13 @@ export function LandingPage() {
       <Hero />
       <PageSection label="Monitored answer engines">
         <EngineStrip
-          engines={['chatgpt', 'gemini', 'claude', 'google', 'google_ai_mode']}
-          names={{ chatgpt: 'OpenAI API', gemini: 'Gemini API', claude: 'Claude API' }}
+          engines={['chatgpt', 'gemini', 'claude', 'perplexity', 'google', 'google_ai_mode']}
+          names={{
+            chatgpt: 'OpenAI API',
+            gemini: 'Gemini API',
+            claude: 'Claude API',
+            perplexity: 'Perplexity API',
+          }}
         />
       </PageSection>
       <Modules />
