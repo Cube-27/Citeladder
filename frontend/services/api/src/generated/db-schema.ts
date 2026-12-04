@@ -1751,6 +1751,15 @@ export interface CustomerVoicePages {
   workspace_id: string;
 }
 
+export interface CustomerVoicePraiseGroups {
+  created_at: Timestamp;
+  id: string;
+  name: string;
+  project_id: string;
+  updated_at: Timestamp;
+  workspace_id: string;
+}
+
 export interface CustomerVoiceProductListings {
   channel_domain: string;
   channel_kind: string;
@@ -1770,15 +1779,6 @@ export interface CustomerVoiceProductListings {
   review_count: number | null;
   run_id: string;
   url: string | null;
-  workspace_id: string;
-}
-
-export interface CustomerVoicePraiseGroups {
-  created_at: Timestamp;
-  id: string;
-  name: string;
-  project_id: string;
-  updated_at: Timestamp;
   workspace_id: string;
 }
 

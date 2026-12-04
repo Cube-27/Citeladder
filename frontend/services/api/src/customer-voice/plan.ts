@@ -104,6 +104,7 @@ export function defaultSites(countryCode: string): CustomerVoiceSites {
 export function estimateCredits(input: {
   depth: CustomerVoiceDepth;
   countryCode: string;
+  products: number;
   model: string;
   maxOutputTokens: number;
 }) {
@@ -122,10 +123,7 @@ export function estimateCredits(input: {
   const classifications = Math.ceil(
     (depth.searches * depth.results_per_search) / cv.classify_batch_size,
   );
-  const listing = listingCalls(
-    cv.products.max_products,
-    marketOf(input.countryCode).marketplaces.length,
-  );
+  const listing = listingCalls(input.products, marketOf(input.countryCode).marketplaces.length);
   const credits =
     costCredits(fee * (depth.searches + newPages + listing.searches + listing.pages)) +
     extractions * reservationCredits(price, extractBytes, output) +

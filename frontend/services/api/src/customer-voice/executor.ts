@@ -13,6 +13,7 @@ import {
   type ResearchTransport,
 } from '../projects/research-evidence.ts';
 import {
+  payloadCount,
   payloadString,
   taskProject,
   TerminalExecutorError,
@@ -102,7 +103,8 @@ export function customerVoiceRun(deps: RunDependencies = LIVE): Executor {
       deps.transport,
       metered,
     );
-    const shelf = await mostVisibleProducts(db, scope);
+    const planned = payloadCount(task, 'products') ?? 0;
+    const shelf = (await mostVisibleProducts(db, scope)).slice(0, planned);
     const channels = listingChannels(run.country_code, ownDomain(run.website_url));
     const calls = listingCalls(shelf.length, channels.length - 1);
     const listingClient = createResearchClient(

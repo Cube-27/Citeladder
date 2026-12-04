@@ -22,6 +22,7 @@ import { aiCreditBalance } from '../probes/status.ts';
 import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
 import { cancelTask, enqueueTask } from '../queue/enqueue.ts';
 import { estimateCredits } from './plan.ts';
+import { mostVisibleProducts } from './products.ts';
 import { runView } from './run-views.ts';
 import { projectSites } from './sites.ts';
 
@@ -59,11 +60,14 @@ export function reusablePages(
     .execute();
 }
 
-function quote(choice: Pick<RunChoice, 'depth'>, countryCode: string) {
+function quote(
+  choice: Pick<RunChoice, 'depth'>,
+  market: { countryCode: string; products: number },
+) {
   const gateway = gatewaySettings();
   return estimateCredits({
     depth: choice.depth,
-    countryCode,
+    ...market,
     model: gateway.model,
     maxOutputTokens: gateway.maxOutputTokens,
   });
@@ -84,7 +88,8 @@ export async function estimateRun(
     aiCreditBalance(db, scope.workspaceId, new Date()),
   ]);
   if (!project) throw notFound('Project');
-  const estimate = quote(choice, project.country_code);
+  const products = (await mostVisibleProducts(db, scope)).length;
+  const estimate = quote(choice, { countryCode: project.country_code, products });
   const sites = await projectSites(db, scope, project.country_code);
   return {
     depth: choice.depth,
@@ -123,7 +128,8 @@ export function createRun(
       throw new ApiError(409, 'Customer voice research is already running for this project', {
         code: asApiErrorCode('customer_voice_run_active'),
       });
-    const estimate = quote(input, project.country_code);
+    const products = (await mostVisibleProducts(trx, scope)).length;
+    const estimate = quote(input, { countryCode: project.country_code, products });
     const id = randomUUID();
     const scheduled = input.trigger.kind === 'scheduled' ? input.trigger : null;
     await trx
@@ -169,7 +175,7 @@ export function createRun(
       workspaceId: scope.workspaceId,
       projectId: scope.projectId,
       kind: cv.task_kind,
-      payload: { run_id: id },
+      payload: { run_id: id, products },
       keyParts: [id],
       maxAttempts: cv.task_max_attempts,
     });

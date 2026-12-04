@@ -88,7 +88,13 @@ describe('product listing markets', () => {
 
   it('prices one search per marketplace and one read per channel for each product', () => {
     const quote = (countryCode: string) =>
-      estimateCredits({ depth: 'quick', countryCode, model: MODEL, maxOutputTokens: 4096 });
+      estimateCredits({
+        depth: 'quick',
+        countryCode,
+        products: 20,
+        model: MODEL,
+        maxOutputTokens: 4096,
+      });
     const india = quote('IN');
     const other = quote('BR');
     const fee = requestFeeMicrousd('keenable') ?? 0;
@@ -155,10 +161,7 @@ describe('customer voice product listings', () => {
       await recordAnswer(db, t, text, { runtime, worker: 'voice-products' });
 
     const estimate = await estimateRun(db, scope, { depth: 'quick', sources: ['blog'] });
-    expect([estimate.searches, estimate.pages_max]).toEqual([
-      QUICK.searches + 80,
-      QUICK.pages + 100,
-    ]);
+    expect([estimate.searches, estimate.pages_max]).toEqual([QUICK.searches + 8, QUICK.pages + 10]);
     const run = await createRun(db, scope, { ...manual(t.userId), sources: ['blog'] });
     await execute(db, t, shelfResearch());
 
