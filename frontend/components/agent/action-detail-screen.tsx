@@ -5,7 +5,9 @@ import { useParams } from 'react-router-dom';
 import { ActionDock } from '@/components/agent/action-dock';
 import { ActionFacts } from '@/components/agent/action-facts';
 import { ActionUrls } from '@/components/agent/action-urls';
+import { IssueUrlTable } from '@/components/site-health/issue-urls';
 import { PageDrawerHost } from '@/components/site-health/page-drawer';
+import { isMetaSuggestionRule } from '@citeladder/contracts/site-health';
 import { ContentGapWhy, contentGapMembers } from '@/components/agent/content-gap-evidence';
 import { DeclarationStatus } from '@/components/agent/declaration-status';
 import { DeveloperTicketButton } from '@/components/agent/developer-ticket';
@@ -66,6 +68,8 @@ function ActionPage({
   const brief = useIssueFamilyBrief(action, workspaceId);
   const todo = brief?.steps ?? steps(action);
   const gaps = contentGapMembers(action);
+  const suggestible =
+    action.cohort && isMetaSuggestionRule(action.cohort.rule_id) ? action.cohort : null;
   useAgentPanelSeed(actionHandoffInput(action, [...ticked]));
   const tick = (id: string) =>
     setTicked((current) => {
@@ -110,7 +114,17 @@ function ActionPage({
             </TitledSection>
           ) : null}
           <PageDrawerHost workspaceId={workspaceId}>
-            <ActionUrls action={action} workspaceId={workspaceId} ticked={ticked} onTick={tick} />
+            {suggestible ? (
+              <IssueUrlTable
+                workspaceId={workspaceId}
+                crawlId={suggestible.crawl_id}
+                groupId={suggestible.group_id}
+                ruleId={suggestible.rule_id}
+                selection={{ ids: ticked, onChange: setTicked }}
+              />
+            ) : (
+              <ActionUrls action={action} workspaceId={workspaceId} ticked={ticked} onTick={tick} />
+            )}
           </PageDrawerHost>
           {action.declaration ? (
             <TitledSection region title="Implementation">

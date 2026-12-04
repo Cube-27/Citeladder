@@ -13,6 +13,8 @@ import {
   issueFixProgressSchema,
   issueHistoryPageSchema,
   issueRerunResponseSchema,
+  metaSuggestionRequestResponseSchema,
+  metaSuggestionsSchema,
   monitoredUrlsResponseSchema,
   pageDetailSchema,
   pagesPageSchema,
@@ -27,8 +29,10 @@ import {
 } from '@citeladder/contracts/site-health';
 import type {
   CrawlScheduleUpdateRequest,
+  MetaSuggestionGenerateRequest,
   SiteCrawlCreateRequest,
 } from '@citeladder/contracts/site-health-requests';
+import type { MetaSuggestionRule } from '@citeladder/contracts/site-health';
 import { strictValidate } from '@citeladder/contracts/validation';
 import { definedQuery, withQuery } from './shared';
 import type {
@@ -102,7 +106,10 @@ export type IssuesParams = {
 };
 
 export type IssueExportParams = Omit<IssuesParams, 'cursor' | 'limit'>;
-export type ExportFilters = PageFilterParams | IssueExportParams | { group_id: string };
+export type ExportFilters =
+  | PageFilterParams
+  | IssueExportParams
+  | { group_id: string; site_url_ids?: string };
 export type ExportFormat = 'csv' | 'md';
 export type ExportView = 'pages' | 'issues' | 'issue';
 
@@ -208,6 +215,35 @@ export const siteHealthApi = {
     const path = withQuery(`/site-crawls/${crawlId}/issues/${groupId}`, definedQuery(params));
     const res = await apiClient.get<SiteIssueDetail>(path, options);
     return strictValidate(siteIssueDetailSchema, res, 'siteHealth.getIssue');
+  },
+  getMetaSuggestions: async (
+    crawlId: string,
+    query: Readonly<{ rule: MetaSuggestionRule; siteUrlIds: readonly string[] }>,
+    options?: ApiRequestOptions,
+  ) => {
+    const path = withQuery(
+      `/site-crawls/${crawlId}/meta-suggestions`,
+      definedQuery({ rule: query.rule, site_url_ids: query.siteUrlIds.join(',') }),
+    );
+    const res = await apiClient.get(path, options);
+    return strictValidate(metaSuggestionsSchema, res, 'siteHealth.getMetaSuggestions');
+  },
+  requestMetaSuggestions: async (
+    crawlId: string,
+    groupId: string,
+    body: MetaSuggestionGenerateRequest,
+    options?: ApiRequestOptions,
+  ) => {
+    const res = await apiClient.post(
+      `/site-crawls/${crawlId}/issues/${groupId}/meta-suggestions`,
+      body,
+      options,
+    );
+    return strictValidate(
+      metaSuggestionRequestResponseSchema,
+      res,
+      'siteHealth.requestMetaSuggestions',
+    );
   },
   getIssueFixes: async (crawlId: string, options?: ApiRequestOptions) => {
     const res = await apiClient.get<IssueFixes>(`/site-crawls/${crawlId}/issue-fixes`, options);

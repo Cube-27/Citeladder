@@ -4,12 +4,20 @@ import {
   issueFixesSchema,
   issueFixProgressSchema,
   issueRerunResponseSchema,
+  META_SUGGESTION_RULES,
+  metaSuggestionRequestResponseSchema,
+  metaSuggestionsSchema,
   monitoredUrlsResponseSchema,
   rerunPageResponseSchema,
   siteCrawlSchema,
   siteCrawlListPageSchema,
 } from '@citeladder/contracts/site-health';
-import { crawlScheduleUpdateRequestSchema } from '@citeladder/contracts/site-health-requests';
+import {
+  crawlScheduleUpdateRequestSchema,
+  metaSuggestionGenerateRequestSchema,
+} from '@citeladder/contracts/site-health-requests';
+import { z } from 'zod';
+import { policy } from '../config.ts';
 import { ApiError } from '../errors.ts';
 import { readBody } from '../http/body.ts';
 import { InvalidCursorError } from '../http/keyset-cursor.ts';
@@ -23,6 +31,7 @@ import { crawlProjection } from '../site-health/reads/crawl-projection.ts';
 import { requireAdmitted } from '../site-health/reads/pages.ts';
 import { monitoredSet, rerunPage } from '../site-health/selection.ts';
 import { issueFixes, markIssueGroupFixed, rerunIssueGroup } from '../site-health/issue-fixes.ts';
+import { metaSuggestions, requestMetaSuggestions } from '../site-health/meta-suggestions.ts';
 import { defineGetRoute, definePostRoute, definePutRoute } from './define.ts';
 
 const family = 'site-health-crawls';
@@ -31,6 +40,17 @@ const uuid = { scalar: { kind: 'uuid' }, required: true } as const;
 const projectPath = { project_id: uuid };
 const projectRoot = '/api/v1/projects/{project_id}/monitored-urls';
 const scheduleRoot = '/api/v1/projects/{project_id}/crawl-schedule';
+const siteUrlIds = z
+  .string()
+  .transform((value) => value.split(','))
+  .pipe(z.array(z.uuid()).min(1).max(policy.site_health.reads.page_max_limit));
+
+export function parseSiteUrlIds(value: string) {
+  const parsed = siteUrlIds.safeParse(value);
+  if (!parsed.success)
+    throw new ApiError(422, 'site_url_ids must list page IDs', { code: 'validation_error' });
+  return parsed.data;
+}
 
 export const siteHealthCrawlRoutes = [
   definePostRoute({
@@ -183,5 +203,43 @@ export const siteHealthCrawlRoutes = [
         .execute((trx) =>
           rerunIssueGroup(trx, c.get('workspace').workspaceId, path.crawl_id, path.group_id),
         ),
+  }),
+  defineGetRoute({
+    family,
+    path: '/api/v1/site-crawls/{crawl_id}/meta-suggestions',
+    params: {
+      path: { crawl_id: uuid },
+      query: {
+        rule: { scalar: { kind: 'literal', values: META_SUGGESTION_RULES }, required: true },
+        site_url_ids: { scalar: { kind: 'str' }, required: true },
+      },
+    },
+    response: metaSuggestionsSchema,
+    handle: ({ c, db }, { path, query }) =>
+      metaSuggestions(db, {
+        workspaceId: c.get('workspace').workspaceId,
+        crawlId: path.crawl_id,
+        ruleId: query.rule,
+        siteUrlIds: parseSiteUrlIds(query.site_url_ids),
+      }),
+  }),
+  definePostRoute({
+    family,
+    path: '/api/v1/site-crawls/{crawl_id}/issues/{group_id}/meta-suggestions',
+    params: { path: { crawl_id: uuid, group_id: uuid }, query: {} },
+    body: metaSuggestionGenerateRequestSchema,
+    response: metaSuggestionRequestResponseSchema,
+    status: 202,
+    capability: 'run',
+    async handle({ c, db }, { path }) {
+      const request = await readBody(c, metaSuggestionGenerateRequestSchema);
+      return requestMetaSuggestions(db, {
+        workspaceId: c.get('workspace').workspaceId,
+        crawlId: path.crawl_id,
+        groupId: path.group_id,
+        userId: c.get('user').id,
+        request,
+      });
+    },
   }),
 ];

@@ -152,8 +152,12 @@ export function TableHead({
   desktopOnly,
   stackOnPhone = false,
   scope = 'col',
+  ground,
   ...props
-}: Readonly<ThHTMLAttributes<HTMLTableCellElement> & CellOptions & { stackOnPhone?: boolean }>) {
+}: Readonly<
+  ThHTMLAttributes<HTMLTableCellElement> &
+    CellOptions & { stackOnPhone?: boolean; ground?: 'draft' }
+>) {
   return (
     <th
       scope={scope}
@@ -161,7 +165,8 @@ export function TableHead({
       className={cn(
         tableHeadClasses,
         'aria-[sort=ascending]:text-ink aria-[sort=descending]:text-ink',
-        'bg-well sticky top-0 z-raised h-table-head px-cell-x text-left align-middle',
+        ground === 'draft' ? 'bg-accent-wash' : 'bg-well',
+        'sticky top-0 z-raised h-table-head px-cell-x text-left align-middle',
         numeric && 'tabular-nums text-right',
         desktopOnly && desktopOnlyClasses,
         className,
@@ -218,7 +223,7 @@ export function TableCell({
       children?: ReactNode | Absent;
       nested?: boolean | 2;
       tone?: TextTone;
-      ground?: 'table' | 'well';
+      ground?: 'table' | 'well' | 'draft';
       tight?: boolean;
       wrap?: 'nowrap' | 'normal';
       alignTop?: boolean;
@@ -238,6 +243,7 @@ export function TableCell({
         wrap === 'normal' && 'whitespace-normal',
         alignTop && 'align-top',
         ground === 'well' && 'bg-well table-ground-well',
+        ground === 'draft' && 'bg-accent-wash table-ground-draft',
       )}
     >
       <CellContent numeric={numeric}>{children}</CellContent>

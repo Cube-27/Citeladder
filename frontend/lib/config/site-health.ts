@@ -1,4 +1,5 @@
 export const RERUN_POLL_INTERVAL_MS = 3_000;
+export const META_SUGGESTION_POLL_MS = 2_000;
 export const RERUN_MAX_PRE_ACTIVE_POLLS = 10;
 export const ISSUE_RERUN_MAX_POLLS = 200;
 

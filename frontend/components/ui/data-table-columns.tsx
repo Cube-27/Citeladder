@@ -53,6 +53,7 @@ export type DataTableColumn = Readonly<{
   sublabel?: string;
   hint?: string;
   desktopOnly?: boolean;
+  ground?: 'draft';
 }>;
 
 export type DataTableSelection = Readonly<{
@@ -242,7 +243,12 @@ function ColumnHead({ column }: Readonly<{ column: DataTableColumn }>) {
   }
   const hidden = column.hideLabel || columnKind(column) === 'actions';
   return (
-    <TableHead numeric={numeric} desktopOnly={column.desktopOnly} aria-sort={column.order}>
+    <TableHead
+      numeric={numeric}
+      desktopOnly={column.desktopOnly}
+      aria-sort={column.order}
+      ground={column.ground}
+    >
       {hidden ? <span className="sr-only">{column.label || 'Actions'}</span> : column.label}
       {column.order ? <OrderMark order={column.order} /> : null}
       {column.sublabel ? (

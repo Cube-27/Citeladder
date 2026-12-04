@@ -22,14 +22,22 @@ export function IssuePagesExport({
   workspaceId,
   crawlId,
   groupId,
-}: Readonly<{ workspaceId: string; crawlId: string; groupId: string }>) {
+  selected,
+}: Readonly<{
+  workspaceId: string;
+  crawlId: string;
+  groupId: string;
+  selected?: readonly string[];
+}>) {
+  const only = selected?.length ? { site_url_ids: selected.join(',') } : {};
   return (
     <ExportAction
       scope="table"
       formats={['csv']}
+      label={selected?.length ? 'Export selected' : undefined}
       onExport={(format) =>
         downloadCrawlExport(
-          { crawlId, format, view: 'issue', filters: { group_id: groupId } },
+          { crawlId, format, view: 'issue', filters: { group_id: groupId, ...only } },
           { workspaceId },
         )
       }

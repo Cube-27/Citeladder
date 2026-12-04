@@ -55,6 +55,7 @@ import { probes } from './config/probes.ts';
 import { customerVoice } from './config/customer-voice.ts';
 import { alerts } from './config/alerts.ts';
 import { rankTracking } from './config/rank-tracking.ts';
+import { metaSuggestions } from './config/meta-suggestions.ts';
 import { turnstile } from './config/turnstile.ts';
 import {
   billingSettings,
@@ -171,6 +172,7 @@ export const policy = {
   customer_voice: customerVoice,
   alerts,
   rank_tracking: rankTracking,
+  meta_suggestions: metaSuggestions,
 };
 
 const listenSpecs = {

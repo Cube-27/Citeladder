@@ -125,6 +125,7 @@ export function IssuePage({
   return (
     <PageDrawerHost workspaceId={scope.workspaceId}>
       <ReportPage
+        width="full"
         trail={[
           {
             label: 'Issues',

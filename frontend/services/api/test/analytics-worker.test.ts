@@ -656,6 +656,7 @@ describe('analytics kind registry', () => {
         'ingest_referrals',
         'internal_link_judgment',
         'internal_link_publish',
+        'meta_suggestions',
         'opportunity_refresh',
         'opportunity_verification',
         'page_fetch',
