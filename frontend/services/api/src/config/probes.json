@@ -5,12 +5,21 @@
   "labelling_version": "probe-labelling-v2",
   "repetitions": 3,
   "max_repetitions": 3,
-  "engines": ["chatgpt", "claude", "gemini", "perplexity", "chatgpt_search", "gemini_consumer"],
+  "engines": [
+    "chatgpt",
+    "claude",
+    "gemini",
+    "perplexity",
+    "grok",
+    "chatgpt_search",
+    "gemini_consumer"
+  ],
   "answer_credits": {
     "chatgpt": 100,
     "claude": 100,
     "gemini": 100,
     "perplexity": 100,
+    "grok": 100,
     "chatgpt_search": 100,
     "gemini_consumer": 100
   },

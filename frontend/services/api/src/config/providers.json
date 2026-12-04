@@ -46,6 +46,14 @@
       "max_concurrency": null
     },
     {
+      "logical_engine": "grok",
+      "transport_provider": "xai",
+      "capacity": null,
+      "refill_tokens_per_second": null,
+      "max_cooldown_seconds": 60.0,
+      "max_concurrency": null
+    },
+    {
       "logical_engine": "perplexity",
       "transport_provider": "dataforseo",
       "capacity": 5.0,
@@ -138,6 +146,18 @@
         "type": "str",
         "default": ""
       }
+    },
+    "xai": {
+      "reference": {
+        "env": ["PROVIDER_PLATFORM_XAI_CREDENTIAL_REF"],
+        "type": "str",
+        "default": ""
+      },
+      "secret": {
+        "env": ["PROVIDER_PLATFORM_XAI_API_KEY"],
+        "type": "str",
+        "default": ""
+      }
     }
   },
   "platform_dataforseo": {
@@ -172,6 +192,11 @@
       "env": ["PROVIDER_ANTHROPIC_MESSAGES_URL"],
       "type": "str",
       "default": "https://api.anthropic.com/v1/messages"
+    },
+    "xai_responses_url": {
+      "env": ["PROVIDER_XAI_RESPONSES_URL"],
+      "type": "str",
+      "default": "https://api.x.ai/v1/responses"
     },
     "anthropic_version": {
       "env": ["PROVIDER_ANTHROPIC_VERSION"],
@@ -285,6 +310,18 @@
       "surface_kind": "llm",
       "market_support": "web_search_user_location"
     },
+    "grok": {
+      "logical_engine": "grok",
+      "transport_provider": "xai",
+      "transport_model": "grok-4.7",
+      "retrieval_enabled": true,
+      "reasoning_effort": null,
+      "anthropic_thinking": null,
+      "reasoning_pinnable": null,
+      "representative_status": "unverified",
+      "surface_kind": "llm",
+      "market_support": "web_search_user_location"
+    },
     "google_ai_overview": {
       "logical_engine": "google_ai_overview",
       "transport_provider": "dataforseo",
@@ -390,6 +427,15 @@
       "issuable": false
     },
     {
+      "key": "grok",
+      "label": "Grok API",
+      "availability": "available",
+      "unavailable_reason": null,
+      "adapter_shipped": true,
+      "grant_key": "provider.grok",
+      "issuable": false
+    },
+    {
       "key": "google_ai_overview",
       "label": "Google AI Overview",
       "availability": "available",
@@ -408,15 +454,6 @@
       "issuable": false
     },
     {
-      "key": "grok",
-      "label": "Grok",
-      "availability": "unavailable",
-      "unavailable_reason": "provider_unavailable",
-      "adapter_shipped": false,
-      "grant_key": "provider.grok",
-      "issuable": true
-    },
-    {
       "key": "copilot",
       "label": "Microsoft Copilot",
       "availability": "unavailable",
@@ -426,5 +463,5 @@
       "issuable": false
     }
   ],
-  "transports": ["anthropic", "dataforseo", "google", "openai"]
+  "transports": ["anthropic", "dataforseo", "google", "openai", "xai"]
 }

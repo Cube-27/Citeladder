@@ -25,6 +25,7 @@ type ConnectionState = ReturnType<typeof useProviderConnection>;
 
 export const TRANSPORT_LOGOS: Partial<Record<ProviderGroup['transport'], string>> = {
   anthropic: ENGINE_LOGOS.claude,
+  xai: ENGINE_LOGOS.grok,
 };
 
 function StatusBadge({

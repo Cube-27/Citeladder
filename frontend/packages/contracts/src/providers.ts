@@ -3,12 +3,19 @@ import { z } from 'zod';
 const responseObject = <Shape extends z.ZodRawShape>(shape: Shape) => z.strictObject(shape);
 const uuid = () => z.uuid();
 
-export const transportProviderSchema = z.enum(['openai', 'anthropic', 'google', 'dataforseo']);
+export const transportProviderSchema = z.enum([
+  'openai',
+  'anthropic',
+  'google',
+  'xai',
+  'dataforseo',
+]);
 export const logicalEngineSchema = z.enum([
   'chatgpt',
   'gemini',
   'claude',
   'perplexity',
+  'grok',
   'google_ai_overview',
   'google_ai_mode',
   'chatgpt_search',

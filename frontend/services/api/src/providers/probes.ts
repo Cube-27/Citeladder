@@ -36,7 +36,7 @@ function requireAnswer(transport: string, body: unknown): string | undefined {
   if (['failed', 'cancelled', 'incomplete'].includes(String(parsed.status)))
     throw new ProbeError('parse_error');
   let blocks: z.infer<typeof textBlock>[];
-  if (transport === 'openai') {
+  if (transport === 'openai' || transport === 'xai') {
     blocks = z
       .array(z.object({ content: z.array(textBlock).optional() }))
       .parse(parsed.output)
@@ -243,7 +243,7 @@ function probeRequest(
       },
     };
   }
-  if (transport === 'openai')
+  if (transport === 'openai' || transport === 'xai')
     return {
       ...common,
       url,
