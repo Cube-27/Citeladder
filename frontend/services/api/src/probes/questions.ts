@@ -40,6 +40,14 @@ function probeCategory(context: unknown, industry: string) {
   return scalarText(record(context).category).trim() || industry.trim();
 }
 
+function siteOf(url: string) {
+  try {
+    return new URL(url).hostname.replace(/^www\./u, '');
+  } catch {
+    return '';
+  }
+}
+
 export function countryName(countryCode: string) {
   const code = countryCode.trim().toUpperCase();
   return MARKET_COUNTRIES.find((country) => country.value === code)?.label ?? code;
@@ -47,6 +55,7 @@ export function countryName(countryCode: string) {
 
 export function probeQuestions(input: {
   brand: string;
+  website: string;
   category: string;
   country: string;
   themes: readonly { id: string; name: string }[];
@@ -64,7 +73,8 @@ export function probeQuestions(input: {
     cohort: probes.cohort,
     generation_evidence: { probe: question, web_search: input.webSearch },
   });
-  const named = (template: string) => template.replaceAll('{brand}', input.brand);
+  const subject = input.website ? `${input.brand} (${input.website})` : input.brand;
+  const named = (template: string) => template.replaceAll('{brand}', subject);
   return [
     ask(named(probes.questions.known_for), { question: 'known_for' }),
     ask(named(probes.questions.objection), { question: 'objection' }),
@@ -99,13 +109,20 @@ export async function probeSubject(
         .onRef('profile.project_id', '=', 'p.id')
         .onRef('profile.workspace_id', '=', 'p.workspace_id'),
     )
-    .select(['p.brand_name', 'p.industry', 'b.name as brand', 'profile.business_context'])
+    .select([
+      'p.brand_name',
+      'p.industry',
+      'p.website_url',
+      'b.name as brand',
+      'profile.business_context',
+    ])
     .where('p.workspace_id', '=', scope.workspaceId)
     .where('p.id', '=', scope.projectId)
     .executeTakeFirst();
   if (!project) throw notFound('Project');
   return {
     brand: project.brand ?? project.brand_name,
+    website: siteOf(project.website_url),
     category: probeCategory(project.business_context, project.industry),
     themes: (await listThemes(db, scope)).filter((theme) => theme.source !== 'model'),
   };

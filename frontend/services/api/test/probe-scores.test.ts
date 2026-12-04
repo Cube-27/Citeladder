@@ -124,24 +124,29 @@ describe('probe market coverage', () => {
 });
 
 describe('probe questions and funding', () => {
-  it('asks two brand questions and one per theme naming the category and market', () => {
-    const asked = probeQuestions({
+  it('asks two brand questions naming the site and one per theme naming the category and market', () => {
+    const subject = {
       brand: 'Best&Less',
+      website: 'bestandless.com.au',
       category: 'discount clothing',
       country: 'Australia',
       themes: [{ id: '0f3b1c9e-0000-4000-8000-000000000001', name: 'Low Prices' }],
       webSearch: false,
-    });
+    };
+    const asked = probeQuestions(subject);
+    expect(probeQuestions({ ...subject, website: '' })[1]?.text).toBe(
+      'Why might someone not choose Best&Less?',
+    );
     expect(
       asked.map(({ text, cohort, generation_evidence }) => [text, cohort, generation_evidence]),
     ).toEqual([
       [
-        'What is Best&Less known for?',
+        'What is Best&Less (bestandless.com.au) known for?',
         'probe',
         { probe: { question: 'known_for' }, web_search: false },
       ],
       [
-        'Why might someone not choose Best&Less?',
+        'Why might someone not choose Best&Less (bestandless.com.au)?',
         'probe',
         { probe: { question: 'objection' }, web_search: false },
       ],

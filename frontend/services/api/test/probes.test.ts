@@ -56,8 +56,8 @@ describe('probe admission', () => {
       .orderBy('prompt_index')
       .execute();
     expect(snapshots.map((row) => [row.prompt_id, row.text, row.cohort])).toEqual([
-      [null, 'What is Acme Running known for?', 'probe'],
-      [null, 'Why might someone not choose Acme Running?', 'probe'],
+      [null, 'What is Acme Running (acme.example) known for?', 'probe'],
+      [null, 'Why might someone not choose Acme Running (acme.example)?', 'probe'],
       [
         null,
         expect.stringMatching(/^Which .+ brands in United States are best known for comfort\?$/u),
@@ -209,8 +209,8 @@ describe('probe admission', () => {
         .execute();
       return tasks.map((task) => [task.logical_engine, task.prompt_text]);
     };
-    const known = 'What is Acme Running known for?';
-    const objection = 'Why might someone not choose Acme Running?';
+    const known = 'What is Acme Running (acme.example) known for?';
+    const objection = 'Why might someone not choose Acme Running (acme.example)?';
     const searched = (question: string) => `Use web search to answer this question: ${question}`;
     const perEngine = (first: string, second: string) =>
       [first, second].flatMap((question) => [
@@ -456,7 +456,7 @@ describe('probe labelling and reads', () => {
     const [quoted] = objections.groups[0]?.quotes ?? [];
     expect([quoted?.run_id, quoted?.logical_engine]).toEqual([secondId, 'chatgpt']);
     expect(objections.question).toEqual({
-      text: 'Why might someone not choose Acme Running?',
+      text: 'Why might someone not choose Acme Running (acme.example)?',
       run_id: secondId,
       execution_id: expect.any(String),
     });
