@@ -145,5 +145,15 @@ describe('Grok answers through the xAI Responses API', () => {
       true,
     ]);
     expect(listed.retrieved_sources).toHaveLength(5);
+    const answerOnly = withAnswer({
+      text: 'Acme Desk is a common pick for small teams.',
+      annotations: [],
+    });
+    const unlisted = await run({
+      ...answerOnly,
+      output: answerOnly.output.filter((item) => item.type === 'message'),
+      citations: null,
+    });
+    expect([plain.retrieved_sources?.length, unlisted.retrieved_sources]).toEqual([5, null]);
   });
 });

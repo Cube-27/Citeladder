@@ -149,10 +149,14 @@ function searchEvents(calls: Item[]): SearchEvent[] {
     .map((event, sequence) => ({ ...event, sequence }));
 }
 
-function retrievedSources(searches: Item[], citations: readonly string[]): RetrievedSource[] {
+function retrievedSources(
+  searches: Item[],
+  citations: readonly string[] | null | undefined,
+): RetrievedSource[] | null {
+  if (!citations && searches.every((call) => !call.action?.sources)) return null;
   const found = [
     ...searches.flatMap((call) => call.action?.sources ?? []),
-    ...citations.map((url) => ({ url, title: '' })),
+    ...(citations ?? []).map((url) => ({ url, title: '' })),
   ];
   const sources: RetrievedSource[] = [];
   const seen = new Set<string>();
@@ -220,7 +224,7 @@ export function parseGrok(payload: unknown, request: AnswerRequest, latencyMs = 
     search_used: calls.length > 0 || citations.length > 0,
     search_events: events,
     citations,
-    retrieved_sources: retrievedSources(webSearches, source.citations ?? []),
+    retrieved_sources: retrievedSources(webSearches, source.citations),
     finish_reason: FINISH[rawFinish] ?? 'unknown',
     raw_finish_reason: rawFinish,
     normalized_usage: usage,

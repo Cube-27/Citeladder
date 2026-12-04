@@ -178,15 +178,17 @@ export async function executeAnswer(
   if (request.transport_provider === 'anthropic') assertNoAnthropicSearchError(payload);
   let answer: Answer;
   try {
-    const latency = Math.round(performance.now() - started);
-    answer =
-      request.transport_provider === 'xai'
-        ? parseGrok(payload, request, latency)
-        : parseAnswer(payload, request, latency);
+    answer = parsedAnswer(payload, request, Math.round(performance.now() - started));
   } catch {
     throw new ProviderError('parse_error');
   }
   return finished(answer, payload, settings);
+}
+
+function parsedAnswer(payload: unknown, request: AnswerRequest, latencyMs: number) {
+  return request.transport_provider === 'xai'
+    ? parseGrok(payload, request, latencyMs)
+    : parseAnswer(payload, request, latencyMs);
 }
 
 function finished(answer: Answer, payload: unknown, settings: ProviderSettings) {
