@@ -35,7 +35,12 @@ export function AlertWebhook({ webhookSet }: Readonly<{ webhookSet: boolean }>) 
               variant="primary"
               pending={save.isPending}
               disabled={!submitted}
-              onClick={() => save.mutate(submitted, { onSuccess: () => setUrl('') })}
+              onClick={() =>
+                save.mutate(submitted, {
+                  onSuccess: () =>
+                    setUrl((current) => (current.trim() === submitted ? '' : current)),
+                })
+              }
             >
               {webhookSet ? 'Replace webhook' : 'Save webhook'}
             </Button>
