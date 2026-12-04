@@ -576,9 +576,16 @@ submitted (and paid for) are still retrieved, and other engines in the run
 continue. The connection resumes when the pause ends, on a passing connection
 test, or when its credentials are replaced.
 
-Manual launch offers six independent engines (`config/providers.json`); saved
-schedules retain their engine IDs. One customer DataForSEO credential serves all three consumer surfaces. New and
-updated connections receive the routes together. Existing connections can be
+Manual launch offers every shipped engine in `config/providers.json`; saved
+schedules retain their engine IDs. One customer DataForSEO credential serves every DataForSEO route, the observed
+surfaces and the Perplexity API answer alike. New and updated connections receive the routes together.
+
+Perplexity is an API answer (`surface_kind` `llm`) collected through DataForSEO's synchronous Live Perplexity LLM
+Responses call ([perplexity.ts](../frontend/services/api/src/answer-engines/perplexity.ts)). The market goes only in
+`web_search_country_iso_code`; the frozen system instruction is not sent, because market wording in the text can
+trigger Perplexity's personal-search refusals. Prompts over DataForSEO's 500-character limit fail before the call,
+`[n]` markers that point to no returned annotation are dropped, and the call's reported cost is the provider cost.
+A later consumer Perplexity collector gets its own engine key. Existing connections can be
 provisioned explicitly with the credential-admin-only
 `POST /api/v1/provider-connections/{id}/provision-dataforseo-routes`; it adds missing
 routes without reactivating disabled routes or acquiring provider data.

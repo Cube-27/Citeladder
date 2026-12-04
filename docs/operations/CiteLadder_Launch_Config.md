@@ -128,7 +128,7 @@ common_paid_tracking:
   logical_engines: [chatgpt, claude, gemini, google_ai_overview]
   transports: [openai, anthropic, google, dataforseo]
   surface_count: 4
-  answer_engine_count: 3
+  answer_engine_count: 4
   audit_cadence_gated: false       # B5
   scheduled_samples_per_prompt_per_engine_per_day: 1
   site_health_full_refresh_cadence: weekly
@@ -136,7 +136,7 @@ common_paid_tracking:
   provider_model_routes: existing_verified_route_catalog
   funded_and_byok_use_same_measurement_methodology: true
   claim_consumer_ui_equivalence: false
-  unshipped_engines_excluded: [grok, perplexity, copilot]
+  unshipped_engines_excluded: [grok, copilot]
 
 plans:
   tier_1:
