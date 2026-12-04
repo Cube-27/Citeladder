@@ -15,6 +15,7 @@ import {
   type NoticeKind,
 } from '@/lib/project/bootstrap';
 import { ActiveProjectScopeProvider } from '@/lib/project/active-project-scope';
+import { TrendNotesProvider } from '@/lib/project/trend-notes';
 import { useProjectContext } from '@/lib/project/project-context';
 import type { FailureScope } from '@/lib/project/selection';
 
@@ -71,7 +72,7 @@ export function OnboardingGate({ children }: Readonly<{ children: ReactNode }>) 
         key={`${activeProject.workspace_id}:${activeProject.id}`}
         project={activeProject}
       >
-        {children}
+        <TrendNotesProvider>{children}</TrendNotesProvider>
       </ActiveProjectScopeProvider>
     );
   }

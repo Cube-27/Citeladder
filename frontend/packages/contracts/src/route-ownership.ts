@@ -25,6 +25,7 @@ export const ROUTE_FAMILIES = [
   'probes',
   'readiness',
   'projects',
+  'project-notes',
   'overview',
   'prompt-generation',
   'prompts',

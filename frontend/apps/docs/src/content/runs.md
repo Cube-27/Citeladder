@@ -30,6 +30,6 @@ A schedule pauses itself when it cannot start runs, for example when your plan o
 
 ## Respond to a change
 
-First check whether the engine, prompt set, topic, market or successful-answer coverage changed. The Insights trend marks the days prompts, models and Actions changed, so a jump that lines up with a marker may come from what was measured rather than from how engines answered. Then inspect which answers and sources explain the difference.
+First check whether the engine, prompt set, topic, market or successful-answer coverage changed. The Insights trend marks the days prompts, models and Actions changed, and the notes your team added, so a jump that lines up with a marker may come from what was measured rather than from how engines answered. Then inspect which answers and sources explain the difference.
 
 Use an Action or a focused Agent question to turn the evidence into work. Avoid attributing movement to a website edit until you have examined later compatible measurements and their limitations.

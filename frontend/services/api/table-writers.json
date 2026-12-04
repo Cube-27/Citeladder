@@ -251,6 +251,7 @@
     "project_alert_recipients": ["src/alerts/settings.ts"],
     "project_alert_rules": ["src/alerts/settings.ts"],
     "project_markets": ["src/projects/markets.ts"],
+    "project_notes": ["src/projects/notes.ts"],
     "project_themes": ["src/projects/themes.ts"],
     "projects": [
       "src/projects/service.ts",
