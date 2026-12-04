@@ -94,7 +94,7 @@
     "input_tokens_details": {
       "cached_tokens": 1200
     },
-    "output_tokens": 96,
+    "output_tokens": 736,
     "output_tokens_details": {
       "reasoning_tokens": 640
     },

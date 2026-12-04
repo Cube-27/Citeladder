@@ -12,7 +12,7 @@ import type {
 } from './contracts.ts';
 
 const USD_TICKS_PER_MICROUSD = 10_000;
-const NUMBERED_LINK = /^\[\[\d+\]\]\(.+\)$/su;
+const NUMBERED_LINK = /^\[\[\d+\]\]\((.+)\)$/su;
 const X_SEARCH_CALL = /^xs_/u;
 const X_SEARCH_FUNCTION = /^x_/u;
 
@@ -96,7 +96,7 @@ function numberedLinks(content: Content): Omit<Citation, 'ordinal'>[] {
     if (annotation.type !== 'url_citation' || !url || start === null || end === null) return [];
     if (start >= end || end > chars.length) return [];
     const marker = chars.slice(start, end).join('');
-    if (!NUMBERED_LINK.test(marker)) return [];
+    if (NUMBERED_LINK.exec(marker)?.[1]?.trim() !== url) return [];
     return [
       {
         url,
@@ -186,11 +186,13 @@ function usageOf(
   const input = usageCount(raw.input_tokens);
   const cached = usageCount(record(raw.input_tokens_details).cached_tokens);
   const ticks = usageCount(raw.cost_in_usd_ticks);
+  const output = usageCount(raw.output_tokens);
+  const reasoning = usageCount(record(raw.output_tokens_details).reasoning_tokens);
   return {
     uncached_input_tokens: input !== null && cached !== null ? Math.max(0, input - cached) : input,
     cached_input_tokens: cached,
-    output_tokens: usageCount(raw.output_tokens),
-    reasoning_tokens: usageCount(record(raw.output_tokens_details).reasoning_tokens),
+    output_tokens: output !== null && reasoning !== null ? Math.max(0, output - reasoning) : output,
+    reasoning_tokens: reasoning,
     total_tokens: usageCount(raw.total_tokens),
     web_search_requests: usageCount(tools.web_search_calls) ?? webSearchCalls,
     provider_cost_microusd: ticks === null ? null : Math.round(ticks / USD_TICKS_PER_MICROUSD),

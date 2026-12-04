@@ -135,6 +135,7 @@ describe('Grok answers through the xAI Responses API', () => {
       annotations: [
         { type: 'url_citation', url: 'https://acme.example/pricing', title: '1' },
         { type: 'url_citation', url: 'https://beta-help.example/', start_index: 0, end_index: 9 },
+        { type: 'url_citation', url: 'https://beta-help.example/', start_index: 43, end_index: 78 },
       ],
     });
     const listed = await run(unplaced);
