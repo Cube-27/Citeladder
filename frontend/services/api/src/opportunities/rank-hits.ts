@@ -1,3 +1,4 @@
+import { sql } from 'kysely';
 import type { RankKeywordEvidence } from '@citeladder/contracts/opportunity-evidence';
 
 import type { DetectorHit } from '../analysis/opportunities/evidence.ts';
@@ -13,16 +14,25 @@ const r = policy.opportunity.opportunities.RANK_TRACKING;
 export type RankSource = { revision: string };
 
 export async function rankSource(db: Database, scope: Scope): Promise<RankSource | null> {
-  const latest = await db
-    .selectFrom('rank_checks')
-    .select('id')
-    .where('workspace_id', '=', scope.workspaceId)
-    .where('project_id', '=', scope.projectId)
-    .orderBy('created_at', 'desc')
-    .orderBy('id', 'desc')
-    .limit(1)
-    .executeTakeFirst();
-  return latest ? { revision: latest.id } : null;
+  const [latest, keywords] = await Promise.all([
+    db
+      .selectFrom('rank_checks')
+      .select('id')
+      .where('workspace_id', '=', scope.workspaceId)
+      .where('project_id', '=', scope.projectId)
+      .orderBy('created_at', 'desc')
+      .orderBy('id', 'desc')
+      .limit(1)
+      .executeTakeFirst(),
+    db
+      .selectFrom('rank_keywords')
+      .select(sql<string>`count(*) filter (where stopped_at is null)`.as('active'))
+      .select(sql<string>`coalesce(max(stopped_at)::text, '')`.as('stopped'))
+      .where('workspace_id', '=', scope.workspaceId)
+      .where('project_id', '=', scope.projectId)
+      .executeTakeFirstOrThrow(),
+  ]);
+  return latest ? { revision: [latest.id, keywords.active, keywords.stopped].join(':') } : null;
 }
 
 type Keyword = { keyword: string; device: string };
@@ -76,7 +86,7 @@ function hit(
 export async function rankHits(db: Database, scope: Scope, source: RankSource | null) {
   if (source === null) return { hits: [], limitations: [] };
   const [pairs, keywords, markets] = await Promise.all([
-    latestPairs(db, scope),
+    latestPairs(db, scope, { observedOnly: true }),
     db
       .selectFrom('rank_keywords')
       .select(['id', 'keyword', 'market_id', 'device'])

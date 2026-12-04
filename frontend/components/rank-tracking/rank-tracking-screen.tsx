@@ -42,6 +42,8 @@ export function RankTrackingScreen() {
   const [intent, setIntent] = useState<KeywordIntent | null>(null);
   const [keywordId, setKeywordId] = useState<string | null>(null);
   const data = read.data;
+  const opened = data?.keywords.find((row) => row.id === keywordId)?.latest;
+  const version = opened && opened.kind !== 'not_run' ? opened.checked_at : 'not_run';
   return (
     <ReportPage
       actions={data ? <RankActions scope={scope} data={data} onAdd={setIntent} /> : undefined}
@@ -57,7 +59,12 @@ export function RankTrackingScreen() {
           onClose={() => setIntent(null)}
         />
       ) : null}
-      <RankHistoryDrawer scope={scope} keywordId={keywordId} onClose={() => setKeywordId(null)} />
+      <RankHistoryDrawer
+        scope={scope}
+        keywordId={keywordId}
+        version={version}
+        onClose={() => setKeywordId(null)}
+      />
     </ReportPage>
   );
 }

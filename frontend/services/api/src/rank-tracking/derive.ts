@@ -152,6 +152,7 @@ async function deriveRankChecks(db: Database, scope: Scope & { auditId: string }
   const roster = await rankRoster(db, scope);
   let after: string | null = null;
   let written = 0;
+  let derived = 0;
   for (;;) {
     const tasks = await pendingTasks(db, scope, after); // NOSONAR
     const last = tasks.at(-1);
@@ -181,6 +182,7 @@ async function deriveRankChecks(db: Database, scope: Scope & { auditId: string }
     const rows = keyed
       .filter((row) => live.has(row.keywordId))
       .map(({ task, keywordId }) => checkRow(scope, task, { keywordId, roster, at }));
+    derived += rows.length;
     if (rows.length)
       written += (
         await db // NOSONAR
@@ -191,7 +193,7 @@ async function deriveRankChecks(db: Database, scope: Scope & { auditId: string }
           .execute()
       ).length;
   }
-  if (written)
+  if (derived)
     await enqueueOpportunityRefresh(db, {
       workspaceId: scope.workspaceId,
       projectId: scope.projectId,

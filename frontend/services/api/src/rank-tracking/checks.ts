@@ -47,7 +47,7 @@ export function checkView(row: CheckRow): RankRunCheck {
   };
 }
 
-export async function latestPairs(db: Database, scope: Scope) {
+export async function latestPairs(db: Database, scope: Scope, { observedOnly = false } = {}) {
   const rows = await db
     .selectFrom((eb) =>
       eb
@@ -60,6 +60,7 @@ export async function latestPairs(db: Database, scope: Scope) {
         )
         .where('workspace_id', '=', scope.workspaceId)
         .where('project_id', '=', scope.projectId)
+        .$if(observedOnly, (query) => query.where('outcome', '=', 'observed'))
         .as('ranked'),
     )
     .selectAll()

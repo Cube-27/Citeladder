@@ -88,15 +88,29 @@ export async function launchRankAudits(
   return { audit_ids: ids, checks: Number(tasks?.checks ?? 0) };
 }
 
+function lockProject(db: Database, scope: Scope) {
+  return db
+    .selectFrom('projects')
+    .select('id')
+    .where('workspace_id', '=', scope.workspaceId)
+    .where('id', '=', scope.projectId)
+    .forNoKeyUpdate()
+    .executeTakeFirst();
+}
+
+export async function launchScheduledRankAudits(
+  db: Database,
+  scope: Scope,
+  input: Parameters<typeof launchRankAudits>[2],
+): Promise<RankRun> {
+  await lockProject(db, scope);
+  if (await rankRunning(db, scope)) return { audit_ids: [], checks: 0 };
+  return launchRankAudits(db, scope, input);
+}
+
 export function runRankCheck(db: Database, scope: Scope, runtime: AuditRuntime = auditRuntime()) {
   return inTransaction(db, async (trx) => {
-    await trx
-      .selectFrom('projects')
-      .select('id')
-      .where('workspace_id', '=', scope.workspaceId)
-      .where('id', '=', scope.projectId)
-      .forNoKeyUpdate()
-      .executeTakeFirst();
+    await lockProject(trx, scope);
     if (await rankRunning(trx, scope))
       throw new ApiError(409, 'A rank check is already running for this project', {
         code: 'rank_check_active',
@@ -124,13 +138,7 @@ export function rankSchedules(db: Database, scope: Scope) {
 
 export function setRankSchedule(db: Database, scope: Scope, cadence: RankCadence | null) {
   return inTransaction(db, async (trx) => {
-    await trx
-      .selectFrom('projects')
-      .select('id')
-      .where('workspace_id', '=', scope.workspaceId)
-      .where('id', '=', scope.projectId)
-      .forNoKeyUpdate()
-      .executeTakeFirst();
+    await lockProject(trx, scope);
     const [current, ...extra] = await rankSchedules(trx, scope).select('id').execute();
     for (const schedule of extra) await deleteSchedule(trx, scope, schedule.id); // NOSONAR
     if (cadence === null) {

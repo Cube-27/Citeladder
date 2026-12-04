@@ -320,6 +320,9 @@ describe('rank tracking', () => {
         (check) => check.kind === 'observed' && check.position,
       ),
     ).toEqual([14, 3]);
+    await stopKeyword(db, t.scope, trail.id);
+    await drainWorkspace(db, t.workspaceId, { owner: `rank-${randomUUID()}` });
+    expect(await live()).toEqual([{ rule_id: 'rank_aio_citation_lost', target_url: PAGE }]);
   });
 
   it('keeps keyword lists inside their workspace and imports CSV keywords once', async () => {
@@ -340,6 +343,15 @@ describe('rank tracking', () => {
         userId: null,
       }),
     ).rejects.toMatchObject({ status: 422, code: 'rank_csv_empty' });
+    const folded = 'ß'.repeat(400);
+    expect(
+      await addKeywords(db, own.scope, {
+        keywords: [folded],
+        market_id: null,
+        device: 'desktop',
+        userId: null,
+      }),
+    ).toEqual({ added: 0, existing: 0, rejected: [{ keyword: folded, reason: 'too_long' }] });
     const first = (await rankTracking(db, own.scope)).keywords.find(
       (row) => row.keyword === 'Trail shoes',
     );

@@ -64,6 +64,7 @@ describe('durable audit occurrence planning', () => {
       timezone: 'America/New_York',
       interval_minutes: null,
       next_run_at: new Date('2026-03-07T14:00:00Z'),
+      created_at: new Date('2026-01-31T15:00:00Z'),
     };
     expect(nextRunAfter(schedule, new Date('2026-03-08T13:00:00Z'))?.toISOString()).toBe(
       '2026-03-09T13:00:00.000Z',
@@ -96,6 +97,12 @@ describe('durable audit occurrence planning', () => {
         nextRunAfter(monthly, after)?.toISOString(),
       ),
     ).toEqual(['2026-02-28T15:00:00.000Z', '2026-03-31T14:00:00.000Z']);
+    expect(
+      nextRunAfter(
+        { ...monthly, next_run_at: new Date('2026-02-28T15:00:00Z') },
+        new Date('2026-03-01T00:00:00Z'),
+      )?.toISOString(),
+    ).toBe('2026-03-31T14:00:00.000Z');
     expect(nextRunAfter({ ...schedule, cadence: 'one_time' }, new Date())).toBeNull();
     expect(() => nextRunAfter({ ...schedule, cadence: 'every_n_minutes' }, new Date())).toThrow(
       'positive interval',

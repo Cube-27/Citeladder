@@ -11,7 +11,7 @@ import {
 import { Button } from '@/components/ui/button';
 import { CsvImportFileInput, useCsvImportFile } from '@/components/ui/csv-import';
 import { Drawer } from '@/components/ui/drawer';
-import { Field } from '@/components/ui/field';
+import { Field, FieldFoot } from '@/components/ui/field';
 import { Stack } from '@/components/ui/layout';
 import { Select } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
@@ -126,11 +126,14 @@ function KeywordForm({
           )}
         </Field>
       ) : (
-        <CsvImportFileInput
-          inputRef={csv.inputRef}
-          onSelect={(file) => void csv.selectFile(file)}
-          label="CSV file"
-        />
+        <Stack gap="tight">
+          <CsvImportFileInput
+            inputRef={csv.inputRef}
+            onSelect={(file) => void csv.selectFile(file)}
+            label="CSV file"
+          />
+          <FieldFoot id="rank-csv-error" error={csv.readError ?? undefined} />
+        </Stack>
       )}
       <Field label="Market">
         {(props) => (

@@ -14,7 +14,7 @@ import { getLogger } from '../logging.ts';
 import { ApiError } from '../errors.ts';
 import { writeAuditLease } from '../queue/audit-queue.ts';
 import { claimDueLeased, type LeasedClaim } from '../schedules/leased.ts';
-import { launchRankAudits } from '../rank-tracking/runs.ts';
+import { launchScheduledRankAudits } from '../rank-tracking/runs.ts';
 
 export function schedulerSettings(env: SettingSource = process.env) {
   return settingValues(policy.audit_schedules.settings, env);
@@ -81,7 +81,7 @@ export class AuditScheduler {
           scheduledFor: claim.scheduledFor,
         };
         if (schedule.audit_scope === policy.rank_tracking.audit_scope)
-          await launchRankAudits(
+          await launchScheduledRankAudits(
             trx,
             { workspaceId: schedule.workspace_id, projectId: schedule.project_id },
             { launch, runtime: this.runtime, at },

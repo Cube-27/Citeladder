@@ -67,9 +67,9 @@ export const rankQueries = {
       queryFn: ({ signal }) => rankApi.read(scope.projectId, { signal, ...scoped(scope) }),
       refetchInterval: (query) => (query.state.data?.running ? RANK_POLL_MS : false),
     }),
-  history: (scope: ProjectScope, keywordId: string) =>
+  history: (scope: ProjectScope, keywordId: string, version: string) =>
     queryOptions({
-      queryKey: queryKeys.projects.rankHistory(scope, keywordId),
+      queryKey: [...queryKeys.projects.rankHistory(scope, keywordId), version],
       queryFn: ({ signal }) =>
         rankApi.history(scope.projectId, keywordId, { signal, ...scoped(scope) }),
     }),

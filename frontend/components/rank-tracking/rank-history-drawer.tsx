@@ -29,8 +29,14 @@ const COLUMNS = [
 export function RankHistoryDrawer({
   scope,
   keywordId,
+  version,
   onClose,
-}: Readonly<{ scope: ProjectScope; keywordId: string | null; onClose: () => void }>) {
+}: Readonly<{
+  scope: ProjectScope;
+  keywordId: string | null;
+  version: string;
+  onClose: () => void;
+}>) {
   return (
     <Drawer
       open={keywordId !== null}
@@ -38,7 +44,9 @@ export function RankHistoryDrawer({
       title="Keyword history"
       width="wide"
     >
-      {keywordId ? <HistoryBody scope={scope} keywordId={keywordId} onRemoved={onClose} /> : null}
+      {keywordId ? (
+        <HistoryBody scope={scope} keywordId={keywordId} version={version} onRemoved={onClose} />
+      ) : null}
     </Drawer>
   );
 }
@@ -46,9 +54,10 @@ export function RankHistoryDrawer({
 function HistoryBody({
   scope,
   keywordId,
+  version,
   onRemoved,
-}: Readonly<{ scope: ProjectScope; keywordId: string; onRemoved: () => void }>) {
-  const history = useQuery(rankQueries.history(scope, keywordId));
+}: Readonly<{ scope: ProjectScope; keywordId: string; version: string; onRemoved: () => void }>) {
+  const history = useQuery(rankQueries.history(scope, keywordId, version));
   if (history.isPending) return <StateBlock kind="loading" label="Loading keyword history" />;
   if (history.isError)
     return (

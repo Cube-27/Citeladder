@@ -29,11 +29,11 @@ The table lists each keyword with its market and device:
 - **AI Overview**: **Cited**, **Not cited** or **No AI Overview**.
 - **Top competitor**: the best-ranked of your [tracked competitors](/competitors/).
 
-Open a keyword for its position chart and every check of the last year.
+Open a keyword for its position chart and its checks from the last year, up to the newest 400.
 
 ## Drops become Actions
 
-After a check, a keyword that was in the top 10 at its previous check and is outside it now opens an Action on the page that ranked. A keyword whose AI Overview cited your site at its previous check and does not now opens an Action on the cited page. Both checks must have been read; a failed or missing check opens nothing. Find them in [Actions](/agent/actions/).
+After a check, a keyword that was in the top 10 at its previous check and is outside it now opens an Action on the page that ranked. A keyword whose AI Overview cited your site at its previous check and does not now opens an Action on the cited page. Both checks must have been read; failed checks are skipped, and a keyword with fewer than two read checks opens nothing. One refresh turns at most 50 keywords into Actions. Find them in [Actions](/agent/actions/).
 
 ## API and MCP
 

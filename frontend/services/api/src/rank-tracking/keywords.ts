@@ -14,7 +14,9 @@ import { inTransaction, type Database } from '../db/database.ts';
 import { fitsIndexKey } from '../db/index-key.ts';
 import { ApiError, notFound } from '../errors.ts';
 import type { ProjectScope as Scope } from '../projects/brand-profile.ts';
+import { enqueueOpportunityRefresh } from '../opportunities/enqueue.ts';
 import { resolveMarkets } from '../projects/markets.ts';
+import { acquireProjectLock } from '../prompts/locks.ts';
 
 const rt = policy.rank_tracking;
 
@@ -46,6 +48,19 @@ function csvKeywords(csv: string): string[] {
   return body.map((cell) => cell.trim()).filter(Boolean);
 }
 
+const tooLong = (keyword: string, key: string) =>
+  Array.from(keyword).length > rt.keyword_max_chars ||
+  Array.from(key).length > rt.keyword_max_chars ||
+  !fitsIndexKey(key);
+
+const refreshActions = (db: Database, scope: Scope, triggerId: string) =>
+  enqueueOpportunityRefresh(db, {
+    workspaceId: scope.workspaceId,
+    projectId: scope.projectId,
+    triggerKind: 'rank_keywords',
+    triggerId,
+  });
+
 type KnownKeyword = { id: string; stopped_at: Date | null };
 type KeywordPlan = {
   fresh: { keyword: string; key: string }[];
@@ -69,8 +84,7 @@ function planKeywords(
     seen.add(key);
     const row = known.get(key);
     if (row?.stopped_at === null) plan.existing++;
-    else if (!row && (Array.from(keyword).length > rt.keyword_max_chars || !fitsIndexKey(key)))
-      plan.rejected.push({ keyword, reason: 'too_long' });
+    else if (!row && tooLong(keyword, key)) plan.rejected.push({ keyword, reason: 'too_long' });
     else if (room <= 0) plan.rejected.push({ keyword, reason: 'limit' });
     else {
       room--;
@@ -88,6 +102,7 @@ export function addKeywords(
 ): Promise<RankKeywordsAdded> {
   return inTransaction(db, async (trx) => {
     const at = input.at ?? new Date();
+    await acquireProjectLock(trx, scope.projectId);
     const project = await trx
       .selectFrom('projects')
       .select('id')
@@ -128,7 +143,7 @@ export function addKeywords(
           .returning('id')
           .execute()
       : [];
-    if (plan.resumed.length)
+    if (plan.resumed.length) {
       await trx
         .updateTable('rank_keywords')
         .set({ stopped_at: null })
@@ -136,6 +151,8 @@ export function addKeywords(
         .where('project_id', '=', scope.projectId)
         .where('id', 'in', plan.resumed)
         .execute();
+      await refreshActions(trx, scope, `resume:${at.toISOString()}`);
+    }
     return {
       added: inserted.length + plan.resumed.length,
       existing: plan.existing + rows.length - inserted.length,
@@ -164,19 +181,21 @@ export async function stopKeyword(db: Database, scope: Scope, keywordId: string)
     .where('id', '=', keywordId)
     .executeTakeFirst();
   if (stopped.numUpdatedRows === 0n) throw notFound('Keyword');
+  await refreshActions(db, scope, `stop:${keywordId}:${Date.now()}`);
 }
 
-export function stopMarketKeywords(
+export async function stopMarketKeywords(
   db: Database,
   scope: Scope,
   { marketId, at }: { marketId: string; at: Date },
 ) {
-  return db
+  const stopped = await db
     .updateTable('rank_keywords')
     .set({ stopped_at: at })
     .where('workspace_id', '=', scope.workspaceId)
     .where('project_id', '=', scope.projectId)
     .where('market_id', '=', marketId)
     .where('stopped_at', 'is', null)
-    .execute();
+    .executeTakeFirst();
+  if (stopped.numUpdatedRows > 0n) await refreshActions(db, scope, `market:${marketId}`);
 }

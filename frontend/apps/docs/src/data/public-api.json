@@ -18098,7 +18098,7 @@
           }
         ],
         "summary": "Get a keyword’s rank history",
-        "description": "Returns every check of one tracked keyword, newest first, and its daily position trend.",
+        "description": "Returns one tracked keyword’s checks from the last 365 days, newest first and at most 400, and its daily position trend.",
         "x-citeladder-scope": "read"
       }
     },
