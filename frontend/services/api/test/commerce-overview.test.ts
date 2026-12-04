@@ -3,6 +3,7 @@ import type {
   CommerceMarketplaces,
   CommerceShoppingOverview,
 } from '@citeladder/contracts/commerce-suite';
+import { sql } from 'kysely';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { createApp } from '../src/app.ts';
@@ -134,12 +135,19 @@ describe('Shopping overview read', () => {
   it('ranks brands with Share of Shelf, and every product holder', async () => {
     const { status, body } = await read(t);
     expect(status).toBe(200);
-    expect(body).toMatchObject({ window_days: 30, category: null, executions: 3, slots: 5 });
+    expect(body).toMatchObject({
+      window_days: 30,
+      category: null,
+      executions: 3,
+      comparison: { status: 'no_baseline', previous_executions: 0 },
+      slots: 5,
+    });
     expect(body.brands).toEqual([
       {
         brand: 'Acme',
         owned: true,
         visibility: 2 / 3,
+        visibility_change: null,
         appearances: 2,
         ordered_appearances: 2,
         win_rate: 0.5,
@@ -151,6 +159,7 @@ describe('Shopping overview read', () => {
         brand: 'Rival',
         owned: false,
         visibility: 2 / 3,
+        visibility_change: null,
         appearances: 2,
         ordered_appearances: 2,
         win_rate: 0.5,
@@ -256,12 +265,18 @@ describe('Shopping overview read', () => {
       CATALOG,
     );
     const { body } = await read(empty, 'window=7');
-    expect(body).toMatchObject({ window_days: 7, executions: 0, slots: 0 });
+    expect(body).toMatchObject({
+      window_days: 7,
+      executions: 0,
+      comparison: { status: 'no_observations' },
+      slots: 0,
+    });
     expect(body.brands).toEqual([
       {
         brand: 'Acme',
         owned: true,
         visibility: null,
+        visibility_change: null,
         appearances: 0,
         ordered_appearances: 0,
         win_rate: null,
@@ -271,6 +286,71 @@ describe('Shopping overview read', () => {
       },
     ]);
     expect((await read(empty, 'window=14')).status).toBe(422);
+  });
+
+  it('compares visibility with the previous comparable window, never inventing a zero', async () => {
+    const d = await auditTenant(db, fixtures);
+    await importCatalog(db, { workspaceId: d.workspaceId, projectId: d.projectId }, CATALOG);
+    await answer(d, '1. Acme Road Runner for daily miles');
+    const earlier = [
+      await recordAnswer(db, d, '1. Acme Road Runner for daily miles', {
+        runtime,
+        worker: 'overview-worker',
+      }),
+      await recordAnswer(db, d, 'Most runners should get a gait analysis first.', {
+        runtime,
+        worker: 'overview-worker',
+      }),
+    ];
+    tasks.push(...earlier.map((row) => row.taskId));
+    const thirtyFiveDaysAgo = new Date(Date.now() - 35 * 24 * 60 * 60 * 1000);
+    await asOwner((owner) =>
+      owner
+        .updateTable('audit_tasks')
+        .set({ completed_at: thirtyFiveDaysAgo })
+        .where(
+          'id',
+          'in',
+          earlier.map((row) => row.taskId),
+        )
+        .execute(),
+    );
+    const changes = (body: CommerceShoppingOverview) => ({
+      comparison: body.comparison,
+      brands: body.brands.map((row) => [row.brand, row.visibility_change]),
+      products: body.products.map((row) => [row.name, row.visibility_change]),
+    });
+    expect(changes((await read(d)).body)).toEqual({
+      comparison: { status: 'comparable', previous_executions: 2 },
+      brands: [['Acme', 0.5]],
+      products: [
+        ['Acme Road Runner', 0.5],
+        ['Acme Merino Sock', 0],
+        ['Acme Trail Climber', 0],
+      ],
+    });
+    expect(changes((await read(d, 'window=7')).body)).toEqual({
+      comparison: { status: 'no_baseline', previous_executions: 0 },
+      brands: [['Acme', null]],
+      products: [
+        ['Acme Road Runner', null],
+        ['Acme Merino Sock', null],
+        ['Acme Trail Climber', null],
+      ],
+    });
+    await asOwner((owner) =>
+      owner
+        .updateTable('audits')
+        .set({
+          configuration: sql`jsonb_set(configuration, '{repetitions}', '2'::jsonb)`,
+        })
+        .where('id', '=', earlier[0]!.auditId)
+        .execute(),
+    );
+    expect(changes((await read(d)).body)).toMatchObject({
+      comparison: { status: 'changed_context', previous_executions: 2 },
+      brands: [['Acme', null]],
+    });
   });
 
   it('reads only the authorized workspace’s answers, holders and categories', async () => {

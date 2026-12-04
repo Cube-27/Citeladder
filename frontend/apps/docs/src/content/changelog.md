@@ -3,10 +3,18 @@ title: 'Changelog'
 description: 'Product changes and what they mean for your workflow.'
 group: 'Updates'
 order: 400
-updated: '2026-12-04'
+updated: '2026-12-05'
 ---
 
 These notes describe implemented changes in the codebase. Dates are the recorded commit dates; availability in your workspace depends on deployment, access and configuration.
+
+## December 5, 2026: Change against the previous period in Commerce
+
+The **Ranking** on **Commerce → Overview** gains a **Change** column: each brand's and product's visibility change, in points, against the previous 7, 30 or 90 days. It is compared only when both periods have answers and were measured with the same settings; otherwise it reads **Not measured** and says why.
+
+**For your team:** keep your shopping runs on the same settings so each period compares with the one before.
+
+[Commerce](/commerce/#read-the-shopping-overview)
 
 ## December 4, 2026: Product analytics
 

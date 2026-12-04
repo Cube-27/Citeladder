@@ -26,6 +26,9 @@ in [the documentation index](../README.md) describe what shipped.
 
 ## Queued
 
+- [Competitor feature gaps](feature-gaps.md): nine PRs, smallest first;
+  implementation starts 2026-12-05. The free URL audit (PR 9) waits for an owner
+  discussion (owner, 2026-12-04).
 - [Credits for every AI and provider feature](credits-plan.md): the plan
   for after billing is enabled; not authorized (owner, 2026-11-29).
 - [Backlog](backlog.md): tier 2 (before launch: compliance, hardening, billing

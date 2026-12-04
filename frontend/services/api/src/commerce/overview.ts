@@ -5,6 +5,13 @@ import { z } from 'zod';
 import { policy } from '../config.ts';
 import type { Database } from '../db/database.ts';
 import { ApiError } from '../errors.ts';
+import {
+  comparisonStatus,
+  previousPeriod,
+  previousShelf,
+  visibilityChange,
+  type PreviousShelf,
+} from './overview-change.ts';
 import { holderKindSchema, holderRows, scopedSlots } from './products.ts';
 import type { CommerceScope } from './reads.ts';
 
@@ -30,7 +37,13 @@ const rowSchema = z.object({
   searched: z.number().int(),
   unsearched: z.number().int(),
   brands: z.array(
-    z.object({ brand: z.string(), owned: z.boolean(), slots: z.number().int(), ...counts }),
+    z.object({
+      brand: z.string(),
+      brand_key: z.string(),
+      owned: z.boolean(),
+      slots: z.number().int(),
+      ...counts,
+    }),
   ),
   products: z.array(productSchema),
   most_visible: z.array(productSchema),
@@ -43,9 +56,17 @@ const rowSchema = z.object({
 
 type Counts = { appearances: number; ordered: number; wins: number; position: number | null };
 
-function metrics(row: Counts, executions: number) {
+function metrics(
+  row: Counts,
+  executions: number,
+  change: { previous: number | undefined; baseline: PreviousShelf | null },
+) {
   return {
     visibility: executions ? row.appearances / executions : null,
+    visibility_change: visibilityChange(
+      { appearances: row.appearances, executions, previous: change.previous },
+      change.baseline,
+    ),
     appearances: row.appearances,
     ordered_appearances: row.ordered,
     win_rate: row.ordered ? row.wins / row.ordered : null,
@@ -93,11 +114,8 @@ async function categoryShelf(db: Database, scope: CommerceScope, categoryId: str
 
 export async function shoppingOverview(db: Database, scope: CommerceScope, query: OverviewQuery) {
   const limits = policy.commerce.overview;
-  const slotsInScope = scopedSlots(scope, {
-    windowDays: query.windowDays,
-    engine: null,
-    promptSet: null,
-  });
+  const current = { windowDays: query.windowDays, until: new Date() };
+  const slotsInScope = scopedSlots(scope, { ...current, engine: null, promptSet: null });
   const shelf = query.category ? await categoryShelf(db, scope, query.category) : null;
   const holders = holderRows(scope, { source: 'all', category: query.category });
   const product = sql`json_build_object('holder_id', m.holder_id, 'kind', m.kind, 'name', m.name,
@@ -180,8 +198,8 @@ export async function shoppingOverview(db: Database, scope: CommerceScope, query
         WHERE fanout_state = 'queries_available')::int AS searched,
       (SELECT count(DISTINCT task_id) FROM analyses WHERE fanout_state = 'no_search')::int
         AS unsearched,
-      (SELECT coalesce(json_agg(json_build_object('brand', m.brand, 'owned', m.owned,
-                'slots', m.slots, 'appearances', m.appearances, 'ordered', m.ordered,
+      (SELECT coalesce(json_agg(json_build_object('brand', m.brand, 'brand_key', m.brand_key,
+                'owned', m.owned, 'slots', m.slots, 'appearances', m.appearances, 'ordered', m.ordered,
                 'wins', m.wins, 'position', m.position)
               ORDER BY m.appearances DESC, m.brand_key), '[]'::json)
         FROM ((SELECT * FROM brand_metrics
@@ -208,6 +226,16 @@ export async function shoppingOverview(db: Database, scope: CommerceScope, query
   `.execute(db);
   const row = rowSchema.parse(result.rows[0]);
   const { executions } = row;
+  const before = await previousShelf(db, scope, {
+    period: previousPeriod(current),
+    category: query.category,
+  });
+  const status = await comparisonStatus(db, scope, {
+    current,
+    executions,
+    previousExecutions: before.executions,
+  });
+  const baseline = status === 'comparable' ? before : null;
   const productOf = ({
     appearances,
     ordered,
@@ -216,16 +244,23 @@ export async function shoppingOverview(db: Database, scope: CommerceScope, query
     ...holder
   }: z.infer<typeof productSchema>) => ({
     ...holder,
-    ...metrics({ appearances, ordered, wins, position }, executions),
+    ...metrics({ appearances, ordered, wins, position }, executions, {
+      previous: before.holders.get(holder.holder_id),
+      baseline,
+    }),
   });
   return commerceShoppingOverviewSchema.parse({
     window_days: query.windowDays,
     category: query.category,
     executions,
+    comparison: { status, previous_executions: before.executions },
     slots: row.slots,
-    brands: row.brands.map(({ appearances, ordered, wins, position, ...brand }) => ({
+    brands: row.brands.map(({ appearances, ordered, wins, position, brand_key, ...brand }) => ({
       ...brand,
-      ...metrics({ appearances, ordered, wins, position }, executions),
+      ...metrics({ appearances, ordered, wins, position }, executions, {
+        previous: before.brands.get(brand_key),
+        baseline,
+      }),
       share_of_shelf: row.slots ? brand.slots / row.slots : null,
     })),
     products: row.products.map(productOf),

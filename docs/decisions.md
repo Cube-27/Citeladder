@@ -322,8 +322,9 @@ how to add or change an entry.
   metrics read all runs, re-derived from stored answers over 30 days and never
   rewriting raw answers (CM1); structured capture starts with the ChatGPT
   carousel (CM2); no ratings or attribute extraction (CM4); shopping prompts are
-  a category matrix, about 15–20% branded (CM7); period comparisons come later
-  (CM8).
+  a category matrix, about 15–20% branded (CM7). The Shopping overview shows
+  the change against the previous comparable period (CM8, owner 2026-12-04);
+  metric charts over time are not built.
 
 ## Public website and copy
 

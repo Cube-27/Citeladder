@@ -11,9 +11,11 @@ import { TableCell, TableCellLines, TableRow } from '@/components/ui/table';
 import { FilterChoice } from '@/components/ui/filter-bar';
 import { TextLink } from '@/components/ui/text-link';
 import { Absence } from '@/components/ui/absence';
+import { Delta } from '@/components/ui/delta';
 import { Value } from '@/components/ui/value';
 import { ProductName } from '@/components/products/products-table';
 import type {
+  CommerceComparisonStatus,
   CommerceOverviewBrand,
   CommerceOverviewProduct,
   CommerceShoppingOverview,
@@ -87,6 +89,38 @@ function Measured({
   return <Value value={value === null ? null : format(value)} absent="unavailable" />;
 }
 
+const NOT_COMPARED: Record<Exclude<CommerceComparisonStatus, 'comparable'>, string> = {
+  no_baseline: 'No shopping answers in the previous period.',
+  no_observations: 'No shopping answers in this period.',
+  changed_context: 'The previous period used different settings.',
+  identity_unavailable: 'The settings of one or both periods could not be identified.',
+};
+
+const changeColumn = (days: number): DataTableColumn => ({
+  key: 'change',
+  label: 'Change',
+  hint: `Visibility change in points against the previous ${days} days.`,
+  width: 'figure',
+  kind: 'number',
+});
+
+function VisibilityChange({
+  row,
+  status,
+}: Readonly<{
+  row: CommerceOverviewProduct | CommerceOverviewBrand;
+  status: CommerceComparisonStatus;
+}>) {
+  const change = row.visibility_change;
+  return (
+    <Delta
+      value={change === null ? null : change * 100}
+      unit=" pp"
+      missingReason={status === 'comparable' ? undefined : NOT_COMPARED[status]}
+    />
+  );
+}
+
 function MetricCells({ row }: Readonly<{ row: CommerceOverviewProduct | CommerceOverviewBrand }>) {
   return (
     <>
@@ -124,6 +158,7 @@ function RankingTable({
         { key: 'name', label: brands ? 'Brand' : 'Product', kind: 'identity' },
         ...METRIC_COLUMNS,
         ...(brands ? [SHARE_COLUMN] : []),
+        changeColumn(overview.window_days),
       ]}
       state={count ? undefined : empty}
     >
@@ -141,6 +176,9 @@ function RankingTable({
               <TableCell>
                 <Measured value={row.share_of_shelf} format={formatPercent} />
               </TableCell>
+              <TableCell>
+                <VisibilityChange row={row} status={overview.comparison.status} />
+              </TableCell>
             </TableRow>
           ))
         : overview.products.map((row) => (
@@ -149,6 +187,9 @@ function RankingTable({
                 <ProductName row={row} scope={scope} />
               </TableCell>
               <MetricCells row={row} />
+              <TableCell>
+                <VisibilityChange row={row} status={overview.comparison.status} />
+              </TableCell>
             </TableRow>
           ))}
     </DataTable>

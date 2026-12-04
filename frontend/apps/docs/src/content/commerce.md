@@ -3,7 +3,7 @@ title: 'Commerce and AI Shelf'
 description: 'See how AI answers recommend your products: the Shopping overview, the Products table, each product page, catalog import and shopping prompts.'
 group: 'Measure and understand'
 order: 170
-updated: '2026-11-11'
+updated: '2026-12-05'
 ---
 
 Commerce shows how AI answers recommend your products and your competitors' products. Open **Commerce** in the sidebar: **Overview** is the Shopping overview, and **Products** is the table of every product with its own page.
@@ -53,8 +53,6 @@ Choose **Edit product** on a product's page or row to change its name, brand, de
 
 A product counts once per answer, at its best place. Win rate only counts answers the product appears in, so a product named in 3% of answers can still win a third of those. A recommendation in prose or an unordered list has no place, so position and win rate can be unavailable even when a product appears. With no answer in scope, visibility is unavailable rather than zero. Branded comparison prompts stay out of these numbers, because they name your brand by design.
 
-There are no comparisons with the previous period yet.
-
 ## ChatGPT shopping carousels
 
 When ChatGPT answers with a product carousel, CiteLadder reads each card as a ranked slot: its place in the carousel, title, ChatGPT's label (such as "Best overall value"), price, currency, merchant and link. Fields ChatGPT leaves empty stay empty rather than zero, and card ratings are not read. A carousel's order decides first place in that answer. Sponsored cards are not counted. Other engines' products are read from the answer text.
@@ -81,6 +79,8 @@ Generated prompts stay disabled until you choose **Approve**. **Review and launc
 ## Read the Shopping overview
 
 **Overview** ranks brands and products by appearances for the window, with visibility, win rate and position, and Share of Shelf for brands: a brand's product slots divided by every product slot in scope. It also lists your most and least visible products, the top merchants and the top fan-out queries from answers that held a product.
+
+**Change** in the ranking is each brand's or product's visibility change, in points, against the previous period of the same length. It is compared only when both periods have answers and were measured with the same settings; otherwise it reads **Not measured**, and hovering it says why. A product the previous period never named counts from zero there.
 
 Choose a category to narrow every list and to see its category shelf from the latest Commerce audit:
 
