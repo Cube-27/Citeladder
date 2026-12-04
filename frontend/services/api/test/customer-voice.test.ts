@@ -11,7 +11,7 @@ import {
 import { policy } from '../src/config.ts';
 import { objectionBacking } from '../src/customer-voice/backing.ts';
 import { compensateCustomerVoiceRun } from '../src/customer-voice/executor.ts';
-import { normalised, verifiedQuote } from '../src/customer-voice/quotes.ts';
+import { mentionsBrand, normalised, verifiedQuote } from '../src/customer-voice/quotes.ts';
 import { customerVoiceOverview } from '../src/customer-voice/reads.ts';
 import { cancelRun, createRun, estimateRun } from '../src/customer-voice/runs.ts';
 import { saveSites } from '../src/customer-voice/sites.ts';
@@ -210,6 +210,14 @@ describe('customer voice runs', () => {
     ]);
     const all = await results(t, { sources: null, period: 'all' });
     expect(all.objections.find((theme) => theme.name === 'Too expensive')?.trend).toBe('steady');
+  });
+
+  it('matches a brand with or without its accents and not a look-alike name', () => {
+    expect(
+      ['Cafe Coffee Day reviews', 'CAFÉ COFFEE DAY menu', 'Cafeteria Coffee Days'].map((text) =>
+        mentionsBrand(text, 'Café Coffee Day'),
+      ),
+    ).toEqual([true, true, false]);
   });
 
   it('keeps a quote only when the whole quote appears on the page', () => {

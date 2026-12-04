@@ -162,7 +162,7 @@ export function MarketplacesScreen() {
   const body = () => {
     const data = marketplaces.data;
     const shelf = overview.data;
-    if (data && shelf) {
+    if (data?.window_days === windowDays && shelf?.window_days === windowDays) {
       if (data.executions === 0)
         return (
           <StateBlock

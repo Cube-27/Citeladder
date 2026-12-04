@@ -167,11 +167,13 @@ const customerVoiceProductsSchema = z.object({
       cells: z.array(listingCellSchema),
       rating: z.number().nullable(),
       gap: customerVoiceGapSchema,
+      complete: z.boolean(),
     }),
   ),
   figures: z.object({
     reviews: count,
     average_rating: z.number().nullable(),
+    complete: z.boolean(),
     none_on_site: count,
     under_few: count,
   }),

@@ -184,8 +184,9 @@ export async function shoppingOverview(db: Database, scope: CommerceScope, query
                 'slots', m.slots, 'appearances', m.appearances, 'ordered', m.ordered,
                 'wins', m.wins, 'position', m.position)
               ORDER BY m.appearances DESC, m.brand_key), '[]'::json)
-        FROM (SELECT * FROM brand_metrics
-              ORDER BY appearances DESC, brand_key LIMIT ${limits.ranking_limit}) m) AS brands,
+        FROM ((SELECT * FROM brand_metrics
+               ORDER BY appearances DESC, brand_key LIMIT ${limits.ranking_limit})
+              UNION SELECT * FROM brand_metrics WHERE owned) m) AS brands,
       (SELECT coalesce(json_agg(${product} ORDER BY m.appearances DESC, m.name_key, m.holder_id),
                 '[]'::json)
         FROM (SELECT * FROM product_metrics

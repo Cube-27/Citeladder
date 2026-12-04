@@ -95,6 +95,7 @@ export async function productListings(
     ...product,
     rating: weightedRating(product.cells),
     gap: gapOf(product.cells),
+    complete: conclusive(product.cells),
   }));
   const cells = views.flatMap((view) => view.cells);
   return {
@@ -104,6 +105,7 @@ export async function productListings(
     figures: {
       reviews: totalReviews(cells),
       average_rating: weightedRating(cells),
+      complete: conclusive(cells),
       none_on_site: views.filter((view) => siteReviews(view.cells) === 0).length,
       under_few: views.filter(
         (view) =>

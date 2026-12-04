@@ -4,7 +4,8 @@ const cv = policy.customer_voice;
 
 export function normalised(text: string) {
   return text
-    .normalize('NFKC')
+    .normalize('NFKD')
+    .replaceAll(/\p{M}+/gu, '')
     .toLowerCase()
     .replaceAll(/[^\p{L}\p{N}]+/gu, ' ')
     .trim();

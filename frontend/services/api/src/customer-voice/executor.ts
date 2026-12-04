@@ -184,19 +184,27 @@ export function customerVoiceRun(deps: RunDependencies = LIVE): Executor {
           praiseGroups: praise,
           spend,
           beforeCall: () => checkCancelled('customer_voice_extract'),
-        }).catch((error: unknown) => {
-          stopped = true;
-          throw error;
-        }),
+        }).then(
+          (value) => {
+            stopped = value.unanswered;
+            return value;
+          },
+          (error: unknown) => {
+            stopped = true;
+            throw error;
+          },
+        ),
         researchListings(listingClient, {
           products: shelf,
           channels,
           brand: run.brand_name,
           spend,
           stopped: () => stopped,
+          beforeCall: () => checkCancelled('customer_voice_listings'),
         }),
       ]);
       if (extracted.status === 'rejected') throw extracted.reason;
+      await checkCancelled('customer_voice_listings');
       const extraction = extracted.value;
       if (extraction.unanswered)
         throw new TerminalExecutorError('customer_voice_extraction_failed');
