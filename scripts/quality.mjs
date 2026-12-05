@@ -1,21 +1,18 @@
 #!/usr/bin/env node
 
 import { createHash } from 'node:crypto';
-import { closeSync, mkdirSync, openSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { closeSync, mkdirSync, openSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync, spawnSync } from 'node:child_process';
 
+import {
+  API_GENERATED_CHECKS,
+  schemaAuthorityFailure,
+  tableWriterFailure,
+} from './api-static-checks.mjs';
 import { classifyPaths } from './ci-changes.mjs';
 import { claimMachineSlot, claimWorktree } from './check-slots.mjs';
-import {
-  allowlistDiffFailures,
-  apiModules,
-  collectWriters,
-  schemaTables,
-  validateAllowlist,
-  writerFailures,
-} from './table-writers.mjs';
 import { gitPaths as listGitPaths, workingDiffPaths as branchDiffPaths } from './working-diff.mjs';
 
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -220,89 +217,22 @@ function frontendChecks() {
   pnpm('Frontend dead-code and dependency policy', ['check:dead-code']);
 }
 
-const SCHEMA_MIGRATIONS = 'api/migrations/<NNNN>_<name>.sql';
-const SCHEMA_MIGRATION = /^\/api\/migrations\/\d{4}_[a-z0-9_]+\.sql$/u;
-const SCHEMA_AUTHORING = [
-  /\b(?:Migrator|FileMigrationProvider)\b/u,
-  /\.schema\s*\.\s*(?:create|alter|drop)(?:Table|Index|Type|View|Schema)\b/u,
-  /[`'"]\s*(?:create|alter|drop)\s+(?:unique\s+)?(?:table|index|type|view|schema|sequence)\b/iu,
-];
-
-function schemaAuthorityViolations(root) {
-  return readdirSync(root, { recursive: true, withFileTypes: true })
-    .filter((entry) => entry.isFile() && !entry.parentPath.includes('node_modules'))
-    .map((entry) => join(entry.parentPath, entry.name))
-    .filter((path) => {
-      const relative = path.slice(root.length);
-      if (SCHEMA_MIGRATION.test(relative)) return false;
-      if (/\/migrations?\//u.test(relative) || relative.endsWith('.sql')) return true;
-      if (relative.includes('/test/')) return false;
-      if (!/\.[cm]?[jt]s$/u.test(path)) return false;
-      const source = readFileSync(path, 'utf8');
-      return SCHEMA_AUTHORING.some((pattern) => pattern.test(source));
-    });
-}
-
-const API_ROOT = join(frontendRoot, 'services', 'api');
-const TABLE_WRITERS = 'frontend/services/api/table-writers.json';
-
-function baseTableWriters(base) {
-  try {
-    return validateAllowlist(
-      JSON.parse(git(['show', `${base}:${TABLE_WRITERS}`], { encoding: 'utf8', stdio: 'pipe' })),
-    );
-  } catch (error) {
-    if (/does not exist in|exists on disk, but not in/u.test(`${error.stderr ?? ''}`)) return null;
-    throw error;
-  }
-}
-
-function tableWriterViolations() {
-  const allowlist = validateAllowlist(
-    JSON.parse(readFileSync(join(repositoryRoot, TABLE_WRITERS), 'utf8')),
-  );
-  const tables = schemaTables(readFileSync(join(API_ROOT, 'src/generated/db-schema.ts'), 'utf8'));
-  const violations = writerFailures(collectWriters(apiModules(API_ROOT), tables), allowlist);
-  const base = policyBase();
-  const baseAllowlist = base ? baseTableWriters(base) : null;
-  if (baseAllowlist) violations.push(...allowlistDiffFailures(baseAllowlist, allowlist));
-  return violations;
+function inlineCheck(name, failure) {
+  process.stdout.write(`${name}…\n`);
+  const message = failure();
+  if (!message) return;
+  failedSteps.push(name);
+  process.stderr.write(`${message}\n`);
 }
 
 function apiServiceChecks() {
   pnpm('API service TypeScript', ['--filter', '@citeladder/api', 'typecheck']);
-  pnpm('MCP tool reference', ['--filter', '@citeladder/api', 'mcp:reference', '--check']);
-  pnpm('Public API reference', ['--filter', '@citeladder/api', 'public-api:reference', '--check']);
-  pnpm('Crawl log Worker template', ['--filter', '@citeladder/api', 'crawl:worker', '--check']);
-  pnpm('Firehose filter template', [
-    '--filter',
-    '@citeladder/api',
-    'crawl:firehose-filter',
-    '--check',
-  ]);
-  pnpm('Google Cloud sink filter docs', [
-    '--filter',
-    '@citeladder/api',
-    'crawl:gcp-filter',
-    '--check',
-  ]);
-  process.stdout.write('API service schema authority…\n');
-  const violations = schemaAuthorityViolations(join(frontendRoot, 'services'));
-  if (violations.length) {
-    failedSteps.push('API service schema authority');
-    process.stderr.write(
-      `Schema changes belong in a new numbered migration (${SCHEMA_MIGRATIONS}), not elsewhere in a TS service:\n${violations.join('\n')}\n`,
-    );
+  for (const { name, script } of API_GENERATED_CHECKS) {
+    pnpm(name, ['--filter', '@citeladder/api', script, '--check']);
   }
+  inlineCheck('API service schema authority', schemaAuthorityFailure);
   pnpm('API route ownership', ['--filter', '@citeladder/api', 'check:routes']);
-  process.stdout.write('API table-writer allowlist…\n');
-  const writerViolations = tableWriterViolations();
-  if (writerViolations.length) {
-    failedSteps.push('API table-writer allowlist');
-    process.stderr.write(
-      `A table has one writer module; ${TABLE_WRITERS} records them and may only tighten:\n${writerViolations.join('\n')}\n`,
-    );
-  }
+  inlineCheck('API table-writer allowlist', () => tableWriterFailure(policyBase()));
   pnpm('API complexity policy', ['check:complexity:api', ...policyDiffArgs()]);
   pnpm('API duplication policy', ['check:duplicates:api', ...policyDiffArgs()]);
 }

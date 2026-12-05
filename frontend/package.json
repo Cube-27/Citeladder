@@ -52,6 +52,7 @@
     "quality:fix": "node ../scripts/quality.mjs --mode fix",
     "quality:check": "node ../scripts/quality.mjs --mode check",
     "gate": "node ../scripts/quality.mjs --mode fix --scope changed --builds affected",
+    "check:changed": "node ../scripts/check-changed.mjs",
     "billing:test": "node ../scripts/billing-test.mjs"
   },
   "dependencies": {
