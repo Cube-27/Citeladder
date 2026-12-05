@@ -34,6 +34,21 @@ import everything (owner, 2026-12-03). When the database moves to a larger VM,
 remove the cap (or raise it to a level the new VM handles) and re-sync capped
 properties so long-tail queries and pages are imported.
 
+The same upgrade can undo the other VM-size workarounds (owner rule, 2026-12-05,
+in [decisions](../decisions.md)): turn scheduled integration imports back on
+(`scheduled_sync_enabled`, #1408) if the owner wants them, and in the traffic
+snapshot projection go back to one scan feeding every window and to writing page
+days in one pass (#1411 lists the two parts; keep its indexed partition scan and
+id cap).
+
+### Flaky sign-in throttle test
+
+`frontend/services/api/test/auth-routes.test.ts` "challenges an address after its
+5th failed sign-in, from any network" failed once on main (merge of #1414, run
+on 2026-12-05): the sixth sign-in returned 200 instead of the 403 challenge. It
+passed on the next run. Likely shared `usage_windows` or account state with a
+sibling test; find the cause and make the test independent, never re-run it.
+
 ### Audit remediation and enterprise readiness
 
 PR 1 (#156) and part of PR 2 (#158) are implemented. Extend the existing
