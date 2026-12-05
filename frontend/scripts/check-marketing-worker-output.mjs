@@ -7,6 +7,7 @@ import {
   SECURITY_HEADERS,
   STABLE_ASSET_CACHE_CONTROL,
 } from '../lib/config/security-headers.ts';
+import { DOCS_ORIGIN } from '../lib/config/docs.ts';
 
 const root = process.argv[2]
   ? pathToFileURL(`${resolve(process.argv[2])}${sep}`)
@@ -18,6 +19,7 @@ const docsRedirects = new Set(
     .map((line) => line.trim().split(/\s+/u)[0])
     .filter((path) => path?.startsWith('/')),
 );
+const docsOrigins = new Set([new URL(DOCS_ORIGIN).origin, 'https://docs.citeladder.com']);
 function parsedUrl(value) {
   try {
     return new URL(value);
@@ -49,7 +51,7 @@ for (const file of files) {
     const urls = (content.match(/https?:\/\/[^\s"'`<>\\]+/gu) ?? []).map(parsedUrl);
     const hasMailEndpoint = urls.some((url) => url?.hostname === 'api.resend.com');
     const redirected = urls.find(
-      (url) => url?.hostname.startsWith('docs.') && docsRedirects.has(url.pathname),
+      (url) => url && docsOrigins.has(url.origin) && docsRedirects.has(url.pathname),
     );
     if (file.endsWith('.html') && redirected) {
       throw new Error(`${file} links to the redirected docs URL ${redirected}; link its target.`);
