@@ -11,7 +11,7 @@ import {
 import { Absence } from '@/components/ui/absence';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ClampText, UrlCutParts, useCut } from '@/components/ui/clamp-text';
-import { Joined } from '@/components/ui/joined';
+import { Joined, shownPart } from '@/components/ui/joined';
 import type { ScrollRegionProps } from '@/components/ui/scroll-edges';
 import { Tag } from '@/components/ui/tag';
 import { isTextCut, Tooltip } from '@/components/ui/tooltip';
@@ -279,7 +279,7 @@ export function TableCellLines({
   secondary?: ReactNode | readonly ReactNode[];
   secondaryTooltip?: ReactNode;
 }>) {
-  const parts = Array.isArray(secondary) ? secondary.filter(Boolean) : [secondary].filter(Boolean);
+  const parts = [secondary].flat().filter(shownPart);
   return (
     <span data-cell-lines="" className="flex min-w-0 items-baseline gap-2">
       <ClampText rowTitle box="fixed-full">

@@ -2,8 +2,8 @@ import { Fragment, type ReactNode } from 'react';
 
 import { TEXT_TONE_CLASS } from '@/components/ui/text-role';
 
-const shownPart = (part: ReactNode) =>
-  part !== null && part !== undefined && part !== false && part !== '';
+export const shownPart = (part: ReactNode) =>
+  part !== null && part !== undefined && typeof part !== 'boolean' && part !== '';
 
 export function JoinMark() {
   return (
