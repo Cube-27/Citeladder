@@ -316,10 +316,7 @@ export function SidebarIdentButton({
       )}
       {...props}
     >
-      <span
-        data-sidebar-lead=""
-        className="flex min-w-(--spacing-nav-icon) shrink-0 justify-center *:shrink-0"
-      >
+      <span data-sidebar-lead="" className="flex w-6 shrink-0 justify-center *:shrink-0">
         {lead}
       </span>
       <span className="labelled:flex hidden min-w-0 flex-1 flex-col">
