@@ -93,8 +93,10 @@ function inWorkspace(query: Query, workspaceId: string): boolean {
 }
 
 function neverStale(query: Query): boolean {
-  const { staleTime } = query.options;
-  return staleTime === 'static' || staleTime === Number.POSITIVE_INFINITY;
+  return query.observers.some(
+    ({ options: { staleTime } }) =>
+      staleTime === 'static' || staleTime === Number.POSITIVE_INFINITY,
+  );
 }
 
 function persistable(query: Query, workspaceId: string): boolean {
