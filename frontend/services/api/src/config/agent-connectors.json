@@ -24,6 +24,56 @@
       "server_url": "https://mcp.notion.com/mcp",
       "hosts": ["mcp.notion.com"],
       "registration": "dynamic"
+    },
+    {
+      "id": "linear",
+      "name": "Linear",
+      "server_url": "https://mcp.linear.app/mcp",
+      "hosts": ["mcp.linear.app"],
+      "registration": "dynamic",
+      "scopes": ["read", "write"]
+    },
+    {
+      "id": "atlassian",
+      "name": "Jira and Confluence",
+      "server_url": "https://mcp.atlassian.com/v2/mcp",
+      "hosts": ["mcp.atlassian.com", "auth.atlassian.com"],
+      "registration": "dynamic",
+      "scopes": [
+        "read:me",
+        "read:account",
+        "offline_access",
+        "read:jira:agent-interface",
+        "search:jira:agent-interface",
+        "write:jira:agent-interface",
+        "read:confluence:agent-interface",
+        "search:confluence:agent-interface",
+        "write:confluence:agent-interface"
+      ]
+    },
+    {
+      "id": "wordpress",
+      "name": "WordPress.com",
+      "server_url": "https://public-api.wordpress.com/wpcom/v2/mcp/v1",
+      "hosts": ["public-api.wordpress.com"],
+      "registration": "dynamic",
+      "scopes": ["auth"],
+      "only_tools": [
+        "wpcom-user-sites",
+        "wpcom-mcp-content-authoring",
+        "wpcom-mcp-site-editor-context",
+        "wpcom-jetpack-stats-overview",
+        "wpcom-jetpack-stats-visits",
+        "wpcom-jetpack-stats-top-content",
+        "wpcom-jetpack-stats-post-views"
+      ]
+    },
+    {
+      "id": "webflow",
+      "name": "Webflow",
+      "server_url": "https://mcp.webflow.com/mcp",
+      "hosts": ["mcp.webflow.com"],
+      "registration": "dynamic"
     }
   ]
 }

@@ -1,0 +1,131 @@
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { testDatabase } from './support.ts';
+import { AgentFixtures } from './agent-support.ts';
+import { RecordedServer } from './connector-fixtures.ts';
+import linear from './fixtures/connectors/linear-mcp.json' with { type: 'json' };
+import atlassian from './fixtures/connectors/atlassian-mcp.json' with { type: 'json' };
+import wordpress from './fixtures/connectors/wordpress-mcp.json' with { type: 'json' };
+import webflow from './fixtures/connectors/webflow-mcp.json' with { type: 'json' };
+import { TurnConnectors } from '../src/agent/connector-tools.ts';
+import {
+  disconnectConnector,
+  listConnectors,
+  setConnectorEnabled,
+} from '../src/connectors/grants.ts';
+import { completeSignIn, startSignIn } from '../src/connectors/sign-in.ts';
+
+const atlassianScope =
+  'read:me read:account offline_access read:jira:agent-interface search:jira:agent-interface write:jira:agent-interface read:confluence:agent-interface search:confluence:agent-interface write:confluence:agent-interface';
+
+const read = (tool: string, input: Record<string, string> = {}) => ({ tool, input });
+
+const vendors = [
+  {
+    id: 'linear',
+    recorded: linear,
+    scope: 'read write',
+    tools: ['linear__list_issues', 'linear__get_issue', 'linear__create_issue'],
+    counts: { read_tools: 2, write_tools: 1 },
+    read: read('linear__list_issues', { query: 'pricing' }),
+    text: 'ENG-214 Publish the pricing comparison (In Progress)',
+  },
+  {
+    id: 'atlassian',
+    recorded: atlassian,
+    scope: atlassianScope,
+    tools: [
+      'atlassian__searchJiraIssuesUsingJql',
+      'atlassian__getConfluencePage',
+      'atlassian__createJiraIssue',
+    ],
+    counts: { read_tools: 2, write_tools: 1 },
+    read: read('atlassian__searchJiraIssuesUsingJql', { jql: 'project = SEO' }),
+    text: 'SEO-42 Add FAQ schema to the pricing page (To Do)',
+  },
+  {
+    id: 'wordpress',
+    recorded: wordpress,
+    scope: 'auth',
+    tools: [
+      'wordpress__wpcom-user-sites',
+      'wordpress__wpcom-mcp-content-authoring',
+      'wordpress__wpcom-jetpack-stats-overview',
+    ],
+    counts: { read_tools: 2, write_tools: 1 },
+    read: read('wordpress__wpcom-user-sites'),
+    text: 'example.wordpress.com (Example Blog)',
+  },
+  {
+    id: 'webflow',
+    recorded: webflow,
+    scope: undefined,
+    tools: ['webflow__sites_list', 'webflow__data_cms_tool'],
+    counts: { read_tools: 1, write_tools: 1 },
+    read: read('webflow__sites_list'),
+    text: 'Marketing site (site 64a1)',
+  },
+];
+
+describe('Agent connector vendors against recorded servers', () => {
+  const db = testDatabase();
+  const fixtures = new AgentFixtures(db);
+  const clientIds = vendors.map((vendor) => vendor.recorded.registration.client_id);
+  const dropClients = async () => {
+    const recorded = db
+      .selectFrom('agent_connector_clients')
+      .select('id')
+      .where('client_id', 'in', clientIds);
+    await db.deleteFrom('agent_connector_grants').where('client_ref', 'in', recorded).execute();
+    await db.deleteFrom('agent_connector_clients').where('client_id', 'in', clientIds).execute();
+  };
+  beforeAll(dropClients);
+  afterAll(async () => {
+    await fixtures.cleanup();
+    await dropClients();
+    await db.destroy();
+  });
+
+  it.each(vendors)(
+    'signs a member in to $id with its scopes, lists its allowed tools, reads and revokes',
+    async ({ id, recorded, scope, tools, counts, read, text }) => {
+      const member = await fixtures.scope();
+      const server = new RecordedServer(recorded);
+      await setConnectorEnabled(db, { ...member, connectorId: id, enabled: true });
+      const started = await startSignIn(db, {
+        ...member,
+        connectorId: id,
+        returnTo: null,
+        io: server.fetch,
+      });
+      const authorize = new URL(started.url);
+      expect(authorize.origin + authorize.pathname).toBe(
+        recorded.authorization_server.authorization_endpoint,
+      );
+      expect(authorize.searchParams.get('client_id')).toBe(recorded.registration.client_id);
+      expect(authorize.searchParams.get('resource')).toBe(recorded.protected_resource.resource);
+      expect(authorize.searchParams.get('scope')).toBe(scope ?? null);
+      expect(server.registrations.map((body) => body.scope)).toEqual([scope]);
+      await completeSignIn(db, {
+        ...server.authorize(started.url),
+        nonce: started.nonce,
+        io: server.fetch,
+      });
+      expect(
+        (await listConnectors(db, member)).find((entry) => entry.id === id)?.connection,
+      ).toMatchObject({
+        status: 'connected',
+        ...counts,
+      });
+      const turn = await TurnConnectors.open(db, { scope: member, io: server.fetch });
+      expect(turn.definitions().map((tool) => tool.name)).toEqual(tools);
+      const outcome = await turn.call(read.tool, read.input, {
+        signal: AbortSignal.timeout(5000),
+        maxChars: 4000,
+      });
+      await turn.close();
+      expect(outcome).toMatchObject({ status: 'completed', text });
+      await disconnectConnector(db, { ...member, connectorId: id, io: server.fetch });
+      expect(server.revoked).toEqual(['refresh-1', 'access-1']);
+    },
+  );
+});
