@@ -137,7 +137,7 @@ export class McpSession {
   ): Promise<unknown> {
     const id = ++this.#next;
     const response = await this.#post({ jsonrpc: '2.0', id, method, params }, signal);
-    const type = response.headers.get('content-type') ?? '';
+    const type = (response.headers.get('content-type') ?? '').toLowerCase();
     const max = agentConnectors.max_response_bytes;
     const message = type.includes('text/event-stream')
       ? await readEventStream(response, id, max)

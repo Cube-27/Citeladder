@@ -132,7 +132,7 @@ describe('Agent connectors on PostgreSQL', () => {
     expect((await listConnectors(db, scope))[0]?.connection.status).toBe('needs_reauth');
   });
 
-  it("offers only enabled connectors' read tools, retries a 401 once and bounds the result", async () => {
+  it("offers only enabled connectors' read tools, drops an expired list it cannot refresh, retries a 401 once and bounds the result", async () => {
     const scope = await fixtures.scope();
     const { server } = await connected(scope);
     const turn = await TurnConnectors.open(db, { scope, io: server.fetch });
@@ -150,6 +150,15 @@ describe('Agent connectors on PostgreSQL', () => {
     expect(outcome).toMatchObject({ status: 'completed', refs: [], received: [] });
     expect(outcome.text).toBe('Q4 content plan (page 1\n[result truncated at its size bound]');
     expect(server.refreshes).toBe(1);
+    await db
+      .updateTable('agent_connector_grants')
+      .set({ tools_fetched_at: new Date(0) })
+      .where('workspace_id', '=', scope.workspaceId)
+      .where('user_id', '=', scope.userId)
+      .execute();
+    server.failToolList = true;
+    expect((await TurnConnectors.open(db, { scope, io: server.fetch })).definitions()).toEqual([]);
+    server.failToolList = false;
     await setConnectorEnabled(db, { ...scope, connectorId: 'notion', enabled: false });
     expect((await TurnConnectors.open(db, { scope, io: server.fetch })).definitions()).toEqual([]);
   });

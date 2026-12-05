@@ -16,6 +16,7 @@ export class NotionServer {
   refuseRefresh = false;
   issued = 0;
   rejectNext = false;
+  failToolList = false;
   readonly revoked: string[] = [];
   readonly fetch: ConnectorFetch = async (url, init) => {
     const { pathname } = new URL(url);
@@ -82,12 +83,14 @@ export class NotionServer {
       return json({ jsonrpc: '2.0', id: message.id, result: recorded.initialize }, 200, {
         'mcp-session-id': 'session-1',
       });
+    if (message.method === 'tools/list' && this.failToolList)
+      return new Response(null, { status: 503 });
     if (message.method === 'tools/list')
       return json({ jsonrpc: '2.0', id: message.id, result: { tools: recorded.tools } });
     const event = `event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', id: message.id, result: recorded.search_result })}\n\n`;
     return new Response(`: keepalive\n\n${event}`, {
       status: 200,
-      headers: { 'content-type': 'text/event-stream' },
+      headers: { 'content-type': 'Text/Event-Stream; charset=utf-8' },
     });
   }
 }

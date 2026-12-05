@@ -50,21 +50,21 @@ async function currentTools(
   const connector = connectorById(row.connector_id);
   if (!connector) return [];
   const grant = { grantId: row.id, workspaceId: scope.workspaceId };
-  const cached = cachedToolsSchema.safeParse(row.tools).data ?? [];
   const age = row.tools_fetched_at ? Date.now() - row.tools_fetched_at.getTime() : Infinity;
-  let tools = cached;
+  let tools = cachedToolsSchema.safeParse(row.tools).data ?? [];
   if (age >= agentConnectors.tool_list_ttl_seconds * 1000) {
     try {
       const { token, revision } = await grantToken(db, { ...grant, io });
       tools = await fetchToolList({ io, connector, token, signal });
       await storeToolList(db, { ...grant, revision, tools });
     } catch (error) {
-      if (error instanceof ConnectorError && error.code === 'connector_reauth') return [];
       if (signal?.aborted) throw error;
-      logger.warning('connector_tool_list_failed', {
-        connector_id: connector.id,
-        error_code: error instanceof ConnectorError ? error.code : 'unknown',
-      });
+      if (!(error instanceof ConnectorError && error.code === 'connector_reauth'))
+        logger.warning('connector_tool_list_failed', {
+          connector_id: connector.id,
+          error_code: error instanceof ConnectorError ? error.code : 'unknown',
+        });
+      return [];
     }
   }
   return tools.filter((tool) => tool.read_only).map((tool): Entry => ({ connector, grant, tool }));
