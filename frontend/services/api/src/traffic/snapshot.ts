@@ -348,13 +348,8 @@ function executor(displayOnly: boolean): Executor {
         await scanWindow(
           trx,
           { ...partitionScope, ...window },
-          {
-            // NOSONAR
-            builder,
-            demand: !displayOnly && isDemand ? demand : null,
-            checkCancelled,
-          },
-        );
+          { builder, demand: !displayOnly && isDemand ? demand : null, checkCancelled },
+        ); // NOSONAR
         const evidence = { ...coverage, analytics_quality: quality };
         for (const target of window.targets) {
           const projection = builder.build(target.grain);

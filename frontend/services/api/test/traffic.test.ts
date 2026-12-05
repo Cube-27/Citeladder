@@ -4,6 +4,7 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { policy } from '../src/config.ts';
 import { refreshTrafficSnapshot, projectPerformanceRange } from '../src/traffic/snapshot.ts';
 import { buildTrafficProjection, TrafficProjectionBuilder } from '../src/traffic/projection.ts';
+import { GscAccum, sourceFields } from '../src/traffic/accumulators.ts';
 import { TaskCancelledError } from '../src/queue/executor.ts';
 import { ReferralClassifications } from '../src/referrals/persisted.ts';
 import { pagesRead } from '../src/ai-traffic/pages.ts';
@@ -105,6 +106,111 @@ describe('traffic projections and Performance', () => {
         .map((r) => r.id)
         .sort(),
     ).toEqual(before);
+  });
+
+  it('projects literal totals, series and stats for shared windows, grains and page days', async () => {
+    const seed = await importSeed(db, t);
+    for (const [date, clicks, impressions, position] of [
+      ['2026-07-01', 4, 40, 2],
+      ['2026-07-14', 9, 60, 4],
+      ['2026-07-28', 6, 100, 5],
+    ] as const)
+      await metric(db, seed, { date, metrics: { clicks, impressions, position } });
+    for (const [date, url, clicks] of [
+      ['2026-07-14', 'https://example.test/guide', 3],
+      ['2026-07-28', 'https://EXAMPLE.test/guide', 2],
+    ] as const)
+      await metric(db, seed, {
+        dataset: 'gsc_page_daily',
+        date,
+        values: [url, date],
+        metrics: { clicks, impressions: 10 * clicks, position: 3 },
+      });
+    for (const [date, query, clicks] of [
+      ['2026-07-27', 'Best Shoes', 2],
+      ['2026-07-28', 'best   shoes', 1],
+    ] as const)
+      await metric(db, seed, {
+        dataset: 'gsc_query_daily',
+        date,
+        values: [query, date],
+        metrics: { clicks, impressions: 20, position: 5 },
+      });
+    for (const [group, sessions] of [
+      ['Organic Search', 11],
+      ['Direct', 30],
+    ] as const)
+      await metric(db, seed, {
+        dataset: 'ga4_channel_daily',
+        date: '2026-07-28',
+        values: [group, '2026-07-28'],
+        metrics: { sessions, engagedSessions: 2, keyEvents: 1 },
+      });
+    await refreshTrafficSnapshot(await task(db, t, 'traffic_snapshot_refresh'), context);
+    const snapshots = await db
+      .selectFrom('traffic_snapshots')
+      .select(['id', 'granularity', 'preset_window_days', 'metrics'])
+      .select(sql<string>`window_start::text`.as('start'))
+      .where('project_id', '=', t.projectId)
+      .execute();
+    const view = async (start: string, granularity: string, preset: number | null) => {
+      const row = snapshots.find(
+        (s) =>
+          s.start === start && s.granularity === granularity && s.preset_window_days === preset,
+      )!;
+      const metrics = row.metrics as {
+        totals: Record<string, unknown>;
+        series: Record<string, { value: number | null }[]>;
+      };
+      const stats = async (
+        table: 'traffic_page_stats' | 'traffic_query_stats',
+        key: 'canonical_url' | 'normalized_query',
+      ) =>
+        (
+          await db
+            .selectFrom(table)
+            .select([key, 'metrics'])
+            .where('snapshot_id', '=', row.id)
+            .execute()
+        ).map((s) => [
+          (s as Record<string, unknown>)[key],
+          (s.metrics as { clicks: number }).clicks,
+        ]);
+      return {
+        clicks: metrics.totals.clicks,
+        impressions: metrics.totals.impressions,
+        position: metrics.totals.position,
+        sessions: metrics.totals.sessions,
+        series: metrics.series.clicks!.map((p) => p.value),
+        pages: await stats('traffic_page_stats', 'canonical_url'),
+        queries: await stats('traffic_query_stats', 'normalized_query'),
+      };
+    };
+    const month = { clicks: 19, impressions: 200, position: 4.1, sessions: 11 };
+    const stats = { pages: [['https://example.test/guide', 5]], queries: [['best shoes', 3]] };
+    expect(await view('2026-07-01', 'month', 28)).toEqual({ ...month, ...stats, series: [19] });
+    expect(await view('2026-07-01', 'week', 28)).toEqual({
+      ...month,
+      ...stats,
+      series: [4, 0, 9, 0, 6],
+    });
+    expect(await view('2026-07-22', 'day', 7)).toMatchObject({
+      clicks: 6,
+      sessions: 11,
+      pages: [['https://example.test/guide', 2]],
+      queries: [['best shoes', 3]],
+    });
+    expect(
+      await db
+        .selectFrom('search_console_page_daily')
+        .select([sql<string>`reporting_date::text`.as('day'), 'canonical_url', 'clicks'])
+        .where('project_id', '=', t.projectId)
+        .orderBy('reporting_date')
+        .execute(),
+    ).toEqual([
+      { day: '2026-07-14', canonical_url: 'https://example.test/guide', clicks: 3 },
+      { day: '2026-07-28', canonical_url: 'https://example.test/guide', clicks: 2 },
+    ]);
   });
 
   it('anchors presets and Demand on the latest reported Search Console day, leaving lag unavailable', async () => {
@@ -684,6 +790,30 @@ describe('traffic projections and Performance', () => {
     });
     expect(projection.dimensions[0]?.metrics.source_metric_row_count).toBe(limit + 1);
     expect(projection.source_metric_row_ids).toEqual(ga4.slice(0, limit).map((r) => r.id));
+  });
+
+  it('retains at most twice the provenance limit of row ids however many rows fold into one key', () => {
+    const limit = policy.traffic.TRAFFIC_PROVENANCE_ID_LIMIT;
+    const accum = new GscAccum();
+    const ids = Array.from({ length: 20 * limit }, (_, i) => `row-${String(i).padStart(6, '0')}`);
+    for (const id of [...ids].reverse())
+      accum.add({
+        id,
+        source_artifact_id: 'artifact',
+        property_ref: 'p',
+        provider: 'gsc',
+        dataset: 'gsc_query_daily',
+        date: WINDOW[1],
+        dimension_key: `shoes | ${WINDOW[1]}`,
+        resync_seq: 0,
+        metrics: { clicks: 1, impressions: 2 },
+      });
+    expect(accum.rowIds.held).toBeLessThanOrEqual(2 * limit);
+    expect(accum.measures()).toMatchObject({ clicks: 20 * limit, impressions: 40 * limit });
+    expect(sourceFields(accum)).toMatchObject({
+      source_metric_row_ids: ids.slice(0, limit),
+      counts: { source_metric_row_count: 20 * limit },
+    });
   });
 
   it('does not turn an empty provider page into the project root', () => {

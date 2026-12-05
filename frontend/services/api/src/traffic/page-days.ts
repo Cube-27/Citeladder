@@ -125,14 +125,20 @@ export class PageDays {
 async function clearPageDays(db: Database, scope: PageDayScope) {
   const start = sql<Date>`${scope.start}::date`,
     end = sql<Date>`${scope.end}::date`;
-  for (const table of ['search_console_page_daily', 'organic_landing_daily'] as const)
-    await db // NOSONAR
-      .deleteFrom(table)
-      .where('workspace_id', '=', scope.workspaceId)
-      .where('project_id', '=', scope.projectId)
-      .where('reporting_date', '>=', start)
-      .where('reporting_date', '<=', end)
-      .execute();
+  await db
+    .deleteFrom('search_console_page_daily')
+    .where('workspace_id', '=', scope.workspaceId)
+    .where('project_id', '=', scope.projectId)
+    .where('reporting_date', '>=', start)
+    .where('reporting_date', '<=', end)
+    .execute();
+  await db
+    .deleteFrom('organic_landing_daily')
+    .where('workspace_id', '=', scope.workspaceId)
+    .where('project_id', '=', scope.projectId)
+    .where('reporting_date', '>=', start)
+    .where('reporting_date', '<=', end)
+    .execute();
 }
 
 async function insertPageDays(db: Database, scope: PageDayScope, days: PageDays) {
