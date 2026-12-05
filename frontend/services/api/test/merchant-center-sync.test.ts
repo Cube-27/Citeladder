@@ -1,3 +1,5 @@
+import { randomUUID } from 'node:crypto';
+
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 
 import { policy } from '../src/config.ts';
@@ -172,6 +174,27 @@ describe('Merchant Center sync', () => {
     expect(statuses).toEqual([
       { offer_id: 'road', sync_run_id: seeded.runId },
       { offer_id: 'trail', sync_run_id: seeded.runId },
+    ]);
+
+    const synced = await db
+      .selectFrom('integration_sync_runs')
+      .selectAll()
+      .where('id', '=', seeded.runId)
+      .executeTakeFirstOrThrow();
+    await db
+      .insertInto('integration_sync_runs')
+      .values({
+        ...synced,
+        id: randomUUID(),
+        idempotency_key: randomUUID(),
+        resync_seq: synced.resync_seq + 1,
+        completed_at: new Date(synced.completed_at!.getTime() + 60_000),
+      })
+      .execute();
+    expect(await merchantCenterPanel(db, scope, road)).toMatchObject({ kind: 'not_listed' });
+    expect((await products(scope, null)).items.map((row) => row.merchant_issues)).toEqual([
+      null,
+      null,
     ]);
   });
 

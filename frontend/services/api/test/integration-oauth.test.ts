@@ -247,6 +247,40 @@ describe('integration OAuth state and persistence', () => {
     ]);
   });
 
+  it('connects only Merchant Center from a content-only grant and keeps its scope on later Google consent', async () => {
+    const fetch = configureOAuth();
+    const userId = await fixtures.user();
+    const workspaceId = await fixtures.ownedWorkspace(userId);
+    const start = await startOAuth(db, { userId, workspaceId, provider: 'merchant_center' });
+    const authorize = new URL(start.url);
+    fetch.mockImplementationOnce(
+      async () =>
+        new Response(
+          JSON.stringify({
+            access_token: 'recorded-access',
+            refresh_token: 'recorded-refresh',
+            expires_in: 3600,
+            scope: 'https://www.googleapis.com/auth/content',
+          }),
+          { status: 200 },
+        ),
+    );
+    await completeOAuth(db, {
+      provider: 'merchant_center',
+      code: 'recorded-code',
+      nonce: start.nonce,
+      state: authorize.searchParams.get('state')!,
+    });
+    const connections = await db
+      .selectFrom('integration_connections')
+      .select('provider')
+      .where('workspace_id', '=', workspaceId)
+      .execute();
+    expect(connections.map((row) => row.provider)).toEqual(['merchant_center']);
+    const gscStart = new URL((await startOAuth(db, { userId, workspaceId, provider: 'gsc' })).url);
+    expect(gscStart.searchParams.get('include_granted_scopes')).toBe('true');
+  });
+
   it('checks current workspace membership before exchanging a consumed callback state', async () => {
     const fetch = configureOAuth();
     const userId = await fixtures.user();

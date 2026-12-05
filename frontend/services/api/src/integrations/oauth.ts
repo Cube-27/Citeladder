@@ -1,6 +1,7 @@
 import { randomBytes, randomUUID } from 'node:crypto';
 
 import { SignJWT, jwtVerify } from 'jose';
+import { z } from 'zod';
 import type { Database } from '../db/database.ts';
 import { IntegrationClient, IntegrationError } from './client.ts';
 import { policy } from '../config.ts';
@@ -33,8 +34,29 @@ function requestedScopes(provider: IntegrationProvider, transport: IntegrationTr
   return incrementalScopes[provider] ?? endpoints.INTEGRATION_OAUTH_SCOPES[transport];
 }
 
-function grantCovers(provider: string, scopes: readonly string[]) {
-  return (incrementalScopes[provider] ?? []).every((scope) => scopes.includes(scope));
+const incrementalScopeSet = new Set(Object.values(incrementalScopes).flatMap((list) => list ?? []));
+
+function grantCovers(provider: string, transport: IntegrationTransport, scopes: readonly string[]) {
+  const own = incrementalScopes[provider];
+  if (own) return own.every((scope) => scopes.includes(scope));
+  return (
+    endpoints.INTEGRATION_OAUTH_SCOPES[transport].some((scope) => scopes.includes(scope)) ||
+    !scopes.some((scope) => incrementalScopeSet.has(scope))
+  );
+}
+
+async function holdsIncrementalScope(db: Database, workspaceId: string) {
+  const grant = await db
+    .selectFrom('integration_oauth_grants')
+    .select('granted_scopes')
+    .where('workspace_id', '=', workspaceId)
+    .where('transport', '=', 'google_oauth')
+    .executeTakeFirst();
+  const scopes = z
+    .array(z.string())
+    .catch([])
+    .parse(grant?.granted_scopes ?? []);
+  return scopes.some((scope) => incrementalScopeSet.has(scope));
 }
 
 export function oauthCookieOptions(maxAge: number) {
@@ -141,7 +163,11 @@ export async function startOAuth(
       .where('provider', '=', 'google')
       .executeTakeFirst();
     if (identity?.email) authorize.searchParams.set('login_hint', identity.email);
-    if (identity?.email || incrementalScopes[input.provider])
+    if (
+      identity?.email ||
+      incrementalScopes[input.provider] ||
+      (await holdsIncrementalScope(db, input.workspaceId))
+    )
       authorize.searchParams.set('include_granted_scopes', 'true');
   }
   return { url: authorize.toString(), nonce, maxAge: secrets.stateTtl };
@@ -264,7 +290,9 @@ export async function completeOAuth(
         .execute();
     }
     const providers = Object.entries(endpoints.INTEGRATION_PROVIDER_TRANSPORT)
-      .filter(([provider, value]) => value === transport && grantCovers(provider, scopes))
+      .filter(
+        ([provider, value]) => value === transport && grantCovers(provider, transport, scopes),
+      )
       .map(([provider]) => provider);
     for (const provider of providers) {
       await trx // NOSONAR

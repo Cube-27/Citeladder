@@ -18,11 +18,13 @@ export function merchantIssueCounts(scope: CommerceScope) {
     project = scope.projectId;
   return sql`
     merchant_run AS (
-      SELECT s.sync_run_id FROM merchant_center_product_statuses s
-      JOIN integration_sync_runs r
-        ON r.workspace_id = s.workspace_id AND r.id = s.sync_run_id AND r.status = 'succeeded'
-      WHERE s.workspace_id = ${ws} AND s.project_id = ${project}
-      ORDER BY s.observed_at DESC, s.sync_run_id LIMIT 1
+      SELECT r.id AS sync_run_id FROM integration_sync_runs r
+      JOIN integration_connections c
+        ON c.workspace_id = r.workspace_id AND c.id = r.connection_id
+       AND c.provider = 'merchant_center'
+      WHERE r.workspace_id = ${ws} AND r.project_id = ${project}
+        AND r.status = 'succeeded' AND r.completed_at IS NOT NULL
+      ORDER BY r.completed_at DESC, r.id LIMIT 1
     ),
     merchant_issues AS (
       SELECT s.product_id, sum(s.issue_count)::int AS issues
@@ -35,18 +37,19 @@ export function merchantIssueCounts(scope: CommerceScope) {
 
 async function latestRun(db: Database, scope: CommerceScope) {
   return db
-    .selectFrom('merchant_center_product_statuses as s')
-    .innerJoin('integration_sync_runs as r', (join) =>
-      join
-        .onRef('r.workspace_id', '=', 's.workspace_id')
-        .onRef('r.id', '=', 's.sync_run_id')
-        .on('r.status', '=', 'succeeded'),
+    .selectFrom('integration_sync_runs as r')
+    .innerJoin('integration_connections as c', (join) =>
+      join.onRef('c.workspace_id', '=', 'r.workspace_id').onRef('c.id', '=', 'r.connection_id'),
     )
-    .select(['s.sync_run_id', 's.observed_at'])
-    .where('s.workspace_id', '=', scope.workspaceId)
-    .where('s.project_id', '=', scope.projectId)
-    .orderBy('s.observed_at', 'desc')
-    .orderBy('s.sync_run_id')
+    .select(['r.id as sync_run_id', 'r.completed_at as observed_at'])
+    .where('r.workspace_id', '=', scope.workspaceId)
+    .where('r.project_id', '=', scope.projectId)
+    .where('c.provider', '=', 'merchant_center')
+    .where('r.status', '=', 'succeeded')
+    .where('r.completed_at', 'is not', null)
+    .$narrowType<{ observed_at: Date }>()
+    .orderBy('r.completed_at', 'desc')
+    .orderBy('r.id')
     .limit(1)
     .executeTakeFirst();
 }
