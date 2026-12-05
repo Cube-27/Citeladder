@@ -103,20 +103,26 @@
   position: absolute;
   inset-inline-start: calc(var(--spacing-cell-x) + 3px);
   pointer-events: none;
-  border-color: var(--color-rule-strong);
+  border-color: var(--color-edge-control);
+  border-style: solid;
+  border-width: 0;
 }
-.table-frame td[data-branch]::before {
+.table-frame td[data-branch='mid']::before {
   top: 0;
   bottom: 0;
-  border-inline-start: var(--rule-width) solid;
-}
-.table-frame td[data-branch='last']::before {
-  bottom: 50%;
+  border-inline-start-width: var(--rule-width);
 }
 .table-frame td[data-branch]::after {
-  top: 50%;
+  top: calc(50% - var(--spacing) * 2);
+  height: calc(var(--spacing) * 2);
   width: 9px;
-  border-top: var(--rule-width) solid;
+  border-inline-start-width: var(--rule-width);
+  border-bottom-width: var(--rule-width);
+  border-end-start-radius: 6px;
+}
+.table-frame td[data-branch='last']::after {
+  top: 0;
+  height: 50%;
 }
 :root:not([data-public-surface]) [data-column-lines='off'] .table-frame :is(thead, tbody) > tr > * {
   box-shadow: inset 0 calc(-1 * var(--rule-width)) 0 var(--color-rule);
