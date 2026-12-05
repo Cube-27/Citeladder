@@ -174,10 +174,14 @@ export class AuditWorker {
         error,
         facts: { engine: claimed.logical_engine },
       });
-      await adapter.fail(deps, claimed, context, {
-        kind: 'internal',
-        error,
-        dispatched: dispatch.started,
+      await adapter.fail(deps, {
+        task: claimed,
+        context,
+        failure: {
+          kind: 'internal',
+          error,
+          dispatched: dispatch.started,
+        },
       });
     } finally {
       await heartbeat.stop();
@@ -210,7 +214,7 @@ export class AuditWorker {
         .execute((trx) => ownedAuditTask(trx, claimed, deps.owner));
       if (!live || signal.aborted) return;
       if (!(await this.#queue.markRunning(claimed, deps.owner))) return;
-      await adapter.dispatch(deps, context, dispatch, signal);
+      await adapter.dispatch(deps, { context, state: dispatch, signal });
     } catch (error) {
       if (error instanceof ProviderError) dispatch.rateError = error;
       throw error;
@@ -239,9 +243,13 @@ export class AuditWorker {
         error instanceof ProviderError
           ? error
           : new ProviderError(auditPolicy.constants.error_no_connection);
-      await adapter.fail(deps, claimed, null, {
-        kind: 'context_unavailable',
-        error: safe,
+      await adapter.fail(deps, {
+        task: claimed,
+        context: null,
+        failure: {
+          kind: 'context_unavailable',
+          error: safe,
+        },
       });
       return null;
     }
@@ -255,8 +263,12 @@ export class AuditWorker {
     const task = context?.task ?? claimed;
     const recovery = adapter.recoveryDeadline(task);
     if (recovery && this.#now() >= recovery) {
-      await adapter.fail(deps, claimed, context ?? null, {
-        kind: 'recovery_deadline',
+      await adapter.fail(deps, {
+        task: claimed,
+        context: context ?? null,
+        failure: {
+          kind: 'recovery_deadline',
+        },
       });
       return { expired: true, recovery };
     }
@@ -267,8 +279,12 @@ export class AuditWorker {
       startedAt &&
       this.#now().getTime() - startedAt.getTime() >= context.maxRunSeconds * 1000;
     if (!runExpired) return { expired: false, recovery };
-    await adapter.fail(deps, claimed, context ?? null, {
-      kind: 'run_deadline',
+    await adapter.fail(deps, {
+      task: claimed,
+      context: context ?? null,
+      failure: {
+        kind: 'run_deadline',
+      },
     });
     return { expired: true, recovery };
   }

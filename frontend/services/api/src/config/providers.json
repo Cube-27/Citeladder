@@ -341,12 +341,18 @@
       "default": "https://api.cloro.dev"
     },
     "probe_path": "/v1/credits",
+    "task_path": "/v1/async/task",
+    "first_poll_delay_seconds": 20,
+    "poll_interval_seconds": 10,
+    "recovery_hours": 23,
+    "task_missing_code": "provider_task_missing",
+    "out_of_credit_task_code": "INSUFFICIENT_CREDITS",
     "default_country": "US",
     "prompt_max_chars": 10000,
     "absent_answer_code": "no_ai_overview",
     "engines": {
       "chatgpt_full_cloro": {
-        "path": "/v1/monitor/chatgpt",
+        "task_type": "CHATGPT",
         "query_field": "prompt",
         "answer_field": "",
         "include": {
@@ -355,7 +361,7 @@
         }
       },
       "chatgpt_search_cloro": {
-        "path": "/v1/monitor/chatgpt",
+        "task_type": "CHATGPT",
         "query_field": "prompt",
         "answer_field": "",
         "include": {
@@ -363,7 +369,7 @@
         }
       },
       "google_ai_overview_cloro": {
-        "path": "/v1/monitor/google",
+        "task_type": "GOOGLE",
         "query_field": "query",
         "answer_field": "aioverview",
         "include": {
@@ -373,7 +379,7 @@
         }
       },
       "google_ai_mode_cloro": {
-        "path": "/v1/monitor/aimode",
+        "task_type": "AIMODE",
         "query_field": "prompt",
         "answer_field": "",
         "include": {
@@ -381,7 +387,7 @@
         }
       },
       "gemini_cloro": {
-        "path": "/v1/monitor/gemini",
+        "task_type": "GEMINI",
         "query_field": "prompt",
         "answer_field": "",
         "include": {
@@ -389,7 +395,7 @@
         }
       },
       "bing_ai_mode": {
-        "path": "/v1/monitor/bing/aimode",
+        "task_type": "BING_AIMODE",
         "query_field": "prompt",
         "answer_field": "",
         "include": {
@@ -397,7 +403,7 @@
         }
       },
       "meta_ai": {
-        "path": "/v1/monitor/meta-ai",
+        "task_type": "META_AI",
         "query_field": "prompt",
         "answer_field": "",
         "include": {
