@@ -27,7 +27,15 @@ import {
 import { Text } from '@/components/ui/typography';
 import { Notice, readErrorProps, type RetryableRead } from '@/components/ui/notice';
 import { Section, SectionHeader, SectionTitle } from '@/components/ui/section';
-import { ProviderConnectStrip } from '@/components/providers/provider-connect-strip';
+import { ProviderConnectSheet } from '@/components/providers/provider-connect-sheet';
+import { TRANSPORT_LOGOS } from '@/components/providers/provider-row';
+import { BrandMark } from '@/components/ui/brand-mark';
+import { StatusMark } from '@/components/ui/status-mark';
+import { Tag } from '@/components/ui/tag';
+import { pluralCount } from '@/lib/format';
+import { TRANSPORT_DOMAINS, TRANSPORT_LABELS } from '@/lib/providers/catalog';
+
+const SCRAPED_TRANSPORT = 'dataforseo';
 
 type PromptSetsRead = RetryableRead & Readonly<{ status: 'pending' | 'error' | 'success' }>;
 
@@ -205,16 +213,25 @@ function ChoiceChip({
   );
 }
 
+type RunMath = Readonly<{
+  prompts: number | null;
+  repetitions: number;
+  engines: number;
+  markets: number;
+}>;
+
 function LaunchFooter({
   blocker,
   pending,
   estimate,
+  math,
   onLaunch,
   onCancel,
 }: Readonly<{
   blocker: string | null;
   pending: boolean;
   estimate?: Estimate;
+  math: RunMath;
   onLaunch: () => void;
   onCancel: () => void;
 }>) {
@@ -222,13 +239,13 @@ function LaunchFooter({
   return (
     <>
       <Stack gap="none" box="fill">
-        {estimate ? <EstimateNote estimate={estimate} /> : null}
+        {estimate && !blocker ? <EstimateNote estimate={estimate} math={math} /> : null}
+        {blocker ? (
+          <Text as="p" id={reasonId} variant="caption" tone="ink-2">
+            {blocker}
+          </Text>
+        ) : null}
       </Stack>
-      {blocker ? (
-        <span id={reasonId} className="sr-only">
-          {blocker}
-        </span>
-      ) : null}
       <Button variant="quiet" onClick={onCancel}>
         Cancel
       </Button>
@@ -291,16 +308,24 @@ function RepetitionsField({
   );
 }
 
-function EstimateNote({ estimate }: Readonly<{ estimate: Estimate }>) {
+function runMathLabel(math: RunMath) {
+  return [
+    math.prompts === null ? null : pluralCount(math.prompts, 'prompt'),
+    math.repetitions === 1 ? '1 rep' : `${math.repetitions} reps`,
+    pluralCount(math.engines, 'engine'),
+    math.markets > 1 ? pluralCount(math.markets, 'market') : null,
+  ]
+    .filter((part) => part !== null)
+    .join(' × ');
+}
+
+function EstimateNote({ estimate, math }: Readonly<{ estimate: Estimate; math: RunMath }>) {
   return (
-    <Stack gap="tight">
+    <Stack gap="none">
       <Text variant="caption-strong" tone="ink">
-        {estimate.execution_count} {estimate.execution_count === 1 ? 'response' : 'responses'}{' '}
-        planned
+        {pluralCount(estimate.execution_count, 'total execution')}
       </Text>
-      <Text variant="caption">
-        Maximum wall-clock budget {estimate.maximum_wall_clock_seconds}s
-      </Text>
+      <Text variant="caption">{runMathLabel(math)}</Text>
     </Stack>
   );
 }
@@ -338,6 +363,7 @@ export function LaunchDialogView({
   promptSetLocked,
   promptSelectionLabel,
   blocker,
+  promptCount,
 }: Readonly<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -366,21 +392,72 @@ export function LaunchDialogView({
   promptSetLocked?: boolean;
   promptSelectionLabel?: string;
   blocker: string | null;
+  promptCount: number | null;
 }>) {
   const catalog = useEngineCatalog();
+  const sheetId = useId();
+  const labelId = useId();
   const selected = new Set(engines);
-  const stripId = useId();
+  const scraped = catalog.order.filter((engine) => catalog.transport(engine) === SCRAPED_TRANSPORT);
+  const direct = catalog.order.filter((engine) => catalog.transport(engine) !== SCRAPED_TRANSPORT);
+  const connected = catalog.order.filter((engine) => configuredEngines.includes(engine));
+  const allSelected = connected.length > 0 && connected.every((engine) => selected.has(engine));
+  const scrapedConnected = scraped.some((engine) => configuredEngines.includes(engine));
+  const tile = (engine: LogicalEngine, connect: 'pill' | 'lock') => {
+    const ready = configuredEngines.includes(engine);
+    const transport = catalog.transport(engine);
+    const caption = ready ? 'Ready' : transport && TRANSPORT_LABELS[transport];
+    return (
+      <ChoiceTile
+        key={engine}
+        lead={<EngineBrandMark engine={engine} />}
+        label={catalog.label(engine)}
+        caption={connect === 'pill' ? caption : undefined}
+        status={engineStatus(ready, selected.has(engine))}
+        connect={connect}
+        srStatus={ready ? undefined : 'not connected'}
+        expanded={ready ? undefined : connecting === engine}
+        controls={sheetId}
+        onClick={() => {
+          if (ready) setEngines((current) => toggleEngine(current, engine));
+          else setConnecting(engine);
+        }}
+      />
+    );
+  };
   return (
     <Dialog
       open={open}
       onOpenChange={onOpenChange}
       title="Launch a run"
+      description="Configure your prompt set and select AI engines to evaluate."
       width="detail"
+      sheet={
+        connecting
+          ? {
+              content: (
+                <ProviderConnectSheet
+                  key={connecting}
+                  id={sheetId}
+                  engine={connecting}
+                  onClose={() => setConnecting(null)}
+                />
+              ),
+              onClose: () => setConnecting(null),
+            }
+          : null
+      }
       footer={
         <LaunchFooter
           blocker={blocker}
           pending={launchPending}
           estimate={estimate}
+          math={{
+            prompts: promptCount,
+            repetitions,
+            engines: engines.length,
+            markets: marketIds.length,
+          }}
           onLaunch={onLaunch}
           onCancel={() => onOpenChange(false)}
         />
@@ -404,46 +481,81 @@ export function LaunchDialogView({
             limits={repetitionLimits}
           />
         </Columns>
-        <ChoiceRow label="Engines">
-          {[true, false].map((consumer) => {
-            const group = catalog.order.filter((engine) => catalog.isObserved(engine) === consumer);
-            const column = connecting ? group.indexOf(connecting) : -1;
-            return (
-              <ChoiceTileGroup key={String(consumer)} label={consumer ? 'Consumer apps' : 'APIs'}>
-                {group.map((engine) => {
-                  const connected = configuredEngines.includes(engine);
-                  return (
-                    <ChoiceTile
-                      key={engine}
-                      lead={<EngineBrandMark engine={engine} />}
-                      label={catalog.label(engine)}
-                      status={engineStatus(connected, selected.has(engine))}
-                      srStatus={connected ? undefined : 'not connected'}
-                      expanded={connected ? undefined : connecting === engine}
-                      controls={stripId}
-                      onClick={() => {
-                        if (connected) setEngines((current) => toggleEngine(current, engine));
-                        else setConnecting(connecting === engine ? null : engine);
-                      }}
-                    />
-                  );
-                })}
-                {connecting && column >= 0 ? (
-                  <ProviderConnectStrip
-                    key={connecting}
-                    id={stripId}
-                    engine={connecting}
-                    column={column}
-                    onClose={() => setConnecting(null)}
-                  />
-                ) : null}
-              </ChoiceTileGroup>
-            );
-          })}
-        </ChoiceRow>
+        <Stack as="fieldset" gap="compact" aria-labelledby={labelId}>
+          <Inline gap="compact" justify="between">
+            <Inline gap="compact">
+              <Text as="span" id={labelId} variant="label">
+                Engines *
+              </Text>
+              <Tag strong={selected.size > 0}>{`${selected.size} selected`}</Tag>
+            </Inline>
+            <Button
+              variant="quiet"
+              disabled={connected.length === 0}
+              onClick={() => setEngines(allSelected ? [] : connected)}
+            >
+              {allSelected ? 'Deselect all' : 'Select all connected'}
+            </Button>
+          </Inline>
+          {scraped.length ? (
+            <ChoiceTileGroup
+              label="Consumer apps"
+              banner={
+                <ScrapedBanner
+                  count={scraped.length}
+                  connected={scrapedConnected}
+                  onConnect={() => setConnecting(scraped[0] ?? null)}
+                />
+              }
+            >
+              {scraped.map((engine) => tile(engine, 'lock'))}
+            </ChoiceTileGroup>
+          ) : null}
+          {direct.length ? (
+            <ChoiceTileGroup label="Direct APIs" aside="Bring your own API key">
+              {direct.map((engine) => tile(engine, 'pill'))}
+            </ChoiceTileGroup>
+          ) : null}
+        </Stack>
         <MarketsField markets={markets} marketIds={marketIds} setMarketIds={setMarketIds} />
       </Stack>
     </Dialog>
+  );
+}
+
+function ScrapedBanner({
+  count,
+  connected,
+  onConnect,
+}: Readonly<{ count: number; connected: boolean; onConnect: () => void }>) {
+  if (connected)
+    return (
+      <Inline gap="compact">
+        <StatusMark tone="positive">DataForSEO connected</StatusMark>
+        <Button variant="quiet" onClick={onConnect}>
+          Edit
+        </Button>
+      </Inline>
+    );
+  return (
+    <Inline gap="compact" justify="between" box="fill">
+      <Inline gap="compact">
+        <BrandMark
+          name="DataForSEO"
+          logoUrl={TRANSPORT_LOGOS.dataforseo}
+          websiteUrl={TRANSPORT_DOMAINS.dataforseo}
+        />
+        <Text as="p" variant="caption" tone="ink-2">
+          <Text as="span" variant="caption-strong" tone="ink">
+            Powered by DataForSEO.
+          </Text>{' '}
+          Connect once to unlock all {count} consumer apps.
+        </Text>
+      </Inline>
+      <Button variant="primary" onClick={onConnect}>
+        Connect
+      </Button>
+    </Inline>
   );
 }
 

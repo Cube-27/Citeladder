@@ -374,8 +374,8 @@ describe('LaunchDialog fixed prompt selection', () => {
     );
 
     fireEvent.click(await screen.findByRole('button', { name: 'ChatGPT API' }));
-    expect(await screen.findByText('14 responses planned')).toBeInTheDocument();
-    expect(screen.getByText('Maximum wall-clock budget 900s')).toBeInTheDocument();
+    expect(await screen.findByText('14 total executions')).toBeInTheDocument();
+    expect(screen.getByText('2 prompts × 1 rep × 1 engine')).toBeInTheDocument();
   });
 
   it('locks the field and shows the selection the prompt_ids payload uses', async () => {
