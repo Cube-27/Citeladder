@@ -35,13 +35,6 @@ export const TRANSPORT_LOGOS: Record<TransportProvider, string> = {
   cloro: '/brand/integrations/cloro.png',
 };
 
-export const ENGINE_LOGOS: Record<string, string> = {
-  claude: '/brand/claude.webp',
-  copilot: '/brand/copilot.webp',
-  grok: '/brand/grok.webp',
-  perplexity: '/brand/perplexity.webp',
-};
-
 type EngineRouteOption = {
   transport_provider: TransportProvider;
   model: string;
