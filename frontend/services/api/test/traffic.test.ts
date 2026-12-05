@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { policy } from '../src/config.ts';
+import { addDays } from '../src/calendar-days.ts';
 import { refreshTrafficSnapshot, projectPerformanceRange } from '../src/traffic/snapshot.ts';
 import { buildTrafficProjection, TrafficProjectionBuilder } from '../src/traffic/projection.ts';
 import { TaskCancelledError } from '../src/queue/executor.ts';
@@ -372,6 +373,41 @@ describe('traffic projections and Performance', () => {
       if (range.endsWith('months')) expect(daily.body.selected.snapshot_id).toBeNull();
     },
   );
+
+  it('shows the last refreshed sync window until the next refresh replaces it', async () => {
+    const seed = await importSeed(db, t);
+    const first = addDays(WINDOW[0], 1);
+    await metric(db, seed, { date: first, values: [first] });
+    await metric(db, seed, {});
+    await refreshTrafficSnapshot(await task(db, t, 'traffic_snapshot_refresh'), context);
+    const later = addDays(WINDOW[1], 2);
+    const selected = async () => {
+      const { body } = await request('performance?range=last_synced');
+      return [body.selected.window_end, body.selected.snapshot_id === null];
+    };
+    expect(await selected()).toEqual([WINDOW[1], false]);
+    await metric(db, seed, {
+      dataset: 'ga4_channel_daily',
+      date: later,
+      values: ['Organic Search', later],
+      metrics: { sessions: 3, engagedSessions: 1, keyEvents: 0 },
+    });
+    expect(await selected()).toEqual([WINDOW[1], false]);
+    await refreshTrafficSnapshot(
+      await task(db, t, 'traffic_snapshot_refresh', [later, later]),
+      context,
+    );
+    expect(await selected()).toEqual([later, false]);
+    const generations = await db
+      .selectFrom('traffic_snapshots')
+      .select(sql<string>`window_end::text`.as('end'))
+      .distinct()
+      .where('project_id', '=', t.projectId)
+      .where('preset_window_days', 'is', null)
+      .where('window_start', '=', sql<Date>`${first}::date`)
+      .execute();
+    expect(generations).toEqual([{ end: later }]);
+  });
 
   it('unprojected reads remain empty and never enqueue; previous/custom comparisons use exact windows', async () => {
     const initial = await request(

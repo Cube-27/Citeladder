@@ -28,6 +28,7 @@ import { subjectXactLock } from '../db/advisory-lock.ts';
 import { fitsIndexKey } from '../db/index-key.ts';
 import { projectHosts } from '../integrations/host-scope.ts';
 import { readReferralClassifications } from '../referrals/persisted.ts';
+import { lastSyncedWindow } from './last-synced.ts';
 
 const p = policy.traffic;
 type TargetWindow = {
@@ -193,6 +194,7 @@ function planTargets(input: {
   windowStart: string;
   windowEnd: string;
   anchor: string | null;
+  lastSynced: readonly [string, string] | null;
   existing: readonly string[];
   overlapping: readonly PersistedWindow[];
 }) {
@@ -206,6 +208,21 @@ function planTargets(input: {
     verifies: !input.displayOnly && grain === p.TRAFFIC_DEFAULT_GRANULARITY,
   }));
   if (!input.displayOnly && input.anchor) targets.push(...presetTargets(input.anchor));
+  const lastSynced = input.lastSynced;
+  if (lastSynced)
+    for (const grain of p.TRAFFIC_SNAPSHOT_GRANULARITIES)
+      if (
+        !targets.some(
+          (t) => t.start === lastSynced[0] && t.end === lastSynced[1] && t.grain === grain,
+        )
+      )
+        targets.push({
+          start: lastSynced[0],
+          end: lastSynced[1],
+          grain,
+          preset: null,
+          verifies: false,
+        });
   const add = (
     start: string,
     end: string,
@@ -228,7 +245,10 @@ function planTargets(input: {
     add(...demandWindow, p.TRAFFIC_DEFAULT_GRANULARITY, null, false);
   const planned = new Set(targets.map((t) => `${t.start}|${t.end}|${t.grain}`));
   for (const window of input.overlapping)
-    if (!planned.has(`${window.start}|${window.end}|${window.granularity}`))
+    if (
+      window.start !== lastSynced?.[0] &&
+      !planned.has(`${window.start}|${window.end}|${window.granularity}`)
+    )
       add(window.start, window.end, window.granularity, null, false);
   return { targets, demandWindow };
 }
@@ -308,6 +328,7 @@ function executor(displayOnly: boolean): Executor {
       .where('project_id', '=', projectId)
       .executeTakeFirst();
     const anchor = await searchConsoleAnchor(db, task.workspace_id, projectId);
+    const lastSynced = displayOnly ? null : await lastSyncedWindow(db, partitionScope);
     const existing = displayOnly
       ? await scope
           .selectFrom(db, 'traffic_snapshots')
@@ -337,6 +358,7 @@ function executor(displayOnly: boolean): Executor {
       windowStart,
       windowEnd,
       anchor,
+      lastSynced,
       existing: existing.map((row) => row.granularity),
       overlapping,
     });
@@ -369,6 +391,15 @@ function executor(displayOnly: boolean): Executor {
     await checkCancelled('snapshot write');
     await db.transaction().execute(async (trx) => {
       await subjectXactLock(trx, `traffic_snapshot:${projectId}`);
+      if (lastSynced)
+        await trx
+          .deleteFrom('traffic_snapshots')
+          .where('workspace_id', '=', task.workspace_id)
+          .where('project_id', '=', projectId)
+          .where('preset_window_days', 'is', null)
+          .where('window_start', '=', sql<Date>`${lastSynced[0]}::date`)
+          .where('window_end', '<', sql<Date>`${lastSynced[1]}::date`)
+          .execute();
       const allQuality: Quality = {};
       const qualityScope = { workspaceId: task.workspace_id, projectId, ...textSpan(targets) };
       const mapped = await mappedProviders(trx, partitionScope);
