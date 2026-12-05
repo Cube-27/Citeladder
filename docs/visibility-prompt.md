@@ -609,9 +609,12 @@ X Search bills per post fetched, so `cost_in_usd_ticks` is the provider-reported
 not the grok.com app.
 
 The cloro engines (ChatGPT full and web search, Google AI Overview, Google AI Mode, Gemini, Bing AI Mode, Meta AI)
-are consumer-app answers scraped by cloro, run through the synchronous `/v1/monitor/*` calls on the `cloro`
-transport ([cloro.ts](../frontend/services/api/src/answer-engines/cloro.ts)) with a workspace (BYOK) key or, on managed plans, CiteLadder's platform key, resolved like
-the other platform transports. They are `surface_kind` `llm` because the call answers in one request, but they are separate
+are consumer-app answers scraped by cloro on the `cloro` transport with a workspace (BYOK) key or, on managed plans,
+CiteLadder's platform key, resolved like the other platform transports. Each answer is a task on cloro's async queue
+([cloro adapter](../frontend/services/api/src/audits/surfaces/cloro.ts)): submitted once under the audit task's
+idempotency key, polled until it settles, and resubmitted under the same key when a submission's outcome is unknown, which
+returns the task cloro already holds. cloro runs queued tasks at the account plan's concurrency limit, so a plan upgrade
+needs no change here; async calls also skip the sync surcharge. They are `surface_kind` `llm`, but they are separate
 engines from the DataForSEO ones that cover the same apps, and the user picks per run. Only the prompt and the market
 country (`US` when the market has none) are sent; the frozen system instruction is not. Inline citation pills are the
 citations, or the shown sources when an answer has none; `searchedPages` (Meta AI), else `sources`, are the retrieved sources and

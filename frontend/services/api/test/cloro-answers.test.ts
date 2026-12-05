@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { providerPolicy, providerSettings, type Engine } from '../src/providers/config.ts';
 import { answerRequestSchema, type AnswerRequest } from '../src/answer-engines/contracts.ts';
-import { executeAnswer } from '../src/answer-engines/execute.ts';
+import { cloroTask, parseCloro } from '../src/answer-engines/cloro.ts';
+import { createCloroClient } from '../src/answer-engines/cloro-tasks.ts';
+import { finished } from '../src/answer-engines/execute.ts';
 import recorded from './fixtures/answer-engines/cloro-responses.json' with { type: 'json' };
 
 function request(engine: Engine, country_code = 'gb'): AnswerRequest {
@@ -23,61 +25,38 @@ function request(engine: Engine, country_code = 'gb'): AnswerRequest {
   });
 }
 
-type Sent = { url: string; init: RequestInit };
-function run(answerRequest: AnswerRequest, reply: () => Response, sent: Sent[] = []) {
-  return executeAnswer(
-    answerRequest,
-    { secret: 'cloro-test-key', base_url: '' },
+const facts = { taskId: 'task-1', latencyMs: 900, creditsCharged: 6 };
+async function run(answerRequest: AnswerRequest, reply: { result: unknown }) {
+  return finished(
+    parseCloro(reply.result, answerRequest, facts),
+    reply.result,
     providerSettings({}),
-    async (url, init) => {
-      sent.push({ url: String(url), init: init ?? {} });
-      return reply();
-    },
   );
 }
-const ok = (body: unknown) => () =>
-  Response.json(body, { headers: { 'x-request-id': 'req-1', 'x-credits-charged': '6' } });
 
 describe('cloro consumer-app answers', () => {
   it.each([
-    [
-      'chatgpt_full_cloro',
-      '/v1/monitor/chatgpt',
-      'prompt',
-      { markdown: true, searchQueries: true },
-    ],
-    ['chatgpt_search_cloro', '/v1/monitor/chatgpt', 'prompt', { markdown: true }],
-    ['google_ai_overview_cloro', '/v1/monitor/google', 'query', { aioverview: { markdown: true } }],
-    ['google_ai_mode_cloro', '/v1/monitor/aimode', 'prompt', { markdown: true }],
-    ['gemini_cloro', '/v1/monitor/gemini', 'prompt', { markdown: true }],
-    ['bing_ai_mode', '/v1/monitor/bing/aimode', 'prompt', { markdown: true }],
-    ['meta_ai', '/v1/monitor/meta-ai', 'prompt', { markdown: true }],
+    ['chatgpt_full_cloro', 'CHATGPT', 'prompt', { markdown: true, searchQueries: true }],
+    ['chatgpt_search_cloro', 'CHATGPT', 'prompt', { markdown: true }],
+    ['google_ai_overview_cloro', 'GOOGLE', 'query', { aioverview: { markdown: true } }],
+    ['google_ai_mode_cloro', 'AIMODE', 'prompt', { markdown: true }],
+    ['gemini_cloro', 'GEMINI', 'prompt', { markdown: true }],
+    ['bing_ai_mode', 'BING_AIMODE', 'prompt', { markdown: true }],
+    ['meta_ai', 'META_AI', 'prompt', { markdown: true }],
   ] as const)(
-    '%s posts the prompt and market to %s with the API key',
-    async (engine, path, field, include) => {
-      const sent: Sent[] = [];
-      const reply =
-        engine === 'google_ai_overview_cloro' ? recorded.google_ai_overview : recorded.bing_ai_mode;
-      await run(request(engine), ok(reply), sent);
-      expect(sent).toHaveLength(1);
-      expect(sent[0]!.url).toBe(`https://api.cloro.dev${path}`);
-      expect(new Headers(sent[0]!.init.headers).get('authorization')).toBe('Bearer cloro-test-key');
-      expect(JSON.parse(String(sent[0]!.init.body))).toEqual({
-        [field]: 'Which running shoes suit beginners?',
-        country: 'GB',
-        include,
+    '%s queues a %s task with the prompt and market',
+    (engine, taskType, field, include) => {
+      expect(cloroTask(request(engine), 'key-1')).toEqual({
+        taskType,
+        idempotencyKey: 'key-1',
+        payload: { [field]: 'Which running shoes suit beginners?', country: 'GB', include },
       });
+      expect(cloroTask(request(engine, ''), 'key-1').payload.country).toBe('US');
     },
   );
 
-  it('falls back to the configured country when the market has none', async () => {
-    const sent: Sent[] = [];
-    await run(request('meta_ai', ''), ok(recorded.bing_ai_mode), sent);
-    expect(JSON.parse(String(sent[0]!.init.body))).toMatchObject({ country: 'US' });
-  });
-
   it('reads cited pills, deduplicated sources and the charged credits from a recorded Bing AI Mode answer', async () => {
-    const answer = await run(request('bing_ai_mode'), ok(recorded.bing_ai_mode));
+    const answer = await run(request('bing_ai_mode'), recorded.bing_ai_mode);
     expect(
       answer.answer_text.startsWith('Small marketing agencies most commonly use **NetHunt CRM**'),
     ).toBe(true);
@@ -97,16 +76,12 @@ describe('cloro consumer-app answers', () => {
       transport_model: 'bing-aimode',
       search_used: true,
       search_events: [],
-      provider_metadata: { id: 'req-1', credits_charged: 6, model: 'bing-aimode' },
+      provider_metadata: { id: 'task-1', credits_charged: 6, model: 'bing-aimode' },
     });
-    const blank = await run(request('bing_ai_mode'), () =>
-      Response.json(recorded.bing_ai_mode, { headers: { 'x-credits-charged': ' ' } }),
-    );
-    expect(blank.provider_metadata).toMatchObject({ credits_charged: null });
   });
 
   it('reads every page Meta AI searched as retrieved and its search step as a search event', async () => {
-    const answer = await run(request('meta_ai'), ok(recorded.meta_ai));
+    const answer = await run(request('meta_ai'), recorded.meta_ai);
     expect(answer.citations.map((citation) => citation.domain)).toEqual([
       'software.firstreviewers.com',
       'velotouch.com',
@@ -126,7 +101,7 @@ describe('cloro consumer-app answers', () => {
   });
 
   it('keeps ChatGPT fan-out queries and cites its sources when the answer has no pills', async () => {
-    const answer = await run(request('chatgpt_full_cloro'), ok(recorded.chatgpt));
+    const answer = await run(request('chatgpt_full_cloro'), recorded.chatgpt);
     expect(answer.search_events.map((event) => event.query)).toEqual([
       'best running shoes for flat feet 2026',
     ]);
@@ -143,10 +118,7 @@ describe('cloro consumer-app answers', () => {
   });
 
   it('reads the AI Overview from a Google Search reply and reports an absent one as its own outcome', async () => {
-    const overview = await run(
-      request('google_ai_overview_cloro'),
-      ok(recorded.google_ai_overview),
-    );
+    const overview = await run(request('google_ai_overview_cloro'), recorded.google_ai_overview);
     expect(overview.answer_text).toContain(
       '**CRM (Customer Relationship Management) for small agencies**',
     );
@@ -157,16 +129,16 @@ describe('cloro consumer-app answers', () => {
       'uschamber.com',
     ]);
     await expect(
-      run(request('google_ai_overview_cloro'), ok(recorded.google_without_ai_overview)),
+      run(request('google_ai_overview_cloro'), recorded.google_without_ai_overview),
     ).rejects.toMatchObject({ code: 'no_ai_overview', retryable: false });
     await expect(
-      run(
-        request('google_ai_overview_cloro'),
-        ok({ ...recorded.google_without_ai_overview, result: { aioverview: null } }),
-      ),
+      run(request('google_ai_overview_cloro'), {
+        ...recorded.google_without_ai_overview,
+        result: { aioverview: null },
+      }),
     ).rejects.toMatchObject({ code: 'no_ai_overview', retryable: false });
     await expect(
-      run(request('google_ai_mode_cloro'), ok(recorded.google_without_ai_overview)),
+      run(request('google_ai_mode_cloro'), recorded.google_without_ai_overview),
     ).rejects.toMatchObject({ code: 'empty_answer' });
   });
 
@@ -196,8 +168,45 @@ describe('cloro consumer-app answers', () => {
       true,
     ],
   ] as const)('maps HTTP %i to %s', async (status, body, code, retryable) => {
-    await expect(
-      run(request('gemini_cloro'), () => Response.json(body, { status })),
-    ).rejects.toMatchObject({ code, retryable });
+    const client = createCloroClient(
+      { secret: 'cloro-test-key', base_url: '' },
+      providerSettings({}),
+      {
+        send: async () => Response.json(body, { status }),
+      },
+    );
+    await expect(client.submit(cloroTask(request('gemini_cloro'), 'key-1'))).rejects.toMatchObject({
+      code,
+      retryable,
+    });
+  });
+
+  it('folds ChatGPT product cards into one line each: store, price, product and link', async () => {
+    const markdown = [
+      '## Cheapest towels',
+      '1. BIG W',
+      'Cheapest found',
+      '# $2.50',
+      'Brilliant Basics bath towel.',
+      '[Shop BIG W towels](https://www.bigw.com.au/towels)',
+      '2. Kmart',
+      '# $8',
+      'Australian cotton ribbed bath towel.',
+      'Prices may change.',
+      'Stores vary by state.',
+    ].join('\n\n');
+    const answer = await run(request('chatgpt_search_cloro'), { result: { markdown } });
+    expect(answer.answer_text).toBe(
+      [
+        '## Cheapest towels',
+        [
+          '1. **BIG W** · Cheapest found — $2.50: Brilliant Basics bath towel. [Shop BIG W towels](https://www.bigw.com.au/towels)',
+          '2. **Kmart** — $8: Australian cotton ribbed bath towel. Prices may change.',
+        ].join('\n'),
+        'Stores vary by state.',
+      ].join('\n\n'),
+    );
+    const plain = await run(request('gemini_cloro'), recorded.bing_ai_mode);
+    expect(plain.answer_text).toBe(recorded.bing_ai_mode.result.markdown.trim());
   });
 });
