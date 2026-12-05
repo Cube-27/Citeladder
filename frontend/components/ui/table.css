@@ -94,6 +94,30 @@
 :root:not([data-public-surface]) .table-frame tbody > tr:last-child > :not(:last-child) {
   box-shadow: inset calc(-1 * var(--rule-width)) 0 0 var(--color-edge-cell);
 }
+.table-frame td[data-branch] {
+  position: relative;
+}
+.table-frame td[data-branch]::before,
+.table-frame td[data-branch]::after {
+  content: '';
+  position: absolute;
+  inset-inline-start: calc(var(--spacing-cell-x) + 3px);
+  pointer-events: none;
+  border-color: var(--color-rule-strong);
+}
+.table-frame td[data-branch]::before {
+  top: 0;
+  bottom: 0;
+  border-inline-start: var(--rule-width) solid;
+}
+.table-frame td[data-branch='last']::before {
+  bottom: 50%;
+}
+.table-frame td[data-branch]::after {
+  top: 50%;
+  width: 9px;
+  border-top: var(--rule-width) solid;
+}
 :root:not([data-public-surface]) [data-column-lines='off'] .table-frame :is(thead, tbody) > tr > * {
   box-shadow: inset 0 calc(-1 * var(--rule-width)) 0 var(--color-rule);
 }

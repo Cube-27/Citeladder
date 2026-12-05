@@ -131,7 +131,7 @@ export function OverviewChannels({
           </TableGroupRow>
         ),
         <TableRow key={row.key} data-channel={row.key}>
-          <TableCell>
+          <TableCell nested branch={rows[index + 1]?.group === row.group ? 'mid' : 'last'}>
             <TextLink href={row.href} underline="hover" text="inherit">
               {row.channel}
             </TextLink>
