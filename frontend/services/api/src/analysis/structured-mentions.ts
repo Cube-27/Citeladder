@@ -20,7 +20,7 @@ function label(line: string, kind: 'table' | 'list') {
   return TABLE_RULE.test(row) ? '' : firstCell(row);
 }
 
-export function structuredGroups(answer: string): string[][] {
+function structuredGroups(answer: string): string[][] {
   const groups: string[][] = [];
   let open: 'table' | 'list' | null = null;
   let labels: string[] = [];
