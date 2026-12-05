@@ -265,17 +265,25 @@ snapshot granularity, so a preset read at any chart interval finds its snapshot.
 The same referral refresh replaces `ai_referral_landing_daily` over its selected
 window, with canonical path hash, property-local reporting day, AI source,
 persisted display path/folder/resource labels from the shared path owner,
-sessions, engaged sessions, key events, quality and exact metric-row provenance.
-It also persists per-source engagement, key events, transactions and purchase
-revenue in the property currency. Key events retain the customer's GA4 definition.
+sessions, engaged sessions, key events, quality and exact metric-row provenance;
+the snapshot also carries each landing page's session-scoped purchase revenue
+(unavailable for rows imported before the report asked for it). It also persists
+per-source engagement, key events, transactions and purchase revenue (last
+click on the session source) and attributed key events and purchase revenue
+(GA4's event-scoped `source`/`medium`, which follow the property's attribution
+model). Revenue is in the property currency and is unavailable when the revenue
+reports disagree on it. Key events retain the customer's GA4 definition.
 The property-wide channel comparison separates AI referrals, Organic Search and
 all other sessions. Engagement rate is engaged sessions divided by sessions;
 there is no key-events/session rate. Incompatible or missing measures stay unavailable.
 
 Whether sessions are AI referrals has one answer: the
 [persisted classification](../frontend/services/api/src/referrals/persisted.ts) of the
-same property, day, source and medium. The headline, landing pages, per-source
-measures and Performance's AI sessions all read it, so they agree after a rule
+same property, day, source and medium, classified from both the session and the
+attributed source/medium reports. GA4's `ai-assistant` medium counts as AI traffic;
+a known source keeps its own AI source and an unknown one is `other`, counted in
+the headline but never a source row. The
+headline, landing pages, per-source measures and Performance's AI sessions all read it, so they agree after a rule
 change until reclassification writes new rows. An unclassified pair is not counted.
 
 ## Keyword Research acquisition

@@ -32,6 +32,7 @@ export function dimensionParts(dataset: string, dimensionKey: string): NonEmpty<
 }
 
 export type ClassifiedRow = {
+  dataset: string;
   property_ref: string;
   date: string;
   dimension_key: string;
@@ -47,7 +48,7 @@ export class ReferralClassifications {
 
   constructor(rows: Iterable<ClassifiedRow>) {
     for (const row of rows) {
-      const [source, medium = ''] = dimensionParts(SOURCE_MEDIUM, row.dimension_key);
+      const [source, medium = ''] = dimensionParts(row.dataset, row.dimension_key);
       this.sources.set(
         key(row.property_ref, row.date, source, medium),
         row.is_ai_referral ? row.ai_source : null,
@@ -63,8 +64,9 @@ export class ReferralClassifications {
 export async function readReferralClassifications(
   db: Database,
   scope: PartitionScope,
+  dataset = SOURCE_MEDIUM,
 ): Promise<ReferralClassifications> {
-  const partitions = await selectedPartitions(db, { ...scope, datasets: [SOURCE_MEDIUM] });
+  const partitions = await selectedPartitions(db, { ...scope, datasets: [dataset] });
   const fetch = (
     partition: SelectedPartition,
     after: { id: string; dimension_key: string } | null,
@@ -85,6 +87,7 @@ export async function readReferralClassifications(
       )
       .select([
         'row.id',
+        'row.dataset',
         'row.property_ref',
         'row.dimension_key',
         isoDateText(sql.ref('row.date')).as('date'),

@@ -5,7 +5,11 @@
   "TRAFFIC_DEFAULT_GRANULARITY": "day",
   "TRAFFIC_GA4_ORGANIC_CHANNEL_GROUPS": ["Organic Search"],
   "TRAFFIC_GA4_ORGANIC_MEDIUMS": ["organic"],
-  "TRAFFIC_GA4_REFERRAL_DATASETS": ["ga4_referrer_daily", "ga4_source_medium_daily"],
+  "TRAFFIC_GA4_REFERRAL_DATASETS": [
+    "ga4_attributed_source_medium_daily",
+    "ga4_referrer_daily",
+    "ga4_source_medium_daily"
+  ],
   "TRAFFIC_CONSUMED_DATASETS": [
     "ga4_channel_daily",
     "ga4_landing_daily",
