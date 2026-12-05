@@ -616,7 +616,7 @@ engines from the DataForSEO ones that cover the same apps, and the user picks pe
 country (`US` when the market has none) are sent; the frozen system instruction is not. Inline citation pills are the
 citations, or the shown sources when an answer has none; `searchedPages` (Meta AI), else `sources`, are the retrieved sources and
 `searchQueries` (ChatGPT, Meta AI) are the search events. Google Search with no AI Overview fails the answer as `no_ai_overview`, not
-retried, because cloro still charges it. Credits per endpoint are in the `cloro` block of `providers.json`; the
+retried, because cloro still charges it. The
 charged count from `X-Credits-Charged` is kept in the answer's provider metadata, and the money cost stays unknown
 because the price per credit depends on the plan. cloro answers 403 when credits run out, which pauses the
 connection like an out-of-funds DataForSEO account; the connection test reads the free `/v1/credits` balance. A plan's

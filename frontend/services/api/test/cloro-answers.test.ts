@@ -156,6 +156,12 @@ describe('cloro consumer-app answers', () => {
       run(request('google_ai_overview_cloro'), ok(recorded.google_without_ai_overview)),
     ).rejects.toMatchObject({ code: 'no_ai_overview', retryable: false });
     await expect(
+      run(
+        request('google_ai_overview_cloro'),
+        ok({ ...recorded.google_without_ai_overview, result: { aioverview: null } }),
+      ),
+    ).rejects.toMatchObject({ code: 'no_ai_overview', retryable: false });
+    await expect(
       run(request('google_ai_mode_cloro'), ok(recorded.google_without_ai_overview)),
     ).rejects.toMatchObject({ code: 'empty_answer' });
   });

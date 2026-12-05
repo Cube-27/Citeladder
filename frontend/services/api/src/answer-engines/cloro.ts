@@ -83,7 +83,7 @@ function answerOf(payload: unknown, engine: string) {
   if (!envelope.success) throw new ProviderError('parse_error');
   const field = cloroEndpoint(engine).answer_field;
   const section = field ? envelope.data.result[field] : envelope.data.result;
-  if (section === undefined && field) throw new ProviderError(cloro.absent_answer_code);
+  if (field && section == null) throw new ProviderError(cloro.absent_answer_code);
   const answer = answerSchema.safeParse(section);
   if (!answer.success) throw new ProviderError('parse_error');
   return answer.data;
