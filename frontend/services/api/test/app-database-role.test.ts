@@ -33,6 +33,7 @@ const APPEND_ONLY = [
   'customer_voice_run_pages',
   'grant_revocations',
   'integration_import_artifacts',
+  'merchant_center_product_statuses',
   'page_snapshots',
   'provider_attempts',
   'rank_checks',

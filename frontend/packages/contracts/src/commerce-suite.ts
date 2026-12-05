@@ -135,6 +135,43 @@ const shelfSnapshotSchema = z.strictObject({
 });
 
 export const commerceProductSourceSchema = z.enum(['catalog', 'all', 'archived']);
+export const commerceProductIssuesFilterSchema = z.enum(['with_issues']);
+export type CommerceProductIssuesFilter = z.infer<typeof commerceProductIssuesFilterSchema>;
+const merchantCountriesSchema = z.array(z.string());
+export const merchantCenterIssueSchema = z.strictObject({
+  code: z.string(),
+  severity: z.enum(['disapproved', 'demoted', 'not_impacted', 'unspecified']),
+  resolution: z.string(),
+  attribute: z.string(),
+  reporting_context: z.string(),
+  description: z.string(),
+  detail: z.string(),
+  documentation: z.string(),
+  countries: merchantCountriesSchema,
+});
+export const merchantCenterDestinationSchema = z.strictObject({
+  reporting_context: z.string(),
+  approved: merchantCountriesSchema,
+  pending: merchantCountriesSchema,
+  disapproved: merchantCountriesSchema,
+});
+export const commerceMerchantCenterSchema = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('not_synced') }),
+  z.strictObject({ kind: z.literal('not_listed'), observed_at: z.string() }),
+  z.strictObject({
+    kind: z.literal('listed'),
+    observed_at: z.string(),
+    account_ref: z.string(),
+    offers: z.array(
+      z.strictObject({
+        offer_id: z.string(),
+        destinations: z.array(merchantCenterDestinationSchema),
+        issues: z.array(merchantCenterIssueSchema),
+      }),
+    ),
+  }),
+]);
+export type CommerceMerchantCenter = z.infer<typeof commerceMerchantCenterSchema>;
 export const commerceLifecycleStateSchema = z.enum(['active', 'archived']);
 export const commerceProductSortSchema = z.enum(['visibility', 'win_rate', 'position', 'name']);
 export const commerceProductRowSchema = z.strictObject({
@@ -169,6 +206,7 @@ export const commerceProductRowSchema = z.strictObject({
     })
     .nullable(),
   ai_revenue: z.number().nullable(),
+  merchant_issues: z.number().int().nullable(),
 });
 export const commerceProductPageSchema = z.strictObject({
   window_days: z.number().int(),
@@ -274,6 +312,7 @@ export const commerceProductDetailSchema = z.strictObject({
       })
       .nullable(),
   }),
+  merchant_center: commerceMerchantCenterSchema.nullable(),
   competing: z.array(
     z.strictObject({
       holder_id: uuid,

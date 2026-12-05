@@ -50,6 +50,7 @@ const ROAD_DETAIL: CommerceProductDetail = {
       image_count: null,
     },
     ai_revenue: 40,
+    merchant_issues: null,
     description: 'A daily trainer for road miles.',
     image_url: null,
     catalog: {
@@ -63,6 +64,7 @@ const ROAD_DETAIL: CommerceProductDetail = {
       categories: ['Road'],
     },
   },
+  merchant_center: null,
   competing: [
     {
       holder_id: RIVAL,

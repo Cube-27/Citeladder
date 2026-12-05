@@ -6,7 +6,8 @@ export const integrationPolicy = policy.integrations;
 export const endpoints = integrationPolicy.transport;
 export const codes = integrationPolicy.contracts;
 export const ANALYTICS_PROVIDERS = ['gsc', 'ga4', 'bing'] as const;
-export type IntegrationProvider = (typeof ANALYTICS_PROVIDERS)[number];
+export const OAUTH_PROVIDERS = [...ANALYTICS_PROVIDERS, 'merchant_center'] as const;
+export type IntegrationProvider = (typeof OAUTH_PROVIDERS)[number];
 export type IntegrationTransport = 'google_oauth' | 'microsoft_oauth';
 export type Dataset = Readonly<{
   dataset: string;

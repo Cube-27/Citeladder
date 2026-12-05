@@ -9,6 +9,8 @@ import { ConnectionRow } from '@/components/settings/integration-connection-row'
 import { ConfirmDialog } from '@/components/ui/dialog';
 import {
   FAMILY_META,
+  PROVIDER_META,
+  connectLabel,
   isGrantGone,
   joinProviderLabels,
   type GrantFamily,
@@ -17,6 +19,8 @@ import {
 import { StatusMark, type StatusTone } from '@/components/ui/status-mark';
 import { Button } from '@/components/ui/button';
 import { GlyphMark } from '@/components/ui/engine-mark';
+import { Icon } from '@/components/ui/icon';
+import { ItemRow } from '@/components/ui/list-row';
 import { SectionBleed } from '@/components/ui/section';
 import { SettingRow, SettingRows, SettingsGroup } from '@/components/ui/setting-row';
 import {
@@ -168,12 +172,39 @@ function DisconnectGrant({ grant }: Readonly<{ grant: GrantModel }>) {
   );
 }
 
+function MerchantCenterConnectRow({ workspaceId }: Readonly<{ workspaceId: string }>) {
+  const meta = PROVIDER_META.merchant_center;
+  return (
+    <ItemRow
+      data-testid="connection-row-merchant_center"
+      icon={<Icon icon={meta.Icon} tone="ink-2" />}
+      title={meta.label}
+      caption={null}
+      status="Not connected"
+      actions={
+        <Button
+          variant="quiet"
+          onClick={() =>
+            hardNavigate(integrationsApi.oauthStartUrl('merchant_center', workspaceId))
+          }
+        >
+          {connectLabel('merchant_center')}
+        </Button>
+      }
+    />
+  );
+}
+
 function ConnectedCard({
   workspaceId,
   family,
   grant,
 }: Readonly<{ workspaceId: string; family: GrantFamily; grant: GrantModel }>) {
   const canManage = useWorkspaceCapability('manage_credentials');
+  const merchantCenter =
+    family === 'google' &&
+    !isGrantGone(grant.status) &&
+    !grant.connections.some((connection) => connection.provider === 'merchant_center');
   const actions = canManage ? (
     <>
       {grant.status === 'revoked' ? (
@@ -197,6 +228,9 @@ function ConnectedCard({
           {grant.connections.map((connection) => (
             <ConnectionRow key={connection.id} connection={connection} grant={grant} />
           ))}
+          {canManage && merchantCenter ? (
+            <MerchantCenterConnectRow workspaceId={workspaceId} />
+          ) : null}
         </SectionBleed>
       </SettingsGroup>
     </div>

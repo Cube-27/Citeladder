@@ -1,4 +1,4 @@
-import { BarChart3, Globe, Search, type IconGlyph } from '@/lib/icons';
+import { BarChart3, Globe, Search, ShoppingBag, type IconGlyph } from '@/lib/icons';
 import type { AnalyticsConnection, IntegrationProvider } from '@/lib/api/integrations';
 
 export type GrantFamily = 'google' | 'microsoft';
@@ -15,6 +15,7 @@ export const GRANT_FAMILY: Record<IntegrationProvider, GrantFamily> = {
   gsc: 'google',
   ga4: 'google',
   bing: 'microsoft',
+  merchant_center: 'google',
 };
 
 export const PROVIDER_META: Record<
@@ -39,7 +40,23 @@ export const PROVIDER_META: Record<
     console: 'Bing Webmaster Tools',
     Icon: Globe,
   },
+  merchant_center: {
+    label: 'Google Merchant Center',
+    noun: 'Merchant Center account',
+    console: 'Merchant Center',
+    Icon: ShoppingBag,
+  },
 };
+
+const OWN_CONSENT: ReadonlySet<IntegrationProvider> = new Set(['merchant_center']);
+
+export function consentProvider(provider: IntegrationProvider): IntegrationProvider {
+  return OWN_CONSENT.has(provider) ? provider : FAMILY_META[GRANT_FAMILY[provider]].connectProvider;
+}
+
+export function connectLabel(provider: IntegrationProvider): string | undefined {
+  return OWN_CONSENT.has(provider) ? `Connect ${PROVIDER_META[provider].console}` : undefined;
+}
 
 export function isIntegrationProvider(value: string | null): value is IntegrationProvider {
   return value !== null && Object.hasOwn(PROVIDER_META, value);

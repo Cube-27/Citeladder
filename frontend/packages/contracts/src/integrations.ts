@@ -15,7 +15,7 @@ const responseObject = <Shape extends z.ZodRawShape>(shape: Shape) =>
   });
 const uuid = () => z.uuid();
 
-export const integrationProviderSchema = z.enum(['gsc', 'ga4', 'bing']);
+export const integrationProviderSchema = z.enum(['gsc', 'ga4', 'bing', 'merchant_center']);
 export const connectionProviderSchema = z.enum([
   ...integrationProviderSchema.options,
   'bigcommerce',

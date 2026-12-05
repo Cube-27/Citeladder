@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { Database } from '../db/database.ts';
 import { ApiError } from '../errors.ts';
 import { IntegrationClient } from '../integrations/client.ts';
-import { ANALYTICS_PROVIDERS, endpoints, integrationSettings } from '../integrations/config.ts';
+import { endpoints, integrationSettings, OAUTH_PROVIDERS } from '../integrations/config.ts';
 import {
   claimRevocation,
   markGrantRevoked,
@@ -71,7 +71,7 @@ export class IntegrationDispatcher {
       .select('scheduled.last_scheduled')
       .where('mapping.status', '=', 'active')
       .where('grant.status', '=', 'connected')
-      .where('connection.provider', 'in', [...ANALYTICS_PROVIDERS, 'bigcommerce'])
+      .where('connection.provider', 'in', [...OAUTH_PROVIDERS, 'bigcommerce'])
       .execute();
     const now = Date.now();
     for (const target of targets) {

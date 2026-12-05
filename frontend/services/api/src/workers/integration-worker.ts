@@ -19,6 +19,8 @@ import {
 } from '../integrations/config.ts';
 import { freshAccessToken } from '../integrations/tokens.ts';
 import { normalizedRows } from '../integrations/normalize.ts';
+import { syncMerchantCenter } from '../integrations/merchant-center-sync.ts';
+import { insertImportArtifact } from '../integrations/import-artifacts.ts';
 import { extractMetadata } from '../integrations/partitions.ts';
 import { projectHosts } from '../integrations/host-scope.ts';
 import { recordIntegrationEvents } from '../integrations/events.ts';
@@ -198,6 +200,10 @@ export class IntegrationWorker {
       });
       return;
     }
+    if (connection.provider === 'merchant_center') {
+      await this.#merchantCenter(run, connection.grant_id, signal);
+      return;
+    }
     const provider = connection.provider as 'gsc' | 'ga4' | 'bing';
     const artifacts = await this.#db
       .selectFrom('integration_import_artifacts')
@@ -230,6 +236,25 @@ export class IntegrationWorker {
     signal.throwIfAborted();
     await this.#importDataset(run, provider, grantId, template, artifacts, signal);
     await this.#importTemplates(run, provider, grantId, remaining, artifacts, signal);
+  }
+
+  async #merchantCenter(run: Run, grantId: string, signal: AbortSignal) {
+    const client = this.#client;
+    if (!(client instanceof IntegrationClient))
+      throw new IntegrationError('provider_api_error', 'Merchant Center needs the provider client');
+    await syncMerchantCenter({
+      db: this.#db,
+      run,
+      client,
+      settings: this.#settings,
+      signal,
+      fence: (db) => this.#ownedTarget(db, run, 'keyShare'),
+      token: (rejected) => {
+        this.#firstRequestAt ??= performance.now();
+        return this.#tokenResolver(this.#db, grantId, run.workspace_id, undefined, rejected);
+      },
+      committed: () => (this.#committedPages += 1),
+    });
   }
 
   #selectedTemplates(provider: IntegrationProvider, capabilities: unknown) {
@@ -424,31 +449,28 @@ export class IntegrationWorker {
       const excludedByDate: Record<string, number> = {};
       for (const row of excludedRows)
         excludedByDate[row.date] = (excludedByDate[row.date] ?? 0) + 1;
-      await trx
-        .insertInto('integration_import_artifacts')
-        .values({
-          id,
-          sync_run_id: run.id,
-          connection_id: run.connection_id,
-          workspace_id: run.workspace_id,
-          provider,
-          dataset: template.dataset,
-          query_snapshot: JSON.stringify(snapshot),
-          payload_hash: payloadHash,
-          fetched_at: new Date(),
-          row_count: page.rawRowCount,
-          payload: encoded,
-          extract_metadata: JSON.stringify({
-            ...metadata,
-            capped:
-              page.rawRowCount >= pageRows(this.#settings, template) &&
-              offset + pageRows(this.#settings, template) >= rowCap(this.#settings, template),
-            excluded_host_rows: excludedRows.length,
-            excluded_host_rows_by_date: excludedByDate,
-          }),
-          created_at: new Date(),
-        })
-        .execute();
+      await insertImportArtifact(trx, {
+        id,
+        sync_run_id: run.id,
+        connection_id: run.connection_id,
+        workspace_id: run.workspace_id,
+        provider,
+        dataset: template.dataset,
+        query_snapshot: JSON.stringify(snapshot),
+        payload_hash: payloadHash,
+        fetched_at: new Date(),
+        row_count: page.rawRowCount,
+        payload: encoded,
+        extract_metadata: JSON.stringify({
+          ...metadata,
+          capped:
+            page.rawRowCount >= pageRows(this.#settings, template) &&
+            offset + pageRows(this.#settings, template) >= rowCap(this.#settings, template),
+          excluded_host_rows: excludedRows.length,
+          excluded_host_rows_by_date: excludedByDate,
+        }),
+        created_at: new Date(),
+      });
       await insertMetricRows(trx, {
         run,
         provider,

@@ -5,12 +5,12 @@ import { notFound } from '../errors.ts';
 import { verifyBigCommerceStore } from './bigcommerce.ts';
 import { bigCommerceCredential } from './catalog-connections.ts';
 import { IntegrationClient, IntegrationError } from './client.ts';
-import { ANALYTICS_PROVIDERS, integrationPolicy, type IntegrationProvider } from './config.ts';
+import { integrationPolicy, OAUTH_PROVIDERS, type IntegrationProvider } from './config.ts';
 import { recordIntegrationEvents } from './events.ts';
 import { freshAccessToken } from './tokens.ts';
 
-export function isAnalyticsProvider(provider: string): provider is IntegrationProvider {
-  return ANALYTICS_PROVIDERS.some((known) => known === provider);
+export function isOAuthProvider(provider: string): provider is IntegrationProvider {
+  return OAUTH_PROVIDERS.some((known) => known === provider);
 }
 
 function connectionRows(db: Database, workspaceId: string) {
@@ -68,7 +68,7 @@ async function probe(
   input: Readonly<{ workspaceId: string; connectionId: string }>,
   row: Readonly<{ provider: string; grant_id: string; account_ref: string }>,
 ) {
-  if (!isAnalyticsProvider(row.provider)) {
+  if (!isOAuthProvider(row.provider)) {
     await verifyBigCommerceStore(await bigCommerceCredential(db, input));
     return;
   }

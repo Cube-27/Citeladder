@@ -25,7 +25,7 @@ import { integrationPolicy } from '../integrations/config.ts';
 import { recordRetiredMappings } from '../integrations/events.ts';
 import { connectBigCommerce } from '../integrations/catalog-connections.ts';
 import {
-  isAnalyticsProvider,
+  isOAuthProvider,
   listConnections,
   readConnection,
   testConnection,
@@ -313,7 +313,7 @@ export const integrationRoutes = [
       }
       let properties;
       try {
-        if (!isAnalyticsProvider(row.provider))
+        if (!isOAuthProvider(row.provider))
           throw new IntegrationError(
             'property_discovery_unsupported',
             'This source has no properties',
@@ -326,7 +326,7 @@ export const integrationRoutes = [
       return properties.map((property) => ({
         ...property,
         matches_project:
-          sites === null || row.provider === 'ga4'
+          sites === null || row.provider === 'ga4' || row.provider === 'merchant_center'
             ? null
             : propertyMatchesSite(property.property_ref, sites),
       }));
@@ -444,8 +444,8 @@ export const integrationRoutes = [
           .executeTakeFirst();
         if (!project) throw notFound('Project');
         let ref = input.property_ref.trim();
-        if (input.provider === 'ga4') {
-          ref = ref.replace(/^properties\//u, '');
+        if (input.provider === 'ga4' || input.provider === 'merchant_center') {
+          ref = ref.replace(/^(?:properties|accounts)\//u, '');
           if (!/^\d+$/u.test(ref))
             throw new ApiError(422, 'The property does not belong to the selected project', {
               code: 'mapping_property_not_owned',
@@ -529,6 +529,7 @@ export const integrationRoutes = [
       });
       try {
         await enqueueHistoryBackfill(db, {
+          provider: mapping.provider,
           workspaceId,
           connectionId: path.connection_id,
           mappingId: mapping.id,

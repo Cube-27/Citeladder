@@ -6,6 +6,7 @@ import { CrawlLogConnections } from '@/components/ai-traffic/crawl-log-connectio
 import {
   FAMILY_META,
   GRANT_FAMILY,
+  isIntegrationProvider,
   type GrantFamily,
   type GrantModel,
 } from '@/components/settings/grant-model';
@@ -28,6 +29,7 @@ const PROVIDER_ORDER: Record<AnalyticsConnection['provider'], number> = {
   gsc: 0,
   ga4: 1,
   bing: 2,
+  merchant_center: 3,
 };
 
 const FAMILY_ORDER: GrantFamily[] = ['google', 'microsoft'];
@@ -58,10 +60,7 @@ function CallbackNotice({
   notice,
 }: Readonly<{ notice: { connected: string | null; error: string | null } }>) {
   if (notice.connected) {
-    const family =
-      notice.connected === 'gsc' || notice.connected === 'ga4' || notice.connected === 'bing'
-        ? GRANT_FAMILY[notice.connected]
-        : null;
+    const family = isIntegrationProvider(notice.connected) ? GRANT_FAMILY[notice.connected] : null;
     return (
       <Notice tone="positive">
         <strong>{family ? FAMILY_META[family].title : 'Integration'} connected.</strong> Nothing

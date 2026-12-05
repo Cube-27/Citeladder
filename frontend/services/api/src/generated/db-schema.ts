@@ -2285,6 +2285,24 @@ export interface McpOauthGrants {
   workspace_ids: Json;
 }
 
+export interface MerchantCenterProductStatuses {
+  account_ref: string;
+  created_at: Timestamp;
+  destinations: Json;
+  id: string;
+  importer_version: string;
+  issue_count: number;
+  issues: Json;
+  merchant_product_name: string;
+  observed_at: Timestamp;
+  offer_id: string;
+  product_id: string | null;
+  project_id: string;
+  source_artifact_id: string;
+  sync_run_id: string;
+  workspace_id: string;
+}
+
 export interface MetricSnapshots {
   analyzer_version: string;
   audit_id: string;
@@ -4229,6 +4247,7 @@ export interface DB {
   mcp_authorization_requests: McpAuthorizationRequests;
   mcp_oauth_clients: McpOauthClients;
   mcp_oauth_grants: McpOauthGrants;
+  merchant_center_product_statuses: MerchantCenterProductStatuses;
   metric_snapshots: MetricSnapshots;
   monitored_site_urls: MonitoredSiteUrls;
   observed_entity_candidates: ObservedEntityCandidates;

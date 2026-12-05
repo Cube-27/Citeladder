@@ -46,6 +46,11 @@ export const PRODUCT_COLUMNS = [
     label: 'Purchase revenue',
     hint: 'Revenue GA4 recorded for its SKUs from AI referral sessions in the window.',
   },
+  {
+    key: 'merchant_issues',
+    label: 'Issues',
+    hint: 'Merchant Center item issues in the latest sync.',
+  },
 ] as const;
 
 export type ProductColumnKey = (typeof PRODUCT_COLUMNS)[number]['key'];
@@ -105,6 +110,12 @@ function merchantList(row: CommerceProductRow): ProductCell {
   return { kind: 'value', text };
 }
 
+function merchantIssues(row: CommerceProductRow): ProductCell {
+  if (row.merchant_issues === null)
+    return missing(row.kind === 'owned' ? 'unavailable' : 'not_applicable');
+  return { kind: 'value', text: formatCount(row.merchant_issues) };
+}
+
 const FEED_FIELDS = {
   gtin: 'gtin',
   catalog_brand: 'brand',
@@ -147,6 +158,8 @@ function metricCell(
       return merchantList(row);
     case 'ai_revenue':
       return aiRevenue(row, revenueCurrency);
+    case 'merchant_issues':
+      return merchantIssues(row);
     default: {
       const exhaustive: never = key;
       return exhaustive;

@@ -306,7 +306,15 @@ type SyncInput = {
   syncKind?: 'on_demand' | 'scheduled' | 'catch_up' | 'backfill';
 };
 
+const snapshotProviders = new Set<string>(integrationPolicy.snapshot_providers);
+
 export async function enqueueHistoryBackfill(db: Database, input: BackfillInput): Promise<void> {
+  if (snapshotProviders.has(input.provider)) {
+    await enqueueSyncRun(db, { ...input, syncKind: 'catch_up' }).catch((error: unknown) => {
+      if (!(error instanceof ApiError && error.code === 'sync_active_window_conflict')) throw error;
+    });
+    return;
+  }
   const days = await historyAllowance(db, input.workspaceId);
   const candidates = await backfillWindows(db, input, days);
   for (const [windowStart, windowEnd] of candidates) {
@@ -328,6 +336,7 @@ export async function enqueueHistoryBackfill(db: Database, input: BackfillInput)
 }
 
 type BackfillInput = {
+  provider: string;
   workspaceId: string;
   connectionId: string;
   mappingId: string;

@@ -107,6 +107,8 @@ const OAUTH_ERRORS: Record<string, string> = {
   oauth_not_configured: 'This connection is not available right now. Contact support.',
   oauth_revocation_in_progress:
     'The previous connection is still being disconnected. Wait a minute, then connect again.',
+  oauth_scope_missing: 'The permission was not granted. Connect again and allow access.',
+  oauth_account_mismatch: 'Connect with the Google account that is already connected.',
 };
 
 export function oauthErrorMessage(code: string): string {

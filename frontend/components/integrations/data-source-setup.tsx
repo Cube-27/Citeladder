@@ -7,6 +7,8 @@ import {
   FAMILY_META,
   GRANT_FAMILY,
   PROVIDER_META,
+  connectLabel,
+  consentProvider,
   isIntegrationProvider,
   joinProviderLabels,
   type GrantFamily,
@@ -54,6 +56,7 @@ function useOAuthReturn() {
 }
 
 type FamilyProviders = [IntegrationProvider, ...IntegrationProvider[]];
+type StartConnect = (provider: IntegrationProvider) => void;
 
 type Row =
   | { kind: 'connect'; family: GrantFamily; providers: FamilyProviders }
@@ -77,7 +80,7 @@ function setupRows(
     const family = GRANT_FAMILY[provider];
     const existing = rows.find(
       (row): row is Extract<Row, { kind: 'connect' }> =>
-        row.kind === 'connect' && row.family === family,
+        row.kind === 'connect' && consentProvider(row.providers[0]) === consentProvider(provider),
     );
     if (existing) existing.providers.push(provider);
     else rows.push({ kind: 'connect', family, providers: [provider] });
@@ -151,7 +154,7 @@ function ConnectRow({
   providers: FamilyProviders;
   required: boolean;
   canManage: boolean;
-  startConnect: (family: GrantFamily) => void;
+  startConnect: StartConnect;
 }>) {
   return (
     <RowFrame
@@ -160,7 +163,11 @@ function ConnectRow({
       status={required ? 'Not connected' : 'Optional'}
       action={
         canManage ? (
-          <ConnectProviderButton family={family} onConnect={() => startConnect(family)} />
+          <ConnectProviderButton
+            family={family}
+            label={connectLabel(providers[0])}
+            onConnect={() => startConnect(providers[0])}
+          />
         ) : (
           <Text variant="caption">{CONNECT_ADMIN_ONLY}</Text>
         )
@@ -182,7 +189,7 @@ function SourceRow({
   projectId: string;
   canManage: boolean;
   autoStart: boolean;
-  startConnect: (family: GrantFamily) => void;
+  startConnect: StartConnect;
 }>) {
   const source = PROVIDER_META[provider];
   const family = GRANT_FAMILY[provider];
@@ -195,7 +202,7 @@ function SourceRow({
         status={`${familyName} needs your consent again. Imported data is kept.`}
         action={
           canManage ? (
-            <Button variant="secondary" onClick={() => startConnect(family)}>
+            <Button variant="secondary" onClick={() => startConnect(provider)}>
               Reconnect {familyName}
             </Button>
           ) : null
@@ -209,7 +216,8 @@ function SourceRow({
         title={source.label}
         status={
           <Inline as="span" gap="meta">
-            {step.connection.provider === 'ga4' ? (
+            {step.connection.provider === 'ga4' ||
+            step.connection.provider === 'merchant_center' ? (
               <Text variant="caption" numeric>
                 {step.mapping.property_ref}
               </Text>
@@ -265,14 +273,14 @@ function unconnectedFamilies({
   sources: ReturnType<typeof useDataSources>;
   oauth: ReturnType<typeof useOAuthReturn>;
   rows: readonly Row[];
-}>): GrantFamily[] | null {
+}>): IntegrationProvider[] | null {
   if (sources.error || oauth.error || oauth.connected) return null;
-  const families: GrantFamily[] = [];
+  const leads: IntegrationProvider[] = [];
   for (const row of rows) {
     if (row.kind !== 'connect') return null;
-    families.push(row.family);
+    leads.push(row.providers[0]);
   }
-  return families;
+  return leads;
 }
 
 function UnconnectedState({
@@ -286,19 +294,23 @@ function UnconnectedState({
   heading: string;
   icon?: IconGlyph;
   connect?: string;
-  families: readonly GrantFamily[];
+  families: readonly IntegrationProvider[];
   canManage: boolean;
-  startConnect: (family: GrantFamily) => void;
+  startConnect: StartConnect;
 }>) {
   const [lead, ...rest] = families;
   const action =
     canManage && lead ? (
       <>
-        <ConnectProviderButton family={lead} label={connect} onConnect={() => startConnect(lead)} />
-        {rest.slice(0, 1).map((family) => (
-          <Button key={family} variant="quiet" onClick={() => startConnect(family)}>
+        <ConnectProviderButton
+          family={GRANT_FAMILY[lead]}
+          label={connect ?? connectLabel(lead)}
+          onConnect={() => startConnect(lead)}
+        />
+        {rest.slice(0, 1).map((provider) => (
+          <Button key={provider} variant="quiet" onClick={() => startConnect(provider)}>
             <Icon icon={Plug} />
-            Connect {FAMILY_META[family].title}
+            {connectLabel(provider) ?? `Connect ${FAMILY_META[GRANT_FAMILY[provider]].title}`}
           </Button>
         ))}
       </>
@@ -333,10 +345,10 @@ export function DataSourceSetup({
   const allReady = required.every((provider) => sources.steps.get(provider)?.kind === 'ready');
   if (!sources.error && allReady && !oauth.error) return whenReady;
 
-  const startConnect = (family: GrantFamily) =>
+  const startConnect = (provider: IntegrationProvider) =>
     hardNavigate(
       integrationsApi.oauthStartUrl(
-        FAMILY_META[family].connectProvider,
+        consentProvider(provider),
         activeWorkspaceId,
         projectDestination(location.pathname, params, activeProject.id),
       ),
@@ -384,7 +396,7 @@ function SetupCard({
   oauth: ReturnType<typeof useOAuthReturn>;
   canManage: boolean;
   projectId: string;
-  startConnect: (family: GrantFamily) => void;
+  startConnect: StartConnect;
 }>) {
   return (
     <Section data-testid="data-source-setup">
@@ -410,7 +422,7 @@ function SetupCard({
           {rows.map((row) =>
             row.kind === 'connect' ? (
               <ConnectRow
-                key={`connect-${row.family}`}
+                key={`connect-${row.providers[0]}`}
                 family={row.family}
                 providers={row.providers}
                 required={row.providers.some((provider) => required.includes(provider))}
