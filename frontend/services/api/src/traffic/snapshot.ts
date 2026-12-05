@@ -194,6 +194,21 @@ function presetTargets(anchor: string): TargetWindow[] {
   );
 }
 
+function lastSyncedTargets(
+  planned: readonly TargetWindow[],
+  lastSynced: LastSynced | null,
+): TargetWindow[] {
+  if (!lastSynced) return [];
+  const [start, end] = lastSynced.window;
+  return p.TRAFFIC_SNAPSHOT_GRANULARITIES.filter(
+    (grain) => !planned.some((t) => t.start === start && t.end === end && t.grain === grain),
+  ).map((grain) => ({ start, end, grain, preset: null, verifies: false }));
+}
+
+function isGeneration(lastSynced: LastSynced | null, window: PersistedWindow) {
+  return lastSynced !== null && window.start === lastSyncedStart(lastSynced.earliest, window.end);
+}
+
 function planTargets(input: {
   displayOnly: boolean;
   windowStart: string;
@@ -213,21 +228,7 @@ function planTargets(input: {
     verifies: !input.displayOnly && grain === p.TRAFFIC_DEFAULT_GRANULARITY,
   }));
   if (!input.displayOnly && input.anchor) targets.push(...presetTargets(input.anchor));
-  const lastSynced = input.lastSynced?.window;
-  if (lastSynced)
-    for (const grain of p.TRAFFIC_SNAPSHOT_GRANULARITIES)
-      if (
-        !targets.some(
-          (t) => t.start === lastSynced[0] && t.end === lastSynced[1] && t.grain === grain,
-        )
-      )
-        targets.push({
-          start: lastSynced[0],
-          end: lastSynced[1],
-          grain,
-          preset: null,
-          verifies: false,
-        });
+  targets.push(...lastSyncedTargets(targets, input.lastSynced));
   const add = (
     start: string,
     end: string,
@@ -251,9 +252,7 @@ function planTargets(input: {
   const planned = new Set(targets.map((t) => `${t.start}|${t.end}|${t.grain}`));
   for (const window of input.overlapping)
     if (
-      !(
-        input.lastSynced && window.start === lastSyncedStart(input.lastSynced.earliest, window.end)
-      ) &&
+      !isGeneration(input.lastSynced, window) &&
       !planned.has(`${window.start}|${window.end}|${window.granularity}`)
     )
       add(window.start, window.end, window.granularity, null, false);
