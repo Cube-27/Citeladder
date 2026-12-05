@@ -121,9 +121,9 @@ function feedLateral(scope: CommerceScope) {
     project = scope.projectId;
   return sql`
       LEFT JOIN LATERAL (
-        SELECT (coalesce(p.gtin, '') <> ''
-                  OR jsonb_path_exists(p.variants, '$[*].gtin ? (@ != "")')) AS gtin,
-               p.brand <> '' AS brand,
+        SELECT (coalesce(p.gtin, '') ~ '[^[:space:]]'
+                  OR jsonb_path_exists(p.variants, '$[*].gtin ? (@ like_regex "[^[:space:]]")')) AS gtin,
+               p.brand ~ '[^[:space:]]' AS brand,
                char_length(p.description)::int AS description_chars,
                p.image_count,
                (WITH RECURSIVE up(id, depth) AS (

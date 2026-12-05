@@ -86,7 +86,7 @@ export function parsePrice(value: string): { amount: number; currency: string } 
   return { amount: Number(number), currency: before ?? after ?? '' };
 }
 
-export const imageCount = (links: readonly string[]) =>
+const imageCount = (links: readonly string[]) =>
   new Set(links.map((link) => link.trim()).filter(Boolean)).size;
 
 function categoryPath(value: string): CategoryPath {
@@ -199,8 +199,11 @@ type FeedItem = {
   row_number: number;
   fields: Record<string, string>;
   product_types: string[];
-  images: string[];
+  images: string[] | null;
 };
+
+const reportedImages = (...fields: unknown[]) =>
+  fields.some((field) => field !== undefined) ? fields.flatMap(listed) : null;
 
 const listed = (value: unknown): string[] =>
   (Array.isArray(value) ? value : [value]).map(text).filter(Boolean);
@@ -236,7 +239,7 @@ function xmlFeed(content: string): FeedItem[] {
         Object.entries(fields).map(([key, value]) => [key, xmlText(value)]),
       ),
       product_types: Array.isArray(types) ? types.map(text) : [],
-      images: [...listed(fields.image_link), ...listed(fields.additional_image_link)],
+      images: reportedImages(fields.image_link, fields.additional_image_link),
     };
   });
 }
@@ -256,10 +259,10 @@ function jsonFeed(content: string): FeedItem[] {
   return list.map((entry, index) => {
     const fields: Record<string, string> = {};
     let productTypes: string[] = [];
-    const images: string[] = [];
+    let images: string[] | null = null;
     for (const [key, value] of Object.entries(record(entry))) {
       const name = snake(key) === 'offer_id' ? 'id' : snake(key);
-      if (name.includes('image_link')) images.push(...listed(value));
+      if (name.includes('image_link')) images = [...(images ?? []), ...listed(value)];
       if (name === 'product_types' || name === 'product_type')
         productTypes = (Array.isArray(value) ? value : [value]).map(text).filter(Boolean);
       else if (name === 'price' && typeof value === 'object' && value !== null)
@@ -275,8 +278,13 @@ function delimitedFeed(content: string): FeedItem[] {
     row_number: index + 2,
     fields,
     product_types: fields.product_type ? [fields.product_type] : [],
-    images: [fields.image_link ?? '', ...(fields.additional_image_link ?? '').split(',')],
+    images: reportedImages(fields.image_link, fields.additional_image_link?.split(',')),
   }));
+}
+
+function groupImageCount(group: readonly FeedItem[]) {
+  const reported = group.flatMap((item) => (item.images === null ? [] : [item.images]));
+  return reported.length ? imageCount(reported.flat()) : undefined;
 }
 
 function feedVariant(item: FeedItem) {
@@ -320,7 +328,7 @@ function feedProduct(group: NonEmpty<FeedItem>, grouped: boolean): CatalogItem {
         currency: [...currencies][0] ?? '',
         canonical_url: fields.link,
         image_url: fields.image_link,
-        image_count: imageCount(group.flatMap((item) => item.images)),
+        image_count: groupImageCount(group),
         sku: grouped ? fields.item_group_id : fields.id,
         gtin: grouped ? '' : fields.gtin,
         mpn: grouped ? '' : fields.mpn,

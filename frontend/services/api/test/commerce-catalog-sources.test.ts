@@ -99,7 +99,6 @@ describe('a Merchant Center feed', () => {
         price: 12,
         currency: 'EUR',
         canonical_url: 'https://shop.example/products/sock',
-        image_count: 0,
         sku: 'SK-1',
         mpn: 'SOCK-W',
       },
@@ -126,7 +125,6 @@ describe('a Merchant Center feed', () => {
           price: 12,
           currency: 'EUR',
           canonical_url: 'https://shop.example/products/sock',
-          image_count: 0,
           sku: 'SK-1',
         },
         variants: [],
@@ -170,6 +168,7 @@ describe('a Merchant Center feed', () => {
         imageLink: 'https://cdn.example/sock.png',
         additionalImageLinks: ['https://cdn.example/sock-2.png', 'https://cdn.example/sock.png'],
       },
+      { offerId: 'SK-2', title: 'Bare Sock', link: 'https://shop.example/products/bare' },
     ]);
     const tsv = [
       'id\ttitle\tlink\timage_link\tadditional_image_link',
@@ -180,7 +179,7 @@ describe('a Merchant Center feed', () => {
       items(catalogItems('merchant_center', content)).map(
         (item) => item.kind === 'item' && item.values.image_count,
       );
-    expect(counts(json)).toEqual([2]);
+    expect(counts(json)).toEqual([2, undefined]);
     expect(counts(tsv)).toEqual([3, 0]);
   });
 

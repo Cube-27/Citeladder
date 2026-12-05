@@ -199,6 +199,12 @@ describe('Products table read', () => {
       ].join('\n'),
       'merchant_center',
     );
+    await db
+      .updateTable('commerce_products')
+      .set({ brand: '  ', gtin: ' ' })
+      .where('workspace_id', '=', shop.workspaceId)
+      .where('name', '=', 'Wool Sock')
+      .execute();
     const { body } = await read(shop, 'window=90');
     expect(body.items.map((row) => [row.name, row.feed])).toEqual([
       [
