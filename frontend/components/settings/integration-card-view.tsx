@@ -75,7 +75,7 @@ function GrantStatus({
 function GrantTitle({ family }: Readonly<{ family: GrantFamily }>) {
   return (
     <Inline as="span" gap="tight">
-      {family === 'google' ? <GlyphMark glyph="google" placement="row" /> : null}
+      {family === 'google' ? <GlyphMark glyph="google" /> : null}
       {FAMILY_META[family].title}
     </Inline>
   );

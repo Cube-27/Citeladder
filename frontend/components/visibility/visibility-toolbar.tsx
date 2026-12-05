@@ -217,6 +217,7 @@ function engineFilter(
     value: key,
     label: catalog.label(key),
     mark: engineOptionMark(key),
+    detail: catalog.provider(key) ?? undefined,
   });
   const asked = catalog.order.filter((key) => !catalog.isSearchSurface(key));
   const observed = catalog.order.filter((key) => catalog.isSearchSurface(key));

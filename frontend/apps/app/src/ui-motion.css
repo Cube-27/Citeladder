@@ -139,14 +139,6 @@
 .drawer-panel {
   --popup-from: 100% 0;
 }
-[data-dialog-sheet] {
-  --popup-from: 0 100%;
-  animation: slide-in var(--panel-duration) var(--ease-fluid) both;
-}
-[data-dialog-sheet-scrim] {
-  --popup-from: 0;
-  animation: popup-in var(--panel-duration) var(--ease-fluid) both;
-}
 .drawer-panel[data-side='left'] {
   --popup-from: -100% 0;
 }

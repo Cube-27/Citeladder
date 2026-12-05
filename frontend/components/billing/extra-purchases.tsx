@@ -3,7 +3,7 @@ import { useId, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Tooltip } from '@/components/ui/tooltip';
 import { DisplayTime } from '@/components/ui/display-time';
-import { Input } from '@/components/ui/input';
+import { Stepper } from '@/components/ui/stepper';
 import { SettingRow, SettingRows, SettingsGroup } from '@/components/ui/setting-row';
 import { Text } from '@/components/ui/typography';
 import type {
@@ -99,17 +99,16 @@ function ExtraRow({
           <label htmlFor={inputId} className="sr-only">
             Quantity of {entry.name}
           </label>
-          <Input
+          <Stepper
             id={inputId}
-            type="number"
-            inputMode="numeric"
+            decreaseLabel={`Fewer ${entry.name}`}
+            increaseLabel={`More ${entry.name}`}
             min={entry.quantity_min}
             max={entry.quantity_max}
             value={typed}
             disabled={!purchasable || disabled}
-            onChange={(event) => setTyped(event.target.value)}
+            onValueChange={setTyped}
             onBlur={() => setTyped(String(quantity))}
-            width="quantity"
           />
           <BuyButton
             name={entry.name}

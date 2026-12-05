@@ -46,6 +46,25 @@ describe('engine catalogue', () => {
     ]);
   });
 
+  it('names the provider only for an engine whose label another engine shares', () => {
+    const metaAi = providerCatalogFixture.engines.find(
+      (engine) => engine.logical_engine === 'meta_ai',
+    );
+    const shared = engineCatalog({
+      ...providerCatalogFixture,
+      engines: [
+        ...providerCatalogFixture.engines,
+        { ...metaAi, logical_engine: 'gemini_cloro', label: 'Gemini' },
+      ],
+    } as never);
+    expect(['gemini_consumer', 'gemini_cloro', 'meta_ai', 'chatgpt'].map(shared.provider)).toEqual([
+      'DataForSEO',
+      'cloro',
+      null,
+      null,
+    ]);
+  });
+
   it('falls back to the raw key for an engine the catalogue does not list', () => {
     expect(engines.label('perplexity')).toBe('perplexity');
     expect(engineCatalog(undefined).label('chatgpt')).toBe('chatgpt');

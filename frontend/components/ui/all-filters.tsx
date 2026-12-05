@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { MenuCheckboxItem } from '@/components/ui/menu';
+import { Text } from '@/components/ui/typography';
 
 export type FilterIcon = 'period' | 'engines' | 'market' | 'prompts' | 'topic' | 'persona';
 
@@ -8,6 +9,7 @@ type FilterOption<T extends string = string> = Readonly<{
   value: T;
   label: string;
   mark?: ReactNode;
+  detail?: string;
 }>;
 
 export type FilterOptionGroup<T extends string = string> = Readonly<{
@@ -199,17 +201,28 @@ export function manyFilter<T extends string>({
           );
         }}
       >
-        {option.mark ? <OptionText mark={option.mark} label={option.label} /> : option.label}
+        {option.mark ? (
+          <OptionText mark={option.mark} label={option.label} detail={option.detail} />
+        ) : (
+          option.label
+        )}
       </MenuCheckboxItem>
     )),
   };
 }
 
-export function OptionText({ mark, label }: Readonly<{ mark: ReactNode; label: string }>) {
+export function OptionText({
+  mark,
+  label,
+  detail,
+}: Readonly<{ mark: ReactNode; label: string; detail?: string }>) {
   return (
     <span className="flex min-w-0 items-center gap-2">
       <span className="text-ink flex size-4 shrink-0 items-center justify-center">{mark}</span>
-      <span className="min-w-0 truncate">{label}</span>
+      <span className="min-w-0 truncate">
+        {label}
+        {detail ? <Text variant="caption"> {detail}</Text> : null}
+      </span>
     </span>
   );
 }

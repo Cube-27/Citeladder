@@ -59,6 +59,7 @@ export function ProjectSwitcher() {
                   name={label}
                   logoUrl={activeProject?.brand.logo_url}
                   websiteUrl={activeProject?.website_url}
+                  placement="row"
                 />
               )
             }
