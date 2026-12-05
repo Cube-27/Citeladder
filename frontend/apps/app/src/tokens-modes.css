@@ -147,8 +147,6 @@
   --spacing-sidebar-pad: 12px;
   --spacing-nav-icon: 16px;
   --spacing-nav-gap: 8px;
-  --spacing-ident-lead: 28px;
-  --spacing-ident-gap: 12px;
   --spacing-nav-row-x: calc((var(--spacing-nav-row) - var(--spacing-nav-icon)) / 2);
   --spacing-cell-x: 14px;
   --spacing-tray-frame: 5px;

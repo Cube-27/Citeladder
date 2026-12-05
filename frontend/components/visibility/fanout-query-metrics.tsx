@@ -48,7 +48,7 @@ export const METRIC_COLUMNS: readonly DataTableColumn[] = [
     hint: 'Share of all times engines ran a search',
   },
   { key: 'change', label: 'Change', width: 'figure', kind: 'number' },
-  { key: 'brands', label: 'Brands matched', width: 'name' },
+  { key: 'brands', label: 'Brands matched', width: 'name', kind: 'value' },
 ];
 
 export function useFanoutQueries(scope: FanoutScope, enabled: boolean, view: FanoutView) {

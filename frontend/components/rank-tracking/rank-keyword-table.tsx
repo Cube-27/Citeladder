@@ -22,7 +22,7 @@ const COLUMNS = [
   { key: 'position', label: 'Position', kind: 'number', width: 'metric' },
   { key: 'change', label: 'Change', kind: 'number', width: 'metric' },
   { key: 'aio', label: 'AI Overview', kind: 'status', width: 'category' },
-  { key: 'leader', label: 'Top competitor', width: 'name', priority: 'low' },
+  { key: 'leader', label: 'Top competitor', width: 'name', priority: 'low', kind: 'value' },
   { key: 'checked', label: 'Checked', kind: 'date' },
 ] as const satisfies readonly DataTableColumn[];
 

@@ -310,7 +310,7 @@ export function SidebarIdentButton({
       data-sidebar-ident=""
       aria-current={current ? 'page' : undefined}
       className={cn(
-        'focus-ring text-ink not-data-[state=open]:hover:overlay-hover data-[state=open]:overlay-pressed disabled:text-ink-2 labelled:w-full labelled:h-control-lg labelled:justify-start labelled:px-(--spacing-nav-row-x) labelled:gap-(--spacing-ident-gap) rounded-control flex h-rail-button w-rail-button min-w-0 items-center justify-center gap-(--spacing-nav-gap) text-left transition-colors disabled:pointer-events-none',
+        'focus-ring text-ink not-data-[state=open]:hover:overlay-hover data-[state=open]:overlay-pressed disabled:text-ink-2 labelled:w-full labelled:h-control-lg labelled:justify-start labelled:px-(--spacing-nav-row-x) rounded-control flex h-rail-button w-rail-button min-w-0 items-center justify-center gap-(--spacing-nav-gap) text-left transition-colors disabled:pointer-events-none',
         current && CURRENT_FILL,
         className,
       )}
@@ -318,7 +318,7 @@ export function SidebarIdentButton({
     >
       <span
         data-sidebar-lead=""
-        className="labelled:w-(--spacing-ident-lead) flex w-(--spacing-nav-icon) shrink-0 justify-center *:shrink-0"
+        className="flex w-(--spacing-nav-icon) shrink-0 justify-center *:shrink-0"
       >
         {lead}
       </span>

@@ -10,7 +10,7 @@ export function Avatar({
       className={cn(
         'font-emphasis grid shrink-0 place-items-center overflow-hidden border border-transparent uppercase',
         tone === 'self'
-          ? 'bg-primary text-on-primary text-label rounded-control size-(--spacing-ident-lead)'
+          ? 'bg-primary text-on-primary text-caption rounded-mark size-6'
           : 'bg-well text-ink text-caption size-7 rounded-full',
       )}
     >

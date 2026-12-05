@@ -121,7 +121,7 @@ const RANK_COLUMNS: readonly DataTableColumn[] = [
   { key: 'theme', kind: 'identity', label: 'Theme' },
   { key: 'score', label: 'Your score', kind: 'number', width: 'shortMetric' },
   { key: 'rank', label: 'Rank', kind: 'number', width: 'shortMetric' },
-  { key: 'leader', label: 'Leader', width: 'name' },
+  { key: 'leader', label: 'Leader', width: 'name', kind: 'value' },
   { key: 'gap', label: 'Behind leader', kind: 'number', width: 'metric' },
   { key: 'sources', label: 'Sources', kind: 'number', width: 'shortMetric' },
 ];
@@ -195,7 +195,7 @@ function Gap({ leads, named, gap }: Readonly<{ leads: boolean; named: boolean; g
 
 const ENGINE_COLUMNS: readonly DataTableColumn[] = [
   { key: 'engine', kind: 'identity', label: 'Engine', width: 'name' },
-  { key: 'themes', label: 'Top themes for you' },
+  { key: 'themes', label: 'Top themes for you', kind: 'value' },
   { key: 'rank', label: 'Your rank in its top theme', kind: 'number', width: 'metric' },
 ];
 

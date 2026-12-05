@@ -213,7 +213,7 @@ function SourceTable({
       label="Sources cited alongside criticism"
       state={state}
       columns={[
-        { key: 'domain', label: 'Source' },
+        { key: 'domain', label: 'Source', kind: 'identity' },
         { key: 'answers', label: 'Negative answers', width: 'metric', kind: 'number' },
         { key: 'example', label: 'Example page', kind: 'url' },
       ]}
