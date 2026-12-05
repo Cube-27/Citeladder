@@ -14,6 +14,7 @@ import {
   endpoints,
   integrationPolicy,
   integrationSecrets,
+  type IntegrationProvider,
   type IntegrationTransport,
 } from './config.ts';
 
@@ -21,8 +22,19 @@ const secrets = integrationSecrets();
 const logger = getLogger('api.integrations.oauth');
 const key = new TextEncoder().encode(secrets.jwtSecret);
 
-export function providerKnown(provider: string): provider is 'gsc' | 'ga4' | 'bing' {
+export function providerKnown(provider: string): provider is IntegrationProvider {
   return new Set<string>(integrationPolicy.transport.INTEGRATION_PROVIDERS).has(provider);
+}
+
+const incrementalScopes: Partial<Record<string, readonly string[]>> =
+  endpoints.INTEGRATION_PROVIDER_SCOPES;
+
+function requestedScopes(provider: IntegrationProvider, transport: IntegrationTransport) {
+  return incrementalScopes[provider] ?? endpoints.INTEGRATION_OAUTH_SCOPES[transport];
+}
+
+function grantCovers(provider: string, scopes: readonly string[]) {
+  return (incrementalScopes[provider] ?? []).every((scope) => scopes.includes(scope));
 }
 
 export function oauthCookieOptions(maxAge: number) {
@@ -117,7 +129,7 @@ export async function startOAuth(
     `${client.secrets.frontendUrl}${endpoints.INTEGRATION_OAUTH_CALLBACK_PATH.replace('{provider}', input.provider)}`,
   );
   authorize.searchParams.set('response_type', 'code');
-  authorize.searchParams.set('scope', endpoints.INTEGRATION_OAUTH_SCOPES[transport].join(' '));
+  authorize.searchParams.set('scope', requestedScopes(input.provider, transport).join(' '));
   authorize.searchParams.set('state', state);
   if (transport === 'google_oauth') {
     authorize.searchParams.set('access_type', 'offline');
@@ -128,10 +140,9 @@ export async function startOAuth(
       .where('user_id', '=', input.userId)
       .where('provider', '=', 'google')
       .executeTakeFirst();
-    if (identity?.email) {
-      authorize.searchParams.set('login_hint', identity.email);
+    if (identity?.email) authorize.searchParams.set('login_hint', identity.email);
+    if (identity?.email || incrementalScopes[input.provider])
       authorize.searchParams.set('include_granted_scopes', 'true');
-    }
   }
   return { url: authorize.toString(), nonce, maxAge: secrets.stateTtl };
 }
@@ -181,11 +192,11 @@ export async function completeOAuth(
   ] as IntegrationTransport;
   const client = new IntegrationClient();
   const redirectUri = `${client.secrets.frontendUrl}${endpoints.INTEGRATION_OAUTH_CALLBACK_PATH.replace('{provider}', input.provider)}`;
-  const bundle = await client.token(transport, {
-    grant_type: 'authorization_code',
-    code: input.code,
-    redirect_uri: redirectUri,
-  });
+  const bundle = await client.token(
+    transport,
+    { grant_type: 'authorization_code', code: input.code, redirect_uri: redirectUri },
+    requestedScopes(input.provider, transport),
+  );
   const connectedGrant = await db.transaction().execute(async (trx) => {
     await requireCredentialAuthority(trx, workspaceId, userId, true);
     const existing = await trx
@@ -253,7 +264,7 @@ export async function completeOAuth(
         .execute();
     }
     const providers = Object.entries(endpoints.INTEGRATION_PROVIDER_TRANSPORT)
-      .filter(([, value]) => value === transport)
+      .filter(([provider, value]) => value === transport && grantCovers(provider, scopes))
       .map(([provider]) => provider);
     for (const provider of providers) {
       await trx // NOSONAR

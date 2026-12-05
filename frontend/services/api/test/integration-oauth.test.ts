@@ -203,6 +203,50 @@ describe('integration OAuth state and persistence', () => {
     expect(connections.map((row) => row.provider).sort()).toEqual(['ga4', 'gsc']);
   });
 
+  it('asks only for the Merchant Center scope on top of earlier grants and adds its connection', async () => {
+    const fetch = configureOAuth();
+    const userId = await fixtures.user();
+    const workspaceId = await fixtures.ownedWorkspace(userId);
+    const gscStart = new URL((await startOAuth(db, { userId, workspaceId, provider: 'gsc' })).url);
+    const start = await startOAuth(db, { userId, workspaceId, provider: 'merchant_center' });
+    const authorize = new URL(start.url);
+    expect(gscStart.searchParams.get('scope')).toBe(
+      policy.integrations.transport.INTEGRATION_OAUTH_SCOPES.google_oauth.join(' '),
+    );
+    expect(gscStart.searchParams.get('include_granted_scopes')).toBeNull();
+    expect(authorize.searchParams.get('scope')).toBe('https://www.googleapis.com/auth/content');
+    expect(authorize.searchParams.get('include_granted_scopes')).toBe('true');
+    fetch.mockImplementationOnce(
+      async () =>
+        new Response(
+          JSON.stringify({
+            access_token: 'recorded-access',
+            refresh_token: 'recorded-refresh',
+            expires_in: 3600,
+            scope:
+              'https://www.googleapis.com/auth/webmasters.readonly https://www.googleapis.com/auth/content',
+          }),
+          { status: 200 },
+        ),
+    );
+    await completeOAuth(db, {
+      provider: 'merchant_center',
+      code: 'recorded-code',
+      nonce: start.nonce,
+      state: authorize.searchParams.get('state')!,
+    });
+    const connections = await db
+      .selectFrom('integration_connections')
+      .select('provider')
+      .where('workspace_id', '=', workspaceId)
+      .execute();
+    expect(connections.map((row) => row.provider).sort()).toEqual([
+      'ga4',
+      'gsc',
+      'merchant_center',
+    ]);
+  });
+
   it('checks current workspace membership before exchanging a consumed callback state', async () => {
     const fetch = configureOAuth();
     const userId = await fixtures.user();
