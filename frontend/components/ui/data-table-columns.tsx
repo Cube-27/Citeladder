@@ -238,7 +238,6 @@ export function DataTableColumns({
             resizer={
               resize && resizable(column, index === columns.length - 1) ? (
                 <ColumnResizer
-                  label={column.label}
                   width={resize.widths[column.key]}
                   onResize={(width) => resize.onResize(column.key, width)}
                 />

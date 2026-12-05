@@ -98,10 +98,10 @@
   content: '';
   position: absolute;
   inset-block: 25%;
-  inset-inline-start: 50%;
-  border-inline-start: var(--rule-width) solid transparent;
+  inset-inline-end: 0;
+  border-inline-end: var(--rule-width) solid transparent;
 }
-:is(th:hover, th:focus-within) > [data-column-resizer]::after,
+th:hover > [data-column-resizer]::after,
 [data-column-resizer]:active::after {
   border-color: var(--color-rule-strong);
 }

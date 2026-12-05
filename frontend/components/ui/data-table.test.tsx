@@ -48,8 +48,8 @@ function SelectablePrompts() {
 }
 
 describe('DataTable', () => {
-  it('resizes a column from the keyboard, writes its width into the column rules, and resets on Escape', () => {
-    render(
+  it('resizes a column by dragging its head edge, writes the width into the column rules, and resets on double-click', () => {
+    const { container } = render(
       <DataTable
         title="Prompts"
         columns={[
@@ -63,19 +63,22 @@ describe('DataTable', () => {
         </TableRow>
       </DataTable>,
     );
-    expect(screen.queryByRole('button', { name: /^Resize Runs/ })).not.toBeInTheDocument();
-    const handle = screen.getByRole('button', { name: 'Resize Prompt' });
-    fireEvent.keyDown(handle, { key: 'ArrowRight' });
-    fireEvent.keyDown(handle, { key: 'ArrowRight' });
-    expect(handle).toHaveAccessibleName('Resize Prompt, 80 pixels');
+    const handles = container.querySelectorAll<HTMLElement>('th [data-column-resizer]');
+    expect(handles).toHaveLength(1);
+    const handle = handles[0]!;
+    handle.setPointerCapture = () => undefined;
     const rules = () =>
       document.adoptedStyleSheets
         .flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText))
         .join('\n');
-    expect(rules()).toContain('width: 80px');
-    fireEvent.keyDown(handle, { key: 'Escape' });
-    expect(handle).toHaveAccessibleName('Resize Prompt');
-    expect(rules()).not.toContain('width: 80px');
+    fireEvent.pointerDown(handle, { pointerId: 1, clientX: 100 });
+    fireEvent.pointerMove(handle, { pointerId: 1, clientX: 300 });
+    fireEvent.pointerUp(handle, { pointerId: 1 });
+    expect(rules()).toContain('width: 200px');
+    fireEvent.pointerMove(handle, { pointerId: 1, clientX: 400 });
+    expect(rules()).toContain('width: 200px');
+    fireEvent.doubleClick(handle);
+    expect(rules()).not.toContain('width: 200px');
   });
 
   it('pins the selection column together with the first', () => {
