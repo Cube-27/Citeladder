@@ -337,12 +337,12 @@ Pages are placed into these layouts, never arranged by hand (AR-10).
   1280), 12 padding, a `rule` hairline on its inner edge: header row as tall
   as the page header (workspace switcher, settings icon) with no hairline
   under it (owner, 2026-12-05), the Dashboard | Agent segmented control (a
-  `control-edge` outline on the tray and on the current segment, no shadow), 32-high nav rows with 16px icons in
+  `rule` outline on the tray and on the current segment, no shadow), 32-high nav rows with 16px icons in
   `ink-2` (`ink` on hover; the current row `ink` at 500 on a grey
   `nav-current` fill with no shadow), 12px group labels, foot with
   Integrations (the collapse toggle at its end) and the account (AR-8): an
   accent avatar with the name's initial, then "Name · Workspace" on one line
-  and a down chevron (owner, 2026-12-05). The
+  and the up-down chevron (owner, 2026-12-05). The
   main column sits flush beside the sidebar (owner, 2026-11-28, #1304): no
   inset, radius or edge, `page` fill, the page's only scroller: the window never scrolls and nothing
   shows below the panel (owner, 2026-11-23). Scrollbars are the browser's thin
