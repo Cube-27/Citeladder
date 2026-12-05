@@ -3,7 +3,12 @@ import { useMemo } from 'react';
 
 import { providersApi } from '@/lib/api/providers';
 import { queryKeys } from '@/lib/api/query-keys';
-import type { LogicalEngine, ProviderCatalog, SurfaceKind } from '@citeladder/contracts';
+import type {
+  LogicalEngine,
+  ProviderCatalog,
+  SurfaceKind,
+  TransportProvider,
+} from '@citeladder/contracts';
 
 type EngineCatalog = {
   order: readonly LogicalEngine[];
@@ -11,6 +16,7 @@ type EngineCatalog = {
   surfaceKind: (key: string) => SurfaceKind | null;
   isObserved: (key: string) => boolean;
   isSearchSurface: (key: string) => boolean;
+  transport: (key: string) => TransportProvider | null;
 };
 
 export function engineCatalog(catalog: ProviderCatalog | undefined): EngineCatalog {
@@ -29,6 +35,7 @@ export function engineCatalog(catalog: ProviderCatalog | undefined): EngineCatal
     surfaceKind,
     isObserved,
     isSearchSurface: (key) => surfaceKind(key) === 'search_ai',
+    transport: (key) => byKey.get(key)?.routes[0]?.transport_provider ?? null,
   };
 }
 

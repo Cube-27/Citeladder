@@ -8,7 +8,7 @@ import type {
   TransportProvider,
 } from '@citeladder/contracts';
 
-const TRANSPORT_LABELS: Record<TransportProvider, string> = {
+export const TRANSPORT_LABELS: Record<TransportProvider, string> = {
   openai: 'OpenAI',
   anthropic: 'Anthropic',
   google: 'Google',

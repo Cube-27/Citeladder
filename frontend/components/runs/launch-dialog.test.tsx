@@ -50,6 +50,10 @@ function RoutedLaunchDialog(props: ComponentProps<typeof LaunchDialog>) {
 
 const ESTIMATE = {
   execution_count: 14,
+  prompt_count: 7,
+  repetition_count: 2,
+  engine_count: 1,
+  market_count: 1,
   maximum_attempt_count: 42,
   maximum_wall_clock_seconds: 900,
   cost_status: 'complete',
@@ -374,8 +378,8 @@ describe('LaunchDialog fixed prompt selection', () => {
     );
 
     fireEvent.click(await screen.findByRole('button', { name: 'ChatGPT API' }));
-    expect(await screen.findByText('14 responses planned')).toBeInTheDocument();
-    expect(screen.getByText('Maximum wall-clock budget 900s')).toBeInTheDocument();
+    expect(await screen.findByText('14 total executions')).toBeInTheDocument();
+    expect(screen.getByText('7 prompts × 2 reps × 1 engine')).toBeInTheDocument();
   });
 
   it('locks the field and shows the selection the prompt_ids payload uses', async () => {

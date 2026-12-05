@@ -419,7 +419,7 @@
     },
     {
       "key": "perplexity",
-      "label": "Perplexity API",
+      "label": "Perplexity",
       "availability": "available",
       "unavailable_reason": null,
       "adapter_shipped": true,

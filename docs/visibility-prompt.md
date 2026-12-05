@@ -585,7 +585,7 @@ test, or when its credentials are replaced.
 
 Manual launch offers every shipped engine in `config/providers.json`; saved
 schedules retain their engine IDs. One customer DataForSEO credential serves every DataForSEO route, the observed
-surfaces and the Perplexity API answer alike. New and updated connections receive the routes together.
+surfaces and the Perplexity answer alike. New and updated connections receive the routes together.
 
 Perplexity is an API answer (`surface_kind` `llm`) collected through DataForSEO's synchronous Live Perplexity LLM
 Responses call ([perplexity.ts](../frontend/services/api/src/answer-engines/perplexity.ts)). The market goes only in
