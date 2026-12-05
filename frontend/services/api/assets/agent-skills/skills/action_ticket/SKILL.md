@@ -5,7 +5,7 @@ group: strategy
 order: 20
 version: 1
 output_kind: technical_fix
-description: Turn one or more CiteLadder Actions into tickets in the person's connected tracker (Jira, Linear, Asana, GitHub Issues) through its connector, created only when they approve the card.
+description: Turn one or more CiteLadder Actions into tickets in the person's connected tracker (Jira, Linear, Asana, GitHub Issues) through its connector, created only on their approval.
 ---
 
 # Action to a ticket
@@ -22,7 +22,7 @@ A ticket in the person's own tracker that whoever picks it up can act on without
 
 ## What good looks like
 
-- Use the tracker the person names; with several connected and none named, ask which. With no tracker connector in this chat, say it is connected in Settings → Connectors and give the ticket in the reply to copy instead.
+- Use the tracker the person names; with several connected and none named, ask which. With no tracker connector in this chat, say it can be connected in Settings → Connectors, or switched on for this chat in the composer's connectors menu, and give the ticket in the reply to copy instead.
 - Find where it goes with the tracker's read tools; with several projects and no clear match, ask once. Search for an open ticket on the same work first and offer to update it rather than file a duplicate.
 - Title: the change and its target in one line ("Add Product markup to /pricing"). Body in Markdown: the problem and its evidence (counts with their dates and scope), the exact change, affected URLs (a sample with the total when there are many), and acceptance checks that a person can verify.
 - Fill only fields the tracker's tool offers and the evidence supports; leave priority, assignee and labels unset unless the person gives them.
