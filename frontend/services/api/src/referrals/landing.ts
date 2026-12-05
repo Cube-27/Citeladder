@@ -4,10 +4,13 @@ import type { Database } from '../db/database.ts';
 import { record } from '../db/json.ts';
 import { isoDateText } from '../db/timestamps.ts';
 import {
+  inPartition,
   observesZero,
-  selectedPartition,
+  partitionBatches,
   partitionQuality,
+  selectedPartitions,
   type PartitionScope,
+  type SelectedPartition,
 } from '../integrations/partitions.ts';
 import { projectHosts } from '../integrations/host-scope.ts';
 import { landingPage, pathIdentity } from '../page-identity.ts';
@@ -16,7 +19,6 @@ import { hash } from '../crypto-text.ts';
 import { aiTraffic } from '../config/ai-traffic.ts';
 import { policy } from '../config.ts';
 import { compareText } from '../text-order.ts';
-import { isNonEmpty, lastOf } from '../lists.ts';
 
 const datasets = [
   'ga4_landing_daily',
@@ -25,27 +27,26 @@ const datasets = [
   'ga4_ecommerce_source_medium_daily',
 ];
 export async function referralEvidence(db: Database, scope: PartitionScope) {
-  const query = () =>
+  const size = policy.traffic.TRAFFIC_METRIC_ROW_BATCH_SIZE;
+  const fetch = (
+    partition: SelectedPartition,
+    after: { id: string; dimension_key: string } | null,
+  ) =>
     db
       .selectFrom('integration_metric_rows')
       .selectAll()
       .select(isoDateText(sql.ref('date')).as('day'))
       .where('workspace_id', '=', scope.workspaceId)
       .where('project_id', '=', scope.projectId)
-      .where('dataset', 'in', datasets)
-      .where('date', '>=', sql<Date>`${scope.start}::date`)
-      .where('date', '<=', sql<Date>`${scope.end}::date`)
-      .where(selectedPartition())
+      .where(inPartition(partition, after))
+      .orderBy('dimension_key')
       .orderBy('id')
-      .limit(policy.traffic.TRAFFIC_METRIC_ROW_BATCH_SIZE);
-  const rows: Awaited<ReturnType<ReturnType<typeof query>['execute']>> = [];
-  let after: string | null = null;
-  for (;;) {
-    const batch = await (after ? query().where('id', '>', after) : query()).execute();
-    rows.push(...batch);
-    if (batch.length < policy.traffic.TRAFFIC_METRIC_ROW_BATCH_SIZE || !isNonEmpty(batch)) break;
-    after = lastOf(batch).id;
-  }
+      .limit(size)
+      .execute();
+  const rows: Awaited<ReturnType<typeof fetch>> = [];
+  const partitions = await selectedPartitions(db, { ...scope, datasets });
+  for await (const batch of partitionBatches(partitions, fetch, size)) rows.push(...batch.rows);
+  rows.sort((a, b) => compareText(a.id, b.id));
   const qualities = await Promise.all(
     datasets.map(async (dataset) => [dataset, await partitionQuality(db, scope, dataset)] as const),
   );

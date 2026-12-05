@@ -1,6 +1,5 @@
 import { randomUUID } from 'node:crypto';
 
-import { blake2b } from '@noble/hashes/blake2.js';
 import { sql } from 'kysely';
 
 import { policy } from '../config.ts';
@@ -12,16 +11,13 @@ import { enqueueTask } from '../queue/enqueue.ts';
 import { addDays } from '../calendar-days.ts';
 import type { QueueTask } from '../queue/task-queue.ts';
 import { payloadWindow, requireProject, taskProject, type Executor } from '../queue/executor.ts';
-import type { MetricRow } from './accumulators.ts';
-import { hash } from '../crypto-text.ts';
-import { record } from '../db/json.ts';
 import { TrafficProjectionBuilder, type Projection } from './projection.ts';
-import { PageDays, replacePageDays } from './page-days.ts';
+import { PageDays, projectPageDays } from './page-days.ts';
+import { DemandRevision, scanWindow } from './scan.ts';
 import { textSpan } from '../text-order.ts';
-import { isNonEmpty, type NonEmpty } from '../lists.ts';
+import { groupBy, isNonEmpty, type NonEmpty } from '../lists.ts';
 import {
   importedDayCount,
-  selectedPartition,
   partitionQuality,
   partitionEpoch,
   searchConsoleAnchor,
@@ -41,43 +37,14 @@ type TargetWindow = {
   preset: number | null;
   verifies: boolean;
 };
-type Target = TargetWindow & { builder: TrafficProjectionBuilder };
-
-class DemandRevision {
-  private count = 0;
-  private digest = 0n;
-  private readonly start: string;
-  private readonly end: string;
-  constructor(start: string, end: string) {
-    this.start = start;
-    this.end = end;
-  }
-  add(row: Pick<MetricRow, 'id' | 'date'>) {
-    if (row.date < this.start || row.date > this.end) return;
-    this.count += 1;
-    this.digest ^= BigInt(
-      `0x${Buffer.from(blake2b(new TextEncoder().encode(row.id), { dkLen: 16 })).toString('hex')}`,
-    );
-  }
-  revision() {
-    return hash(
-      JSON.stringify({
-        metric_row_count: this.count,
-        metric_row_digest: this.digest.toString(16).padStart(32, '0'),
-        window: [this.start, this.end],
-      }),
-    ).slice(0, 24);
-  }
-}
-
 async function persist(
   db: Database,
   task: QueueTask,
-  target: Target,
+  target: TargetWindow & { projection: Projection },
   coverage: Record<string, unknown>,
   preserve: boolean,
 ): Promise<string | null> {
-  const projection = target.builder.build();
+  const { projection } = target;
   const content = {
     metrics: JSON.stringify(projection.metrics),
     dimension_counts: JSON.stringify(projection.dimension_counts),
@@ -207,54 +174,6 @@ async function replaceStats(
       .execute();
 }
 
-async function scan(
-  db: Database,
-  task: QueueTask,
-  targets: NonEmpty<Target>,
-  demand: DemandRevision,
-  checkCancelled: (boundary: string) => Promise<void>,
-  pageDays: PageDays | null,
-) {
-  const columns = [
-    'property_ref',
-    'provider',
-    'dataset',
-    'date',
-    'dimension_key',
-    'resync_seq',
-    'id',
-  ] as const;
-  const cursor = sql`(${sql.join(columns.map((c) => sql.ref(c)))})`;
-  const { start, end } = textSpan(targets);
-  let after: MetricRow | null = null;
-  for (;;) {
-    await checkCancelled('metric-row batch');
-    let query = new WorkspaceScope(task.workspace_id)
-      .selectFrom(db, 'integration_metric_rows')
-      .selectAll()
-      .select(isoDateText(sql.ref('date')).as('day'))
-      .where('project_id', '=', requireProject(task))
-      .where('dataset', 'in', p.TRAFFIC_PROJECTED_DATASETS)
-      .where(selectedPartition())
-      .where('date', '>=', sql<Date>`${start}::date`)
-      .where('date', '<=', sql<Date>`${end}::date`)
-      .limit(p.TRAFFIC_METRIC_ROW_BATCH_SIZE);
-    for (const column of columns) query = query.orderBy(column);
-    if (after)
-      query = query.where(
-        sql<boolean>`${cursor} > (${after.property_ref}, ${after.provider}, ${after.dataset}, ${after.date}::date, ${after.dimension_key}, ${after.resync_seq}, ${after.id}::uuid)`,
-      );
-    const rows = await query.execute();
-    const inputs = rows.map((r) => ({ ...r, date: r.day, metrics: record(r.metrics) }));
-    for (const target of targets) target.builder.addBatch(inputs, true);
-    for (const row of inputs) demand.add(row);
-    pageDays?.add(inputs);
-    const last = inputs.at(-1);
-    if (inputs.length < p.TRAFFIC_METRIC_ROW_BATCH_SIZE || !last) break;
-    after = last;
-  }
-}
-
 type PersistedWindow = { start: string; end: string; granularity: string };
 
 function presetTargets(anchor: string): TargetWindow[] {
@@ -314,6 +233,19 @@ function planTargets(input: {
   return { targets, demandWindow };
 }
 
+type Quality = Record<string, Awaited<ReturnType<typeof partitionQuality>>>;
+
+function windowsOf(targets: readonly TargetWindow[]) {
+  return [...groupBy(targets, (target) => `${target.start}|${target.end}`).values()].map(
+    ([head, ...rest]) => ({
+      start: head.start,
+      end: head.end,
+      targets: [head, ...rest],
+      grains: [head.grain, ...rest.map((target) => target.grain)] satisfies NonEmpty<string>,
+    }),
+  );
+}
+
 function executor(displayOnly: boolean): Executor {
   return async (task, { db, checkCancelled, maxAttempts }) => {
     const projectId = await taskProject(db, task);
@@ -365,21 +297,8 @@ function executor(displayOnly: boolean): Executor {
       ...partitionScope,
       ...textSpan(plan.targets),
     });
-    const targets = plan.targets.map((target): Target => ({
-      ...target,
-      builder: new TrafficProjectionBuilder({
-        windowStart: target.start,
-        windowEnd: target.end,
-        granularity: target.grain,
-        projectOrigin: origin?.root_url,
-        allowedHosts,
-        referrals,
-      }),
-    }));
-    if (!isNonEmpty(targets)) return;
+    const targets = plan.targets;
     const demand = new DemandRevision(...demandWindow);
-    const pageDays = displayOnly ? null : new PageDays(origin?.root_url, allowedHosts);
-    await scan(db, task, targets, demand, checkCancelled, pageDays);
     const extent = await scope
       .selectFrom(db, 'integration_metric_rows')
       .select([isoDateText(sql`min(date)`).as('start'), isoDateText(sql`max(date)`).as('end')])
@@ -401,8 +320,7 @@ function executor(displayOnly: boolean): Executor {
     await checkCancelled('snapshot write');
     await db.transaction().execute(async (trx) => {
       await subjectXactLock(trx, `traffic_snapshot:${projectId}`);
-      const verifying: string[] = [];
-      const allQuality: Record<string, Awaited<ReturnType<typeof partitionQuality>>> = {};
+      const allQuality: Quality = {};
       const qualityScope = { workspaceId: task.workspace_id, projectId, ...textSpan(targets) };
       const mapped = await mappedProviders(trx, partitionScope);
       const datasets = p.TRAFFIC_PROJECTED_DATASETS.filter((dataset) =>
@@ -410,22 +328,54 @@ function executor(displayOnly: boolean): Executor {
       );
       for (const dataset of datasets)
         allQuality[dataset] = await partitionQuality(trx, qualityScope, dataset); // NOSONAR
+      const verifying: string[] = [];
+      for (const window of windowsOf(targets)) {
+        const quality: Quality = {};
+        for (const dataset of datasets)
+          quality[dataset] = allQuality[dataset]!.filter(
+            (q) => q.day >= window.start && q.day <= window.end,
+          );
+        const builder = new TrafficProjectionBuilder({
+          windowStart: window.start,
+          windowEnd: window.end,
+          granularities: window.grains,
+          projectOrigin: origin?.root_url,
+          allowedHosts,
+          referrals,
+        });
+        for (const dataset of datasets) builder.partitionQuality(dataset, quality[dataset]!);
+        const isDemand = window.start === demandWindow[0] && window.end === demandWindow[1];
+        await scanWindow(
+          trx,
+          { ...partitionScope, ...window },
+          {
+            // NOSONAR
+            builder,
+            demand: !displayOnly && isDemand ? demand : null,
+            checkCancelled,
+          },
+        );
+        const evidence = { ...coverage, analytics_quality: quality };
+        for (const target of window.targets) {
+          const projection = builder.build(target.grain);
+          const snapshotId = await persist(
+            trx,
+            task,
+            { ...target, projection },
+            evidence,
+            displayOnly,
+          ); // NOSONAR
+          if (snapshotId && target.verifies) verifying.push(snapshotId);
+        }
+      }
+      if (!displayOnly)
+        await projectPageDays(
+          trx,
+          { ...partitionScope, ...textSpan(targets) },
+          { days: new PageDays(origin?.root_url, allowedHosts), checkCancelled },
+        );
       if ((await partitionEpoch(trx, partitionScope, p.TRAFFIC_CONSUMED_DATASETS)) !== epoch)
         throw new Error('Integration partitions changed during Traffic projection; retry');
-      for (const target of targets) {
-        const quality: Record<string, Awaited<ReturnType<typeof partitionQuality>>> = {};
-        for (const dataset of datasets) {
-          quality[dataset] = allQuality[dataset]!.filter(
-            (q) => q.day >= target.start && q.day <= target.end,
-          );
-          target.builder.partitionQuality(dataset, quality[dataset]!);
-        }
-        const evidence = { ...coverage, analytics_quality: quality };
-        const snapshotId = await persist(trx, task, target, evidence, displayOnly); // NOSONAR
-        if (snapshotId && target.verifies) verifying.push(snapshotId);
-      }
-      if (pageDays)
-        await replacePageDays(trx, { ...partitionScope, ...textSpan(targets) }, pageDays);
       await Promise.all(
         verifying.map((snapshotId) =>
           announceEvidence(

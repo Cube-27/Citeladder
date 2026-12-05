@@ -1,0 +1,3817 @@
+{
+  "snapshots": [
+    {
+      "start": "2026-07-01",
+      "end": "2026-07-28",
+      "granularity": "day",
+      "preset_window_days": 28,
+      "metrics": {
+        "series": {
+          "ctr": [
+            {
+              "date": "2026-07-01",
+              "value": 0.09090909090909091
+            },
+            {
+              "date": "2026-07-02",
+              "value": null
+            },
+            {
+              "date": "2026-07-03",
+              "value": null
+            },
+            {
+              "date": "2026-07-04",
+              "value": null
+            },
+            {
+              "date": "2026-07-05",
+              "value": null
+            },
+            {
+              "date": "2026-07-06",
+              "value": 0.047619047619047616
+            },
+            {
+              "date": "2026-07-07",
+              "value": null
+            },
+            {
+              "date": "2026-07-08",
+              "value": null
+            },
+            {
+              "date": "2026-07-09",
+              "value": null
+            },
+            {
+              "date": "2026-07-10",
+              "value": null
+            },
+            {
+              "date": "2026-07-11",
+              "value": null
+            },
+            {
+              "date": "2026-07-12",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": null
+            },
+            {
+              "date": "2026-07-14",
+              "value": 0.1836734693877551
+            },
+            {
+              "date": "2026-07-15",
+              "value": null
+            },
+            {
+              "date": "2026-07-16",
+              "value": null
+            },
+            {
+              "date": "2026-07-17",
+              "value": null
+            },
+            {
+              "date": "2026-07-18",
+              "value": null
+            },
+            {
+              "date": "2026-07-19",
+              "value": null
+            },
+            {
+              "date": "2026-07-20",
+              "value": null
+            },
+            {
+              "date": "2026-07-21",
+              "value": null
+            },
+            {
+              "date": "2026-07-22",
+              "value": null
+            },
+            {
+              "date": "2026-07-23",
+              "value": null
+            },
+            {
+              "date": "2026-07-24",
+              "value": null
+            },
+            {
+              "date": "2026-07-25",
+              "value": null
+            },
+            {
+              "date": "2026-07-26",
+              "value": null
+            },
+            {
+              "date": "2026-07-27",
+              "value": 0
+            },
+            {
+              "date": "2026-07-28",
+              "value": 0.13043478260869565
+            }
+          ],
+          "clicks": [
+            {
+              "date": "2026-07-01",
+              "value": 4
+            },
+            {
+              "date": "2026-07-02",
+              "value": 0
+            },
+            {
+              "date": "2026-07-03",
+              "value": 0
+            },
+            {
+              "date": "2026-07-04",
+              "value": 0
+            },
+            {
+              "date": "2026-07-05",
+              "value": 0
+            },
+            {
+              "date": "2026-07-06",
+              "value": 2
+            },
+            {
+              "date": "2026-07-07",
+              "value": 0
+            },
+            {
+              "date": "2026-07-08",
+              "value": 0
+            },
+            {
+              "date": "2026-07-09",
+              "value": 0
+            },
+            {
+              "date": "2026-07-10",
+              "value": 0
+            },
+            {
+              "date": "2026-07-11",
+              "value": 0
+            },
+            {
+              "date": "2026-07-12",
+              "value": 0
+            },
+            {
+              "date": "2026-07-13",
+              "value": 0
+            },
+            {
+              "date": "2026-07-14",
+              "value": 9
+            },
+            {
+              "date": "2026-07-15",
+              "value": 0
+            },
+            {
+              "date": "2026-07-16",
+              "value": 0
+            },
+            {
+              "date": "2026-07-17",
+              "value": 0
+            },
+            {
+              "date": "2026-07-18",
+              "value": 0
+            },
+            {
+              "date": "2026-07-19",
+              "value": 0
+            },
+            {
+              "date": "2026-07-20",
+              "value": 0
+            },
+            {
+              "date": "2026-07-21",
+              "value": 0
+            },
+            {
+              "date": "2026-07-22",
+              "value": 0
+            },
+            {
+              "date": "2026-07-23",
+              "value": 0
+            },
+            {
+              "date": "2026-07-24",
+              "value": 0
+            },
+            {
+              "date": "2026-07-25",
+              "value": 0
+            },
+            {
+              "date": "2026-07-26",
+              "value": 0
+            },
+            {
+              "date": "2026-07-27",
+              "value": 0
+            },
+            {
+              "date": "2026-07-28",
+              "value": 6
+            }
+          ],
+          "position": [
+            {
+              "date": "2026-07-01",
+              "value": 3.5
+            },
+            {
+              "date": "2026-07-02",
+              "value": null
+            },
+            {
+              "date": "2026-07-03",
+              "value": null
+            },
+            {
+              "date": "2026-07-04",
+              "value": null
+            },
+            {
+              "date": "2026-07-05",
+              "value": null
+            },
+            {
+              "date": "2026-07-06",
+              "value": 7.25
+            },
+            {
+              "date": "2026-07-07",
+              "value": null
+            },
+            {
+              "date": "2026-07-08",
+              "value": null
+            },
+            {
+              "date": "2026-07-09",
+              "value": null
+            },
+            {
+              "date": "2026-07-10",
+              "value": null
+            },
+            {
+              "date": "2026-07-11",
+              "value": null
+            },
+            {
+              "date": "2026-07-12",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": null
+            },
+            {
+              "date": "2026-07-14",
+              "value": 1.5
+            },
+            {
+              "date": "2026-07-15",
+              "value": null
+            },
+            {
+              "date": "2026-07-16",
+              "value": null
+            },
+            {
+              "date": "2026-07-17",
+              "value": null
+            },
+            {
+              "date": "2026-07-18",
+              "value": null
+            },
+            {
+              "date": "2026-07-19",
+              "value": null
+            },
+            {
+              "date": "2026-07-20",
+              "value": null
+            },
+            {
+              "date": "2026-07-21",
+              "value": null
+            },
+            {
+              "date": "2026-07-22",
+              "value": null
+            },
+            {
+              "date": "2026-07-23",
+              "value": null
+            },
+            {
+              "date": "2026-07-24",
+              "value": null
+            },
+            {
+              "date": "2026-07-25",
+              "value": null
+            },
+            {
+              "date": "2026-07-26",
+              "value": null
+            },
+            {
+              "date": "2026-07-27",
+              "value": 12
+            },
+            {
+              "date": "2026-07-28",
+              "value": 4.75
+            }
+          ],
+          "sessions": [
+            {
+              "date": "2026-07-01",
+              "value": null
+            },
+            {
+              "date": "2026-07-02",
+              "value": null
+            },
+            {
+              "date": "2026-07-03",
+              "value": null
+            },
+            {
+              "date": "2026-07-04",
+              "value": 11
+            },
+            {
+              "date": "2026-07-05",
+              "value": null
+            },
+            {
+              "date": "2026-07-06",
+              "value": null
+            },
+            {
+              "date": "2026-07-07",
+              "value": null
+            },
+            {
+              "date": "2026-07-08",
+              "value": null
+            },
+            {
+              "date": "2026-07-09",
+              "value": null
+            },
+            {
+              "date": "2026-07-10",
+              "value": null
+            },
+            {
+              "date": "2026-07-11",
+              "value": null
+            },
+            {
+              "date": "2026-07-12",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": null
+            },
+            {
+              "date": "2026-07-14",
+              "value": null
+            },
+            {
+              "date": "2026-07-15",
+              "value": null
+            },
+            {
+              "date": "2026-07-16",
+              "value": null
+            },
+            {
+              "date": "2026-07-17",
+              "value": null
+            },
+            {
+              "date": "2026-07-18",
+              "value": null
+            },
+            {
+              "date": "2026-07-19",
+              "value": null
+            },
+            {
+              "date": "2026-07-20",
+              "value": null
+            },
+            {
+              "date": "2026-07-21",
+              "value": null
+            },
+            {
+              "date": "2026-07-22",
+              "value": null
+            },
+            {
+              "date": "2026-07-23",
+              "value": null
+            },
+            {
+              "date": "2026-07-24",
+              "value": null
+            },
+            {
+              "date": "2026-07-25",
+              "value": 6
+            },
+            {
+              "date": "2026-07-26",
+              "value": null
+            },
+            {
+              "date": "2026-07-27",
+              "value": null
+            },
+            {
+              "date": "2026-07-28",
+              "value": null
+            }
+          ],
+          "key_events": [
+            {
+              "date": "2026-07-01",
+              "value": null
+            },
+            {
+              "date": "2026-07-02",
+              "value": null
+            },
+            {
+              "date": "2026-07-03",
+              "value": null
+            },
+            {
+              "date": "2026-07-04",
+              "value": 1
+            },
+            {
+              "date": "2026-07-05",
+              "value": null
+            },
+            {
+              "date": "2026-07-06",
+              "value": null
+            },
+            {
+              "date": "2026-07-07",
+              "value": null
+            },
+            {
+              "date": "2026-07-08",
+              "value": null
+            },
+            {
+              "date": "2026-07-09",
+              "value": null
+            },
+            {
+              "date": "2026-07-10",
+              "value": null
+            },
+            {
+              "date": "2026-07-11",
+              "value": null
+            },
+            {
+              "date": "2026-07-12",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": null
+            },
+            {
+              "date": "2026-07-14",
+              "value": null
+            },
+            {
+              "date": "2026-07-15",
+              "value": null
+            },
+            {
+              "date": "2026-07-16",
+              "value": null
+            },
+            {
+              "date": "2026-07-17",
+              "value": null
+            },
+            {
+              "date": "2026-07-18",
+              "value": null
+            },
+            {
+              "date": "2026-07-19",
+              "value": null
+            },
+            {
+              "date": "2026-07-20",
+              "value": null
+            },
+            {
+              "date": "2026-07-21",
+              "value": null
+            },
+            {
+              "date": "2026-07-22",
+              "value": null
+            },
+            {
+              "date": "2026-07-23",
+              "value": null
+            },
+            {
+              "date": "2026-07-24",
+              "value": null
+            },
+            {
+              "date": "2026-07-25",
+              "value": 1
+            },
+            {
+              "date": "2026-07-26",
+              "value": null
+            },
+            {
+              "date": "2026-07-27",
+              "value": null
+            },
+            {
+              "date": "2026-07-28",
+              "value": null
+            }
+          ],
+          "impressions": [
+            {
+              "date": "2026-07-01",
+              "value": 44
+            },
+            {
+              "date": "2026-07-02",
+              "value": 0
+            },
+            {
+              "date": "2026-07-03",
+              "value": 0
+            },
+            {
+              "date": "2026-07-04",
+              "value": 0
+            },
+            {
+              "date": "2026-07-05",
+              "value": 0
+            },
+            {
+              "date": "2026-07-06",
+              "value": 42
+            },
+            {
+              "date": "2026-07-07",
+              "value": 0
+            },
+            {
+              "date": "2026-07-08",
+              "value": 0
+            },
+            {
+              "date": "2026-07-09",
+              "value": 0
+            },
+            {
+              "date": "2026-07-10",
+              "value": 0
+            },
+            {
+              "date": "2026-07-11",
+              "value": 0
+            },
+            {
+              "date": "2026-07-12",
+              "value": 0
+            },
+            {
+              "date": "2026-07-13",
+              "value": 0
+            },
+            {
+              "date": "2026-07-14",
+              "value": 49
+            },
+            {
+              "date": "2026-07-15",
+              "value": 0
+            },
+            {
+              "date": "2026-07-16",
+              "value": 0
+            },
+            {
+              "date": "2026-07-17",
+              "value": 0
+            },
+            {
+              "date": "2026-07-18",
+              "value": 0
+            },
+            {
+              "date": "2026-07-19",
+              "value": 0
+            },
+            {
+              "date": "2026-07-20",
+              "value": 0
+            },
+            {
+              "date": "2026-07-21",
+              "value": 0
+            },
+            {
+              "date": "2026-07-22",
+              "value": 0
+            },
+            {
+              "date": "2026-07-23",
+              "value": 0
+            },
+            {
+              "date": "2026-07-24",
+              "value": 0
+            },
+            {
+              "date": "2026-07-25",
+              "value": 0
+            },
+            {
+              "date": "2026-07-26",
+              "value": 0
+            },
+            {
+              "date": "2026-07-27",
+              "value": 40
+            },
+            {
+              "date": "2026-07-28",
+              "value": 46
+            }
+          ],
+          "engaged_sessions": [
+            {
+              "date": "2026-07-01",
+              "value": null
+            },
+            {
+              "date": "2026-07-02",
+              "value": null
+            },
+            {
+              "date": "2026-07-03",
+              "value": null
+            },
+            {
+              "date": "2026-07-04",
+              "value": 2
+            },
+            {
+              "date": "2026-07-05",
+              "value": null
+            },
+            {
+              "date": "2026-07-06",
+              "value": null
+            },
+            {
+              "date": "2026-07-07",
+              "value": null
+            },
+            {
+              "date": "2026-07-08",
+              "value": null
+            },
+            {
+              "date": "2026-07-09",
+              "value": null
+            },
+            {
+              "date": "2026-07-10",
+              "value": null
+            },
+            {
+              "date": "2026-07-11",
+              "value": null
+            },
+            {
+              "date": "2026-07-12",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": null
+            },
+            {
+              "date": "2026-07-14",
+              "value": null
+            },
+            {
+              "date": "2026-07-15",
+              "value": null
+            },
+            {
+              "date": "2026-07-16",
+              "value": null
+            },
+            {
+              "date": "2026-07-17",
+              "value": null
+            },
+            {
+              "date": "2026-07-18",
+              "value": null
+            },
+            {
+              "date": "2026-07-19",
+              "value": null
+            },
+            {
+              "date": "2026-07-20",
+              "value": null
+            },
+            {
+              "date": "2026-07-21",
+              "value": null
+            },
+            {
+              "date": "2026-07-22",
+              "value": null
+            },
+            {
+              "date": "2026-07-23",
+              "value": null
+            },
+            {
+              "date": "2026-07-24",
+              "value": null
+            },
+            {
+              "date": "2026-07-25",
+              "value": 2
+            },
+            {
+              "date": "2026-07-26",
+              "value": null
+            },
+            {
+              "date": "2026-07-27",
+              "value": null
+            },
+            {
+              "date": "2026-07-28",
+              "value": null
+            }
+          ]
+        },
+        "totals": {
+          "ctr": 0.09502262443438914,
+          "clicks": 21,
+          "position": 5.567873303167421,
+          "sessions": 17,
+          "key_events": 2,
+          "impressions": 221,
+          "engaged_sessions": 4
+        },
+        "provenance": {
+          "id_limit": 500,
+          "artifact_total": 9,
+          "metric_row_total": 19,
+          "artifacts_sampled": false,
+          "sampled_stat_rows": 0,
+          "excluded_host_rows": 1,
+          "metric_rows_sampled": false
+        }
+      },
+      "dimension_counts": {
+        "day": 5,
+        "page": 2,
+        "query": 2,
+        "device": 1,
+        "country": 1,
+        "bing_page": 1,
+        "bing_query": 1,
+        "search_appearance": 0
+      },
+      "source_metric_row_ids": [
+        "row-00",
+        "row-01",
+        "row-02",
+        "row-03",
+        "row-04",
+        "row-05",
+        "row-06",
+        "row-08",
+        "row-10",
+        "row-11",
+        "row-12",
+        "row-13",
+        "row-15",
+        "row-16",
+        "row-18",
+        "row-20",
+        "row-22",
+        "row-24",
+        "row-25"
+      ],
+      "source_artifact_ids": [
+        "artifact-bing_page_daily-0",
+        "artifact-bing_query_daily-0",
+        "artifact-ga4_channel_daily-0",
+        "artifact-ga4_landing_daily-0",
+        "artifact-gsc_country_daily-0",
+        "artifact-gsc_day_daily-0",
+        "artifact-gsc_device_daily-1",
+        "artifact-gsc_page_daily-0",
+        "artifact-gsc_query_daily-0"
+      ],
+      "coverage": {
+        "latest_date": "2026-07-28",
+        "covered_days": 28,
+        "earliest_date": "2026-07-01",
+        "quality_days": {
+          "gsc_day_daily": 28,
+          "gsc_page_daily": 28,
+          "gsc_query_daily": 28,
+          "gsc_device_daily": 28,
+          "gsc_country_daily": 28
+        }
+      },
+      "pages": [
+        {
+          "canonical_url": "https://example.test/guide",
+          "site_url_id": null,
+          "metrics": {
+            "ctr": 0.07142857142857142,
+            "clicks": 5,
+            "position": 2.5,
+            "sessions": 7,
+            "key_events": 1,
+            "impressions": 70,
+            "engaged_sessions": 1
+          },
+          "source_metric_row_ids": ["row-05", "row-06", "row-20"],
+          "source_artifact_ids": ["artifact-ga4_landing_daily-0", "artifact-gsc_page_daily-0"]
+        },
+        {
+          "canonical_url": "https://example.test/pricing",
+          "site_url_id": null,
+          "metrics": {
+            "ctr": 0.05,
+            "clicks": 1,
+            "position": 2.5,
+            "sessions": 2,
+            "key_events": 1,
+            "impressions": 20,
+            "engaged_sessions": 1
+          },
+          "source_metric_row_ids": ["row-08", "row-22"],
+          "source_artifact_ids": ["artifact-ga4_landing_daily-0", "artifact-gsc_page_daily-0"]
+        }
+      ],
+      "queries": [
+        {
+          "normalized_query": "best shoes",
+          "metrics": {
+            "ctr": 0.075,
+            "clicks": 3,
+            "position": 5.5,
+            "impressions": 40
+          },
+          "source_metric_row_ids": ["row-10", "row-11"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        },
+        {
+          "normalized_query": "running tips",
+          "metrics": {
+            "ctr": 0.2,
+            "clicks": 4,
+            "position": 5.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-12"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        }
+      ],
+      "dimensions": [
+        {
+          "dimension": "bing_page",
+          "dimension_key": "https://example.test/guide",
+          "display_value": "https://example.test/guide",
+          "metrics": {
+            "ctr": 0.06666666666666667,
+            "clicks": 2,
+            "position": 3,
+            "impressions": 30
+          },
+          "source_metric_row_ids": ["row-24"],
+          "source_artifact_ids": ["artifact-bing_page_daily-0"]
+        },
+        {
+          "dimension": "bing_query",
+          "dimension_key": "guide",
+          "display_value": "guide",
+          "metrics": {
+            "ctr": 0.06666666666666667,
+            "clicks": 1,
+            "position": 4,
+            "impressions": 15
+          },
+          "source_metric_row_ids": ["row-25"],
+          "source_artifact_ids": ["artifact-bing_query_daily-0"]
+        },
+        {
+          "dimension": "country",
+          "dimension_key": "usa",
+          "display_value": "usa",
+          "metrics": {
+            "ctr": 0.01,
+            "clicks": 1,
+            "position": 8.25,
+            "impressions": 100
+          },
+          "source_metric_row_ids": ["row-13"],
+          "source_artifact_ids": ["artifact-gsc_country_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-01",
+          "display_value": "2026-07-01",
+          "metrics": {
+            "ctr": 0.09090909090909091,
+            "clicks": 4,
+            "position": 3.5,
+            "impressions": 44
+          },
+          "source_metric_row_ids": ["row-00"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-06",
+          "display_value": "2026-07-06",
+          "metrics": {
+            "ctr": 0.047619047619047616,
+            "clicks": 2,
+            "position": 7.25,
+            "impressions": 42
+          },
+          "source_metric_row_ids": ["row-01"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-14",
+          "display_value": "2026-07-14",
+          "metrics": {
+            "ctr": 0.1836734693877551,
+            "clicks": 9,
+            "position": 1.5,
+            "impressions": 49
+          },
+          "source_metric_row_ids": ["row-02"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-27",
+          "display_value": "2026-07-27",
+          "metrics": {
+            "ctr": 0,
+            "clicks": 0,
+            "position": 12,
+            "impressions": 40
+          },
+          "source_metric_row_ids": ["row-03"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-28",
+          "display_value": "2026-07-28",
+          "metrics": {
+            "ctr": 0.13043478260869565,
+            "clicks": 6,
+            "position": 4.75,
+            "impressions": 46
+          },
+          "source_metric_row_ids": ["row-04"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "device",
+          "dimension_key": "DESKTOP",
+          "display_value": "DESKTOP",
+          "metrics": {
+            "ctr": 0.01,
+            "clicks": 1,
+            "position": 8.25,
+            "impressions": 100
+          },
+          "source_metric_row_ids": ["row-15"],
+          "source_artifact_ids": ["artifact-gsc_device_daily-1"]
+        },
+        {
+          "dimension": "page",
+          "dimension_key": "https://example.test/guide",
+          "display_value": "https://example.test/guide",
+          "metrics": {
+            "ctr": 0.07142857142857142,
+            "clicks": 5,
+            "position": 2.5,
+            "impressions": 70
+          },
+          "source_metric_row_ids": ["row-05", "row-06"],
+          "source_artifact_ids": ["artifact-gsc_page_daily-0"]
+        },
+        {
+          "dimension": "page",
+          "dimension_key": "https://example.test/pricing",
+          "display_value": "https://example.test/pricing",
+          "metrics": {
+            "ctr": 0.05,
+            "clicks": 1,
+            "position": 2.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-08"],
+          "source_artifact_ids": ["artifact-gsc_page_daily-0"]
+        },
+        {
+          "dimension": "query",
+          "dimension_key": "best shoes",
+          "display_value": "best shoes",
+          "metrics": {
+            "ctr": 0.075,
+            "clicks": 3,
+            "position": 5.5,
+            "impressions": 40
+          },
+          "source_metric_row_ids": ["row-10", "row-11"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        },
+        {
+          "dimension": "query",
+          "dimension_key": "running tips",
+          "display_value": "running tips",
+          "metrics": {
+            "ctr": 0.2,
+            "clicks": 4,
+            "position": 5.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-12"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        }
+      ]
+    },
+    {
+      "start": "2026-07-01",
+      "end": "2026-07-28",
+      "granularity": "month",
+      "preset_window_days": 28,
+      "metrics": {
+        "series": {
+          "ctr": [
+            {
+              "date": "2026-07-01",
+              "value": 0.09502262443438914
+            }
+          ],
+          "clicks": [
+            {
+              "date": "2026-07-01",
+              "value": 21
+            }
+          ],
+          "position": [
+            {
+              "date": "2026-07-01",
+              "value": 5.567873303167421
+            }
+          ],
+          "sessions": [
+            {
+              "date": "2026-07-01",
+              "value": 17
+            }
+          ],
+          "key_events": [
+            {
+              "date": "2026-07-01",
+              "value": 2
+            }
+          ],
+          "impressions": [
+            {
+              "date": "2026-07-01",
+              "value": 221
+            }
+          ],
+          "engaged_sessions": [
+            {
+              "date": "2026-07-01",
+              "value": 4
+            }
+          ]
+        },
+        "totals": {
+          "ctr": 0.09502262443438914,
+          "clicks": 21,
+          "position": 5.567873303167421,
+          "sessions": 17,
+          "key_events": 2,
+          "impressions": 221,
+          "engaged_sessions": 4
+        },
+        "provenance": {
+          "id_limit": 500,
+          "artifact_total": 9,
+          "metric_row_total": 19,
+          "artifacts_sampled": false,
+          "sampled_stat_rows": 0,
+          "excluded_host_rows": 1,
+          "metric_rows_sampled": false
+        }
+      },
+      "dimension_counts": {
+        "day": 5,
+        "page": 2,
+        "query": 2,
+        "device": 1,
+        "country": 1,
+        "bing_page": 1,
+        "bing_query": 1,
+        "search_appearance": 0
+      },
+      "source_metric_row_ids": [
+        "row-00",
+        "row-01",
+        "row-02",
+        "row-03",
+        "row-04",
+        "row-05",
+        "row-06",
+        "row-08",
+        "row-10",
+        "row-11",
+        "row-12",
+        "row-13",
+        "row-15",
+        "row-16",
+        "row-18",
+        "row-20",
+        "row-22",
+        "row-24",
+        "row-25"
+      ],
+      "source_artifact_ids": [
+        "artifact-bing_page_daily-0",
+        "artifact-bing_query_daily-0",
+        "artifact-ga4_channel_daily-0",
+        "artifact-ga4_landing_daily-0",
+        "artifact-gsc_country_daily-0",
+        "artifact-gsc_day_daily-0",
+        "artifact-gsc_device_daily-1",
+        "artifact-gsc_page_daily-0",
+        "artifact-gsc_query_daily-0"
+      ],
+      "coverage": {
+        "latest_date": "2026-07-28",
+        "covered_days": 28,
+        "earliest_date": "2026-07-01",
+        "quality_days": {
+          "gsc_day_daily": 28,
+          "gsc_page_daily": 28,
+          "gsc_query_daily": 28,
+          "gsc_device_daily": 28,
+          "gsc_country_daily": 28
+        }
+      },
+      "pages": [
+        {
+          "canonical_url": "https://example.test/guide",
+          "site_url_id": null,
+          "metrics": {
+            "ctr": 0.07142857142857142,
+            "clicks": 5,
+            "position": 2.5,
+            "sessions": 7,
+            "key_events": 1,
+            "impressions": 70,
+            "engaged_sessions": 1
+          },
+          "source_metric_row_ids": ["row-05", "row-06", "row-20"],
+          "source_artifact_ids": ["artifact-ga4_landing_daily-0", "artifact-gsc_page_daily-0"]
+        },
+        {
+          "canonical_url": "https://example.test/pricing",
+          "site_url_id": null,
+          "metrics": {
+            "ctr": 0.05,
+            "clicks": 1,
+            "position": 2.5,
+            "sessions": 2,
+            "key_events": 1,
+            "impressions": 20,
+            "engaged_sessions": 1
+          },
+          "source_metric_row_ids": ["row-08", "row-22"],
+          "source_artifact_ids": ["artifact-ga4_landing_daily-0", "artifact-gsc_page_daily-0"]
+        }
+      ],
+      "queries": [
+        {
+          "normalized_query": "best shoes",
+          "metrics": {
+            "ctr": 0.075,
+            "clicks": 3,
+            "position": 5.5,
+            "impressions": 40
+          },
+          "source_metric_row_ids": ["row-10", "row-11"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        },
+        {
+          "normalized_query": "running tips",
+          "metrics": {
+            "ctr": 0.2,
+            "clicks": 4,
+            "position": 5.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-12"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        }
+      ],
+      "dimensions": [
+        {
+          "dimension": "bing_page",
+          "dimension_key": "https://example.test/guide",
+          "display_value": "https://example.test/guide",
+          "metrics": {
+            "ctr": 0.06666666666666667,
+            "clicks": 2,
+            "position": 3,
+            "impressions": 30
+          },
+          "source_metric_row_ids": ["row-24"],
+          "source_artifact_ids": ["artifact-bing_page_daily-0"]
+        },
+        {
+          "dimension": "bing_query",
+          "dimension_key": "guide",
+          "display_value": "guide",
+          "metrics": {
+            "ctr": 0.06666666666666667,
+            "clicks": 1,
+            "position": 4,
+            "impressions": 15
+          },
+          "source_metric_row_ids": ["row-25"],
+          "source_artifact_ids": ["artifact-bing_query_daily-0"]
+        },
+        {
+          "dimension": "country",
+          "dimension_key": "usa",
+          "display_value": "usa",
+          "metrics": {
+            "ctr": 0.01,
+            "clicks": 1,
+            "position": 8.25,
+            "impressions": 100
+          },
+          "source_metric_row_ids": ["row-13"],
+          "source_artifact_ids": ["artifact-gsc_country_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-01",
+          "display_value": "2026-07-01",
+          "metrics": {
+            "ctr": 0.09090909090909091,
+            "clicks": 4,
+            "position": 3.5,
+            "impressions": 44
+          },
+          "source_metric_row_ids": ["row-00"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-06",
+          "display_value": "2026-07-06",
+          "metrics": {
+            "ctr": 0.047619047619047616,
+            "clicks": 2,
+            "position": 7.25,
+            "impressions": 42
+          },
+          "source_metric_row_ids": ["row-01"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-14",
+          "display_value": "2026-07-14",
+          "metrics": {
+            "ctr": 0.1836734693877551,
+            "clicks": 9,
+            "position": 1.5,
+            "impressions": 49
+          },
+          "source_metric_row_ids": ["row-02"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-27",
+          "display_value": "2026-07-27",
+          "metrics": {
+            "ctr": 0,
+            "clicks": 0,
+            "position": 12,
+            "impressions": 40
+          },
+          "source_metric_row_ids": ["row-03"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-28",
+          "display_value": "2026-07-28",
+          "metrics": {
+            "ctr": 0.13043478260869565,
+            "clicks": 6,
+            "position": 4.75,
+            "impressions": 46
+          },
+          "source_metric_row_ids": ["row-04"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "device",
+          "dimension_key": "DESKTOP",
+          "display_value": "DESKTOP",
+          "metrics": {
+            "ctr": 0.01,
+            "clicks": 1,
+            "position": 8.25,
+            "impressions": 100
+          },
+          "source_metric_row_ids": ["row-15"],
+          "source_artifact_ids": ["artifact-gsc_device_daily-1"]
+        },
+        {
+          "dimension": "page",
+          "dimension_key": "https://example.test/guide",
+          "display_value": "https://example.test/guide",
+          "metrics": {
+            "ctr": 0.07142857142857142,
+            "clicks": 5,
+            "position": 2.5,
+            "impressions": 70
+          },
+          "source_metric_row_ids": ["row-05", "row-06"],
+          "source_artifact_ids": ["artifact-gsc_page_daily-0"]
+        },
+        {
+          "dimension": "page",
+          "dimension_key": "https://example.test/pricing",
+          "display_value": "https://example.test/pricing",
+          "metrics": {
+            "ctr": 0.05,
+            "clicks": 1,
+            "position": 2.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-08"],
+          "source_artifact_ids": ["artifact-gsc_page_daily-0"]
+        },
+        {
+          "dimension": "query",
+          "dimension_key": "best shoes",
+          "display_value": "best shoes",
+          "metrics": {
+            "ctr": 0.075,
+            "clicks": 3,
+            "position": 5.5,
+            "impressions": 40
+          },
+          "source_metric_row_ids": ["row-10", "row-11"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        },
+        {
+          "dimension": "query",
+          "dimension_key": "running tips",
+          "display_value": "running tips",
+          "metrics": {
+            "ctr": 0.2,
+            "clicks": 4,
+            "position": 5.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-12"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        }
+      ]
+    },
+    {
+      "start": "2026-07-01",
+      "end": "2026-07-28",
+      "granularity": "week",
+      "preset_window_days": 28,
+      "metrics": {
+        "series": {
+          "ctr": [
+            {
+              "date": "2026-07-01",
+              "value": 0.09090909090909091
+            },
+            {
+              "date": "2026-07-06",
+              "value": 0.047619047619047616
+            },
+            {
+              "date": "2026-07-13",
+              "value": 0.1836734693877551
+            },
+            {
+              "date": "2026-07-20",
+              "value": null
+            },
+            {
+              "date": "2026-07-27",
+              "value": 0.06976744186046512
+            }
+          ],
+          "clicks": [
+            {
+              "date": "2026-07-01",
+              "value": 4
+            },
+            {
+              "date": "2026-07-06",
+              "value": 2
+            },
+            {
+              "date": "2026-07-13",
+              "value": 9
+            },
+            {
+              "date": "2026-07-20",
+              "value": 0
+            },
+            {
+              "date": "2026-07-27",
+              "value": 6
+            }
+          ],
+          "position": [
+            {
+              "date": "2026-07-01",
+              "value": 3.5
+            },
+            {
+              "date": "2026-07-06",
+              "value": 7.25
+            },
+            {
+              "date": "2026-07-13",
+              "value": 1.5
+            },
+            {
+              "date": "2026-07-20",
+              "value": null
+            },
+            {
+              "date": "2026-07-27",
+              "value": 8.122093023255815
+            }
+          ],
+          "sessions": [
+            {
+              "date": "2026-07-01",
+              "value": 11
+            },
+            {
+              "date": "2026-07-06",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": null
+            },
+            {
+              "date": "2026-07-20",
+              "value": 6
+            },
+            {
+              "date": "2026-07-27",
+              "value": null
+            }
+          ],
+          "key_events": [
+            {
+              "date": "2026-07-01",
+              "value": 1
+            },
+            {
+              "date": "2026-07-06",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": null
+            },
+            {
+              "date": "2026-07-20",
+              "value": 1
+            },
+            {
+              "date": "2026-07-27",
+              "value": null
+            }
+          ],
+          "impressions": [
+            {
+              "date": "2026-07-01",
+              "value": 44
+            },
+            {
+              "date": "2026-07-06",
+              "value": 42
+            },
+            {
+              "date": "2026-07-13",
+              "value": 49
+            },
+            {
+              "date": "2026-07-20",
+              "value": 0
+            },
+            {
+              "date": "2026-07-27",
+              "value": 86
+            }
+          ],
+          "engaged_sessions": [
+            {
+              "date": "2026-07-01",
+              "value": 2
+            },
+            {
+              "date": "2026-07-06",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": null
+            },
+            {
+              "date": "2026-07-20",
+              "value": 2
+            },
+            {
+              "date": "2026-07-27",
+              "value": null
+            }
+          ]
+        },
+        "totals": {
+          "ctr": 0.09502262443438914,
+          "clicks": 21,
+          "position": 5.567873303167421,
+          "sessions": 17,
+          "key_events": 2,
+          "impressions": 221,
+          "engaged_sessions": 4
+        },
+        "provenance": {
+          "id_limit": 500,
+          "artifact_total": 9,
+          "metric_row_total": 19,
+          "artifacts_sampled": false,
+          "sampled_stat_rows": 0,
+          "excluded_host_rows": 1,
+          "metric_rows_sampled": false
+        }
+      },
+      "dimension_counts": {
+        "day": 5,
+        "page": 2,
+        "query": 2,
+        "device": 1,
+        "country": 1,
+        "bing_page": 1,
+        "bing_query": 1,
+        "search_appearance": 0
+      },
+      "source_metric_row_ids": [
+        "row-00",
+        "row-01",
+        "row-02",
+        "row-03",
+        "row-04",
+        "row-05",
+        "row-06",
+        "row-08",
+        "row-10",
+        "row-11",
+        "row-12",
+        "row-13",
+        "row-15",
+        "row-16",
+        "row-18",
+        "row-20",
+        "row-22",
+        "row-24",
+        "row-25"
+      ],
+      "source_artifact_ids": [
+        "artifact-bing_page_daily-0",
+        "artifact-bing_query_daily-0",
+        "artifact-ga4_channel_daily-0",
+        "artifact-ga4_landing_daily-0",
+        "artifact-gsc_country_daily-0",
+        "artifact-gsc_day_daily-0",
+        "artifact-gsc_device_daily-1",
+        "artifact-gsc_page_daily-0",
+        "artifact-gsc_query_daily-0"
+      ],
+      "coverage": {
+        "latest_date": "2026-07-28",
+        "covered_days": 28,
+        "earliest_date": "2026-07-01",
+        "quality_days": {
+          "gsc_day_daily": 28,
+          "gsc_page_daily": 28,
+          "gsc_query_daily": 28,
+          "gsc_device_daily": 28,
+          "gsc_country_daily": 28
+        }
+      },
+      "pages": [
+        {
+          "canonical_url": "https://example.test/guide",
+          "site_url_id": null,
+          "metrics": {
+            "ctr": 0.07142857142857142,
+            "clicks": 5,
+            "position": 2.5,
+            "sessions": 7,
+            "key_events": 1,
+            "impressions": 70,
+            "engaged_sessions": 1
+          },
+          "source_metric_row_ids": ["row-05", "row-06", "row-20"],
+          "source_artifact_ids": ["artifact-ga4_landing_daily-0", "artifact-gsc_page_daily-0"]
+        },
+        {
+          "canonical_url": "https://example.test/pricing",
+          "site_url_id": null,
+          "metrics": {
+            "ctr": 0.05,
+            "clicks": 1,
+            "position": 2.5,
+            "sessions": 2,
+            "key_events": 1,
+            "impressions": 20,
+            "engaged_sessions": 1
+          },
+          "source_metric_row_ids": ["row-08", "row-22"],
+          "source_artifact_ids": ["artifact-ga4_landing_daily-0", "artifact-gsc_page_daily-0"]
+        }
+      ],
+      "queries": [
+        {
+          "normalized_query": "best shoes",
+          "metrics": {
+            "ctr": 0.075,
+            "clicks": 3,
+            "position": 5.5,
+            "impressions": 40
+          },
+          "source_metric_row_ids": ["row-10", "row-11"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        },
+        {
+          "normalized_query": "running tips",
+          "metrics": {
+            "ctr": 0.2,
+            "clicks": 4,
+            "position": 5.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-12"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        }
+      ],
+      "dimensions": [
+        {
+          "dimension": "bing_page",
+          "dimension_key": "https://example.test/guide",
+          "display_value": "https://example.test/guide",
+          "metrics": {
+            "ctr": 0.06666666666666667,
+            "clicks": 2,
+            "position": 3,
+            "impressions": 30
+          },
+          "source_metric_row_ids": ["row-24"],
+          "source_artifact_ids": ["artifact-bing_page_daily-0"]
+        },
+        {
+          "dimension": "bing_query",
+          "dimension_key": "guide",
+          "display_value": "guide",
+          "metrics": {
+            "ctr": 0.06666666666666667,
+            "clicks": 1,
+            "position": 4,
+            "impressions": 15
+          },
+          "source_metric_row_ids": ["row-25"],
+          "source_artifact_ids": ["artifact-bing_query_daily-0"]
+        },
+        {
+          "dimension": "country",
+          "dimension_key": "usa",
+          "display_value": "usa",
+          "metrics": {
+            "ctr": 0.01,
+            "clicks": 1,
+            "position": 8.25,
+            "impressions": 100
+          },
+          "source_metric_row_ids": ["row-13"],
+          "source_artifact_ids": ["artifact-gsc_country_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-01",
+          "display_value": "2026-07-01",
+          "metrics": {
+            "ctr": 0.09090909090909091,
+            "clicks": 4,
+            "position": 3.5,
+            "impressions": 44
+          },
+          "source_metric_row_ids": ["row-00"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-06",
+          "display_value": "2026-07-06",
+          "metrics": {
+            "ctr": 0.047619047619047616,
+            "clicks": 2,
+            "position": 7.25,
+            "impressions": 42
+          },
+          "source_metric_row_ids": ["row-01"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-14",
+          "display_value": "2026-07-14",
+          "metrics": {
+            "ctr": 0.1836734693877551,
+            "clicks": 9,
+            "position": 1.5,
+            "impressions": 49
+          },
+          "source_metric_row_ids": ["row-02"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-27",
+          "display_value": "2026-07-27",
+          "metrics": {
+            "ctr": 0,
+            "clicks": 0,
+            "position": 12,
+            "impressions": 40
+          },
+          "source_metric_row_ids": ["row-03"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-28",
+          "display_value": "2026-07-28",
+          "metrics": {
+            "ctr": 0.13043478260869565,
+            "clicks": 6,
+            "position": 4.75,
+            "impressions": 46
+          },
+          "source_metric_row_ids": ["row-04"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "device",
+          "dimension_key": "DESKTOP",
+          "display_value": "DESKTOP",
+          "metrics": {
+            "ctr": 0.01,
+            "clicks": 1,
+            "position": 8.25,
+            "impressions": 100
+          },
+          "source_metric_row_ids": ["row-15"],
+          "source_artifact_ids": ["artifact-gsc_device_daily-1"]
+        },
+        {
+          "dimension": "page",
+          "dimension_key": "https://example.test/guide",
+          "display_value": "https://example.test/guide",
+          "metrics": {
+            "ctr": 0.07142857142857142,
+            "clicks": 5,
+            "position": 2.5,
+            "impressions": 70
+          },
+          "source_metric_row_ids": ["row-05", "row-06"],
+          "source_artifact_ids": ["artifact-gsc_page_daily-0"]
+        },
+        {
+          "dimension": "page",
+          "dimension_key": "https://example.test/pricing",
+          "display_value": "https://example.test/pricing",
+          "metrics": {
+            "ctr": 0.05,
+            "clicks": 1,
+            "position": 2.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-08"],
+          "source_artifact_ids": ["artifact-gsc_page_daily-0"]
+        },
+        {
+          "dimension": "query",
+          "dimension_key": "best shoes",
+          "display_value": "best shoes",
+          "metrics": {
+            "ctr": 0.075,
+            "clicks": 3,
+            "position": 5.5,
+            "impressions": 40
+          },
+          "source_metric_row_ids": ["row-10", "row-11"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        },
+        {
+          "dimension": "query",
+          "dimension_key": "running tips",
+          "display_value": "running tips",
+          "metrics": {
+            "ctr": 0.2,
+            "clicks": 4,
+            "position": 5.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-12"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        }
+      ]
+    },
+    {
+      "start": "2026-07-10",
+      "end": "2026-07-20",
+      "granularity": "day",
+      "preset_window_days": null,
+      "metrics": {
+        "series": {
+          "ctr": [
+            {
+              "date": "2026-07-10",
+              "value": null
+            },
+            {
+              "date": "2026-07-11",
+              "value": null
+            },
+            {
+              "date": "2026-07-12",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": null
+            },
+            {
+              "date": "2026-07-14",
+              "value": 0.1836734693877551
+            },
+            {
+              "date": "2026-07-15",
+              "value": null
+            },
+            {
+              "date": "2026-07-16",
+              "value": null
+            },
+            {
+              "date": "2026-07-17",
+              "value": null
+            },
+            {
+              "date": "2026-07-18",
+              "value": null
+            },
+            {
+              "date": "2026-07-19",
+              "value": null
+            },
+            {
+              "date": "2026-07-20",
+              "value": null
+            }
+          ],
+          "clicks": [
+            {
+              "date": "2026-07-10",
+              "value": 0
+            },
+            {
+              "date": "2026-07-11",
+              "value": 0
+            },
+            {
+              "date": "2026-07-12",
+              "value": 0
+            },
+            {
+              "date": "2026-07-13",
+              "value": 0
+            },
+            {
+              "date": "2026-07-14",
+              "value": 9
+            },
+            {
+              "date": "2026-07-15",
+              "value": 0
+            },
+            {
+              "date": "2026-07-16",
+              "value": 0
+            },
+            {
+              "date": "2026-07-17",
+              "value": 0
+            },
+            {
+              "date": "2026-07-18",
+              "value": 0
+            },
+            {
+              "date": "2026-07-19",
+              "value": 0
+            },
+            {
+              "date": "2026-07-20",
+              "value": 0
+            }
+          ],
+          "position": [
+            {
+              "date": "2026-07-10",
+              "value": null
+            },
+            {
+              "date": "2026-07-11",
+              "value": null
+            },
+            {
+              "date": "2026-07-12",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": null
+            },
+            {
+              "date": "2026-07-14",
+              "value": 1.5
+            },
+            {
+              "date": "2026-07-15",
+              "value": null
+            },
+            {
+              "date": "2026-07-16",
+              "value": null
+            },
+            {
+              "date": "2026-07-17",
+              "value": null
+            },
+            {
+              "date": "2026-07-18",
+              "value": null
+            },
+            {
+              "date": "2026-07-19",
+              "value": null
+            },
+            {
+              "date": "2026-07-20",
+              "value": null
+            }
+          ],
+          "sessions": [
+            {
+              "date": "2026-07-10",
+              "value": null
+            },
+            {
+              "date": "2026-07-11",
+              "value": null
+            },
+            {
+              "date": "2026-07-12",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": null
+            },
+            {
+              "date": "2026-07-14",
+              "value": null
+            },
+            {
+              "date": "2026-07-15",
+              "value": null
+            },
+            {
+              "date": "2026-07-16",
+              "value": null
+            },
+            {
+              "date": "2026-07-17",
+              "value": null
+            },
+            {
+              "date": "2026-07-18",
+              "value": null
+            },
+            {
+              "date": "2026-07-19",
+              "value": null
+            },
+            {
+              "date": "2026-07-20",
+              "value": null
+            }
+          ],
+          "key_events": [
+            {
+              "date": "2026-07-10",
+              "value": null
+            },
+            {
+              "date": "2026-07-11",
+              "value": null
+            },
+            {
+              "date": "2026-07-12",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": null
+            },
+            {
+              "date": "2026-07-14",
+              "value": null
+            },
+            {
+              "date": "2026-07-15",
+              "value": null
+            },
+            {
+              "date": "2026-07-16",
+              "value": null
+            },
+            {
+              "date": "2026-07-17",
+              "value": null
+            },
+            {
+              "date": "2026-07-18",
+              "value": null
+            },
+            {
+              "date": "2026-07-19",
+              "value": null
+            },
+            {
+              "date": "2026-07-20",
+              "value": null
+            }
+          ],
+          "impressions": [
+            {
+              "date": "2026-07-10",
+              "value": 0
+            },
+            {
+              "date": "2026-07-11",
+              "value": 0
+            },
+            {
+              "date": "2026-07-12",
+              "value": 0
+            },
+            {
+              "date": "2026-07-13",
+              "value": 0
+            },
+            {
+              "date": "2026-07-14",
+              "value": 49
+            },
+            {
+              "date": "2026-07-15",
+              "value": 0
+            },
+            {
+              "date": "2026-07-16",
+              "value": 0
+            },
+            {
+              "date": "2026-07-17",
+              "value": 0
+            },
+            {
+              "date": "2026-07-18",
+              "value": 0
+            },
+            {
+              "date": "2026-07-19",
+              "value": 0
+            },
+            {
+              "date": "2026-07-20",
+              "value": 0
+            }
+          ],
+          "engaged_sessions": [
+            {
+              "date": "2026-07-10",
+              "value": null
+            },
+            {
+              "date": "2026-07-11",
+              "value": null
+            },
+            {
+              "date": "2026-07-12",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": null
+            },
+            {
+              "date": "2026-07-14",
+              "value": null
+            },
+            {
+              "date": "2026-07-15",
+              "value": null
+            },
+            {
+              "date": "2026-07-16",
+              "value": null
+            },
+            {
+              "date": "2026-07-17",
+              "value": null
+            },
+            {
+              "date": "2026-07-18",
+              "value": null
+            },
+            {
+              "date": "2026-07-19",
+              "value": null
+            },
+            {
+              "date": "2026-07-20",
+              "value": null
+            }
+          ]
+        },
+        "totals": {
+          "ctr": 0.1836734693877551,
+          "clicks": 9,
+          "position": 1.5,
+          "sessions": null,
+          "key_events": null,
+          "impressions": 49,
+          "engaged_sessions": null
+        },
+        "provenance": {
+          "id_limit": 500,
+          "artifact_total": 3,
+          "metric_row_total": 3,
+          "artifacts_sampled": false,
+          "sampled_stat_rows": 0,
+          "excluded_host_rows": 0,
+          "metric_rows_sampled": false
+        }
+      },
+      "dimension_counts": {
+        "day": 1,
+        "page": 0,
+        "query": 0,
+        "device": 0,
+        "country": 0,
+        "bing_page": 1,
+        "bing_query": 1,
+        "search_appearance": 0
+      },
+      "source_metric_row_ids": ["row-02", "row-24", "row-25"],
+      "source_artifact_ids": [
+        "artifact-bing_page_daily-0",
+        "artifact-bing_query_daily-0",
+        "artifact-gsc_day_daily-0"
+      ],
+      "coverage": {
+        "latest_date": "2026-07-28",
+        "covered_days": 28,
+        "earliest_date": "2026-07-01",
+        "quality_days": {
+          "gsc_day_daily": 11,
+          "gsc_page_daily": 11,
+          "gsc_query_daily": 11,
+          "gsc_device_daily": 11,
+          "gsc_country_daily": 11
+        }
+      },
+      "pages": [],
+      "queries": [],
+      "dimensions": [
+        {
+          "dimension": "bing_page",
+          "dimension_key": "https://example.test/guide",
+          "display_value": "https://example.test/guide",
+          "metrics": {
+            "ctr": 0.06666666666666667,
+            "clicks": 2,
+            "position": 3,
+            "impressions": 30
+          },
+          "source_metric_row_ids": ["row-24"],
+          "source_artifact_ids": ["artifact-bing_page_daily-0"]
+        },
+        {
+          "dimension": "bing_query",
+          "dimension_key": "guide",
+          "display_value": "guide",
+          "metrics": {
+            "ctr": 0.06666666666666667,
+            "clicks": 1,
+            "position": 4,
+            "impressions": 15
+          },
+          "source_metric_row_ids": ["row-25"],
+          "source_artifact_ids": ["artifact-bing_query_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-14",
+          "display_value": "2026-07-14",
+          "metrics": {
+            "ctr": 0.1836734693877551,
+            "clicks": 9,
+            "position": 1.5,
+            "impressions": 49
+          },
+          "source_metric_row_ids": ["row-02"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        }
+      ]
+    },
+    {
+      "start": "2026-07-10",
+      "end": "2026-07-20",
+      "granularity": "month",
+      "preset_window_days": null,
+      "metrics": {
+        "series": {
+          "ctr": [
+            {
+              "date": "2026-07-10",
+              "value": 0.1836734693877551
+            }
+          ],
+          "clicks": [
+            {
+              "date": "2026-07-10",
+              "value": 9
+            }
+          ],
+          "position": [
+            {
+              "date": "2026-07-10",
+              "value": 1.5
+            }
+          ],
+          "sessions": [
+            {
+              "date": "2026-07-10",
+              "value": null
+            }
+          ],
+          "key_events": [
+            {
+              "date": "2026-07-10",
+              "value": null
+            }
+          ],
+          "impressions": [
+            {
+              "date": "2026-07-10",
+              "value": 49
+            }
+          ],
+          "engaged_sessions": [
+            {
+              "date": "2026-07-10",
+              "value": null
+            }
+          ]
+        },
+        "totals": {
+          "ctr": 0.1836734693877551,
+          "clicks": 9,
+          "position": 1.5,
+          "sessions": null,
+          "key_events": null,
+          "impressions": 49,
+          "engaged_sessions": null
+        },
+        "provenance": {
+          "id_limit": 500,
+          "artifact_total": 3,
+          "metric_row_total": 3,
+          "artifacts_sampled": false,
+          "sampled_stat_rows": 0,
+          "excluded_host_rows": 0,
+          "metric_rows_sampled": false
+        }
+      },
+      "dimension_counts": {
+        "day": 1,
+        "page": 0,
+        "query": 0,
+        "device": 0,
+        "country": 0,
+        "bing_page": 1,
+        "bing_query": 1,
+        "search_appearance": 0
+      },
+      "source_metric_row_ids": ["row-02", "row-24", "row-25"],
+      "source_artifact_ids": [
+        "artifact-bing_page_daily-0",
+        "artifact-bing_query_daily-0",
+        "artifact-gsc_day_daily-0"
+      ],
+      "coverage": {
+        "latest_date": "2026-07-28",
+        "covered_days": 28,
+        "earliest_date": "2026-07-01",
+        "quality_days": {
+          "gsc_day_daily": 11,
+          "gsc_page_daily": 11,
+          "gsc_query_daily": 11,
+          "gsc_device_daily": 11,
+          "gsc_country_daily": 11
+        }
+      },
+      "pages": [],
+      "queries": [],
+      "dimensions": [
+        {
+          "dimension": "bing_page",
+          "dimension_key": "https://example.test/guide",
+          "display_value": "https://example.test/guide",
+          "metrics": {
+            "ctr": 0.06666666666666667,
+            "clicks": 2,
+            "position": 3,
+            "impressions": 30
+          },
+          "source_metric_row_ids": ["row-24"],
+          "source_artifact_ids": ["artifact-bing_page_daily-0"]
+        },
+        {
+          "dimension": "bing_query",
+          "dimension_key": "guide",
+          "display_value": "guide",
+          "metrics": {
+            "ctr": 0.06666666666666667,
+            "clicks": 1,
+            "position": 4,
+            "impressions": 15
+          },
+          "source_metric_row_ids": ["row-25"],
+          "source_artifact_ids": ["artifact-bing_query_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-14",
+          "display_value": "2026-07-14",
+          "metrics": {
+            "ctr": 0.1836734693877551,
+            "clicks": 9,
+            "position": 1.5,
+            "impressions": 49
+          },
+          "source_metric_row_ids": ["row-02"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        }
+      ]
+    },
+    {
+      "start": "2026-07-10",
+      "end": "2026-07-20",
+      "granularity": "week",
+      "preset_window_days": null,
+      "metrics": {
+        "series": {
+          "ctr": [
+            {
+              "date": "2026-07-10",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": 0.1836734693877551
+            },
+            {
+              "date": "2026-07-20",
+              "value": null
+            }
+          ],
+          "clicks": [
+            {
+              "date": "2026-07-10",
+              "value": 0
+            },
+            {
+              "date": "2026-07-13",
+              "value": 9
+            },
+            {
+              "date": "2026-07-20",
+              "value": 0
+            }
+          ],
+          "position": [
+            {
+              "date": "2026-07-10",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": 1.5
+            },
+            {
+              "date": "2026-07-20",
+              "value": null
+            }
+          ],
+          "sessions": [
+            {
+              "date": "2026-07-10",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": null
+            },
+            {
+              "date": "2026-07-20",
+              "value": null
+            }
+          ],
+          "key_events": [
+            {
+              "date": "2026-07-10",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": null
+            },
+            {
+              "date": "2026-07-20",
+              "value": null
+            }
+          ],
+          "impressions": [
+            {
+              "date": "2026-07-10",
+              "value": 0
+            },
+            {
+              "date": "2026-07-13",
+              "value": 49
+            },
+            {
+              "date": "2026-07-20",
+              "value": 0
+            }
+          ],
+          "engaged_sessions": [
+            {
+              "date": "2026-07-10",
+              "value": null
+            },
+            {
+              "date": "2026-07-13",
+              "value": null
+            },
+            {
+              "date": "2026-07-20",
+              "value": null
+            }
+          ]
+        },
+        "totals": {
+          "ctr": 0.1836734693877551,
+          "clicks": 9,
+          "position": 1.5,
+          "sessions": null,
+          "key_events": null,
+          "impressions": 49,
+          "engaged_sessions": null
+        },
+        "provenance": {
+          "id_limit": 500,
+          "artifact_total": 3,
+          "metric_row_total": 3,
+          "artifacts_sampled": false,
+          "sampled_stat_rows": 0,
+          "excluded_host_rows": 0,
+          "metric_rows_sampled": false
+        }
+      },
+      "dimension_counts": {
+        "day": 1,
+        "page": 0,
+        "query": 0,
+        "device": 0,
+        "country": 0,
+        "bing_page": 1,
+        "bing_query": 1,
+        "search_appearance": 0
+      },
+      "source_metric_row_ids": ["row-02", "row-24", "row-25"],
+      "source_artifact_ids": [
+        "artifact-bing_page_daily-0",
+        "artifact-bing_query_daily-0",
+        "artifact-gsc_day_daily-0"
+      ],
+      "coverage": {
+        "latest_date": "2026-07-28",
+        "covered_days": 28,
+        "earliest_date": "2026-07-01",
+        "quality_days": {
+          "gsc_day_daily": 11,
+          "gsc_page_daily": 11,
+          "gsc_query_daily": 11,
+          "gsc_device_daily": 11,
+          "gsc_country_daily": 11
+        }
+      },
+      "pages": [],
+      "queries": [],
+      "dimensions": [
+        {
+          "dimension": "bing_page",
+          "dimension_key": "https://example.test/guide",
+          "display_value": "https://example.test/guide",
+          "metrics": {
+            "ctr": 0.06666666666666667,
+            "clicks": 2,
+            "position": 3,
+            "impressions": 30
+          },
+          "source_metric_row_ids": ["row-24"],
+          "source_artifact_ids": ["artifact-bing_page_daily-0"]
+        },
+        {
+          "dimension": "bing_query",
+          "dimension_key": "guide",
+          "display_value": "guide",
+          "metrics": {
+            "ctr": 0.06666666666666667,
+            "clicks": 1,
+            "position": 4,
+            "impressions": 15
+          },
+          "source_metric_row_ids": ["row-25"],
+          "source_artifact_ids": ["artifact-bing_query_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-14",
+          "display_value": "2026-07-14",
+          "metrics": {
+            "ctr": 0.1836734693877551,
+            "clicks": 9,
+            "position": 1.5,
+            "impressions": 49
+          },
+          "source_metric_row_ids": ["row-02"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        }
+      ]
+    },
+    {
+      "start": "2026-07-22",
+      "end": "2026-07-28",
+      "granularity": "day",
+      "preset_window_days": 7,
+      "metrics": {
+        "series": {
+          "ctr": [
+            {
+              "date": "2026-07-22",
+              "value": null
+            },
+            {
+              "date": "2026-07-23",
+              "value": null
+            },
+            {
+              "date": "2026-07-24",
+              "value": null
+            },
+            {
+              "date": "2026-07-25",
+              "value": null
+            },
+            {
+              "date": "2026-07-26",
+              "value": null
+            },
+            {
+              "date": "2026-07-27",
+              "value": 0
+            },
+            {
+              "date": "2026-07-28",
+              "value": 0.13043478260869565
+            }
+          ],
+          "clicks": [
+            {
+              "date": "2026-07-22",
+              "value": 0
+            },
+            {
+              "date": "2026-07-23",
+              "value": 0
+            },
+            {
+              "date": "2026-07-24",
+              "value": 0
+            },
+            {
+              "date": "2026-07-25",
+              "value": 0
+            },
+            {
+              "date": "2026-07-26",
+              "value": 0
+            },
+            {
+              "date": "2026-07-27",
+              "value": 0
+            },
+            {
+              "date": "2026-07-28",
+              "value": 6
+            }
+          ],
+          "position": [
+            {
+              "date": "2026-07-22",
+              "value": null
+            },
+            {
+              "date": "2026-07-23",
+              "value": null
+            },
+            {
+              "date": "2026-07-24",
+              "value": null
+            },
+            {
+              "date": "2026-07-25",
+              "value": null
+            },
+            {
+              "date": "2026-07-26",
+              "value": null
+            },
+            {
+              "date": "2026-07-27",
+              "value": 12
+            },
+            {
+              "date": "2026-07-28",
+              "value": 4.75
+            }
+          ],
+          "sessions": [
+            {
+              "date": "2026-07-22",
+              "value": null
+            },
+            {
+              "date": "2026-07-23",
+              "value": null
+            },
+            {
+              "date": "2026-07-24",
+              "value": null
+            },
+            {
+              "date": "2026-07-25",
+              "value": 6
+            },
+            {
+              "date": "2026-07-26",
+              "value": null
+            },
+            {
+              "date": "2026-07-27",
+              "value": null
+            },
+            {
+              "date": "2026-07-28",
+              "value": null
+            }
+          ],
+          "key_events": [
+            {
+              "date": "2026-07-22",
+              "value": null
+            },
+            {
+              "date": "2026-07-23",
+              "value": null
+            },
+            {
+              "date": "2026-07-24",
+              "value": null
+            },
+            {
+              "date": "2026-07-25",
+              "value": 1
+            },
+            {
+              "date": "2026-07-26",
+              "value": null
+            },
+            {
+              "date": "2026-07-27",
+              "value": null
+            },
+            {
+              "date": "2026-07-28",
+              "value": null
+            }
+          ],
+          "impressions": [
+            {
+              "date": "2026-07-22",
+              "value": 0
+            },
+            {
+              "date": "2026-07-23",
+              "value": 0
+            },
+            {
+              "date": "2026-07-24",
+              "value": 0
+            },
+            {
+              "date": "2026-07-25",
+              "value": 0
+            },
+            {
+              "date": "2026-07-26",
+              "value": 0
+            },
+            {
+              "date": "2026-07-27",
+              "value": 40
+            },
+            {
+              "date": "2026-07-28",
+              "value": 46
+            }
+          ],
+          "engaged_sessions": [
+            {
+              "date": "2026-07-22",
+              "value": null
+            },
+            {
+              "date": "2026-07-23",
+              "value": null
+            },
+            {
+              "date": "2026-07-24",
+              "value": null
+            },
+            {
+              "date": "2026-07-25",
+              "value": 2
+            },
+            {
+              "date": "2026-07-26",
+              "value": null
+            },
+            {
+              "date": "2026-07-27",
+              "value": null
+            },
+            {
+              "date": "2026-07-28",
+              "value": null
+            }
+          ]
+        },
+        "totals": {
+          "ctr": 0.06976744186046512,
+          "clicks": 6,
+          "position": 8.122093023255815,
+          "sessions": 6,
+          "key_events": 1,
+          "impressions": 86,
+          "engaged_sessions": 2
+        },
+        "provenance": {
+          "id_limit": 500,
+          "artifact_total": 5,
+          "metric_row_total": 6,
+          "artifacts_sampled": false,
+          "sampled_stat_rows": 0,
+          "excluded_host_rows": 1,
+          "metric_rows_sampled": false
+        }
+      },
+      "dimension_counts": {
+        "day": 2,
+        "page": 1,
+        "query": 1,
+        "device": 0,
+        "country": 0,
+        "bing_page": 0,
+        "bing_query": 0,
+        "search_appearance": 0
+      },
+      "source_metric_row_ids": ["row-03", "row-04", "row-08", "row-12", "row-18", "row-22"],
+      "source_artifact_ids": [
+        "artifact-ga4_channel_daily-0",
+        "artifact-ga4_landing_daily-0",
+        "artifact-gsc_day_daily-0",
+        "artifact-gsc_page_daily-0",
+        "artifact-gsc_query_daily-0"
+      ],
+      "coverage": {
+        "latest_date": "2026-07-28",
+        "covered_days": 28,
+        "earliest_date": "2026-07-01",
+        "quality_days": {
+          "gsc_day_daily": 7,
+          "gsc_page_daily": 7,
+          "gsc_query_daily": 7,
+          "gsc_device_daily": 7,
+          "gsc_country_daily": 7
+        }
+      },
+      "pages": [
+        {
+          "canonical_url": "https://example.test/pricing",
+          "site_url_id": null,
+          "metrics": {
+            "ctr": 0.05,
+            "clicks": 1,
+            "position": 2.5,
+            "sessions": 2,
+            "key_events": 1,
+            "impressions": 20,
+            "engaged_sessions": 1
+          },
+          "source_metric_row_ids": ["row-08", "row-22"],
+          "source_artifact_ids": ["artifact-ga4_landing_daily-0", "artifact-gsc_page_daily-0"]
+        }
+      ],
+      "queries": [
+        {
+          "normalized_query": "running tips",
+          "metrics": {
+            "ctr": 0.2,
+            "clicks": 4,
+            "position": 5.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-12"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        }
+      ],
+      "dimensions": [
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-27",
+          "display_value": "2026-07-27",
+          "metrics": {
+            "ctr": 0,
+            "clicks": 0,
+            "position": 12,
+            "impressions": 40
+          },
+          "source_metric_row_ids": ["row-03"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-28",
+          "display_value": "2026-07-28",
+          "metrics": {
+            "ctr": 0.13043478260869565,
+            "clicks": 6,
+            "position": 4.75,
+            "impressions": 46
+          },
+          "source_metric_row_ids": ["row-04"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "page",
+          "dimension_key": "https://example.test/pricing",
+          "display_value": "https://example.test/pricing",
+          "metrics": {
+            "ctr": 0.05,
+            "clicks": 1,
+            "position": 2.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-08"],
+          "source_artifact_ids": ["artifact-gsc_page_daily-0"]
+        },
+        {
+          "dimension": "query",
+          "dimension_key": "running tips",
+          "display_value": "running tips",
+          "metrics": {
+            "ctr": 0.2,
+            "clicks": 4,
+            "position": 5.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-12"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        }
+      ]
+    },
+    {
+      "start": "2026-07-22",
+      "end": "2026-07-28",
+      "granularity": "month",
+      "preset_window_days": 7,
+      "metrics": {
+        "series": {
+          "ctr": [
+            {
+              "date": "2026-07-22",
+              "value": 0.06976744186046512
+            }
+          ],
+          "clicks": [
+            {
+              "date": "2026-07-22",
+              "value": 6
+            }
+          ],
+          "position": [
+            {
+              "date": "2026-07-22",
+              "value": 8.122093023255815
+            }
+          ],
+          "sessions": [
+            {
+              "date": "2026-07-22",
+              "value": 6
+            }
+          ],
+          "key_events": [
+            {
+              "date": "2026-07-22",
+              "value": 1
+            }
+          ],
+          "impressions": [
+            {
+              "date": "2026-07-22",
+              "value": 86
+            }
+          ],
+          "engaged_sessions": [
+            {
+              "date": "2026-07-22",
+              "value": 2
+            }
+          ]
+        },
+        "totals": {
+          "ctr": 0.06976744186046512,
+          "clicks": 6,
+          "position": 8.122093023255815,
+          "sessions": 6,
+          "key_events": 1,
+          "impressions": 86,
+          "engaged_sessions": 2
+        },
+        "provenance": {
+          "id_limit": 500,
+          "artifact_total": 5,
+          "metric_row_total": 6,
+          "artifacts_sampled": false,
+          "sampled_stat_rows": 0,
+          "excluded_host_rows": 1,
+          "metric_rows_sampled": false
+        }
+      },
+      "dimension_counts": {
+        "day": 2,
+        "page": 1,
+        "query": 1,
+        "device": 0,
+        "country": 0,
+        "bing_page": 0,
+        "bing_query": 0,
+        "search_appearance": 0
+      },
+      "source_metric_row_ids": ["row-03", "row-04", "row-08", "row-12", "row-18", "row-22"],
+      "source_artifact_ids": [
+        "artifact-ga4_channel_daily-0",
+        "artifact-ga4_landing_daily-0",
+        "artifact-gsc_day_daily-0",
+        "artifact-gsc_page_daily-0",
+        "artifact-gsc_query_daily-0"
+      ],
+      "coverage": {
+        "latest_date": "2026-07-28",
+        "covered_days": 28,
+        "earliest_date": "2026-07-01",
+        "quality_days": {
+          "gsc_day_daily": 7,
+          "gsc_page_daily": 7,
+          "gsc_query_daily": 7,
+          "gsc_device_daily": 7,
+          "gsc_country_daily": 7
+        }
+      },
+      "pages": [
+        {
+          "canonical_url": "https://example.test/pricing",
+          "site_url_id": null,
+          "metrics": {
+            "ctr": 0.05,
+            "clicks": 1,
+            "position": 2.5,
+            "sessions": 2,
+            "key_events": 1,
+            "impressions": 20,
+            "engaged_sessions": 1
+          },
+          "source_metric_row_ids": ["row-08", "row-22"],
+          "source_artifact_ids": ["artifact-ga4_landing_daily-0", "artifact-gsc_page_daily-0"]
+        }
+      ],
+      "queries": [
+        {
+          "normalized_query": "running tips",
+          "metrics": {
+            "ctr": 0.2,
+            "clicks": 4,
+            "position": 5.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-12"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        }
+      ],
+      "dimensions": [
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-27",
+          "display_value": "2026-07-27",
+          "metrics": {
+            "ctr": 0,
+            "clicks": 0,
+            "position": 12,
+            "impressions": 40
+          },
+          "source_metric_row_ids": ["row-03"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-28",
+          "display_value": "2026-07-28",
+          "metrics": {
+            "ctr": 0.13043478260869565,
+            "clicks": 6,
+            "position": 4.75,
+            "impressions": 46
+          },
+          "source_metric_row_ids": ["row-04"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "page",
+          "dimension_key": "https://example.test/pricing",
+          "display_value": "https://example.test/pricing",
+          "metrics": {
+            "ctr": 0.05,
+            "clicks": 1,
+            "position": 2.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-08"],
+          "source_artifact_ids": ["artifact-gsc_page_daily-0"]
+        },
+        {
+          "dimension": "query",
+          "dimension_key": "running tips",
+          "display_value": "running tips",
+          "metrics": {
+            "ctr": 0.2,
+            "clicks": 4,
+            "position": 5.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-12"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        }
+      ]
+    },
+    {
+      "start": "2026-07-22",
+      "end": "2026-07-28",
+      "granularity": "week",
+      "preset_window_days": 7,
+      "metrics": {
+        "series": {
+          "ctr": [
+            {
+              "date": "2026-07-22",
+              "value": null
+            },
+            {
+              "date": "2026-07-27",
+              "value": 0.06976744186046512
+            }
+          ],
+          "clicks": [
+            {
+              "date": "2026-07-22",
+              "value": 0
+            },
+            {
+              "date": "2026-07-27",
+              "value": 6
+            }
+          ],
+          "position": [
+            {
+              "date": "2026-07-22",
+              "value": null
+            },
+            {
+              "date": "2026-07-27",
+              "value": 8.122093023255815
+            }
+          ],
+          "sessions": [
+            {
+              "date": "2026-07-22",
+              "value": 6
+            },
+            {
+              "date": "2026-07-27",
+              "value": null
+            }
+          ],
+          "key_events": [
+            {
+              "date": "2026-07-22",
+              "value": 1
+            },
+            {
+              "date": "2026-07-27",
+              "value": null
+            }
+          ],
+          "impressions": [
+            {
+              "date": "2026-07-22",
+              "value": 0
+            },
+            {
+              "date": "2026-07-27",
+              "value": 86
+            }
+          ],
+          "engaged_sessions": [
+            {
+              "date": "2026-07-22",
+              "value": 2
+            },
+            {
+              "date": "2026-07-27",
+              "value": null
+            }
+          ]
+        },
+        "totals": {
+          "ctr": 0.06976744186046512,
+          "clicks": 6,
+          "position": 8.122093023255815,
+          "sessions": 6,
+          "key_events": 1,
+          "impressions": 86,
+          "engaged_sessions": 2
+        },
+        "provenance": {
+          "id_limit": 500,
+          "artifact_total": 5,
+          "metric_row_total": 6,
+          "artifacts_sampled": false,
+          "sampled_stat_rows": 0,
+          "excluded_host_rows": 1,
+          "metric_rows_sampled": false
+        }
+      },
+      "dimension_counts": {
+        "day": 2,
+        "page": 1,
+        "query": 1,
+        "device": 0,
+        "country": 0,
+        "bing_page": 0,
+        "bing_query": 0,
+        "search_appearance": 0
+      },
+      "source_metric_row_ids": ["row-03", "row-04", "row-08", "row-12", "row-18", "row-22"],
+      "source_artifact_ids": [
+        "artifact-ga4_channel_daily-0",
+        "artifact-ga4_landing_daily-0",
+        "artifact-gsc_day_daily-0",
+        "artifact-gsc_page_daily-0",
+        "artifact-gsc_query_daily-0"
+      ],
+      "coverage": {
+        "latest_date": "2026-07-28",
+        "covered_days": 28,
+        "earliest_date": "2026-07-01",
+        "quality_days": {
+          "gsc_day_daily": 7,
+          "gsc_page_daily": 7,
+          "gsc_query_daily": 7,
+          "gsc_device_daily": 7,
+          "gsc_country_daily": 7
+        }
+      },
+      "pages": [
+        {
+          "canonical_url": "https://example.test/pricing",
+          "site_url_id": null,
+          "metrics": {
+            "ctr": 0.05,
+            "clicks": 1,
+            "position": 2.5,
+            "sessions": 2,
+            "key_events": 1,
+            "impressions": 20,
+            "engaged_sessions": 1
+          },
+          "source_metric_row_ids": ["row-08", "row-22"],
+          "source_artifact_ids": ["artifact-ga4_landing_daily-0", "artifact-gsc_page_daily-0"]
+        }
+      ],
+      "queries": [
+        {
+          "normalized_query": "running tips",
+          "metrics": {
+            "ctr": 0.2,
+            "clicks": 4,
+            "position": 5.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-12"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        }
+      ],
+      "dimensions": [
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-27",
+          "display_value": "2026-07-27",
+          "metrics": {
+            "ctr": 0,
+            "clicks": 0,
+            "position": 12,
+            "impressions": 40
+          },
+          "source_metric_row_ids": ["row-03"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-28",
+          "display_value": "2026-07-28",
+          "metrics": {
+            "ctr": 0.13043478260869565,
+            "clicks": 6,
+            "position": 4.75,
+            "impressions": 46
+          },
+          "source_metric_row_ids": ["row-04"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        },
+        {
+          "dimension": "page",
+          "dimension_key": "https://example.test/pricing",
+          "display_value": "https://example.test/pricing",
+          "metrics": {
+            "ctr": 0.05,
+            "clicks": 1,
+            "position": 2.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-08"],
+          "source_artifact_ids": ["artifact-gsc_page_daily-0"]
+        },
+        {
+          "dimension": "query",
+          "dimension_key": "running tips",
+          "display_value": "running tips",
+          "metrics": {
+            "ctr": 0.2,
+            "clicks": 4,
+            "position": 5.5,
+            "impressions": 20
+          },
+          "source_metric_row_ids": ["row-12"],
+          "source_artifact_ids": ["artifact-gsc_query_daily-0"]
+        }
+      ]
+    },
+    {
+      "start": "2026-07-28",
+      "end": "2026-07-28",
+      "granularity": "day",
+      "preset_window_days": 1,
+      "metrics": {
+        "series": {
+          "ctr": [
+            {
+              "date": "2026-07-28",
+              "value": 0.13043478260869565
+            }
+          ],
+          "clicks": [
+            {
+              "date": "2026-07-28",
+              "value": 6
+            }
+          ],
+          "position": [
+            {
+              "date": "2026-07-28",
+              "value": 4.75
+            }
+          ],
+          "sessions": [
+            {
+              "date": "2026-07-28",
+              "value": null
+            }
+          ],
+          "key_events": [
+            {
+              "date": "2026-07-28",
+              "value": null
+            }
+          ],
+          "impressions": [
+            {
+              "date": "2026-07-28",
+              "value": 46
+            }
+          ],
+          "engaged_sessions": [
+            {
+              "date": "2026-07-28",
+              "value": null
+            }
+          ]
+        },
+        "totals": {
+          "ctr": 0.13043478260869565,
+          "clicks": 6,
+          "position": 4.75,
+          "sessions": null,
+          "key_events": null,
+          "impressions": 46,
+          "engaged_sessions": null
+        },
+        "provenance": {
+          "id_limit": 500,
+          "artifact_total": 1,
+          "metric_row_total": 1,
+          "artifacts_sampled": false,
+          "sampled_stat_rows": 0,
+          "excluded_host_rows": 0,
+          "metric_rows_sampled": false
+        }
+      },
+      "dimension_counts": {
+        "day": 1,
+        "page": 0,
+        "query": 0,
+        "device": 0,
+        "country": 0,
+        "bing_page": 0,
+        "bing_query": 0,
+        "search_appearance": 0
+      },
+      "source_metric_row_ids": ["row-04"],
+      "source_artifact_ids": ["artifact-gsc_day_daily-0"],
+      "coverage": {
+        "latest_date": "2026-07-28",
+        "covered_days": 28,
+        "earliest_date": "2026-07-01",
+        "quality_days": {
+          "gsc_day_daily": 1,
+          "gsc_page_daily": 1,
+          "gsc_query_daily": 1,
+          "gsc_device_daily": 1,
+          "gsc_country_daily": 1
+        }
+      },
+      "pages": [],
+      "queries": [],
+      "dimensions": [
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-28",
+          "display_value": "2026-07-28",
+          "metrics": {
+            "ctr": 0.13043478260869565,
+            "clicks": 6,
+            "position": 4.75,
+            "impressions": 46
+          },
+          "source_metric_row_ids": ["row-04"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        }
+      ]
+    },
+    {
+      "start": "2026-07-28",
+      "end": "2026-07-28",
+      "granularity": "month",
+      "preset_window_days": 1,
+      "metrics": {
+        "series": {
+          "ctr": [
+            {
+              "date": "2026-07-28",
+              "value": 0.13043478260869565
+            }
+          ],
+          "clicks": [
+            {
+              "date": "2026-07-28",
+              "value": 6
+            }
+          ],
+          "position": [
+            {
+              "date": "2026-07-28",
+              "value": 4.75
+            }
+          ],
+          "sessions": [
+            {
+              "date": "2026-07-28",
+              "value": null
+            }
+          ],
+          "key_events": [
+            {
+              "date": "2026-07-28",
+              "value": null
+            }
+          ],
+          "impressions": [
+            {
+              "date": "2026-07-28",
+              "value": 46
+            }
+          ],
+          "engaged_sessions": [
+            {
+              "date": "2026-07-28",
+              "value": null
+            }
+          ]
+        },
+        "totals": {
+          "ctr": 0.13043478260869565,
+          "clicks": 6,
+          "position": 4.75,
+          "sessions": null,
+          "key_events": null,
+          "impressions": 46,
+          "engaged_sessions": null
+        },
+        "provenance": {
+          "id_limit": 500,
+          "artifact_total": 1,
+          "metric_row_total": 1,
+          "artifacts_sampled": false,
+          "sampled_stat_rows": 0,
+          "excluded_host_rows": 0,
+          "metric_rows_sampled": false
+        }
+      },
+      "dimension_counts": {
+        "day": 1,
+        "page": 0,
+        "query": 0,
+        "device": 0,
+        "country": 0,
+        "bing_page": 0,
+        "bing_query": 0,
+        "search_appearance": 0
+      },
+      "source_metric_row_ids": ["row-04"],
+      "source_artifact_ids": ["artifact-gsc_day_daily-0"],
+      "coverage": {
+        "latest_date": "2026-07-28",
+        "covered_days": 28,
+        "earliest_date": "2026-07-01",
+        "quality_days": {
+          "gsc_day_daily": 1,
+          "gsc_page_daily": 1,
+          "gsc_query_daily": 1,
+          "gsc_device_daily": 1,
+          "gsc_country_daily": 1
+        }
+      },
+      "pages": [],
+      "queries": [],
+      "dimensions": [
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-28",
+          "display_value": "2026-07-28",
+          "metrics": {
+            "ctr": 0.13043478260869565,
+            "clicks": 6,
+            "position": 4.75,
+            "impressions": 46
+          },
+          "source_metric_row_ids": ["row-04"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        }
+      ]
+    },
+    {
+      "start": "2026-07-28",
+      "end": "2026-07-28",
+      "granularity": "week",
+      "preset_window_days": 1,
+      "metrics": {
+        "series": {
+          "ctr": [
+            {
+              "date": "2026-07-28",
+              "value": 0.13043478260869565
+            }
+          ],
+          "clicks": [
+            {
+              "date": "2026-07-28",
+              "value": 6
+            }
+          ],
+          "position": [
+            {
+              "date": "2026-07-28",
+              "value": 4.75
+            }
+          ],
+          "sessions": [
+            {
+              "date": "2026-07-28",
+              "value": null
+            }
+          ],
+          "key_events": [
+            {
+              "date": "2026-07-28",
+              "value": null
+            }
+          ],
+          "impressions": [
+            {
+              "date": "2026-07-28",
+              "value": 46
+            }
+          ],
+          "engaged_sessions": [
+            {
+              "date": "2026-07-28",
+              "value": null
+            }
+          ]
+        },
+        "totals": {
+          "ctr": 0.13043478260869565,
+          "clicks": 6,
+          "position": 4.75,
+          "sessions": null,
+          "key_events": null,
+          "impressions": 46,
+          "engaged_sessions": null
+        },
+        "provenance": {
+          "id_limit": 500,
+          "artifact_total": 1,
+          "metric_row_total": 1,
+          "artifacts_sampled": false,
+          "sampled_stat_rows": 0,
+          "excluded_host_rows": 0,
+          "metric_rows_sampled": false
+        }
+      },
+      "dimension_counts": {
+        "day": 1,
+        "page": 0,
+        "query": 0,
+        "device": 0,
+        "country": 0,
+        "bing_page": 0,
+        "bing_query": 0,
+        "search_appearance": 0
+      },
+      "source_metric_row_ids": ["row-04"],
+      "source_artifact_ids": ["artifact-gsc_day_daily-0"],
+      "coverage": {
+        "latest_date": "2026-07-28",
+        "covered_days": 28,
+        "earliest_date": "2026-07-01",
+        "quality_days": {
+          "gsc_day_daily": 1,
+          "gsc_page_daily": 1,
+          "gsc_query_daily": 1,
+          "gsc_device_daily": 1,
+          "gsc_country_daily": 1
+        }
+      },
+      "pages": [],
+      "queries": [],
+      "dimensions": [
+        {
+          "dimension": "day",
+          "dimension_key": "2026-07-28",
+          "display_value": "2026-07-28",
+          "metrics": {
+            "ctr": 0.13043478260869565,
+            "clicks": 6,
+            "position": 4.75,
+            "impressions": 46
+          },
+          "source_metric_row_ids": ["row-04"],
+          "source_artifact_ids": ["artifact-gsc_day_daily-0"]
+        }
+      ]
+    }
+  ],
+  "search_days": [
+    {
+      "url_hash": "ef1714d056bc62136b4d0416f3813591e4c8bb38f69f74b44d2bc786762a6819",
+      "canonical_url": "https://example.test/guide",
+      "clicks": 5,
+      "impressions": 70,
+      "position_weighted": 175,
+      "position_impressions": 70,
+      "source_metric_row_ids": ["row-05", "row-06"],
+      "formula_version": "traffic-formula-1",
+      "day": "2026-07-02"
+    },
+    {
+      "url_hash": "7c668777c04ae7f53c539cb5bc5473db4bc73addffa4f12cd3588be7754c3d4e",
+      "canonical_url": "https://example.test/pricing",
+      "clicks": 1,
+      "impressions": 20,
+      "position_weighted": 50,
+      "position_impressions": 20,
+      "source_metric_row_ids": ["row-08"],
+      "formula_version": "traffic-formula-1",
+      "day": "2026-07-27"
+    }
+  ],
+  "organic_days": [
+    {
+      "url_hash": "ef1714d056bc62136b4d0416f3813591e4c8bb38f69f74b44d2bc786762a6819",
+      "canonical_url": "https://example.test/guide",
+      "sessions": 7,
+      "key_events": 1,
+      "source_metric_row_ids": ["row-20"],
+      "formula_version": "traffic-formula-1",
+      "day": "2026-07-02"
+    },
+    {
+      "url_hash": "7c668777c04ae7f53c539cb5bc5473db4bc73addffa4f12cd3588be7754c3d4e",
+      "canonical_url": "https://example.test/pricing",
+      "sessions": 2,
+      "key_events": 1,
+      "source_metric_row_ids": ["row-22"],
+      "formula_version": "traffic-formula-1",
+      "day": "2026-07-27"
+    }
+  ],
+  "demand": [
+    {
+      "manual": false,
+      "window_end": "2026-07-28",
+      "window_start": "2026-07-01",
+      "revision_length": 24
+    }
+  ]
+}

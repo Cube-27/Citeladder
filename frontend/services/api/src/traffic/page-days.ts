@@ -5,6 +5,8 @@ import type { Database } from '../db/database.ts';
 import { hash } from '../crypto-text.ts';
 import { canonicalPage, landingPage, pathIdentity } from '../page-identity.ts';
 import { dimensionValues, metricCount, numberOrNull, type MetricRow } from './accumulators.ts';
+import { selectedPartitions } from '../integrations/partitions.ts';
+import { metricRowBatches } from './scan.ts';
 
 const p = policy.traffic;
 const MAX_URL_LENGTH = 2048;
@@ -63,6 +65,11 @@ export class PageDays {
     this.hosts = hosts;
   }
 
+  clear() {
+    this.search.clear();
+    this.organic.clear();
+  }
+
   add(rows: readonly MetricRow[]) {
     for (const row of rows) {
       const values = dimensionValues(row);
@@ -115,7 +122,20 @@ export class PageDays {
   }
 }
 
-export async function replacePageDays(db: Database, scope: PageDayScope, days: PageDays) {
+async function clearPageDays(db: Database, scope: PageDayScope) {
+  const start = sql<Date>`${scope.start}::date`,
+    end = sql<Date>`${scope.end}::date`;
+  for (const table of ['search_console_page_daily', 'organic_landing_daily'] as const)
+    await db // NOSONAR
+      .deleteFrom(table)
+      .where('workspace_id', '=', scope.workspaceId)
+      .where('project_id', '=', scope.projectId)
+      .where('reporting_date', '>=', start)
+      .where('reporting_date', '<=', end)
+      .execute();
+}
+
+async function insertPageDays(db: Database, scope: PageDayScope, days: PageDays) {
   const owned = {
     workspace_id: scope.workspaceId,
     project_id: scope.projectId,
@@ -126,22 +146,6 @@ export async function replacePageDays(db: Database, scope: PageDayScope, days: P
     id: randomUUID(),
     source_metric_row_ids: JSON.stringify(day.source_metric_row_ids),
   });
-  const start = sql<Date>`${scope.start}::date`,
-    end = sql<Date>`${scope.end}::date`;
-  await db
-    .deleteFrom('search_console_page_daily')
-    .where('workspace_id', '=', scope.workspaceId)
-    .where('project_id', '=', scope.projectId)
-    .where('reporting_date', '>=', start)
-    .where('reporting_date', '<=', end)
-    .execute();
-  await db
-    .deleteFrom('organic_landing_daily')
-    .where('workspace_id', '=', scope.workspaceId)
-    .where('project_id', '=', scope.projectId)
-    .where('reporting_date', '>=', start)
-    .where('reporting_date', '<=', end)
-    .execute();
   const size = p.TRAFFIC_METRIC_ROW_BATCH_SIZE;
   const search = [...days.search.values()],
     organic = [...days.organic.values()];
@@ -155,4 +159,29 @@ export async function replacePageDays(db: Database, scope: PageDayScope, days: P
       .insertInto('organic_landing_daily')
       .values(organic.slice(i, i + size).map((day) => ({ ...day, ...row(day) })))
       .execute();
+}
+
+export async function projectPageDays(
+  db: Database,
+  scope: PageDayScope,
+  input: Readonly<{ days: PageDays; checkCancelled: (boundary: string) => Promise<void> }>,
+) {
+  await clearPageDays(db, scope);
+  const partitions = await selectedPartitions(db, {
+    ...scope,
+    datasets: [p.DATASET_GSC_PAGE_DAILY, p.DATASET_GA4_LANDING_DAILY],
+    dayFirst: true,
+  });
+  let day: string | null = null;
+  for await (const batch of metricRowBatches(db, scope, partitions)) {
+    await input.checkCancelled('page-day batch');
+    if (day !== null && batch.partition.day !== day) {
+      await insertPageDays(db, scope, input.days);
+      input.days.clear();
+    }
+    day = batch.partition.day;
+    input.days.add(batch.rows);
+  }
+  await insertPageDays(db, scope, input.days);
+  input.days.clear();
 }
