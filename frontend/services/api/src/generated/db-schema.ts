@@ -409,6 +409,7 @@ export interface AiReferralLandingDaily {
   id: string;
   key_events: number;
   project_id: string;
+  purchase_revenue: number | null;
   reporting_date: Timestamp;
   reporting_timezone: string;
   resource_class: string;
@@ -2004,6 +2005,28 @@ export interface FactVerifications {
   task_id: string;
   usage: Json | null;
   verify_template_version: string;
+  workspace_id: string;
+}
+
+export interface Ga4ItemRevenueDaily {
+  ai_item_revenue: number;
+  ai_items_purchased: number;
+  formula_version: string;
+  id: string;
+  item_id: string;
+  project_id: string;
+  reporting_date: Timestamp;
+  source_metric_row_ids: Json;
+  workspace_id: string;
+}
+
+export interface Ga4ItemRevenueDays {
+  complete: boolean;
+  currency_code: string | null;
+  formula_version: string;
+  item_rows: number;
+  project_id: string;
+  reporting_date: Timestamp;
   workspace_id: string;
 }
 
@@ -4187,6 +4210,8 @@ export interface DB {
   entity_sentiments: EntitySentiments;
   execution_cost_projections: ExecutionCostProjections;
   fact_verifications: FactVerifications;
+  ga4_item_revenue_daily: Ga4ItemRevenueDaily;
+  ga4_item_revenue_days: Ga4ItemRevenueDays;
   grant_revocations: GrantRevocations;
   idempotency_records: IdempotencyRecords;
   integration_connections: IntegrationConnections;

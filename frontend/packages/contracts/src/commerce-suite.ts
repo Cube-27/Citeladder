@@ -145,11 +145,13 @@ export const commerceProductRowSchema = z.strictObject({
       image_count: z.number().int().nullable(),
     })
     .nullable(),
+  ai_revenue: z.number().nullable(),
 });
 export const commerceProductPageSchema = z.strictObject({
   window_days: z.number().int(),
   executions: z.number().int(),
   total: z.number().int(),
+  revenue_currency: z.string().nullable(),
   items: z.array(commerceProductRowSchema),
   next_cursor: z.string().nullable(),
 });
@@ -232,6 +234,7 @@ const positionSchema = z.number().nullable();
 export const commerceProductDetailSchema = z.strictObject({
   window_days: z.number().int(),
   executions: z.number().int(),
+  revenue_currency: z.string().nullable(),
   product: commerceProductRowSchema.extend({
     description: z.string(),
     image_url: z.string().nullable(),

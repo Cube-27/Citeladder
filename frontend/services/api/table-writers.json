@@ -194,6 +194,8 @@
     "entity_sentiments": ["src/perception/executor.ts"],
     "execution_cost_projections": ["src/audits/costs.ts"],
     "fact_verifications": ["src/perception/fact-verification.ts"],
+    "ga4_item_revenue_daily": ["src/referrals/item-revenue.ts"],
+    "ga4_item_revenue_days": ["src/referrals/item-revenue.ts"],
     "grant_revocations": ["src/entitlements/grants.ts"],
     "idempotency_records": ["src/billing/plan-changes.ts"],
     "integration_connections": [

@@ -59,6 +59,7 @@ const KPIS = [
   'appearances',
   'mentioned_price',
   'catalog_price',
+  'ai_revenue',
 ] as const;
 
 const FEED_SIGNALS = [
@@ -296,7 +297,7 @@ function ProductKpis({
       segments={keys.map((key) => {
         const column = PRODUCT_COLUMNS.find((row) => row.key === key);
         const label = column?.label ?? key;
-        const cell = productCell(detail.product, key);
+        const cell = productCell(detail.product, key, detail.revenue_currency);
         return {
           key,
           label,

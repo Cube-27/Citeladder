@@ -342,6 +342,23 @@ describe('A3 integration partition replacement', () => {
       sessions: 1,
       keyEvents: 0,
     });
+    const items = await imported('ga4_item_source_medium_daily');
+    const aiItem = await row(items, ['SKU | 1', 'chatgpt.com', 'referral', day], {
+      itemRevenue: 20,
+      itemsPurchased: 2,
+    });
+    await row(items, ['SKU | 1', 'ordinary.example', 'referral', day], {
+      itemRevenue: 50,
+      itemsPurchased: 5,
+    });
+    await row(items, ['SKU-2', 'ordinary.example', 'referral', day], {
+      itemRevenue: 8,
+      itemsPurchased: 1,
+    });
+    await row(items, ['SKU-3', 'chatgpt.com', 'referral', day], {
+      itemRevenue: 0,
+      itemsPurchased: 0,
+    });
     await refreshAiReferralsSnapshot(
       await task(db, t, 'ai_referrals_snapshot_refresh', window),
       context,
@@ -367,6 +384,40 @@ describe('A3 integration partition replacement', () => {
     ).toEqual([
       ['https://example.test/legacy', null],
       ['https://example.test/priced', 12],
+    ]);
+    const owned = (
+      table: 'ga4_item_revenue_days' | 'ga4_item_revenue_daily' | 'ai_referral_landing_daily',
+    ) =>
+      db
+        .selectFrom(table)
+        .where('workspace_id', '=', t.workspaceId)
+        .where('project_id', '=', t.projectId)
+        .where('reporting_date', '=', sql<Date>`${day}::date`);
+    expect(
+      await owned('ga4_item_revenue_days')
+        .select(['complete', 'currency_code', 'item_rows'])
+        .execute(),
+    ).toEqual([{ complete: true, currency_code: 'USD', item_rows: 3 }]);
+    expect(
+      await owned('ga4_item_revenue_daily')
+        .select(['item_id', 'ai_item_revenue', 'ai_items_purchased', 'source_metric_row_ids'])
+        .execute(),
+    ).toEqual([
+      {
+        item_id: 'SKU | 1',
+        ai_item_revenue: 20,
+        ai_items_purchased: 2,
+        source_metric_row_ids: [aiItem],
+      },
+    ]);
+    expect(
+      await owned('ai_referral_landing_daily')
+        .select(['display_path', 'purchase_revenue'])
+        .orderBy('display_path')
+        .execute(),
+    ).toEqual([
+      { display_path: '/legacy', purchase_revenue: null },
+      { display_path: '/priced', purchase_revenue: 12 },
     ]);
     expect(result.channel_comparison).toEqual([
       { channel: 'AI referrals', sessions: 4, key_events: 1, engagement_rate: 0.5 },

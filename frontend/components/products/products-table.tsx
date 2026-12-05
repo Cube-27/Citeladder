@@ -61,6 +61,7 @@ const LOW_PRIORITY: ReadonlySet<ProductColumnKey> = new Set([
   'mentioned_price',
   'catalog_price',
   'merchants',
+  'ai_revenue',
 ]);
 const COLUMN_WIDTHS: Record<ProductColumnKey, DataTableColumn['width']> = {
   visibility: 'shortMetric',
@@ -75,6 +76,7 @@ const COLUMN_WIDTHS: Record<ProductColumnKey, DataTableColumn['width']> = {
   mentioned_price: 'figure',
   catalog_price: 'figure',
   merchants: 'category',
+  ai_revenue: 'metric',
 };
 
 function MetricValue({ cell, text }: Readonly<{ cell: ProductCell; text: boolean }>) {
@@ -259,7 +261,7 @@ export function ProductsTable({
             <ProductName row={row} scope={scope} />
           </TableCell>
           {shown.map((column) => {
-            const cell = productCell(row, column.key);
+            const cell = productCell(row, column.key, query.data?.revenue_currency ?? null);
             return (
               <TableCell key={column.key}>
                 <MetricValue cell={cell} text={column.key === 'merchants'} />

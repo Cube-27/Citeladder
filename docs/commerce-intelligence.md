@@ -504,6 +504,7 @@ Not part of the shipped feature:
   from answer text;
 - Merchant Center API sync, Shopify OAuth or an app install: the catalog comes
   from crawls, the public storefront list, a feed file or the CSV template;
-- revenue attribution and order facts, feed remediation and publishing,
+- order facts and revenue beyond GA4's AI-referral item revenue per SKU
+  ([integrations](integrations-traffic-analytics.md)), feed remediation and publishing,
   autonomous publishing, JavaScript rendering, family aggregation, sentiment
   per product and composite product scores.

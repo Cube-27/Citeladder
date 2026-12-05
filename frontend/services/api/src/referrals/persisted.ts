@@ -56,6 +56,10 @@ export class ReferralClassifications {
     }
   }
 
+  classified(row: { propertyRef: string; day: string; source: string; medium: string }): boolean {
+    return this.sources.has(key(row.propertyRef, row.day, row.source, row.medium));
+  }
+
   aiSource(propertyRef: string, day: string, source: string, medium: string): string | null {
     return this.sources.get(key(propertyRef, day, source, medium)) ?? null;
   }

@@ -196,7 +196,7 @@ function ProductsContent({
     : { kind: 'empty', source: filters.source };
   const selectedCategory = catalog.data?.categories.find((row) => row.id === filters.category);
   const exportRows = () => {
-    const csv = productCsv(rows, columns.shown);
+    const csv = productCsv(rows, columns.shown, page.data?.revenue_currency ?? null);
     downloadCsv(`citeladder-products-${todayIso()}`, csv.headers, csv.rows);
   };
   if (noProducts({ catalog, page, filters })) return <NoProducts empty={header.empty} />;

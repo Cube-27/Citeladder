@@ -248,6 +248,7 @@ export async function productDetail(
   return commerceProductDetailSchema.parse({
     window_days: page.window_days,
     executions: page.executions,
+    revenue_currency: page.revenue_currency,
     product: {
       ...row,
       description: description ?? '',

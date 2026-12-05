@@ -26,6 +26,7 @@ const base = `/api/v1/projects/${PROJECT_ID}/commerce`;
 const ROAD_DETAIL: CommerceProductDetail = {
   window_days: 90,
   executions: 4,
+  revenue_currency: 'USD',
   product: {
     holder_id: ROAD,
     kind: 'owned',
@@ -48,6 +49,7 @@ const ROAD_DETAIL: CommerceProductDetail = {
       category_depth: 1,
       image_count: null,
     },
+    ai_revenue: 40,
     description: 'A daily trainer for road miles.',
     image_url: null,
     catalog: {

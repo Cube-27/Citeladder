@@ -269,9 +269,19 @@ snapshot granularity, so a preset read at any chart interval finds its snapshot.
 The same referral refresh replaces `ai_referral_landing_daily` over its selected
 window, with canonical path hash, property-local reporting day, AI source,
 persisted display path/folder/resource labels from the shared path owner,
-sessions, engaged sessions, key events, quality and exact metric-row provenance;
-the snapshot also carries each landing page's session-scoped purchase revenue
-(unavailable for rows imported before the report asked for it). It also persists
+sessions, engaged sessions, key events, session-scoped purchase revenue
+(null for rows imported before the report asked for it, so Page explorer shows
+it unavailable), quality and exact metric-row provenance. It also replaces
+`ga4_item_revenue_days` (per-day completeness, currency and count of item rows
+with a purchase) and `ga4_item_revenue_daily` (AI-referral item revenue per
+`itemId`, AI by the persisted session source/medium classification). Commerce
+matches `itemId` to exactly one catalog product's SKU or variant SKU at read
+time; an unmatched or shared SKU is attributed to no product, and a product with
+no SKU of its own reads unavailable. A day with a purchase row whose session
+source is not yet classified is incomplete. Product revenue is unavailable
+unless every day of the window is complete in one currency and the property
+recorded at least one item purchase; the channel-group item
+fallback has no session source, so it never yields product revenue. It also persists
 per-source engagement, key events, transactions and purchase revenue (last
 click on the session source) and attributed key events and purchase revenue
 (GA4's event-scoped `source`/`medium`, which follow the property's attribution

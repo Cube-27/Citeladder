@@ -41,6 +41,11 @@ export const PRODUCT_COLUMNS = [
   },
   { key: 'catalog_price', label: 'Catalog price', hint: 'The price in your catalog.' },
   { key: 'merchants', label: 'Merchants', hint: 'Where the prompt runs send shoppers to buy it.' },
+  {
+    key: 'ai_revenue',
+    label: 'Purchase revenue',
+    hint: 'Revenue GA4 recorded for its SKUs from AI referral sessions in the window.',
+  },
 ] as const;
 
 export type ProductColumnKey = (typeof PRODUCT_COLUMNS)[number]['key'];
@@ -86,6 +91,12 @@ function feedCell(row: CommerceProductRow, key: FeedKey): ProductCell {
   return { kind: 'value', text: formatCount(value) };
 }
 
+function aiRevenue(row: CommerceProductRow, currency: string | null): ProductCell {
+  if (row.kind !== 'owned') return missing('not_applicable');
+  if (row.ai_revenue === null || currency === null) return missing('unavailable');
+  return { kind: 'value', text: formatAmount(row.ai_revenue, currency) };
+}
+
 function merchantList(row: CommerceProductRow): ProductCell {
   if (!row.merchants.length) return missing('none');
   const text = row.merchants
@@ -104,13 +115,20 @@ const FEED_FIELDS = {
 type FeedColumn = keyof typeof FEED_FIELDS;
 const isFeedColumn = (key: ProductColumnKey): key is FeedColumn => key in FEED_FIELDS;
 
-export function productCell(row: CommerceProductRow, key: ProductColumnKey): ProductCell {
-  return isFeedColumn(key) ? feedCell(row, FEED_FIELDS[key]) : metricCell(row, key);
+export function productCell(
+  row: CommerceProductRow,
+  key: ProductColumnKey,
+  revenueCurrency: string | null,
+): ProductCell {
+  return isFeedColumn(key)
+    ? feedCell(row, FEED_FIELDS[key])
+    : metricCell(row, key, revenueCurrency);
 }
 
 function metricCell(
   row: CommerceProductRow,
   key: Exclude<ProductColumnKey, FeedColumn>,
+  revenueCurrency: string | null,
 ): ProductCell {
   switch (key) {
     case 'visibility':
@@ -127,6 +145,8 @@ function metricCell(
       return catalogPrice(row);
     case 'merchants':
       return merchantList(row);
+    case 'ai_revenue':
+      return aiRevenue(row, revenueCurrency);
     default: {
       const exhaustive: never = key;
       return exhaustive;
@@ -154,6 +174,7 @@ function csvText(cell: ProductCell): string {
 export function productCsv(
   rows: readonly CommerceProductRow[],
   columns: readonly ProductColumnKey[],
+  revenueCurrency: string | null,
 ): { headers: string[]; rows: string[][] } {
   const shown = PRODUCT_COLUMNS.filter((column) => columns.includes(column.key));
   return {
@@ -163,7 +184,7 @@ export function productCsv(
       row.brand,
       holderLabel(row.kind),
       row.url,
-      ...shown.map((column) => csvText(productCell(row, column.key))),
+      ...shown.map((column) => csvText(productCell(row, column.key, revenueCurrency))),
     ]),
   };
 }
