@@ -16,7 +16,7 @@ import { addDays, inclusiveDays } from '../calendar-days.ts';
 import { numberOrNull } from './accumulators.ts';
 import { hash } from '../crypto-text.ts';
 import { record } from '../db/json.ts';
-import { lastSyncedWindow } from './last-synced.ts';
+import { generationStart, lastSynced } from './last-synced.ts';
 
 const p = policy.traffic;
 const integer = (value: unknown) => {
@@ -100,13 +100,13 @@ async function selectedDates(
     return row ? [row.start, row.end] : null;
   }
   if (range === p.PERFORMANCE_RANGE_LAST_SYNCED) {
-    const wanted = await lastSyncedWindow(db, scope);
+    const wanted = await lastSynced(db, scope);
     if (!wanted) return null;
     const built = await query
-      .where('window_start', '=', sql<Date>`${wanted[0]}::date`)
-      .where('window_end', '<=', sql<Date>`${wanted[1]}::date`)
+      .where('window_start', '=', generationStart(wanted.earliest))
+      .where('window_end', '<=', sql<Date>`${wanted.window[1]}::date`)
       .executeTakeFirst();
-    return built ? [built.start, built.end] : wanted;
+    return built ? [built.start, built.end] : wanted.window;
   }
   if (range in extended) {
     const anchor = await query

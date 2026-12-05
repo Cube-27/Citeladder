@@ -28,7 +28,12 @@ import { subjectXactLock } from '../db/advisory-lock.ts';
 import { fitsIndexKey } from '../db/index-key.ts';
 import { projectHosts } from '../integrations/host-scope.ts';
 import { readReferralClassifications } from '../referrals/persisted.ts';
-import { lastSyncedWindow } from './last-synced.ts';
+import {
+  generationStart,
+  lastSynced as readLastSynced,
+  lastSyncedStart,
+  type LastSynced,
+} from './last-synced.ts';
 
 const p = policy.traffic;
 type TargetWindow = {
@@ -194,7 +199,7 @@ function planTargets(input: {
   windowStart: string;
   windowEnd: string;
   anchor: string | null;
-  lastSynced: readonly [string, string] | null;
+  lastSynced: LastSynced | null;
   existing: readonly string[];
   overlapping: readonly PersistedWindow[];
 }) {
@@ -208,7 +213,7 @@ function planTargets(input: {
     verifies: !input.displayOnly && grain === p.TRAFFIC_DEFAULT_GRANULARITY,
   }));
   if (!input.displayOnly && input.anchor) targets.push(...presetTargets(input.anchor));
-  const lastSynced = input.lastSynced;
+  const lastSynced = input.lastSynced?.window;
   if (lastSynced)
     for (const grain of p.TRAFFIC_SNAPSHOT_GRANULARITIES)
       if (
@@ -246,7 +251,9 @@ function planTargets(input: {
   const planned = new Set(targets.map((t) => `${t.start}|${t.end}|${t.grain}`));
   for (const window of input.overlapping)
     if (
-      window.start !== lastSynced?.[0] &&
+      !(
+        input.lastSynced && window.start === lastSyncedStart(input.lastSynced.earliest, window.end)
+      ) &&
       !planned.has(`${window.start}|${window.end}|${window.granularity}`)
     )
       add(window.start, window.end, window.granularity, null, false);
@@ -328,7 +335,7 @@ function executor(displayOnly: boolean): Executor {
       .where('project_id', '=', projectId)
       .executeTakeFirst();
     const anchor = await searchConsoleAnchor(db, task.workspace_id, projectId);
-    const lastSynced = displayOnly ? null : await lastSyncedWindow(db, partitionScope);
+    const lastSynced = displayOnly ? null : await readLastSynced(db, partitionScope);
     const existing = displayOnly
       ? await scope
           .selectFrom(db, 'traffic_snapshots')
@@ -397,8 +404,8 @@ function executor(displayOnly: boolean): Executor {
           .where('workspace_id', '=', task.workspace_id)
           .where('project_id', '=', projectId)
           .where('preset_window_days', 'is', null)
-          .where('window_start', '=', sql<Date>`${lastSynced[0]}::date`)
-          .where('window_end', '<', sql<Date>`${lastSynced[1]}::date`)
+          .where('window_start', '=', generationStart(lastSynced.earliest))
+          .where('window_end', '<', sql<Date>`${lastSynced.window[1]}::date`)
           .execute();
       const allQuality: Quality = {};
       const qualityScope = { workspaceId: task.workspace_id, projectId, ...textSpan(targets) };
