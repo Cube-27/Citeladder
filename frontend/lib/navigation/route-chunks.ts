@@ -13,12 +13,10 @@ export function preloadRouteChunk(pathname: string): void {
 }
 
 function whenIdle(run: () => void): () => void {
-  if (typeof window.requestIdleCallback !== 'function') {
-    const timer = window.setTimeout(run, 0);
-    return () => window.clearTimeout(timer);
-  }
-  const handle = window.requestIdleCallback(run);
-  return () => window.cancelIdleCallback(handle);
+  const handle = window.requestIdleCallback?.(run);
+  if (handle !== undefined) return () => window.cancelIdleCallback?.(handle);
+  const timer = window.setTimeout(run, 0);
+  return () => window.clearTimeout(timer);
 }
 
 export function preloadRouteChunksWhenIdle(paths: readonly string[]): () => void {
