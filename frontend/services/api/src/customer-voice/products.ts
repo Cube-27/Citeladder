@@ -8,7 +8,7 @@ import { matchListing, parseListing, type ListingFigures } from './listings.ts';
 import type { Spend } from './model.ts';
 import { marketOf } from './plan.ts';
 import { mentionsBrand } from './quotes.ts';
-import { pooled } from './research.ts';
+import { pooled } from '../lists.ts';
 
 const cfg = policy.customer_voice.products;
 const KEENABLE_FEE = requestFeeMicrousd('keenable') ?? 0;
@@ -102,7 +102,7 @@ export async function researchListings(
       await input.beforeCall();
       return outcomeOf(context, job);
     },
-    input.stopped,
+    { concurrency: policy.customer_voice.research_concurrency, done: input.stopped },
   );
   return jobs.map((job, index) => {
     const outcome = outcomes[index];

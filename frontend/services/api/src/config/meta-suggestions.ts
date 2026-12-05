@@ -8,6 +8,7 @@ const schema = z.strictObject({
   task_max_attempts: positive,
   lease_ttl_seconds: positive,
   model_max_attempts: positive,
+  draft_concurrency: positive,
   body_excerpt_chars: positive,
   max_h1: positive,
   max_h2: positive,

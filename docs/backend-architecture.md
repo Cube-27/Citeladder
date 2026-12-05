@@ -128,7 +128,8 @@ Worker-owned lease and crawl backstops still run in each lane, including idle
 passes. Runner and tick own background execution. After durable admission, the
 browser starts a separate authorized POST for onboarding discovery,
 Internal Links, audits, Agent turns, page-chat page reads, integration syncs, Performance range
-projections and Commerce competitor discovery. These requests reuse existing
+projections and Commerce competitor discovery; title and meta suggestions run in
+their own generate request. These requests reuse existing
 workers scoped to the admitted work, with bounded admission and provider
 deadlines, so initial progress does not require a new Cloud Run job. Site
 Health crawls are the exception: only the runner drains them

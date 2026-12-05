@@ -221,7 +221,7 @@ async function eligiblePages(
 export async function requestMetaSuggestions(
   db: Database,
   input: GroupScope & Readonly<{ userId: string | null; request: MetaSuggestionGenerateRequest }>,
-): Promise<MetaSuggestionRequestResponse> {
+): Promise<{ response: MetaSuggestionRequestResponse; taskId: string | null }> {
   const { group, ruleId } = await suggestionGroup(db, input);
   const { request } = input;
   const eligible = await eligiblePages(db, group, request);
@@ -229,7 +229,11 @@ export async function requestMetaSuggestions(
     throw refused('Some pages are not affected by this issue', 'meta_suggestion_page_not_affected');
   const picked = eligible.slice(0, META_SUGGESTION_BATCH_MAX).sort(compareText);
   const remaining = eligible.length - picked.length;
-  if (!picked.length) return { rule_id: ruleId, queued_count: 0, remaining_count: remaining };
+  if (!picked.length)
+    return {
+      response: { rule_id: ruleId, queued_count: 0, remaining_count: remaining },
+      taskId: null,
+    };
   const { crawl } = group;
   const field = metaSuggestionField(ruleId);
   const pages = await pageEvidence(db, crawl, picked);
@@ -244,7 +248,7 @@ export async function requestMetaSuggestions(
       maxAttempts: P.task_max_attempts,
     });
     if (taskId === null) throw new Error('Meta suggestion task was not enqueued');
-    return trx
+    const rows = await trx
       .insertInto('page_meta_suggestions')
       .values(
         picked.map((siteUrlId) => ({
@@ -288,6 +292,10 @@ export async function requestMetaSuggestions(
       })
       .returning('site_url_id')
       .execute();
+    return { taskId, count: rows.length };
   });
-  return { rule_id: ruleId, queued_count: claimed.length, remaining_count: remaining };
+  return {
+    response: { rule_id: ruleId, queued_count: claimed.count, remaining_count: remaining },
+    taskId: claimed.count ? claimed.taskId : null,
+  };
 }

@@ -393,6 +393,21 @@ dynamic `import()` of its API module is required, not a regression
 after an unrelated one answers. Count the request rounds on a production
 build when these files change.
 
+### Work a person waits on runs in the request
+
+**Rule:** Model or provider work a person clicked and watches runs in a
+request the browser holds (the admitting request or its run POST), on an
+interactive slot with a deadline, through the existing worker scoped to the
+admitted task, and drafts its items concurrently. The queued task stays the
+fallback: no free slot, the deadline, an abort or shutdown leaves it for the
+runner.
+**Why:** 2026-12-05: bulk title suggestions (#1399) only queued a task, and
+each click waited 69 to 84 s in production for a 3 s Haiku call, because
+the runner is a Cloud Run job that starts cold for each batch (about 55 s
+before the container runs) and drafted pages one at a time.
+**Check:** User-awaited work that only the runner can start (no admitting or
+run request executes it), or a per-item model loop with `await` in a `for`.
+
 ### Work that grows with the data stays off shared locks and lanes
 
 **Rule:** A read or loop whose cost grows with a crawl, project or history

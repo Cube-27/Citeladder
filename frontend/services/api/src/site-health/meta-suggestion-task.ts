@@ -12,6 +12,7 @@ import { policy } from '../config.ts';
 import { metaSuggestionSystem } from '../config/meta-suggestions.ts';
 import type { Database } from '../db/database.ts';
 import { ApiError } from '../errors.ts';
+import { pooled } from '../lists.ts';
 import type { ModelGateway } from '../models/gateway.ts';
 import { ModelError } from '../models/http.ts';
 import { configuredGateway } from '../perception/model-call.ts';
@@ -78,7 +79,13 @@ async function draft(
     rule,
     evidence,
     brand,
-  }: Readonly<{ rule: MetaSuggestionRule; evidence: PageEvidence; brand: Brand }>,
+    signal,
+  }: Readonly<{
+    rule: MetaSuggestionRule;
+    evidence: PageEvidence;
+    brand: Brand;
+    signal?: AbortSignal;
+  }>,
 ): Promise<SuggestionDraft> {
   const field = metaSuggestionField(rule);
   const system = metaSuggestionSystem(field, lengthRange(rule));
@@ -92,7 +99,7 @@ async function draft(
   let code = 'invalid_output';
   for (let attempt = 1; attempt <= P.model_max_attempts; attempt++) {
     try {
-      const { value, result } = await gateway.structured(system, user, RESPONSE); // NOSONAR
+      const { value, result } = await gateway.structured(system, user, RESPONSE, signal); // NOSONAR
       const text = cleanText(value.text.replace(/^["'“”]+|["'“”]+$/gu, ''), 1000);
       if (text && fits(text, rule))
         return { kind: 'ready', text, model: result.returned_model, inputHash };
@@ -117,6 +124,7 @@ async function projectBrand(db: Database, task: QueueTask, projectId: string): P
 
 export function metaSuggestionTask(
   gatewayFactory: () => ModelGateway | null = configuredGateway,
+  signal?: AbortSignal,
 ): Executor {
   return async (task, { db, checkCancelled }) => {
     const projectId = await taskProject(db, task);
@@ -135,28 +143,42 @@ export function metaSuggestionTask(
     );
     const brand = await projectBrand(db, task, projectId);
     const gateway = meterFor(db, task.workspace_id).gateway(raw, 'meta_suggestions');
-    for (const row of pending) {
-      await checkCancelled('meta_suggestion_call'); // NOSONAR
-      if (!(await stillPending(db, task, row.id))) continue; // NOSONAR
+    const halt: { stop: string | null; failure: { error: unknown } | null } = {
+      stop: null,
+      failure: null,
+    };
+    const draftRow = async (row: (typeof pending)[number]) => {
+      await checkCancelled('meta_suggestion_call');
+      if (!(await stillPending(db, task, row.id))) return;
       const evidence = pages.get(row.site_url_id);
-      if (!evidence) {
-        await settleSuggestion(db, task, {
-          row,
-          draft: { kind: 'failed', code: 'page_unavailable' },
-        }); // NOSONAR
-        continue;
-      }
-      try {
-        await settleSuggestion(db, task, {
-          row,
-          draft: await draft(gateway, { rule, evidence, brand }),
-        }); // NOSONAR
-      } catch (error) {
-        if (error instanceof ApiError && error.code && BATCH_STOPS.has(error.code))
-          return failPendingSuggestions(db, task, error.code);
-        throw error;
-      }
+      const result: SuggestionDraft = evidence
+        ? await draft(gateway, { rule, evidence, brand, signal })
+        : { kind: 'failed', code: 'page_unavailable' };
+      signal?.throwIfAborted();
+      await settleSuggestion(db, task, { row, draft: result });
+    };
+    const drafted = (concurrency: number) =>
+      pooled(
+        pending,
+        (row) =>
+          draftRow(row).catch((error: unknown) => {
+            if (error instanceof ApiError && error.code && BATCH_STOPS.has(error.code))
+              halt.stop ??= error.code;
+            else halt.failure ??= { error };
+          }),
+        {
+          concurrency,
+          done: () => signal?.aborted === true || halt.stop !== null || halt.failure !== null,
+        },
+      );
+    await drafted(P.draft_concurrency);
+    if (halt.stop && !halt.failure && P.draft_concurrency > 1) {
+      halt.stop = null;
+      await drafted(1);
     }
+    signal?.throwIfAborted();
+    if (halt.failure) throw halt.failure.error;
+    if (halt.stop) await failPendingSuggestions(db, task, halt.stop);
   };
 }
 

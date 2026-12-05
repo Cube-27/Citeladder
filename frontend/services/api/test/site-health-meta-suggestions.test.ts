@@ -10,6 +10,9 @@ import { createApp } from '../src/app.ts';
 import { policy } from '../src/config.ts';
 import { createModelGateway, gatewaySettings } from '../src/models/gateway.ts';
 import { metaSuggestionTask } from '../src/site-health/meta-suggestion-task.ts';
+import { generateMetaSuggestions } from '../src/site-health/meta-suggestion-execution.ts';
+import { interactiveSlots } from '../src/http/interactive-slots.ts';
+import { interactiveCapacity } from '../src/config/execution.ts';
 import { billingAccount, grant } from './prompt-fixtures.ts';
 import { asOwner, sessionToken, testConfig, testDatabase } from './support.ts';
 import { landFinalRevisions } from './site-health-finalize-fixtures.ts';
@@ -41,6 +44,7 @@ afterAll(async () => {
 });
 
 const TITLE = 'technical.title_present';
+const OPUS = 'claude-opus-5-5';
 const SUGGESTED = 'Trail running shoes for wet ground | Acme Outfitters';
 
 async function request(
@@ -122,12 +126,12 @@ async function siteWith(paths: readonly string[], credits = 100) {
   return { seed, ids, groupId };
 }
 
-function fakeModel(texts: readonly string[]) {
+function fakeModel(texts: readonly string[], model = 'claude-haiku-5-5') {
   let call = 0;
   const io = {
     fetch: vi.fn<typeof fetch>(async () =>
       Response.json({
-        model: 'claude-haiku-5-5',
+        model,
         choices: [{ message: { content: JSON.stringify({ text: texts[call++ % texts.length] }) } }],
         usage: { prompt_tokens: 400, completion_tokens: 30 },
       }),
@@ -139,7 +143,7 @@ function fakeModel(texts: readonly string[]) {
       {
         ...gatewaySettings({}),
         apiKey: 'test-only',
-        model: 'claude-haiku-5-5',
+        model,
         baseUrl: 'https://model.test',
       },
       io,
@@ -235,13 +239,14 @@ describe('Bulk title and meta suggestions', () => {
       .where('task_kind', '=', 'meta_suggestions')
       .execute();
     const later = [...ids].sort()[1]!;
-    let calls = 0;
+    let takeover: Promise<Response> | undefined;
     const model = fakeModel([SUGGESTED]);
     await metaSuggestionTask(model.gateway)(first!, {
       db,
       maxAttempts: 3,
       checkCancelled: async () => {
-        if (calls++ === 0) await generate(seed, groupId, { kind: 'pages', site_url_ids: [later] });
+        takeover ??= generate(seed, groupId, { kind: 'pages', site_url_ids: [later] });
+        await takeover;
       },
     });
     expect(model.io.fetch).toHaveBeenCalledTimes(1);
@@ -345,5 +350,114 @@ describe('Bulk title and meta suggestions', () => {
       { status: 'failed', error_code: 'ai_credits_exhausted' },
     ]);
     expect(model.io.fetch).not.toHaveBeenCalled();
+  });
+
+  it('drafts at most draft_concurrency pages of one batch at the same time', async () => {
+    const cap = policy.meta_suggestions.draft_concurrency;
+    const paths = Array.from({ length: cap + 1 }, (_, index) => `/p${index}`);
+    const { seed, ids, groupId } = await siteWith(paths);
+    await generate(seed, groupId, { kind: 'all' });
+    let inFlight = 0;
+    let peak = 0;
+    const { promise: full, resolve: open } = Promise.withResolvers<void>();
+    const model = fakeModel([SUGGESTED]);
+    const send = model.io.fetch.getMockImplementation()!;
+    model.io.fetch.mockImplementation(async (...args) => {
+      peak = Math.max(peak, ++inFlight);
+      if (inFlight === cap) open();
+      await full;
+      inFlight--;
+      return send(...args);
+    });
+    await runTasks(seed, model.gateway);
+    expect(peak).toBe(cap);
+    const read = await suggestions(seed, groupId, ids);
+    expect(read.items.map((item) => item.suggestion?.status)).toEqual(ids.map(() => 'ready'));
+  });
+
+  it('drafts one at a time once concurrent holds outrun the balance', async () => {
+    const probe = await siteWith(['/a']);
+    await generate(probe.seed, probe.groupId, { kind: 'all' });
+    await runTasks(probe.seed, fakeModel([SUGGESTED], OPUS).gateway);
+    const [call] = await db
+      .selectFrom('platform_calls')
+      .select(['reserved_credits', 'credits'])
+      .where('workspace_id', '=', probe.seed.workspaceId)
+      .execute();
+    expect(call!.credits * 2).toBeLessThanOrEqual(call!.reserved_credits);
+    const { seed, ids, groupId } = await siteWith(['/a', '/b', '/c'], call!.reserved_credits * 2);
+    await generate(seed, groupId, { kind: 'all' });
+    await runTasks(seed, fakeModel([SUGGESTED], OPUS).gateway);
+    const read = await suggestions(seed, groupId, ids);
+    expect(read.items.map((item) => item.suggestion?.status)).toEqual(['ready', 'ready', 'ready']);
+  });
+
+  it('drafts in the request while a slot is free and leaves the job queued when none is', async () => {
+    const { seed, ids, groupId } = await siteWith(['/a', '/b']);
+    const [a, b] = ids as [string, string];
+    const model = fakeModel([SUGGESTED]);
+    const ask = (siteUrlId: string) =>
+      generateMetaSuggestions(db, {
+        workspaceId: seed.workspaceId,
+        crawlId: seed.crawlId,
+        groupId,
+        userId: seed.userId,
+        request: { kind: 'pages', site_url_ids: [siteUrlId] },
+        config,
+        signal: new AbortController().signal,
+        gateway: model.gateway,
+      });
+    expect(await ask(a)).toEqual({ rule_id: TITLE, queued_count: 1, remaining_count: 0 });
+    const held = Array.from({ length: interactiveCapacity.slots }, () =>
+      interactiveSlots.acquire(),
+    );
+    try {
+      await ask(b);
+    } finally {
+      for (const slot of held) slot.release();
+    }
+    const read = await suggestions(seed, groupId, [a, b]);
+    expect(read.items.map((item) => [item.site_url_id, item.suggestion?.status])).toEqual([
+      [a, 'ready'],
+      [b, 'pending'],
+    ]);
+    const tasks = await db
+      .selectFrom('analytics_tasks')
+      .select('status')
+      .where('workspace_id', '=', seed.workspaceId)
+      .where('task_kind', '=', 'meta_suggestions')
+      .orderBy('created_at')
+      .execute();
+    expect(tasks.map((task) => task.status)).toEqual(['succeeded', 'queued']);
+  });
+
+  it('leaves the rows pending and the task for the runner when the request aborts mid-batch', async () => {
+    const { seed, ids, groupId } = await siteWith(['/a', '/b']);
+    const aborted = new AbortController();
+    const model = fakeModel([SUGGESTED]);
+    const send = model.io.fetch.getMockImplementation()!;
+    model.io.fetch.mockImplementation(async (...args) => {
+      aborted.abort();
+      return send(...args);
+    });
+    await generateMetaSuggestions(db, {
+      workspaceId: seed.workspaceId,
+      crawlId: seed.crawlId,
+      groupId,
+      userId: seed.userId,
+      request: { kind: 'all' },
+      config,
+      signal: aborted.signal,
+      gateway: model.gateway,
+    });
+    const read = await suggestions(seed, groupId, ids);
+    expect(read.items.map((item) => item.suggestion?.status)).toEqual(['pending', 'pending']);
+    const [task] = await db
+      .selectFrom('analytics_tasks')
+      .select(['status', 'lease_owner'])
+      .where('workspace_id', '=', seed.workspaceId)
+      .where('task_kind', '=', 'meta_suggestions')
+      .execute();
+    expect(task).toEqual({ status: 'retry_wait', lease_owner: null });
   });
 });
