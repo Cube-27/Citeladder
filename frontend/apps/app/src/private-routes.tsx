@@ -1,4 +1,4 @@
-import { Suspense, type ReactNode } from 'react';
+import { Suspense, useEffect, type ReactNode } from 'react';
 import { Outlet, useLocation } from 'react-router-dom';
 
 import { AppScrollRestoration } from '@/components/layout/app-scroll-restoration';
@@ -13,6 +13,7 @@ import { ProductAnalytics } from '@/components/analytics/product-analytics';
 import { PolicyAcceptanceGate } from '@/components/auth/policy-acceptance';
 import { EntitlementProvider } from '@/lib/billing/entitlement-context';
 import { isFlowPath } from '@/lib/navigation/app-routes';
+import { IDLE_PRELOAD_PATHS, preloadRouteChunksWhenIdle } from '@/lib/navigation/route-chunks';
 import { useUrlStateCommit } from '@/lib/navigation/url-state';
 import { ProjectProvider } from '@/lib/project/project-context';
 import { useEngineCatalog } from '@/lib/providers/engines';
@@ -53,6 +54,7 @@ function sessionFallback(content?: ReactNode) {
 }
 
 export function ApplicationRouteLayout() {
+  useEffect(() => preloadRouteChunksWhenIdle(IDLE_PRELOAD_PATHS), []);
   return (
     <ToastProvider>
       <AppScrollRestoration />
