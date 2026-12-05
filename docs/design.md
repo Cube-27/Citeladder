@@ -276,9 +276,10 @@ marketing).
   (owner, 2026-11-28, B8). Icons 14 in `ink-2` (Tabler, the `Icon` atom), centred on and no taller than
   the 14px text beside them; empty-state tiles and website wells draw larger.
   Every target is at least 24×24.
-- **Radii** stay CiteLadder's, not HeroUI's (AR-1): tag 5 (`rounded-mark`),
-  control and menu 8 (`rounded-control`), card 10 (`rounded-card`), overlay 14
-  (`rounded-overlay`), tray 14 (`radius-tray`, its body the tray radius minus
+- **Radii** stay CiteLadder's, not HeroUI's (AR-1), and are deliberately low
+  (owner, 2026-12-05): tag 4 (`rounded-mark`),
+  control and menu 6 (`rounded-control`), card 8 (`rounded-card`), overlay 10
+  (`rounded-overlay`), tray 10 (`radius-tray`, its body the tray radius minus
   the 5 frame), badge 7, and 4 for a part inside a frame (`rounded-inner`). A
   tray item is the control radius minus the tray inset (`rounded-tray-item`,
   `p-tray-inset`), a menu item the card radius minus the menu inset
