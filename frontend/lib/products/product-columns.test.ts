@@ -19,6 +19,7 @@ const road: CommerceProductRow = {
   mentioned_price: { median: 99.5, currency: 'EUR', quoted: 1, other_currency: 0 },
   catalog_price: null,
   merchants: [{ domain: 'runnerstore.com', count: 2 }],
+  feed: { gtin: true, brand: false, description_chars: 1240, category_depth: 3, image_count: 0 },
 };
 
 describe('productCsv', () => {
@@ -75,6 +76,29 @@ describe('productCsv', () => {
         '(+2 in other currencies)',
       ],
     ]);
+  });
+});
+
+describe('productCell feed signals', () => {
+  it('shows raw catalog values, a real zero image count, unknown images and nothing for competitors', () => {
+    const cells = (row: CommerceProductRow) =>
+      (
+        ['gtin', 'catalog_brand', 'description_chars', 'category_depth', 'image_count'] as const
+      ).map((key) => productCell(row, key));
+    const value = (text: string) => ({ kind: 'value', text });
+    expect(cells(road)).toEqual([
+      value('Yes'),
+      value('No'),
+      value('1,240'),
+      value('3'),
+      value('0'),
+    ]);
+    expect(
+      productCell({ ...road, feed: { ...road.feed!, image_count: null } }, 'image_count'),
+    ).toEqual({ kind: 'missing', state: 'unknown' });
+    expect(cells({ ...road, kind: 'approved_competitor', feed: null })).toEqual(
+      Array(5).fill({ kind: 'missing', state: 'not_applicable' }),
+    );
   });
 });
 

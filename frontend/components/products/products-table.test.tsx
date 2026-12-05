@@ -46,6 +46,7 @@ function row(overrides: Partial<CommerceProductRow>): CommerceProductRow {
       { domain: 'runnerstore.com', count: 2 },
       { domain: 'shoes.example.eu', count: 1 },
     ],
+    feed: { gtin: true, brand: true, description_chars: 1240, category_depth: 3, image_count: 0 },
     ...overrides,
   };
 }
@@ -65,6 +66,7 @@ const ITEMS = [
     mentioned_price: { median: null, currency: '', quoted: 0, other_currency: 0 },
     catalog_price: null,
     merchants: [],
+    feed: null,
   }),
   row({
     holder_id: TRAIL,

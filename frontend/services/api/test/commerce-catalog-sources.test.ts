@@ -29,6 +29,7 @@ describe('the CSV template', () => {
           currency: 'USD',
           canonical_url: 'https://shop.example/products/trail-runner',
           image_url: 'https://cdn.example/trail.png',
+          image_count: 1,
           sku: 'TR-1',
           gtin: '0012345678905',
         },
@@ -44,6 +45,7 @@ describe('the CSV template', () => {
           price: 89.5,
           currency: 'USD',
           canonical_url: 'https://shop.example/products/road-runner',
+          image_count: 0,
           sku: 'RR-1',
         },
         variants: [],
@@ -80,6 +82,7 @@ describe('a Merchant Center feed', () => {
         currency: 'EUR',
         sku: 'TR-1',
         image_url: 'https://cdn.example/trail.png',
+        image_count: 3,
       },
       paths: [['Footwear', 'Running', 'Trail']],
     });
@@ -142,6 +145,7 @@ describe('a Merchant Center feed', () => {
           currency: 'EUR',
           canonical_url: 'https://shop.example/products/sock',
           image_url: 'https://cdn.example/sock.png',
+          image_count: 1,
           sku: 'SK-1',
         },
         variants: [],
@@ -153,6 +157,30 @@ describe('a Merchant Center feed', () => {
         detail: 'Price "1,299.00 EUR" is not a number with an optional currency code',
       },
     ]);
+  });
+
+  it('counts the distinct image and additional image links a JSON or text feed lists', () => {
+    const json = JSON.stringify([
+      {
+        offerId: 'SK-1',
+        title: 'Wool Sock',
+        link: 'https://shop.example/products/sock',
+        imageLink: 'https://cdn.example/sock.png',
+        additionalImageLinks: ['https://cdn.example/sock-2.png', 'https://cdn.example/sock.png'],
+      },
+      { offerId: 'SK-2', title: 'Bare Sock', link: 'https://shop.example/products/bare' },
+    ]);
+    const tsv = [
+      'id\ttitle\tlink\timage_link\tadditional_image_link',
+      'SK-1\tWool Sock\thttps://shop.example/products/sock\thttps://cdn.example/a.png\thttps://cdn.example/b.png,https://cdn.example/c.png',
+      'SK-2\tBare Sock\thttps://shop.example/products/bare\t\t',
+    ].join('\n');
+    const counts = (content: string) =>
+      items(catalogItems('merchant_center', content)).map(
+        (item) => item.kind === 'item' && item.values.image_count,
+      );
+    expect(counts(json)).toEqual([2, undefined]);
+    expect(counts(tsv)).toEqual([3, 0]);
   });
 
   it('reads a tab-separated feed and rejects a group priced in two currencies', () => {
@@ -176,6 +204,7 @@ describe('a Shopify storefront', () => {
           price_max: 129,
           canonical_url: 'https://acme.myshopify.com/products/trail-runner',
           image_url: 'https://cdn.shopify.example/trail.png',
+          image_count: 1,
         },
         variants: [
           { title: '9', sku: 'TR-1-9', gtin: '0012345678905', price: 119, url: '' },
@@ -191,6 +220,7 @@ describe('a Shopify storefront', () => {
           brand: 'Acme',
           price: 12,
           canonical_url: 'https://acme.myshopify.com/products/wool-sock',
+          image_count: 0,
           sku: 'SK-1',
         },
         variants: [],
@@ -212,6 +242,7 @@ describe('a Shopify storefront', () => {
     });
     const [item] = catalogItems('shopify', JSON.stringify({ store: 'acme.com', pages: [page] }));
     expect(item).toMatchObject({ values: { description: "Café <mug> — it's 500 ml" } });
+    expect(item?.kind === 'item' && 'image_count' in item.values).toBe(false);
   });
 });
 

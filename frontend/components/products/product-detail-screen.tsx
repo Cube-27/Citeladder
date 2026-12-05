@@ -18,7 +18,12 @@ import { isNotFound } from '@/lib/api/errors';
 import { promptsQueries } from '@/lib/api/prompts';
 import { formatCount } from '@/lib/format';
 import { useCompetitorDiscovery } from '@/lib/products/competitor-discovery';
-import { holderCaption, PRODUCT_COLUMNS, productCell } from '@/lib/products/product-columns';
+import {
+  holderCaption,
+  PRODUCT_COLUMNS,
+  productCell,
+  type ProductColumnKey,
+} from '@/lib/products/product-columns';
 import { productPromptOutcomes } from '@/lib/products/prompt-outcomes';
 import {
   productScopeSearch,
@@ -54,6 +59,14 @@ const KPIS = [
   'appearances',
   'mentioned_price',
   'catalog_price',
+] as const;
+
+const FEED_SIGNALS = [
+  'gtin',
+  'catalog_brand',
+  'description_chars',
+  'category_depth',
+  'image_count',
 ] as const;
 
 const trailFrom = (filters: ProductScopeFilters) => [
@@ -189,7 +202,10 @@ function HolderDetail({
       filters={{ filters: filters }}
       identity={<ProductIdentity detail={data} notices={notices} />}
     >
-      <ProductKpis detail={data} />
+      <ProductKpis detail={data} keys={KPIS} label="Product metrics" />
+      {data.product.feed ? (
+        <ProductKpis detail={data} keys={FEED_SIGNALS} label="Feed quality" />
+      ) : null}
       {named ? (
         <>
           <AppGrid layout="pair">
@@ -269,11 +285,15 @@ function ProductIdentity({
   );
 }
 
-function ProductKpis({ detail }: Readonly<{ detail: CommerceProductDetail }>) {
+function ProductKpis({
+  detail,
+  keys,
+  label,
+}: Readonly<{ detail: CommerceProductDetail; keys: readonly ProductColumnKey[]; label: string }>) {
   return (
     <FigureStrip
-      label="Product metrics"
-      segments={KPIS.map((key) => {
+      label={label}
+      segments={keys.map((key) => {
         const column = PRODUCT_COLUMNS.find((row) => row.key === key);
         const label = column?.label ?? key;
         const cell = productCell(detail.product, key);

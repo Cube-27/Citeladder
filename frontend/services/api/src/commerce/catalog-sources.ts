@@ -36,6 +36,7 @@ export const catalogValuesSchema = z
     gtin: z.string().max(64),
     mpn: z.string().max(255),
     image_url: z.url({ protocol: /^https?$/u }).max(2048),
+    image_count: z.number().int().nonnegative(),
   })
   .partial();
 export type CatalogValues = z.output<typeof catalogValuesSchema>;
@@ -84,6 +85,9 @@ export function parsePrice(value: string): { amount: number; currency: string } 
   if (before && after && before !== after) throw new RowError('Price names two currencies');
   return { amount: Number(number), currency: before ?? after ?? '' };
 }
+
+const imageCount = (links: readonly string[]) =>
+  new Set(links.map((link) => link.trim()).filter(Boolean)).size;
 
 function categoryPath(value: string): CategoryPath {
   const segments = value
@@ -180,6 +184,7 @@ function parseTemplate(content: string): CatalogItem[] {
           currency: (row.currency || price?.currency || '').toUpperCase(),
           canonical_url: row.link,
           image_url: row.image_link,
+          image_count: row.image_link === undefined ? undefined : imageCount([row.image_link]),
           sku: row.sku,
           gtin: row.gtin,
         }),
@@ -190,7 +195,18 @@ function parseTemplate(content: string): CatalogItem[] {
   );
 }
 
-type FeedItem = { row_number: number; fields: Record<string, string>; product_types: string[] };
+type FeedItem = {
+  row_number: number;
+  fields: Record<string, string>;
+  product_types: string[];
+  images: string[] | null;
+};
+
+const reportedImages = (...fields: unknown[]) =>
+  fields.some((field) => field !== undefined) ? fields.flatMap(listed) : null;
+
+const listed = (value: unknown): string[] =>
+  (Array.isArray(value) ? value : [value]).map(text).filter(Boolean);
 
 const xml = new XMLParser({
   ignoreAttributes: true,
@@ -199,7 +215,11 @@ const xml = new XMLParser({
   removeNSPrefix: true,
   parseTagValue: false,
   htmlEntities: true,
-  isArray: (name) => name === 'item' || name === 'entry' || name === 'product_type',
+  isArray: (name) =>
+    name === 'item' ||
+    name === 'entry' ||
+    name === 'product_type' ||
+    name === 'additional_image_link',
 });
 
 const xmlText = (value: unknown): string =>
@@ -219,6 +239,7 @@ function xmlFeed(content: string): FeedItem[] {
         Object.entries(fields).map(([key, value]) => [key, xmlText(value)]),
       ),
       product_types: Array.isArray(types) ? types.map(text) : [],
+      images: reportedImages(fields.image_link, fields.additional_image_link),
     };
   });
 }
@@ -238,15 +259,17 @@ function jsonFeed(content: string): FeedItem[] {
   return list.map((entry, index) => {
     const fields: Record<string, string> = {};
     let productTypes: string[] = [];
+    let images: string[] | null = null;
     for (const [key, value] of Object.entries(record(entry))) {
       const name = snake(key) === 'offer_id' ? 'id' : snake(key);
+      if (name.includes('image_link')) images = [...(images ?? []), ...listed(value)];
       if (name === 'product_types' || name === 'product_type')
         productTypes = (Array.isArray(value) ? value : [value]).map(text).filter(Boolean);
       else if (name === 'price' && typeof value === 'object' && value !== null)
         fields.price = `${text(record(value).value)} ${text(record(value).currency)}`.trim();
       else fields[name] = text(value);
     }
-    return { row_number: index + 1, fields, product_types: productTypes };
+    return { row_number: index + 1, fields, product_types: productTypes, images };
   });
 }
 
@@ -255,7 +278,13 @@ function delimitedFeed(content: string): FeedItem[] {
     row_number: index + 2,
     fields,
     product_types: fields.product_type ? [fields.product_type] : [],
+    images: reportedImages(fields.image_link, fields.additional_image_link?.split(',')),
   }));
+}
+
+function groupImageCount(group: readonly FeedItem[]) {
+  const reported = group.flatMap((item) => (item.images === null ? [] : [item.images]));
+  return reported.length ? imageCount(reported.flat()) : undefined;
 }
 
 function feedVariant(item: FeedItem) {
@@ -299,6 +328,7 @@ function feedProduct(group: NonEmpty<FeedItem>, grouped: boolean): CatalogItem {
         currency: [...currencies][0] ?? '',
         canonical_url: fields.link,
         image_url: fields.image_link,
+        image_count: groupImageCount(group),
         sku: grouped ? fields.item_group_id : fields.id,
         gtin: grouped ? '' : fields.gtin,
         mpn: grouped ? '' : fields.mpn,
@@ -344,6 +374,9 @@ const shopifyPage = z.object({ products: z.array(z.unknown()) });
 
 const shopifyPayloadSchema = z.object({ store: z.string(), pages: z.array(z.string()) });
 
+const shopifyImageCount = (images: readonly { src: string }[] | null | undefined) =>
+  images ? imageCount(images.map((image) => image.src)) : undefined;
+
 function shopifyItem(store: string, rowNumber: number, raw: unknown): CatalogItem {
   return rowItem(rowNumber, () => {
     const parsed = shopifyProduct.safeParse(raw);
@@ -373,6 +406,7 @@ function shopifyItem(store: string, rowNumber: number, raw: unknown): CatalogIte
         price_max: high !== undefined && high !== low ? high : undefined,
         canonical_url: `https://${store}/products/${encodeURIComponent(product.handle)}`,
         image_url: product.images?.[0]?.src,
+        image_count: shopifyImageCount(product.images),
         sku: only?.sku,
         gtin: only?.gtin,
       }),
