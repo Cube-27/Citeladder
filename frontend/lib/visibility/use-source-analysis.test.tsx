@@ -16,7 +16,7 @@ import { useVisibilityFilters } from '@/lib/visibility/use-visibility-dashboard'
 
 import type { SourceQueries } from './use-source-analysis';
 
-beforeAll(() => mswServer.listen({ onUnhandledRequest: 'error' }));
+beforeAll(() => mswServer.listen({ onUnhandledFrame: 'error' }));
 afterEach(() => {
   mswServer.resetHandlers();
   window.history.replaceState(null, '', '/');
