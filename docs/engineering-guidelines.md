@@ -80,13 +80,17 @@ provider, an import or a crawl.
 **Rule:** Page indexes, selected IDs, persisted filters, placeholder data and
 pending markers belong to one scope (project, range, filter, row, draft) and
 reset or re-validate when that scope changes. Reset by remounting on the
-scope's key, never by an effect that calls setters; edits over loaded data are
+scope's key, never by an effect that calls setters. Placeholder data also
+needs the same row shape: when a key change swaps the shape (Sources domain
+rows to URL rows) use `retainSameShapeData`, not `retainPreviousDataForScope`.
+Edits over loaded data are
 held as a delta over the derived value. `check:policy` refuses a
 `react-hooks/set-state-in-effect` directive.
 **Why:** This recurred in about 15 PRs: #894 (page index kept across a range
 change), #980 (a removed row's ID stayed selected), #965 and #1007 (a
 persisted source filter hid every row), #970 (placeholder data from the
-previous selection), #919 (`busyId` held one row of many), #859 (a save that
+previous selection; again when Domains rows rendered as URL rows with letter
+logos), #919 (`busyId` held one row of many), #859 (a save that
 finishes clears an edit typed after it). Onboarding copied its discovery and
 draft into state from five effects, each one render late.
 **Check:** New `useState`, URL state or storage that outlives a change to the

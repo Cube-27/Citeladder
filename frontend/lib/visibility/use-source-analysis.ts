@@ -188,7 +188,7 @@ function unfilteredMatch(filters: SourceFilters, queries: SourceQueries, scope: 
 
 type OptionScope = Pick<SourceScope, 'dimension' | 'domain'> & {
   enabled: boolean;
-  narrowed: boolean;
+  fetchMissing: boolean;
 };
 
 function useSourceOptions(
@@ -206,7 +206,7 @@ function useSourceOptions(
         comparison?.status === 'comparable' ? comparison.baseline_audit_ids : undefined,
       limit: scope.limit,
     }),
-    enabled: scope.enabled && scope.narrowed && !cached && selectionSettled(queries),
+    enabled: scope.enabled && scope.fetchMissing && !cached && selectionSettled(queries),
   });
   return cached ?? fallback.data;
 }
@@ -216,7 +216,7 @@ export function useSourceDomains(filters: SourceFilters, queries: SourceQueries,
     dimension: 'domain',
     domain: null,
     enabled,
-    narrowed: true,
+    fetchMissing: true,
     limit: SOURCE_DOMAIN_OPTIONS,
   });
   return (data?.items ?? []).map((item) => item.key).filter(Boolean);

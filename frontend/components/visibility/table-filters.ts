@@ -41,7 +41,7 @@ export function useTableFilters({
     dimension,
     domain: activeDomain,
     enabled: scope !== null,
-    narrowed: Boolean(sourceType) || standing === 'gap',
+    fetchMissing: Boolean(sourceType) || standing === 'gap',
   });
   if (view === 'query-fanout') return [groupFilter];
   if (!scope) return [];
