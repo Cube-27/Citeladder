@@ -86,7 +86,6 @@ function batchSelection(
     batches,
     payloadPromptSetId: selectedBatchMissing ? null : effectivePromptSetId,
     promptIds: fixedPromptIds ?? selectedBatch?.map((prompt) => prompt.id),
-    promptCount: fixedPromptIds?.length ?? selectedBatch?.length ?? set?.prompt_count ?? null,
   };
 }
 
@@ -241,7 +240,6 @@ export function LaunchDialog({
       promptSetLocked={fixedSelection.locked}
       promptSelectionLabel={fixedSelection.label}
       blocker={blocker}
-      promptCount={promptSelection.promptCount}
     />
   );
 }

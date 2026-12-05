@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useCallback, type ReactNode } from 'react';
 
 import { IconButton } from '@/components/ui/button';
 import { SHEET_FACE } from '@/components/ui/slip';
@@ -25,6 +25,13 @@ export function DialogSheet({
   onClose: () => void;
   children: ReactNode;
 }>) {
+  const holdFocus = useCallback((node: HTMLElement | null) => {
+    const opener = document.activeElement;
+    node?.querySelector<HTMLElement>(FIRST_FIELD)?.focus();
+    return () => {
+      if (opener instanceof HTMLElement) requestAnimationFrame(() => opener.focus());
+    };
+  }, []);
   return (
     <>
       <div
@@ -37,7 +44,7 @@ export function DialogSheet({
         id={id}
         aria-label={label}
         data-dialog-sheet=""
-        ref={(node) => node?.querySelector<HTMLElement>(FIRST_FIELD)?.focus()}
+        ref={holdFocus}
         className={cn(
           SHEET_FACE,
           'absolute inset-x-0 bottom-0 flex max-h-[85%] flex-col rounded-b-none',

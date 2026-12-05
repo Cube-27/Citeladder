@@ -112,26 +112,26 @@ export function Dialog({
               !answer && overlayWidth(danger || width === 'answer' ? 'narrow' : width),
             )}
           >
-            <DialogHeader
-              title={title}
-              description={description}
-              toolbar={toolbar}
-              danger={danger}
-            />
-            {danger ? null : (
-              <DialogPrimitive.Close asChild>
-                <IconButton
-                  icon={X}
-                  label="Close dialog"
-                  tooltip={false}
-                  shape="close"
-                  box="corner"
-                />
-              </DialogPrimitive.Close>
-            )}
-            <DialogBody footer={footer} inert={Boolean(sheet)}>
-              {children}
-            </DialogBody>
+            <div inert={Boolean(sheet)} className="contents">
+              <DialogHeader
+                title={title}
+                description={description}
+                toolbar={toolbar}
+                danger={danger}
+              />
+              {danger ? null : (
+                <DialogPrimitive.Close asChild>
+                  <IconButton
+                    icon={X}
+                    label="Close dialog"
+                    tooltip={false}
+                    shape="close"
+                    box="corner"
+                  />
+                </DialogPrimitive.Close>
+              )}
+              <DialogBody footer={footer}>{children}</DialogBody>
+            </div>
             {sheet?.content}
           </DialogPrimitive.Content>
         </ButtonEmphasis>
@@ -140,37 +140,26 @@ export function Dialog({
   );
 }
 
-function DialogBody({
-  children,
-  footer,
-  inert = false,
-}: Readonly<{ children?: ReactNode; footer?: ReactNode; inert?: boolean }>) {
+function DialogBody({ children, footer }: Readonly<{ children?: ReactNode; footer?: ReactNode }>) {
   const hasBody = children != null;
   return (
     <>
       {hasBody ? (
         <div
           data-dialog-body=""
-          inert={inert}
           className="text-ink gap-panel-inset px-panel-inset pb-panel-inset panel-inset-modal flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain"
         >
           <SurfaceContext value="surface">{children}</SurfaceContext>
         </div>
       ) : null}
-      {footer ? <OverlayFooter inert={inert}>{footer}</OverlayFooter> : null}
+      {footer ? <OverlayFooter>{footer}</OverlayFooter> : null}
     </>
   );
 }
 
-export function OverlayFooter({
-  children,
-  inert = false,
-}: Readonly<{ children: ReactNode; inert?: boolean }>) {
+export function OverlayFooter({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <footer
-      inert={inert}
-      className="border-rule px-modal flex items-center justify-end gap-2 border-t py-3"
-    >
+    <footer className="border-rule px-modal flex items-center justify-end gap-2 border-t py-3">
       {children}
     </footer>
   );

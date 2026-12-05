@@ -41,8 +41,10 @@ type PromptSetsRead = RetryableRead & Readonly<{ status: 'pending' | 'error' | '
 
 type Estimate = {
   execution_count: number;
-  maximum_attempt_count: number;
-  maximum_wall_clock_seconds: number;
+  prompt_count: number;
+  repetition_count: number;
+  engine_count: number;
+  market_count: number;
 };
 
 function PromptSetField({
@@ -213,25 +215,16 @@ function ChoiceChip({
   );
 }
 
-type RunMath = Readonly<{
-  prompts: number | null;
-  repetitions: number;
-  engines: number;
-  markets: number;
-}>;
-
 function LaunchFooter({
   blocker,
   pending,
   estimate,
-  math,
   onLaunch,
   onCancel,
 }: Readonly<{
   blocker: string | null;
   pending: boolean;
   estimate?: Estimate;
-  math: RunMath;
   onLaunch: () => void;
   onCancel: () => void;
 }>) {
@@ -239,7 +232,7 @@ function LaunchFooter({
   return (
     <>
       <Stack gap="none" box="fill">
-        {estimate && !blocker ? <EstimateNote estimate={estimate} math={math} /> : null}
+        {estimate && !blocker ? <EstimateNote estimate={estimate} /> : null}
         {blocker ? (
           <Text as="p" id={reasonId} variant="caption" tone="ink-2">
             {blocker}
@@ -308,24 +301,24 @@ function RepetitionsField({
   );
 }
 
-function runMathLabel(math: RunMath) {
+function runMathLabel(estimate: Estimate) {
   return [
-    math.prompts === null ? null : pluralCount(math.prompts, 'prompt'),
-    math.repetitions === 1 ? '1 rep' : `${math.repetitions} reps`,
-    pluralCount(math.engines, 'engine'),
-    math.markets > 1 ? pluralCount(math.markets, 'market') : null,
+    pluralCount(estimate.prompt_count, 'prompt'),
+    estimate.repetition_count === 1 ? '1 rep' : `${estimate.repetition_count} reps`,
+    pluralCount(estimate.engine_count, 'engine'),
+    estimate.market_count > 1 ? pluralCount(estimate.market_count, 'market') : null,
   ]
     .filter((part) => part !== null)
     .join(' × ');
 }
 
-function EstimateNote({ estimate, math }: Readonly<{ estimate: Estimate; math: RunMath }>) {
+function EstimateNote({ estimate }: Readonly<{ estimate: Estimate }>) {
   return (
     <Stack gap="none">
       <Text variant="caption-strong" tone="ink">
         {pluralCount(estimate.execution_count, 'total execution')}
       </Text>
-      <Text variant="caption">{runMathLabel(math)}</Text>
+      <Text variant="caption">{runMathLabel(estimate)}</Text>
     </Stack>
   );
 }
@@ -363,7 +356,6 @@ export function LaunchDialogView({
   promptSetLocked,
   promptSelectionLabel,
   blocker,
-  promptCount,
 }: Readonly<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -392,7 +384,6 @@ export function LaunchDialogView({
   promptSetLocked?: boolean;
   promptSelectionLabel?: string;
   blocker: string | null;
-  promptCount: number | null;
 }>) {
   const catalog = useEngineCatalog();
   const sheetId = useId();
@@ -452,12 +443,6 @@ export function LaunchDialogView({
           blocker={blocker}
           pending={launchPending}
           estimate={estimate}
-          math={{
-            prompts: promptCount,
-            repetitions,
-            engines: engines.length,
-            markets: marketIds.length,
-          }}
           onLaunch={onLaunch}
           onCancel={() => onOpenChange(false)}
         />
