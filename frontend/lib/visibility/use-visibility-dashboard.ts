@@ -315,8 +315,9 @@ export function useVisibilityQueries(
     placeholderData: (data, query) => retainPreviousDataForScope(projectId, data, query),
   });
   const { activeRunId, selectedRunIds } = resolvedSelection(visibilityQuery.data);
-  const selectionReady =
-    active && auditsQuery.isSuccess && hasRuns && (!asksWindow || rangeHasRuns !== undefined);
+  const selectionKnown = active && (!asksWindow || rangeHasRuns !== undefined);
+  const selectionReady = selectionKnown && auditsQuery.isSuccess && hasRuns;
+  const { persona: _persona, ...sourceSelection } = selectedParams;
   const trendParams = {
     market: filters.market ?? undefined,
     engine,
@@ -383,6 +384,8 @@ export function useVisibilityQueries(
     selectedRunIds,
     window,
     selectionReady,
+    selectionKnown,
+    sourceSelection,
     visibilityQuery,
     trendQuery,
     topicsQuery,

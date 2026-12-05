@@ -96,6 +96,11 @@ export type ProjectVisibilityParams = {
   configuration_key?: string;
 };
 
+export type SourceSelectionParams = Omit<ProjectVisibilityParams, 'persona' | 'cohort'> & {
+  audit_ids?: string[];
+  cohort?: string;
+};
+
 export const INITIAL_VISIBILITY_PARAMS: ProjectVisibilityParams = {
   cohort: 'core',
   selection_mode: 'latest',
@@ -259,13 +264,8 @@ export const visibilityApi = {
   },
   getSources: async (
     projectId: string,
-    params: {
-      audit_id?: string;
-      audit_ids?: string[];
+    params: SourceSelectionParams & {
       baseline_audit_ids?: string[];
-      engine?: string;
-      topic?: string;
-      cohort?: string;
       domain?: string;
       source_type?: string;
       standing?: 'gap';
@@ -300,14 +300,9 @@ export const visibilityApi = {
   },
   getSourceSeries: async (
     projectId: string,
-    params: {
+    params: SourceSelectionParams & {
       dimension?: 'domain' | 'url';
       granularity?: string;
-      audit_id?: string;
-      audit_ids?: string[];
-      engine?: string;
-      topic?: string;
-      cohort?: string;
       domain?: string;
       url?: string;
       source_type?: string;
@@ -323,14 +318,7 @@ export const visibilityApi = {
   },
   getSourceNearMisses: async (
     projectId: string,
-    params: {
-      audit_id?: string;
-      audit_ids?: string[];
-      engine?: string;
-      topic?: string;
-      cohort?: string;
-      limit?: number;
-    },
+    params: SourceSelectionParams & { limit?: number },
     options?: ApiRequestOptions,
   ) => {
     const result = await apiClient.get(
@@ -365,14 +353,7 @@ export const visibilityApi = {
   },
   getSourceUrl: async (
     projectId: string,
-    params: {
-      url: string;
-      audit_id?: string;
-      audit_ids?: string[];
-      engine?: string;
-      topic?: string;
-      cohort?: string;
-    },
+    params: SourceSelectionParams & { url: string },
     options?: ApiRequestOptions,
   ) => {
     const result = await apiClient.get(

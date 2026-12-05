@@ -1,16 +1,17 @@
 import { http, HttpResponse } from 'msw';
-import { act, screen, waitFor } from '@testing-library/react';
+import { screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { afterAll, afterEach, beforeAll, expect, it } from 'vite-plus/test';
 
 import { useTableFilters } from '@/components/visibility/table-filters';
+import { createAppQueryClient } from '@/lib/api/query-client';
+import { prefetchRoute } from '@/lib/navigation/route-prefetch';
 import { VisibilitySources } from '@/components/visibility/visibility-sources';
 import type { Visibility } from '@citeladder/contracts';
 import { mswServer } from '@/test/msw-server';
 import { makeProject } from '@/test/fixtures/project';
 import { renderWithProviders } from '@/test/render';
-import { setUrlParams } from '@/lib/navigation/url-state';
 import type { SourcesData } from '@/lib/visibility/sources';
 import { useVisibilityFilters } from '@/lib/visibility/use-visibility-dashboard';
 
@@ -24,7 +25,6 @@ afterEach(() => {
 afterAll(() => mswServer.close());
 
 const RUN_ID = '00000000-0000-4000-8000-000000000001';
-const BASELINE_ID = '00000000-0000-4000-8000-000000000002';
 const project = makeProject();
 
 function row(key: string): SourcesData['items'][number] {
@@ -92,9 +92,15 @@ function Sources({ selection = measured }: Readonly<{ selection?: Selection }>) 
     selectedRunIds: undefined,
     topic: undefined,
     selectionReady: true,
+    selectionKnown: true,
+    sourceSelection: {
+      cohort: filters.cohort,
+      selection_mode: 'latest',
+      engine: filters.engine === 'all' ? undefined : filters.engine,
+    },
     visibilityQuery,
   } as unknown as SourceQueries;
-  useTableFilters({ view: filters.activeTab, filters, queries });
+  useTableFilters({ view: filters.activeTab, queries });
   const tab = filters.activeTab === 'urls' ? 'urls' : 'domains';
   return <VisibilitySources tab={tab} filters={filters} queries={queries} />;
 }
@@ -108,8 +114,8 @@ function held() {
 }
 
 function readName(kind: string, params: URLSearchParams): string {
-  const baseline = params.has('baseline_audit_ids') ? 'baseline' : null;
-  return [kind, params.get('dimension'), params.get('domain'), params.get('engine'), baseline]
+  const named = params.has('audit_id') ? 'named' : null;
+  return [kind, params.get('dimension'), params.get('domain'), params.get('url'), named]
     .filter(Boolean)
     .join(' ');
 }
@@ -136,6 +142,10 @@ function serveSources(reads: string[], urlsHeld: Promise<void>) {
         bucket_responses: [],
         series: [],
       });
+    }),
+    http.get('/api/v1/projects/:projectId/visibility/sources/url', ({ request }) => {
+      reads.push(readName('url', new URL(request.url).searchParams));
+      return new Promise<never>(() => {});
     }),
     http.get('/api/v1/projects/:projectId/visibility/sources', async ({ request }) => {
       const params = new URL(request.url).searchParams;
@@ -170,30 +180,72 @@ it('opens a domain with one sources and one series read and never shows its rows
   expect(reads.sort()).toEqual(['series url harborandpine.com', 'sources url harborandpine.com']);
 });
 
-it('reads the sources once with the baseline after a filter change, not first without it', async () => {
+it('reads the sources before the selection answers, naming the selection instead of its run', async () => {
   const reads: string[] = [];
   serveSources(reads, Promise.resolve());
-  const comparison = held();
-  const selection: Selection = async (engine) => {
-    if (engine === 'all') return { audit_id: RUN_ID };
-    await comparison.done;
-    return {
-      audit_id: RUN_ID,
-      comparison: { status: 'comparable', baseline_audit_ids: [BASELINE_ID] },
-    };
-  };
+  const pending: Selection = () => new Promise(() => {});
   window.history.replaceState(null, '', '/visibility?tab=domains');
-  renderWithProviders(<Sources selection={selection} />, {
+  renderWithProviders(<Sources selection={pending} />, {
     projectSelection: { activeProject: project, activeProjectId: project.id, status: 'ready' },
   });
-  await screen.findByRole('button', { name: /harborandpine\.com/u });
+
+  expect(await screen.findByRole('button', { name: /harborandpine\.com/u })).toBeVisible();
+  expect(reads.sort()).toEqual(['series domain', 'sources domain']);
+});
+
+it('warms a hovered domain and a hovered URL so opening either asks for nothing new', async () => {
+  const reads: string[] = [];
+  serveSources(reads, Promise.resolve());
+  window.history.replaceState(null, '', '/visibility?tab=domains');
+  const user = userEvent.setup();
+  renderWithProviders(<Sources />, {
+    projectSelection: { activeProject: project, activeProjectId: project.id, status: 'ready' },
+  });
+  const domainRow = await screen.findByRole('button', { name: /harborandpine\.com/u });
   reads.splice(0);
 
-  act(() => setUrlParams({ engine: 'claude' }));
-  comparison.release();
-
-  await waitFor(() => expect(reads).toContain('sources domain claude baseline'));
-  expect(reads.filter((read) => read.startsWith('sources'))).toEqual([
-    'sources domain claude baseline',
+  await user.hover(domainRow);
+  await waitFor(() => expect(reads).toHaveLength(2));
+  await user.click(domainRow);
+  const urlRow = await screen.findByRole('button', { name: /harborandpine\.com\/menu/u });
+  expect(reads.splice(0).sort()).toEqual([
+    'series url harborandpine.com',
+    'sources url harborandpine.com',
   ]);
+
+  await user.hover(urlRow);
+  await waitFor(() => expect(reads).toHaveLength(2));
+  await user.click(urlRow);
+  expect(await screen.findByText('Retrievals over time')).toBeVisible();
+  expect(reads.sort()).toEqual([
+    'series url https://harborandpine.com/menu',
+    'url https://harborandpine.com/menu',
+  ]);
+});
+
+it.each([
+  ['domains', ['series domain', 'sources domain']],
+  ['urls', ['series url', 'sources domain', 'sources url']],
+])('opens the %s tab on the reads the route prefetch warmed', async (tab, expected) => {
+  const reads: string[] = [];
+  mswServer.use(
+    http.get('/api/v1/*', () =>
+      HttpResponse.json({ error: { message: 'not here' } }, { status: 404 }),
+    ),
+  );
+  serveSources(reads, Promise.resolve());
+  const queryClient = createAppQueryClient();
+  const scope = { projectId: project.id, workspaceId: project.workspace_id };
+  await prefetchRoute(queryClient, `/visibility?tab=${tab}`, scope);
+  await waitFor(() => expect(queryClient.isFetching()).toBe(0));
+  const warmed = reads.splice(0).sort();
+  window.history.replaceState(null, '', `/visibility?tab=${tab}`);
+  renderWithProviders(<Sources />, {
+    queryClient,
+    projectSelection: { activeProject: project, activeProjectId: project.id, status: 'ready' },
+  });
+
+  expect(await screen.findByRole('button', { name: /harborandpine\.com/u })).toBeVisible();
+  expect(reads).toEqual([]);
+  expect(warmed).toEqual(expected);
 });

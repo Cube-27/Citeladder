@@ -42,6 +42,34 @@ const warmVisibilitySelection: Warm<Awaited<ReturnType<typeof visibilitySelectio
   warmQuery(client, visibilityQueries.project(scope, INITIAL_VISIBILITY_PARAMS));
 };
 
+const visibilityReads = routeReads(
+  () => Promise.all([visibilitySelection(), import('@/lib/visibility/source-reads')]),
+  ([selection, { warmSourceTab }], context) => {
+    warmVisibilitySelection(selection, context);
+    warmSourceTab(context.client, context.scope, context.search.get('tab'));
+  },
+);
+
+const insightsReads = routeReads(
+  () => Promise.all([visibilitySelection(), import('@/lib/visibility/trends')]),
+  ([selection, trends], context) => {
+    warmVisibilitySelection(selection, context);
+    const [, { INITIAL_VISIBILITY_PARAMS }, { visibilityQueries }] = selection;
+    const { client, scope } = context;
+    warmQuery(client, visibilityQueries.topics(scope, INITIAL_VISIBILITY_PARAMS));
+    warmQuery(client, visibilityQueries.matrix(scope, INITIAL_VISIBILITY_PARAMS));
+    warmQuery(
+      client,
+      visibilityQueries.trends(scope, {
+        from: trends.rangeToFrom(trends.DEFAULT_TREND_RANGE),
+        to: trends.rangeTo(),
+        granularity: 'run',
+        cohort: 'core',
+      }),
+    );
+  },
+);
+
 const webAnalyticsReads = routeReads(
   () => Promise.all([import('@/lib/api/web-analytics'), import('@/lib/web-analytics/views')]),
   ([{ webAnalyticsQueries }, { DEFAULT_WEB_ANALYTICS_RANGE, WEB_ANALYTICS_RANGES }], context) => {
@@ -171,8 +199,8 @@ const ROUTE_READS: Readonly<Partial<Record<AppRoutePath, RouteReads>>> = {
       warmQuery(client, promptsQueries.sets(scope));
     },
   ),
-  '/visibility': routeReads(visibilitySelection, warmVisibilitySelection),
-  '/insights': routeReads(visibilitySelection, warmVisibilitySelection),
+  '/visibility': visibilityReads,
+  '/insights': insightsReads,
   '/competitors': routeReads(visibilitySelection, warmVisibilitySelection),
   '/customer-voice': routeReads(
     () => import('@/lib/api/customer-voice'),

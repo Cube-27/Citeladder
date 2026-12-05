@@ -195,6 +195,7 @@ describe('prefetchRoute', () => {
     projectQueries.markets(PROJECT).queryKey,
     visibilityQueries.project(PROJECT, INITIAL_VISIBILITY_PARAMS).queryKey,
   ];
+  const latest = { cohort: 'core', selection_mode: 'latest' };
   const perceptionWindow = {
     cohort: 'core' as const,
     from: rangeToFrom(DEFAULT_TREND_RANGE),
@@ -212,7 +213,49 @@ describe('prefetchRoute', () => {
         visibilityQueries.perception(PROJECT, perceptionWindow).queryKey,
       ],
     ],
-    ['/insights', visibilitySelectionKeys],
+    [
+      '/insights',
+      [
+        ...visibilitySelectionKeys,
+        visibilityQueries.topics(PROJECT, INITIAL_VISIBILITY_PARAMS).queryKey,
+        visibilityQueries.matrix(PROJECT, INITIAL_VISIBILITY_PARAMS).queryKey,
+        visibilityQueries.trends(PROJECT, {
+          from: perceptionWindow.from,
+          to: perceptionWindow.to,
+          granularity: 'run',
+          cohort: 'core',
+        }).queryKey,
+      ],
+    ],
+    [
+      '/visibility',
+      [
+        ...visibilitySelectionKeys,
+        visibilityQueries.sources(PROJECT, { ...latest, dimension: 'domain', limit: 10 }).queryKey,
+        visibilityQueries.sourceSeries(PROJECT, {
+          ...latest,
+          dimension: 'domain',
+          granularity: 'day',
+        }).queryKey,
+      ],
+    ],
+    [
+      '/visibility?tab=urls',
+      [
+        ...visibilitySelectionKeys,
+        visibilityQueries.sources(PROJECT, { ...latest, dimension: 'url', limit: 10 }).queryKey,
+        visibilityQueries.sources(PROJECT, { ...latest, dimension: 'domain', limit: 50 }).queryKey,
+        visibilityQueries.sourceSeries(PROJECT, { ...latest, dimension: 'url', granularity: 'day' })
+          .queryKey,
+      ],
+    ],
+    [
+      '/visibility?tab=read-not-cited',
+      [
+        ...visibilitySelectionKeys,
+        visibilityQueries.sourceNearMisses(PROJECT, { ...latest, limit: 10 }).queryKey,
+      ],
+    ],
     ['/competitors', visibilitySelectionKeys],
     ['/agent', [actionsQueries.list(PROJECT).queryKey]],
     ['/actions', [actionsQueries.tree(PROJECT, DEFAULT_ACTION_TREE).queryKey]],
