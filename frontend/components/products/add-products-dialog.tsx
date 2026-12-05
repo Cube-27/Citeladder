@@ -1,5 +1,5 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery } from '@tanstack/react-query';
 
 import { BigCommerceSource, useBigCommerceStores } from '@/components/products/bigcommerce-source';
 
@@ -18,7 +18,7 @@ import { TabPanel, Tabs } from '@/components/ui/tabs';
 import { Text } from '@/components/ui/typography';
 import { Section, SectionBleed, SectionHeader, SectionTitle } from '@/components/ui/section';
 import { X } from '@/lib/icons';
-import { commerceMutations, refreshCatalogProduct } from '@/lib/api/commerce';
+import { commerceMutations, commerceQueries } from '@/lib/api/commerce';
 import { downloadCsv } from '@/lib/csv/download';
 import { READ_FAILED_MESSAGE, readCsvFileText } from '@/lib/csv/read-file-text';
 import { pluralCount } from '@/lib/format';
@@ -244,8 +244,12 @@ export function AddProductsDialog({
   const stores = useBigCommerceStores(workspaceId, source === 'bigcommerce');
   const [storeChoice, setStoreChoice] = useState<string | null>(null);
   const [resynced, setResynced] = useState(false);
-  const queryClient = useQueryClient();
-  const storeId = storeChoice ?? stores.stores[0]?.id ?? null;
+  const linked = useQuery({
+    ...commerceQueries.storeSync(scope),
+    enabled: source === 'bigcommerce' || resynced,
+  });
+  const linkedStore = stores.stores.find((item) => item.id === linked.data?.connection_id);
+  const storeId = storeChoice ?? linkedStore?.id ?? stores.stores[0]?.id ?? null;
   const [file, setFile] = useState<File | null>(null);
   const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
   const [readError, setReadError] = useState<string | null>(null);
@@ -263,14 +267,12 @@ export function AddProductsDialog({
     apply.reset();
     setStore('');
     setStoreChoice(null);
-    setResynced(false);
     setFile(null);
     setUnticked(new Set());
     setReadError(null);
     release();
   };
   const close = (next: boolean) => {
-    if (!next && resynced) void refreshCatalogProduct(queryClient, projectId);
     if (!next) reset();
     onOpenChange(next);
   };

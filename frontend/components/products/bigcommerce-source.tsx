@@ -112,6 +112,7 @@ export function BigCommerceSource({
           />
         )}
       </Field>
+      {sync.isError ? <Notice tone="negative">Couldn&rsquo;t load the last sync.</Notice> : null}
       {sync.data && sync.data.connection_id === storeId ? (
         <StoreSync scope={scope} sync={sync.data} onResync={onResync} />
       ) : null}

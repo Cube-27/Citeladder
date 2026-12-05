@@ -239,6 +239,7 @@ export const integrationRoutes = [
       const body = await readBody(c, bigCommerceConnectRequestSchema);
       const connectionId = await connectBigCommerce(db, {
         workspaceId,
+        actorId: c.get('user').id,
         credential: { storeHash: body.store_hash, token: body.access_token },
       });
       return readConnection(db, workspaceId, connectionId);

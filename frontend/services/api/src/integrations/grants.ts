@@ -224,14 +224,23 @@ export async function refuseStoreOwnedElsewhere(db: Database, scope: Scope, stor
 
 export async function linkCatalogStore(trx: Database, scope: Scope, storeHash: string) {
   const connection = await trx
-    .selectFrom('integration_connections')
-    .select('id')
-    .where('workspace_id', '=', scope.workspaceId)
-    .where('provider', '=', 'bigcommerce')
-    .where('account_ref', '=', storeHash)
-    .forKeyShare()
+    .selectFrom('integration_connections as connection')
+    .innerJoin('integration_oauth_grants as grant', (join) =>
+      join
+        .onRef('grant.id', '=', 'connection.grant_id')
+        .onRef('grant.workspace_id', '=', 'connection.workspace_id'),
+    )
+    .select(['connection.id', 'grant.status'])
+    .where('connection.workspace_id', '=', scope.workspaceId)
+    .where('connection.provider', '=', 'bigcommerce')
+    .where('connection.account_ref', '=', storeHash)
+    .forShare()
     .executeTakeFirst();
   if (!connection) return;
+  if (connection.status !== 'connected')
+    throw new ApiError(422, 'Reconnect the BigCommerce store in Settings', {
+      code: 'grant_auth_failed',
+    });
   const owner = await activeStoreMapping(trx, scope.workspaceId, storeHash)
     .forUpdate()
     .executeTakeFirst();

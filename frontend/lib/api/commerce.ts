@@ -29,6 +29,7 @@ import {
   catalogImportStageSchema,
   catalogStoreSyncSchema,
   commerceCatalogSchema,
+  type CatalogStoreSync,
   commerceMarketplacesSchema,
   commerceProductDetailSchema,
   commerceProductPageSchema,
@@ -261,11 +262,17 @@ export const commerceQueries = {
   storeSync: (scope: ProjectScope) =>
     queryOptions({
       queryKey: queryKeys.commerce.storeSync(scope),
-      queryFn: ({ signal }) => commerceApi.storeSync(scope.projectId, scoped(scope, signal)),
-      refetchInterval: (query) =>
-        STORE_SYNC_ACTIVE.has(query.state.data?.sync?.status ?? 'succeeded')
-          ? STORE_SYNC_POLL_MS
-          : false,
+      queryFn: async ({ signal, client, queryKey }) => {
+        const before = client.getQueryData<CatalogStoreSync | null>(queryKey)?.last_import;
+        const next = await commerceApi.storeSync(scope.projectId, scoped(scope, signal));
+        if (before && next?.last_import && next.last_import.applied_at !== before.applied_at)
+          await refreshCatalogProduct(client, scope.projectId);
+        return next;
+      },
+      refetchInterval: (query) => {
+        const status = query.state.data?.sync?.status;
+        return status && STORE_SYNC_ACTIVE.has(status) ? STORE_SYNC_POLL_MS : false;
+      },
     }),
   catalogProjection: (scope: ProjectScope) =>
     queryOptions({
@@ -368,7 +375,7 @@ const refreshProducts = (client: QueryClient, projectId: string) =>
 const refreshProductDetails = (client: QueryClient, projectId: string) =>
   client.invalidateQueries({ queryKey: queryKeys.commerce.resource(projectId, 'product-detail') });
 
-export const refreshCatalogProduct = (client: QueryClient, projectId: string) =>
+const refreshCatalogProduct = (client: QueryClient, projectId: string) =>
   Promise.all([
     refreshCatalog(client, projectId),
     refreshProducts(client, projectId),
@@ -393,9 +400,8 @@ export const commerceMutations = {
         commerceApi.applyImport(scope.projectId, importId, input, scoped(scope)),
       onSuccess: (_result, _input, _context, { client }) =>
         Promise.all([
-          refreshCatalog(client, scope.projectId),
-          refreshProducts(client, scope.projectId),
-          refreshProductDetails(client, scope.projectId),
+          refreshCatalogProduct(client, scope.projectId),
+          client.invalidateQueries({ queryKey: queryKeys.commerce.storeSync(scope) }),
         ]),
     }),
   resyncStore: (scope: ProjectScope) =>

@@ -100,7 +100,7 @@ function leadImage(product: Product): string | undefined {
 
 function priceValues(product: Product, variants: readonly CatalogVariant[]) {
   const prices = variants.flatMap((variant) => (variant.price === null ? [] : [variant.price]));
-  if (variants.length > 1 && prices.length) return priceSpan(prices);
+  if (prices.length) return priceSpan(prices);
   return { price: priceOf(product) ?? undefined };
 }
 
@@ -108,6 +108,15 @@ const storeImageCount = (product: Product) =>
   product.images
     ? imageCount(product.images.map((image) => image.url_zoom || image.url_standard || ''))
     : undefined;
+
+function identifiers(product: Product, variants: readonly CatalogVariant[]) {
+  const only = variants.length === 1 ? variants[0] : undefined;
+  return {
+    sku: product.sku || only?.sku || '',
+    gtin: product.gtin || product.upc || only?.gtin || '',
+    mpn: product.mpn ?? '',
+  };
+}
 
 function variantsOf(product: Product): CatalogVariant[] {
   return (product.variants ?? []).map((variant) => ({
@@ -148,9 +157,7 @@ export function parseBigCommercePayload(content: string): CatalogItem[] {
           canonical_url: productUrl(store.url, product),
           image_url: leadImage(product),
           image_count: storeImageCount(product),
-          sku: product.sku ?? '',
-          gtin: product.gtin || product.upc || '',
-          mpn: product.mpn ?? '',
+          ...identifiers(product, variants),
         }),
         variants: variants.length > 1 ? variants.slice(0, limits.variant_limit) : [],
         paths: pathsOf((product.categories ?? []).map(path)),

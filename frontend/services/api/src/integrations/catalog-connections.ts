@@ -10,7 +10,7 @@ import { IntegrationError } from './client.ts';
 import { integrationSecrets } from './config.ts';
 import { saveTokenConnection } from './oauth.ts';
 
-export const BIGCOMMERCE_TRANSPORT = 'bigcommerce_token';
+const BIGCOMMERCE_TRANSPORT = 'bigcommerce_token';
 const PROVIDER = 'bigcommerce';
 
 export function storeRefusal(error: unknown): never {
@@ -26,15 +26,16 @@ export function storeRefusal(error: unknown): never {
 
 export async function connectBigCommerce(
   db: Database,
-  input: Readonly<{ workspaceId: string; credential: BigCommerceCredential }>,
+  input: Readonly<{ workspaceId: string; actorId: string; credential: BigCommerceCredential }>,
   io: BigCommerceIO = bigCommerceIO,
 ): Promise<string> {
-  const { workspaceId, credential } = input;
+  const { workspaceId, actorId, credential } = input;
   const { label } = await verifyBigCommerceStore(credential, io).catch(storeRefusal);
   const encrypted = integrationSecrets().cipher.encrypt(credential.token);
   try {
     return await saveTokenConnection(db, {
       workspaceId,
+      actorId,
       transport: BIGCOMMERCE_TRANSPORT,
       provider: PROVIDER,
       accountRef: credential.storeHash,

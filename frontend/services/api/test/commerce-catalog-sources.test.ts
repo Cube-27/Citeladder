@@ -104,6 +104,25 @@ describe('a BigCommerce catalog', () => {
     expect(road).not.toHaveProperty('values.image_url');
   });
 
+  it('takes a single variant’s price and identifiers when the product lacks them', () => {
+    const [only] = items(
+      catalogItems(
+        'bigcommerce',
+        catalogPayload([
+          {
+            ...storeProducts()[1]!,
+            sku: '',
+            gtin: '',
+            variants: [
+              { sku: 'RR-9', gtin: '777', price: 95, calculated_price: 92, option_values: [] },
+            ],
+          },
+        ]),
+      ),
+    );
+    expect(only).toMatchObject({ values: { price: 92, sku: 'RR-9', gtin: '777' }, variants: [] });
+  });
+
   it('rejects a malformed product row and refuses an unreadable payload', () => {
     const list = catalogItems('bigcommerce', catalogPayload([{ id: 3 }, ...storeProducts()]));
     expect(list[0]).toEqual({

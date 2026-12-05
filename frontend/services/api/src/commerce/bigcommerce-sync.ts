@@ -4,13 +4,14 @@ import {
 } from '@citeladder/contracts/commerce-suite';
 import { z } from 'zod';
 
-import type { Database } from '../db/database.ts';
+import { inTransaction, type Database } from '../db/database.ts';
 import { requireFlag } from '../entitlements/access.ts';
 import {
   bigCommerceIO,
   fetchBigCommerceCatalog,
   type BigCommerceIO,
 } from '../integrations/bigcommerce.ts';
+import { IntegrationError } from '../integrations/client.ts';
 import { bigCommerceCredential, storeRefusal } from '../integrations/catalog-connections.ts';
 import { linkCatalogStore, refuseStoreOwnedElsewhere } from '../integrations/grants.ts';
 import { applyImport, resultOf, stageImport } from './import.ts';
@@ -76,22 +77,69 @@ export async function stageBigCommerce(
   return stageImport(db, scope, { format: FORMAT, content, label: credential.storeHash });
 }
 
-export async function linkImportedStore(db: Database, scope: CommerceScope, importId: string) {
-  const row = await db
+async function linkImportedStore(trx: Database, scope: CommerceScope, importId: string) {
+  const row = await trx
     .selectFrom('commerce_csv_imports')
     .select(['source_format', 'source_ref'])
     .where('workspace_id', '=', scope.workspaceId)
     .where('project_id', '=', scope.projectId)
     .where('id', '=', importId)
     .executeTakeFirst();
-  if (row?.source_format !== FORMAT) return;
-  await db.transaction().execute((trx) => linkCatalogStore(trx, scope, row.source_ref));
+  if (row?.source_format === FORMAT) await linkCatalogStore(trx, scope, row.source_ref);
 }
+
+const lostOwnerRace = (error: unknown) =>
+  String(error).includes('ix_integration_property_mappings_active_owner');
+
+export async function applyCatalogImport(
+  db: Database,
+  scope: CommerceScope,
+  input: Readonly<{ importId: string; excluded: readonly string[] }>,
+) {
+  const attempt = () =>
+    inTransaction(db, async (trx) => {
+      await linkImportedStore(trx, scope, input.importId);
+      return applyImport(trx, scope, input.importId, input.excluded);
+    });
+  return attempt().catch((error: unknown) => {
+    if (lostOwnerRace(error)) return attempt();
+    throw error;
+  });
+}
+
+function lockLiveMapping(trx: Database, run: SyncRun) {
+  return trx
+    .selectFrom('integration_property_mappings as mapping')
+    .innerJoin('integration_connections as connection', (join) =>
+      join
+        .onRef('connection.id', '=', 'mapping.connection_id')
+        .onRef('connection.workspace_id', '=', 'mapping.workspace_id'),
+    )
+    .innerJoin('integration_oauth_grants as grant', (join) =>
+      join
+        .onRef('grant.id', '=', 'connection.grant_id')
+        .onRef('grant.workspace_id', '=', 'connection.workspace_id'),
+    )
+    .select('mapping.id')
+    .where('mapping.id', '=', run.mapping_id)
+    .where('mapping.workspace_id', '=', run.workspace_id)
+    .where('mapping.status', '=', 'active')
+    .where('grant.status', '=', 'connected')
+    .forShare()
+    .executeTakeFirst();
+}
+
+type SyncRun = Readonly<{
+  workspace_id: string;
+  project_id: string;
+  connection_id: string;
+  mapping_id: string;
+}>;
 
 export async function syncBigCommerceCatalog(
   db: Database,
-  run: Readonly<{ workspace_id: string; project_id: string; connection_id: string }>,
-  io: BigCommerceIO = bigCommerceIO,
+  run: SyncRun,
+  { signal, io = bigCommerceIO }: Readonly<{ signal: AbortSignal; io?: BigCommerceIO }>,
 ) {
   const scope = { workspaceId: run.workspace_id, projectId: run.project_id };
   await requireFlag(db, scope.workspaceId, 'commerce');
@@ -102,12 +150,18 @@ export async function syncBigCommerceCatalog(
   });
   const staged = await stageImport(db, scope, { format: FORMAT, content, label: storeHash });
   const previous = await storeImports(db, scope, storeHash).executeTakeFirst();
-  return applyImport(
-    db,
-    scope,
-    staged.import_id,
-    excludedSchema.parse(previous?.excluded_categories ?? []),
-  );
+  signal.throwIfAborted();
+  return inTransaction(db, async (trx) => {
+    if (!(await lockLiveMapping(trx, run)))
+      throw new IntegrationError('unmapped_property', 'The store was disconnected during the sync');
+    signal.throwIfAborted();
+    return applyImport(
+      trx,
+      scope,
+      staged.import_id,
+      excludedSchema.parse(previous?.excluded_categories ?? []),
+    );
+  });
 }
 
 export async function catalogStoreSync(

@@ -39,10 +39,10 @@ import {
   productLifecycleInput,
   setProductLifecycle,
 } from '../commerce/edits.ts';
-import { applyImport, stageImport } from '../commerce/import.ts';
+import { stageImport } from '../commerce/import.ts';
 import {
   catalogStoreSync,
-  linkImportedStore,
+  applyCatalogImport,
   stageBigCommerce,
 } from '../commerce/bigcommerce-sync.ts';
 import { fetchShopifyStore } from '../commerce/shopify-store.ts';
@@ -229,9 +229,10 @@ export const commerceRoutes = [
     async handle({ c, db }, { path }) {
       const scope = await writeScopeOf(db, c, path.project_id);
       const { excluded_categories } = await readBody(c, applyBody);
-      const result = await applyImport(db, scope, path.import_id, excluded_categories);
-      await linkImportedStore(db, scope, path.import_id);
-      return result;
+      return applyCatalogImport(db, scope, {
+        importId: path.import_id,
+        excluded: excluded_categories,
+      });
     },
   }),
   defineGetRoute({

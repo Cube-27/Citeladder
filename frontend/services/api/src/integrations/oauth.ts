@@ -343,6 +343,7 @@ async function requireCredentialAuthority(
 
 export type TokenConnection = Readonly<{
   workspaceId: string;
+  actorId: string;
   transport: string;
   provider: string;
   accountRef: string;
@@ -351,8 +352,9 @@ export type TokenConnection = Readonly<{
 }>;
 
 export function saveTokenConnection(db: Database, input: TokenConnection): Promise<string> {
-  const { workspaceId, transport, provider, accountRef, label, encrypted } = input;
+  const { workspaceId, actorId, transport, provider, accountRef, label, encrypted } = input;
   return db.transaction().execute(async (trx) => {
+    await lockAuthorizedWorkspace(trx, workspaceId, actorId, 'manage_credentials');
     const now = new Date();
     const existing = await trx
       .selectFrom('integration_connections')

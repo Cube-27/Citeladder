@@ -236,15 +236,41 @@ describe('the BigCommerce store connection and catalog sync', () => {
     }
   });
 
-  it('disconnects the store, stopping its project link', async () => {
+  it('disconnects the store, stopping its project link and refusing a staged import', async () => {
     await db
       .updateTable('integration_sync_runs')
       .set({ status: 'cancelled' })
       .where('connection_id', '=', connectionId)
       .where('status', '=', 'retry_wait')
       .execute();
+    products = [
+      {
+        ...storeProducts()[1]!,
+        id: 4,
+        name: 'Late Runner',
+        sku: 'LR-1',
+        gtin: '',
+        custom_url: { url: '/late/' },
+      },
+    ];
+    const staged = await call(commerce(tenant, 'catalog/imports'), {
+      method: 'POST',
+      body: { source: 'bigcommerce', connection_id: connectionId },
+    });
+    expect(staged.status).toBe(201);
     const removed = await call(`/api/v1/integrations/${connectionId}`, { method: 'DELETE' });
     expect(removed.status).toBeLessThan(300);
+    const applied = await call(commerce(tenant, `catalog/imports/${staged.body.import_id}/apply`), {
+      method: 'POST',
+      body: { excluded_categories: [] },
+    });
+    expect(applied).toMatchObject({ status: 422, body: { error: { code: 'grant_auth_failed' } } });
+    const late = await db
+      .selectFrom('commerce_csv_imports')
+      .select('applied_at')
+      .where('id', '=', staged.body.import_id)
+      .executeTakeFirstOrThrow();
+    expect(late.applied_at).toBeNull();
     expect(await call(commerce(tenant, 'catalog/store-sync'))).toMatchObject({ body: null });
     const grant = await db
       .selectFrom('integration_oauth_grants')

@@ -192,7 +192,7 @@ export class IntegrationWorker {
     if (connection.grant_status !== 'connected')
       throw new IntegrationError('grant_auth_failed', 'Integration grant needs reconnection');
     if (run.provider === 'bigcommerce') {
-      await syncBigCommerceCatalog(this.#db, run);
+      await syncBigCommerceCatalog(this.#db, run, { signal });
       return;
     }
     const provider = connection.provider as 'gsc' | 'ga4' | 'bing';

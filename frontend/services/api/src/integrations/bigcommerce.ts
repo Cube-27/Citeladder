@@ -115,11 +115,29 @@ async function send(context: Session, path: string): Promise<Response> {
   }
 }
 
+async function bodyText(context: Session, response: Response): Promise<string> {
+  if (!response.body) return '';
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+  let text = '';
+  try {
+    for (let chunk = await reader.read(); !chunk.done; chunk = await reader.read()) {
+      context.bytes += chunk.value.byteLength;
+      if (context.bytes > limits.max_total_bytes) {
+        await reader.cancel();
+        throw new IntegrationError('payload_too_large', 'The store catalog exceeds the size limit');
+      }
+      text += decoder.decode(chunk.value, { stream: true });
+    }
+  } catch (error) {
+    if (error instanceof IntegrationError) throw error;
+    throw new IntegrationError('provider_api_error', 'BigCommerce stopped mid-response', true);
+  }
+  return text + decoder.decode();
+}
+
 async function body(context: Session, response: Response): Promise<unknown> {
-  const text = await response.text();
-  context.bytes += Buffer.byteLength(text, 'utf8');
-  if (context.bytes > limits.max_total_bytes)
-    throw new IntegrationError('payload_too_large', 'The store catalog exceeds the size limit');
+  const text = await bodyText(context, response);
   try {
     return JSON.parse(text);
   } catch {

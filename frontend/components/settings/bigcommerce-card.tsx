@@ -107,7 +107,8 @@ function StoreRow({
       {GRANT_STATUS_LABEL[connection.grant_status]}
     </StatusMark>
   );
-  if (test.data)
+  if (test.isError) status = <StatusMark tone="negative">Test failed</StatusMark>;
+  if (test.data && connection.grant_status === 'connected')
     status =
       test.data.status === 'ok' ? (
         <StatusMark tone="positive">Connection succeeded</StatusMark>
@@ -165,16 +166,23 @@ export function BigCommerceCard({
   stores,
 }: Readonly<{ workspaceId: string; stores: readonly IntegrationConnection[] }>) {
   const canManage = useWorkspaceCapability('manage_credentials');
-  const live = stores.filter((store) => !isGrantGone(store.grant_status));
+  const connected = stores.some((store) => store.grant_status === 'connected');
+  const attention = stores.find(
+    (store) => store.grant_status !== 'connected' && !isGrantGone(store.grant_status),
+  );
+  let summary = <StatusMark tone="neutral">Not connected</StatusMark>;
+  if (attention)
+    summary = (
+      <StatusMark tone={GRANT_STATUS_TONE[attention.grant_status]}>
+        {GRANT_STATUS_LABEL[attention.grant_status]}
+      </StatusMark>
+    );
+  else if (connected) summary = <StatusMark tone="positive">Connected</StatusMark>;
   return (
     <div data-testid="grant-card-bigcommerce">
       <SettingsGroup
         title="BigCommerce"
-        status={
-          <StatusMark tone={live.length ? 'positive' : 'neutral'}>
-            {live.length ? 'Connected' : 'Not connected'}
-          </StatusMark>
-        }
+        status={summary}
         action={canManage ? <ConnectStore workspaceId={workspaceId} /> : null}
       >
         {canManage ? null : (
