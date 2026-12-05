@@ -14,7 +14,7 @@ function cappedCount(shown: number, total: number): string | undefined {
 }
 
 const SOURCE_COLUMNS: readonly DataTableColumn[] = [
-  { key: 'domain', label: 'Domain' },
+  { key: 'domain', kind: 'identity', label: 'Domain' },
   { key: 'answers', label: 'Answers', kind: 'number', width: 'figure' },
   { key: 'you', label: 'You', width: 'category' },
 ];
@@ -60,7 +60,7 @@ export function CompetitorSources({ focus }: Readonly<{ focus: CompetitorFocus }
 }
 
 const PROMPT_COLUMNS: readonly DataTableColumn[] = [
-  { key: 'prompt', label: 'Prompt' },
+  { key: 'prompt', kind: 'identity', label: 'Prompt' },
   { key: 'topic', label: 'Topic', width: 'name' },
   { key: 'engines', label: 'Engines', kind: 'number', width: 'figure' },
 ];
@@ -97,9 +97,7 @@ export function NamedInsteadOfYou({ focus }: Readonly<{ focus: CompetitorFocus }
             </ClampText>
           </TableCell>
           <TableCell>
-            <ClampText lines={1} text="body" tone="ink-2">
-              {row.topic}
-            </ClampText>
+            <ClampText lines={1}>{row.topic}</ClampText>
           </TableCell>
           <TableCell numeric>
             {row.engines} of {row.engines_answered}

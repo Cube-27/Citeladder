@@ -482,7 +482,8 @@ how to add or change an entry.
   padding around it (2026-11-28, D7 amending B6).
 - **AR-38 Tables** (2026-11-28): every paged table shows range, total, arrows
   and Rows per page, the total omitted only where the API cannot count (D8);
-  every table and grid head is 13px at 500 in grey (D9); a table is as tall as
+  every table and grid head is 12px at 500 in `ink-2`, a sorted head `ink`
+  (2026-12-05, replacing D9's 13px); a table is as tall as
   its rows, and fill space goes after a page's last card, never inside a table
   card (B9).
 - **AR-39 Shared looks** (2026-11-28): dialog footers match drawers' (hairline
@@ -500,6 +501,12 @@ how to add or change an entry.
   wash on hover; only the final confirm is solid red. Text that navigates is a link;
   tabs and segments keep their own look. Shared components build no raw action
   buttons.
+- **AR-41 Text ladder** (2026-12-05): four text inks across the app, darkest
+  first: `ink` at 500 for values, numbers, a row's main label and titles;
+  `ink-soft` for plain body and cell text; `ink-2` for heads, labels,
+  captions, units and metadata; `faint` for the absence dash and `·`. A
+  cell's second line is the 13px caption everywhere. No screen picks an ink or
+  weight; components carry the role ([design](design.md#type)).
 
 ## Audit remediation (owner 2026-11-12)
 

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { ClampText } from '@/components/ui/clamp-text';
+import { textRoleClass } from '@/components/ui/text-role';
 
 import { cn } from '@/lib/utils';
 import './facts.css';
@@ -35,22 +36,26 @@ const ROW = {
 } as const;
 
 const TERM = {
-  ruled: 'text-body text-ink-2',
-  inline: 'text-body text-ink-2 shrink-0',
-  spread: 'text-body text-ink-2',
-  columns: 'text-body text-ink-2',
-  record: 'text-body text-ink min-w-0',
-  prose: 'text-body text-ink-2',
+  ruled: undefined,
+  inline: 'shrink-0',
+  spread: undefined,
+  columns: undefined,
+  record: 'min-w-0',
+  prose: undefined,
 } as const;
 
+const VALUE = textRoleClass('value');
+
 const DETAIL = {
-  ruled: 'text-body text-ink min-w-0 tabular-nums',
-  inline: 'text-body text-ink-2 min-w-0',
-  spread: 'text-body text-ink tabular-nums',
-  columns:
-    'text-caption text-ink-2 flex min-h-tag min-w-0 items-center gap-2 overflow-hidden whitespace-nowrap tabular-nums',
+  ruled: cn(VALUE, 'min-w-0 site:text-body'),
+  inline: cn(VALUE, 'min-w-0'),
+  spread: VALUE,
+  columns: cn(
+    textRoleClass('caption'),
+    'flex min-h-tag min-w-0 items-center gap-2 overflow-hidden whitespace-nowrap tabular-nums',
+  ),
   record: 'flex min-w-0 items-center justify-between gap-3',
-  prose: 'text-body text-ink min-w-0 max-w-prose text-pretty',
+  prose: cn(textRoleClass('body'), 'min-w-0 max-w-prose text-pretty'),
 } as const;
 
 const RULED_FROM = 4;
@@ -80,7 +85,7 @@ export function FactList({
     >
       {facts.map((fact, index) => (
         <div key={factKey(fact, index)} className={ROW[layout]}>
-          <dt className={TERM[layout]}>{fact.label}</dt>
+          <dt className={cn(textRoleClass('description'), TERM[layout])}>{fact.label}</dt>
           <dd className={DETAIL[layout]}>
             <FactValue fact={fact} layout={layout} />
           </dd>
@@ -88,8 +93,8 @@ export function FactList({
       ))}
       {total && layout === 'spread' ? (
         <div className={cn(ROW.spread, 'border-rule border-t pt-2')}>
-          <dt className="font-emphasis">{total.label}</dt>
-          <dd className="font-emphasis tabular-nums">{total.value}</dd>
+          <dt className={textRoleClass('label')}>{total.label}</dt>
+          <dd className={VALUE}>{total.value}</dd>
         </div>
       ) : null}
     </dl>
@@ -106,14 +111,14 @@ function RecordValue({ fact }: Readonly<{ fact: Fact }>) {
   return (
     <>
       <span className="min-w-0">
-        <span className="text-body text-ink block tabular-nums">{fact.value}</span>
+        <span className={cn(VALUE, 'block')}>{fact.value}</span>
         {fact.note ? (
-          <span data-fact-note="" className="text-caption text-ink-2 block">
+          <span data-fact-note="" className={cn(textRoleClass('caption'), 'block')}>
             {fact.note}
           </span>
         ) : null}
       </span>
-      {fact.end ? <span className="text-body text-ink shrink-0 text-right">{fact.end}</span> : null}
+      {fact.end ? <span className={cn(VALUE, 'shrink-0 text-right')}>{fact.end}</span> : null}
     </>
   );
 }

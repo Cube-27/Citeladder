@@ -47,7 +47,7 @@ export function MetaSuggestionView({
 }>) {
   if (generating || suggestion?.status === 'pending')
     return (
-      <Text variant="body" tone="ink-2" aria-live="polite">
+      <Text variant="description" aria-live="polite">
         Generating…
       </Text>
     );

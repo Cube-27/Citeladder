@@ -11,10 +11,11 @@ import {
 import { Absence } from '@/components/ui/absence';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ClampText, UrlCutParts, useCut } from '@/components/ui/clamp-text';
+import { Joined, shownPart } from '@/components/ui/joined';
 import type { ScrollRegionProps } from '@/components/ui/scroll-edges';
 import { Tag } from '@/components/ui/tag';
 import { isTextCut, Tooltip } from '@/components/ui/tooltip';
-import { TEXT_TONE_CLASS, type TextTone } from '@/components/ui/text-role';
+import { TEXT_TONE_CLASS, textRoleClass, type StatusTextTone } from '@/components/ui/text-role';
 import { useDisplayTimeZone } from '@/lib/display-timezone';
 import {
   type Absent,
@@ -28,7 +29,6 @@ import { cn } from '@/lib/utils';
 import './table.css';
 import './table-phone.css';
 
-const tableHeadClasses = 'text-caption text-ink-2 whitespace-nowrap';
 export function Table({
   children,
   className,
@@ -61,7 +61,8 @@ export function Table({
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         className={cn(
-          'text-body text-ink w-full border-separate border-spacing-0',
+          textRoleClass('body'),
+          'w-full border-separate border-spacing-0',
           fixed && 'table-fixed',
           className,
         )}
@@ -143,7 +144,12 @@ export function TableRow({
 
 const desktopOnlyClasses = 'hidden desktop:table-cell';
 
-type CellOptions = { numeric?: boolean; desktopOnly?: boolean };
+type CellOptions = { numeric?: boolean; desktopOnly?: boolean; meta?: boolean };
+
+const cellText = ({ numeric, meta }: CellOptions) => {
+  if (meta) return textRoleClass('description');
+  return numeric ? textRoleClass('value') : 'text-body font-sans';
+};
 
 export function TableHead({
   children,
@@ -164,8 +170,8 @@ export function TableHead({
       scope={scope}
       {...props}
       className={cn(
-        tableHeadClasses,
-        'aria-[sort=ascending]:text-ink aria-[sort=descending]:text-ink',
+        textRoleClass('table-head'),
+        'whitespace-nowrap aria-[sort=ascending]:text-ink aria-[sort=descending]:text-ink',
         ground === 'draft' ? 'bg-accent-wash' : 'bg-well',
         'sticky top-0 z-raised h-table-head px-cell-x text-left align-middle',
         numeric && 'tabular-nums text-right',
@@ -190,9 +196,10 @@ function isPlainText(children: ReactNode) {
   );
 }
 
-const cellClasses = ({ numeric, desktopOnly }: CellOptions) =>
+const cellClasses = ({ numeric, desktopOnly, meta }: CellOptions) =>
   cn(
-    'text-body text-ink px-cell-x py-cell-y text-left align-middle',
+    cellText({ numeric, meta }),
+    'px-cell-x py-cell-y text-left align-middle',
     numeric && 'whitespace-nowrap text-right tabular-nums',
     desktopOnly && desktopOnlyClasses,
   );
@@ -205,13 +212,11 @@ function CellContent({
   return !numeric && isPlainText(children) ? <ClampText>{children}</ClampText> : children;
 }
 
-export const mutedWhenMissing = (value: number | null): TextTone | undefined =>
-  value === null ? 'ink-2' : undefined;
-
 export function TableCell({
   children,
   numeric,
   desktopOnly,
+  meta,
   nested,
   tone,
   tight = false,
@@ -225,7 +230,7 @@ export function TableCell({
     CellOptions & {
       children?: ReactNode | Absent;
       nested?: boolean | 2;
-      tone?: TextTone;
+      tone?: StatusTextTone;
       ground?: 'table' | 'well' | 'draft';
       tight?: boolean;
       wrap?: 'nowrap' | 'normal';
@@ -236,10 +241,9 @@ export function TableCell({
   return (
     <td
       {...props}
-      data-tone={tone}
       data-branch={branch}
       className={cn(
-        cellClasses({ numeric, desktopOnly }),
+        cellClasses({ numeric, desktopOnly, meta }),
         nested === true && 'ps-[calc(var(--spacing-cell-x)_+_var(--spacing-indent))] cell-indent',
         nested === 2 && 'ps-[calc(var(--spacing-cell-x)_+_var(--spacing-indent-2))] cell-indent-2',
         tone && TEXT_TONE_CLASS[tone],
@@ -270,21 +274,20 @@ export function TableCellLines({
   primary,
   secondary,
   secondaryTooltip,
-  title = false,
 }: Readonly<{
   primary: ReactNode;
-  secondary?: ReactNode;
+  secondary?: ReactNode | readonly ReactNode[];
   secondaryTooltip?: ReactNode;
-  title?: boolean;
 }>) {
+  const parts = [secondary].flat().filter(shownPart);
   return (
     <span data-cell-lines="" className="flex min-w-0 items-baseline gap-2">
-      <ClampText rowTitle text={title ? 'body' : undefined} box="fixed-full">
+      <ClampText rowTitle box="fixed-full">
         {primary}
       </ClampText>
-      {secondary ? (
-        <ClampText tooltip={secondaryTooltip} tone="ink-2">
-          {secondary}
+      {parts.length ? (
+        <ClampText tooltip={secondaryTooltip} text="caption">
+          <Joined parts={parts} />
         </ClampText>
       ) : null}
     </span>
@@ -352,7 +355,14 @@ export function TableRowHeader({
   className,
 }: Readonly<{ children: ReactNode; className?: string }>) {
   return (
-    <th scope="row" className={cn(cellClasses({}), 'text-body text-ink', className)}>
+    <th
+      scope="row"
+      className={cn(
+        textRoleClass('value'),
+        'px-cell-x py-cell-y text-left align-middle',
+        className,
+      )}
+    >
       {isPlainText(children) ? <ClampText rowTitle>{children}</ClampText> : children}
     </th>
   );
@@ -389,7 +399,7 @@ export function TableTime({
   const timeZone = useDisplayTimeZone();
   if (!value) return fallback;
   return (
-    <ClampText tone="ink-2" numeric>
+    <ClampText text="description" numeric>
       <time dateTime={value}>{formatDisplayTimestamp(value, timeZone)}</time>
     </ClampText>
   );

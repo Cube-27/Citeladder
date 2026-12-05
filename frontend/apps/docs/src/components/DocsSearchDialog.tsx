@@ -217,7 +217,7 @@ export function DocsSearchDialog() {
                         <Text variant="label" wrap="truncate">
                           <Marked text={result.title} query={query} />
                         </Text>
-                        <Text variant="body" tone="ink-2" wrap="truncate">
+                        <Text variant="description" wrap="truncate">
                           <Marked text={result.description} query={query} />
                         </Text>
                       </span>

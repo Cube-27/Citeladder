@@ -33,13 +33,13 @@ function AuthLegalFooter() {
     <>
       © {COPYRIGHT_YEAR} CiteLadder, a {PARENT_COMPANY.name} product{' '}
       <span aria-hidden="true">·</span>{' '}
-      <TextLink asChild tone="muted" text="inherit">
+      <TextLink asChild text="inherit">
         <a href={websiteHref('/privacy')} target="_blank" rel="noreferrer">
           Privacy
         </a>
       </TextLink>{' '}
       <span aria-hidden="true">·</span>{' '}
-      <TextLink asChild tone="muted" text="inherit">
+      <TextLink asChild text="inherit">
         <a href={websiteHref('/terms')} target="_blank" rel="noreferrer">
           Terms
         </a>

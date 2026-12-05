@@ -362,7 +362,13 @@ describe('Ads evidence', () => {
     expect(screen.getByText('Ads in this answer')).toBeInTheDocument();
     expect(screen.getByText('Rival Runner 3')).toBeInTheDocument();
     expect(
-      screen.getByText('Sponsored by Rival · shop.rival.example/runner-3'),
+      screen.getByText(
+        (_, element) =>
+          element?.textContent === 'Sponsored by Rival · shop.rival.example/runner-3' &&
+          ![...element.children].some(
+            (child) => child.textContent === 'Sponsored by Rival · shop.rival.example/runner-3',
+          ),
+      ),
     ).toBeInTheDocument();
     expect(screen.getByText('Competitor')).toBeInTheDocument();
   });

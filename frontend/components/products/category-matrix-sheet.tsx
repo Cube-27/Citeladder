@@ -104,7 +104,7 @@ export function CategoryMatrixSheet({
       <>
         <Notice kind="mutation" error={generate.error} act="generate shopping prompts" />
         <Notice kind="mutation" error={decide.error} act="update the shopping prompt" />
-        <Text as="p" variant="body" tone="ink-2" aria-label="Matrix coverage">
+        <Text as="p" variant="description" aria-label="Matrix coverage">
           {coverage.contexts.length
             ? `${pluralCount(coverage.contexts.length, 'context')} × ${pluralCount(coverage.stages.length, 'stage')} (${coverage.filledCells} of ${coverage.contexts.length * coverage.stages.length} filled) · ${coverage.branded.length} branded`
             : 'No matrix yet for this category.'}

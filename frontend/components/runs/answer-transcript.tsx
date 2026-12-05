@@ -182,7 +182,7 @@ export function AnswerTranscript({
             linkChip={sourceLinks(sources)}
           />
         ) : (
-          <Text as="p" variant="body" tone="ink-2">
+          <Text as="p" variant="description">
             {body.text}
           </Text>
         )}

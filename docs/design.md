@@ -161,7 +161,8 @@ hues stay. The website keeps its own dark.
 | `rule`                   | every hairline                                          |
 | `control-line`           | draft edge, chart strokes, link underlines              |
 | `control-edge`           | checkbox, radio and off-switch edge, 3:1 on its fill    |
-| `ink`, `ink-2`           | text; secondary text and icons                          |
+| `ink`, `ink-soft`        | values and titles; plain body and cell text             |
+| `ink-2`, `faint`         | heads, labels and metadata, icons; absence and `·`     |
 | `ink-placeholder`        | field placeholders, 4.5:1 on `well` and `well-hover`    |
 | `mark-ink`, `mark-ink-2` | a fill, edge or shadow drawn in the ink colour          |
 | `accent`                 | "you, here" and focus                                   |
@@ -169,7 +170,7 @@ hues stay. The website keeps its own dark.
 | `edge-card`              | the card's hairline edge (no card shadow, either theme) |
 | `tray`                   | a headed card's frame and head fill                     |
 
-Text colours live in `--text-color-*` (`ink`, `ink-2`, `ink-placeholder`,
+Text colours live in `--text-color-*` (`ink`, `ink-soft`, `ink-2`, `faint`, `ink-placeholder`,
 `accent-text`, `on-ink`, `on-primary`, `nav-ink`), so `text-ink` exists and
 `bg-ink` does not; SVG text reads them through `--fill-*`. Three roles keep a
 distinct value only on the website: `rule-strong`, `chart-grid` and
@@ -225,12 +226,25 @@ default weight, leading and tracking scales are switched off.
 | prose             | 16 / 26     | 400                 |
 | title, page title | 21 / 29     | 400, page title 500 |
 | figure (metric)   | 21 / 29     | 500, tabular        |
+| table head        | 12 / 15     | 500                 |
 
-A screen names the job through `<Text variant tone>` in
+**The text ladder** (owner, 2026-12-05): four inks, darkest first, and every
+screen follows it. `ink` at 500 for values and numbers, a row's main label
+and titles (`value`, `label`, `heading`, `figure`); `ink-soft` for plain
+descriptive body and cell text (`body`); `ink-2` for column heads, metric
+labels, captions, units and qualifiers and metadata (`table-head`,
+`description`, `caption`); `faint` only for the absence dash and the `·`
+separator (`Absence`, `Joined`). `faint` holds 3:1 rather than 4.5:1:
+it marks, it never carries words. Each role is a bundle of size, weight and
+ink in `text-role.ts`; components read it, and `Text`, `ClampText`,
+`TableCell` and `Pressable` take only a status `tone`, so a screen can name
+a role but never an ink or a weight.
+
+A screen names the job through `<Text variant>` in
 [`typography.tsx`](../frontend/components/ui/typography.tsx); `Text` and every
 primitive's `text` prop read the one role map in
-[`text-role.ts`](../frontend/components/ui/text-role.ts), which also gives
-captions `ink-2` by default; a primitive's CSS uses the matching `text-<role>`
+[`text-role.ts`](../frontend/components/ui/text-role.ts), which gives each role
+its ink; a primitive's CSS uses the matching `text-<role>`
 utility; neither names a size, weight or line height. A `text-<role>`
 utility sets size, line height, weight and tracking only; the face and the ink
 come from `font-*` and `text-<ink>` beside it. A face that differs by subdomain
@@ -296,7 +310,7 @@ marketing).
 - **Solid** is observed: a persisted measurement or a person's decision.
 - **Dashed** is drafted by a model and not yet accepted; accepting it turns
   the edge solid.
-- **Absent** is one em dash `—` in `ink-2`; the kind of absence (Not measured,
+- **Absent** is one em dash `—` in `faint`; the kind of absence (Not measured,
   Not run yet, Not set, Not connected, Unavailable, Not applicable, Too few,
   None, owned by `availabilityLabels` in `lib/format.ts`) is its tooltip and
   accessible name.
@@ -411,12 +425,17 @@ Pages are placed into these layouts, never arranged by hand (AR-10).
   a surface) whose rows bleed to the card's edges; a table card with a head is a tray
   like any headed card (D1), and there is no inner card.
   Head band 40 on `panel` with a hairline under it; every table and grid head
-  reads 13px at 500 in `ink-2` (`text-caption-strong`, owner 2026-11-28, D9).
+  reads 12px at 500 in `ink-2` (`table-head`), smaller and lighter than the
+  body; a sorted head is `ink` (owner, 2026-12-05).
+  A column's `kind` names its cells' role in `data-table-columns.tsx`:
+  `identity` (the row's main label) and `number` are `value`, `date` is
+  `description`, the rest `body`; a cell never picks its own ink.
   Cells padded 14 inline and 8 block, a hairline between columns and between
-  rows, untoned cell text `ink-soft`, the first and last cell padded to the
+  rows, the first and last cell padded to the
   card inset so cell text lines up with the title and actions; rows 44, one
-  line each, `state-hover` fill; secondary text inline after the primary in
-  `ink-2`; numbers right-aligned in tabular figures. The foot (40) of every
+  line each, `state-hover` fill; a second line in a cell (a URL under a page
+  title, a caption under a prompt) is `caption` everywhere (owner,
+  2026-12-05); numbers right-aligned in tabular figures. The foot (40) of every
   paged table holds the range, the total, the arrows and Rows per page; only a
   table whose API cannot count (cursor paging) omits the total (owner,
   2026-11-28, D8). A table is as tall as its rows: it draws its loading, empty

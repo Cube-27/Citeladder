@@ -283,7 +283,7 @@ function TrafficPageRow({
   return (
     <TableRow>
       <TableCell>
-        <TextLink asChild text="inherit" underline="hover">
+        <TextLink asChild underline="hover">
           <Pressable
             onClick={() => onOpen(r.url_hash)}
             box="row"

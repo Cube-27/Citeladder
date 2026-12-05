@@ -168,7 +168,6 @@ function RankingTable({
             <TableRow key={row.brand} highlight={row.owned}>
               <TableCell>
                 <TableCellLines
-                  title
                   primary={row.brand}
                   secondary={row.owned ? 'Your brand' : undefined}
                 />
@@ -469,7 +468,7 @@ export function ShoppingOverviewScreen() {
     <ReportPage
       actions={
         query.data?.executions === 0 ? null : (
-          <TextLink underline="hover" box="go" href="/products">
+          <TextLink text="link" underline="hover" box="go" href="/products">
             Open Products
           </TextLink>
         )

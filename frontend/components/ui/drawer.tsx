@@ -5,6 +5,7 @@ import { ButtonEmphasis, IconButton } from '@/components/ui/button';
 import { OverlayFooter, SCRIM } from '@/components/ui/dialog';
 import { useReturnFocus } from '@/components/ui/return-focus';
 import { X } from '@/lib/icons';
+import { textRoleClass } from '@/components/ui/text-role';
 import { cn } from '@/lib/utils';
 import { SurfaceContext } from '@/components/ui/section';
 import { SHEET_FACE } from '@/components/ui/slip';
@@ -152,13 +153,13 @@ function DrawerHeader({
   return (
     <header className="px-modal pt-modal flex items-start justify-between gap-4">
       <div className="min-w-0">
-        {eyebrow ? <p className="text-caption-strong text-ink-2 mb-1">{eyebrow}</p> : null}
-        <DialogPrimitive.Title className="text-heading text-ink truncate">
+        {eyebrow ? <p className={cn(textRoleClass('caption-strong'), 'mb-1')}>{eyebrow}</p> : null}
+        <DialogPrimitive.Title className={cn(textRoleClass('heading'), 'truncate')}>
           {title}
         </DialogPrimitive.Title>
         {description ? (
           <DialogPrimitive.Description asChild>
-            <div className="text-body text-ink-2 mt-1">{description}</div>
+            <div className={cn(textRoleClass('description'), 'mt-1')}>{description}</div>
           </DialogPrimitive.Description>
         ) : null}
       </div>

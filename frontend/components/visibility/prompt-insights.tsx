@@ -89,7 +89,6 @@ export function CompetitorSuggestions({
                   }
                 />
                 <TableCellLines
-                  title
                   primary={candidate.name}
                   secondary={candidate.kind === 'cited_domain' ? candidate.domain : undefined}
                 />

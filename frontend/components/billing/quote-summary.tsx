@@ -1,6 +1,7 @@
 import type { BillingQuote } from '@/lib/api/billing';
 import { formatMoney } from '@/lib/billing/catalog';
 
+import { Joined } from '@/components/ui/joined';
 import { DisplayTime } from '@/components/ui/display-time';
 import { FactList } from '@/components/ui/facts';
 import { Stack } from '@/components/ui/layout';
@@ -33,11 +34,18 @@ export function BillingQuoteSummary({
     }
   }
   return (
-    <Text as="output" variant="body" tone="ink-2" box="block">
+    <Text as="output" variant="description" box="block">
       <Stack gap="compact">
         <span>
-          Quote · {TREATMENT_LABEL[quote.tax_treatment]} · valid until{' '}
-          <DisplayTime value={quote.expires_at} />
+          <Joined
+            parts={[
+              'Quote',
+              TREATMENT_LABEL[quote.tax_treatment],
+              <span key="valid">
+                valid until <DisplayTime value={quote.expires_at} />
+              </span>,
+            ]}
+          />
         </span>
         <FactList
           layout="spread"

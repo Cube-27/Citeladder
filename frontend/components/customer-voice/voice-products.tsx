@@ -144,11 +144,7 @@ function ListingCount({ cell }: Readonly<{ cell: Cell }>) {
     case 'not_listed':
       return <Absence state="none" label="No listing found" />;
     case 'unavailable':
-      return (
-        <Text variant="body" tone="ink-2">
-          Unavailable
-        </Text>
-      );
+      return <Text variant="description">Unavailable</Text>;
     default: {
       const unreachable: never = cell;
       return unreachable;

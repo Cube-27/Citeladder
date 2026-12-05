@@ -145,7 +145,6 @@ export function PromptTable({
             ) : null}
             <TableCell>
               <TableCellLines
-                title
                 primary={<PromptQuestion prompt={prompt} openAnswer={openAnswer} />}
                 secondary={rowCaption(prompt, setNames?.get(prompt.prompt_set_id))}
               />
@@ -176,13 +175,12 @@ function pageTicked(
   return ticked === pageIds.length ? true : 'indeterminate';
 }
 
-function rowCaption(prompt: Prompt, setName: string | undefined): string | undefined {
-  const parts = [
+function rowCaption(prompt: Prompt, setName: string | undefined) {
+  return [
     setName,
     prompt.enabled || prompt.status === 'archived' ? '' : 'Disabled',
     prompt.over_plan_limit ? 'Beyond the plan limit' : '',
   ];
-  return parts.filter(Boolean).join(' · ') || undefined;
 }
 
 function answerOpener(
@@ -223,7 +221,7 @@ function TopicName({
   if (!topicId) return <Absence state="none" label="No topic" />;
   const name = names?.get(topicId);
   if (name === undefined) return <Absence state="unavailable" />;
-  return <ClampText tone="ink-2">{name}</ClampText>;
+  return <ClampText>{name}</ClampText>;
 }
 
 function PromptRowMenu({

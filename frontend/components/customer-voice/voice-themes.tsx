@@ -72,7 +72,7 @@ export function ThemeTable({
   const [open, setOpen] = useState<string | null>(null);
   const copy = COPY[kind];
   const columns: readonly DataTableColumn[] = [
-    { key: 'theme', label: copy.head },
+    { key: 'theme', kind: 'identity', label: copy.head },
     ...BASE_COLUMNS,
     ...(kind === 'objection' ? [AI_COLUMN, ACTIONS_COLUMN] : []),
   ];
@@ -153,7 +153,10 @@ function TrendCell({ trend, kind }: Readonly<{ trend: Trend; kind: ThemeKind }>)
       {view.direction === 'new' ? null : (
         <Icon icon={TREND_ICON[view.direction]} tone={view.tone} />
       )}
-      <Text variant="body" tone={view.tone}>
+      <Text
+        variant={view.tone === 'ink-2' ? 'description' : 'body'}
+        tone={view.tone === 'ink-2' ? undefined : view.tone}
+      >
         {view.label}
       </Text>
     </Inline>

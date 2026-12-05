@@ -26,7 +26,7 @@ const COLUMNS: readonly DataTableColumn[] = [
 ];
 
 const URL_COLUMNS: readonly DataTableColumn[] = [
-  { key: 'page', label: 'Page' },
+  { key: 'page', kind: 'identity', label: 'Page' },
   { key: 'published', label: 'Published', kind: 'date' },
 ];
 

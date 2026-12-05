@@ -27,7 +27,7 @@ function facts(proposal: ChangeProposal): Fact[] {
 function OpensLink({ opens }: Readonly<{ opens: ChangeProposal['opens'] }>) {
   if (!opens) return null;
   return (
-    <TextLink underline="hover" box="go" href={opens.path}>
+    <TextLink text="link" underline="hover" box="go" href={opens.path}>
       {opens.label}
     </TextLink>
   );

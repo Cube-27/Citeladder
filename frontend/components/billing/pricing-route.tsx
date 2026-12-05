@@ -163,7 +163,7 @@ function PriceInfo({
       <SettingRow
         label="Price"
         value={
-          <Text variant="body" tone="ink-2" numeric>
+          <Text variant="description" numeric>
             {formatMoney(price.money, catalog.currency_minor_units)}
           </Text>
         }
@@ -247,7 +247,7 @@ function SelectedPurchase({
           label="Quantity"
           value={
             <>
-              <Text variant="body" tone="ink-2" numeric>
+              <Text variant="description" numeric>
                 {selection.quantity}
               </Text>{' '}
               × {selection.byok ? 'Your own keys' : 'Managed'}
@@ -260,7 +260,7 @@ function SelectedPurchase({
             label="Unit price"
             value={
               <>
-                <Text variant="body" tone="ink-2" numeric>
+                <Text variant="description" numeric>
                   {formatMoney(extra.unit_price, catalog.currency_minor_units)}
                 </Text>{' '}
                 per unit before tax

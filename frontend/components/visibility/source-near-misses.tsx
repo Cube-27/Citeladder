@@ -52,7 +52,7 @@ function nearMissColumns(
   engineLabel: EngineLabel,
 ): DataTableColumn[] {
   return [
-    { key: 'page', label: 'Your page' },
+    { key: 'page', kind: 'identity', label: 'Your page' },
     {
       key: 'read',
       label: 'Read in',

@@ -192,7 +192,7 @@ export function AuthFormShell({
       after={
         <>
           {showFooter ? (
-            <Text as="p" variant="body" tone="ink-2" align="center">
+            <Text as="p" variant="description" align="center">
               {footerPrompt}{' '}
               <TextLink asChild text="inherit">
                 {switching ? (
@@ -297,7 +297,7 @@ export function AuthRecoveryLinks({
   return (
     <AuthLinkRow>
       {links.map((link) => (
-        <TextLink key={link.href} asChild tone="muted" text="inherit">
+        <TextLink key={link.href} asChild text="inherit">
           <Link to={link.href}>{link.label}</Link>
         </TextLink>
       ))}

@@ -165,7 +165,7 @@ function SourceTotals({ data }: Readonly<{ data: AiReferrals }>) {
 
 function sourceColumns(currency: string | null): DataTableColumn[] {
   return [
-    { key: 'source', label: 'Source' },
+    { key: 'source', kind: 'identity', label: 'Source' },
     { key: 'sessions', label: 'Sessions', width: 'figure', kind: 'number' },
     { key: 'share', label: 'Share of GA4 sessions', width: 'metric', kind: 'number' },
     { key: 'engagement', label: 'Engagement rate', width: 'metric', kind: 'number' },

@@ -15,11 +15,11 @@ export function ChoiceTileGroup({
   return (
     <fieldset aria-labelledby={labelId} className="grid gap-2">
       <span className="flex min-w-0 items-baseline justify-between gap-2">
-        <Text as="span" id={labelId} variant="caption-strong" tone="ink-2">
+        <Text as="span" id={labelId} variant="caption-strong">
           {label}
         </Text>
         {aside ? (
-          <Text as="span" variant="caption" tone="ink-2">
+          <Text as="span" variant="caption">
             {aside}
           </Text>
         ) : null}

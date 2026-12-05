@@ -189,7 +189,6 @@ export function RailUrl({
         underline="hover"
         href={href}
         title={text}
-        tone="quiet"
         box="row-glyph"
       >
         <span className="min-w-0 truncate">{text}</span>

@@ -6,6 +6,7 @@ import type {
 } from '@citeladder/contracts/customer-voice';
 
 import type { SchedulePlan } from '@/components/customer-voice/research-drawer';
+import { JoinMark } from '@/components/ui/joined';
 import { Absence } from '@/components/ui/absence';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
 import { DisplayTime } from '@/components/ui/display-time';
@@ -118,13 +119,13 @@ function ScheduleStatus({ schedule }: Readonly<{ schedule: CustomerVoiceSchedule
   const note = outcomeNote(schedule);
   if (!next && !note) return null;
   return (
-    <Text variant="caption" tone="ink-2">
+    <Text variant="caption">
       {next ? (
         <>
           Next run <DisplayTime value={next} dateOnly />
         </>
       ) : null}
-      {next && note ? ' · ' : null}
+      {next && note ? <JoinMark /> : null}
       {note}
     </Text>
   );

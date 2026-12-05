@@ -165,7 +165,7 @@ function ProgressRow({
           <Inline as="dl" gap="meta" hideEmpty>
             {counts.map((count) => (
               <Inline key={count.label} gap="item">
-                <Text as="dt" variant="body" tone="ink-2">
+                <Text as="dt" variant="description">
                   {count.label}
                 </Text>
                 <Text as="dd" variant="body" numeric>
@@ -211,7 +211,7 @@ function DiscoveryStrip({
   return (
     <ProgressRow crawl={crawl} narration={narration} counts={counts} active={!cancelPending}>
       {sampleMode ? (
-        <Text as="p" variant="body" tone="ink-2">
+        <Text as="p" variant="description">
           {entitlement.sample_url_limit}-page sample. Choosing pages needs a monitored-URL
           allowance.
         </Text>

@@ -75,9 +75,7 @@ function MetricValue({ cell, text }: Readonly<{ cell: ProductCell; text: boolean
   return (
     <Inline as="span" inline nowrap align="baseline">
       {value}
-      <Text variant="body" tone="ink-2">
-        {cell.note}
-      </Text>
+      <Text variant="description">{cell.note}</Text>
     </Inline>
   );
 }
@@ -89,7 +87,7 @@ function FirstOfList({ text }: Readonly<{ text: string }>) {
     <Inline as="span" inline nowrap align="baseline">
       {first}
       <Tooltip content={rest.join(', ')}>
-        <Pressable look="inline" tone="ink-2">
+        <Pressable text="description" look="inline">
           +{rest.length} more
         </Pressable>
       </Tooltip>
@@ -135,7 +133,7 @@ export function ProductName({
     </TextLink>
   );
   const caption = row.kind === 'owned' ? row.brand : holderCaption(row);
-  return <TableCellLines title primary={name} secondary={caption || undefined} />;
+  return <TableCellLines primary={name} secondary={caption || undefined} />;
 }
 
 export function ProductsTable({

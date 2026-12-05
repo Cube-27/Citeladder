@@ -11,7 +11,7 @@ import { ClampText } from '@/components/ui/clamp-text';
 import type { DataTableColumn } from '@/components/ui/data-table';
 import { scoreTone } from '@/components/ui/score-gauge';
 import { StatusMark } from '@/components/ui/status-mark';
-import { mutedWhenMissing, TableCell, UrlText } from '@/components/ui/table';
+import { TableCell, UrlText } from '@/components/ui/table';
 import { siteHealthQueries } from '@/lib/api/site-health-queries';
 import { formatCount, sharedOrigin } from '@/lib/format';
 import { ICONS } from '@/lib/icons';
@@ -139,14 +139,14 @@ export function CurrentText({ text }: Readonly<{ text: string | null | undefined
 export function MetricCells({ row }: Readonly<{ row: PageSummary }>) {
   return (
     <>
-      <TableCell numeric tone={mutedWhenMissing(row.inbound_count)}>
+      <TableCell numeric>
         {row.inbound_count === null ? (
           <Absence state="not_measured" />
         ) : (
           formatCount(row.inbound_count)
         )}
       </TableCell>
-      <TableCell numeric tone={mutedWhenMissing(row.depth_from_home)}>
+      <TableCell numeric>
         {row.depth_from_home === null ? (
           <Absence state="not_measured" />
         ) : (

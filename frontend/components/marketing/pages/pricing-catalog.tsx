@@ -207,7 +207,7 @@ function ByokSwitch({
         <label htmlFor={id} aria-hidden className="cl-byok-label">
           {BYOK_SWITCH_LABEL}
         </label>
-        <Text id={hint} variant="body" tone="ink-2">
+        <Text id={hint} variant="description">
           {BYOK_DISCLOSURE}
         </Text>
       </Stack>
