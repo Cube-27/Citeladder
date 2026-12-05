@@ -199,23 +199,26 @@
     "grant_revocations": ["src/entitlements/grants.ts"],
     "idempotency_records": ["src/billing/plan-changes.ts"],
     "integration_connections": [
+      "src/integrations/catalog-connections.ts",
       "src/integrations/oauth.ts",
       "src/routes/integrations.ts",
       "src/workers/integration-worker.ts"
     ],
     "integration_events": ["src/integrations/events.ts"],
     "integration_import_artifacts": ["src/workers/integration-worker.ts"],
-    "integration_metric_rows": ["src/workers/integration-worker.ts"],
+    "integration_metric_rows": ["src/workers/integration-metric-rows.ts"],
     "integration_oauth_grants": [
+      "src/integrations/catalog-connections.ts",
       "src/integrations/grants.ts",
       "src/integrations/oauth.ts",
       "src/integrations/tokens.ts"
     ],
     "integration_oauth_states": ["src/integrations/oauth.ts"],
     "integration_property_mappings": [
+      "src/integrations/catalog-connections.ts",
       "src/integrations/grants.ts",
       "src/routes/integrations.ts",
-      "src/workers/integration-worker.ts"
+      "src/workers/integration-metric-rows.ts"
     ],
     "integration_sync_runs": ["src/integrations/sync.ts", "src/workers/integration-worker.ts"],
     "introductory_claims": ["src/billing/journeys.ts"],
