@@ -2,7 +2,7 @@
 title: 'How to Build an AI Visibility Tracker: APIs, Settings and Detection Logic'
 slug: '/blog/build-ai-visibility-tracker'
 meta_title: 'Build an AI Visibility Tracker: APIs and Logic'
-meta_description: 'A developer guide to collecting AI answers: web search settings for OpenAI, Claude and Gemini, DataForSEO settings, citation parsing and mention logic.'
+meta_description: 'A developer guide to collecting AI answers: web search settings for OpenAI, Claude and Gemini, DataForSEO and cloro settings, citation parsing and mention logic.'
 primary_keyword: 'build an AI visibility tracker'
 secondary_keywords:
   [
@@ -21,7 +21,7 @@ publication_status: 'editorial_review'
 product:
   heading: 'Skip the plumbing'
   href: '/platform/ai-visibility'
-  body: 'CiteLadder runs the collection, parsing and comparison described on this page for ChatGPT, Claude, Gemini, Perplexity, Grok, Google AI Overviews, Google AI Mode, ChatGPT Search and the Gemini app, and keeps every number tied to its stored answer.'
+  body: 'CiteLadder runs the collection, parsing and comparison described on this page for ChatGPT, Claude, Gemini, Perplexity, Grok, Bing AI Mode, Meta AI, Google AI Overviews, Google AI Mode, ChatGPT Search and the Gemini app, and keeps every number tied to its stored answer.'
 ---
 
 ## What does it take to build your own AI visibility tracker?
@@ -39,7 +39,7 @@ There are two kinds of source, and they measure different things:
 | Route                     | What you call                                                    | What you get                                                       | Main limit                                                 |
 | ------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------- |
 | Model API with web search | OpenAI Responses, Anthropic Messages, Gemini, with a search tool | Answer text, inline citations, often the list of sources retrieved | An API answer is not what a signed-in user sees in the app |
-| Search and app surfaces   | A SERP or scraper provider such as DataForSEO                    | Google AI Overviews, AI Mode, ChatGPT and Gemini app answers       | Slower, paid per task, and the response shape can change   |
+| Search and app surfaces   | A SERP or scraper provider such as DataForSEO or cloro           | Google AI Overviews, AI Mode, ChatGPT, Gemini, Bing AI Mode and Meta AI answers | Slower, paid per task, and the response shape can change   |
 
 Store which route produced each answer, and never pool the two into one number without saying so.
 
@@ -194,6 +194,28 @@ citations = [overview, ...answerElements].flatMap((e) => e.references).uniqueBy(
 
 **ChatGPT and Gemini app answers.** The result has `markdown` (the answer), `sources` (what the answer cited, also on nested `items`), `search_results` (everything the search returned, including pages the answer did not use), `fan_out_queries` (the searches the model ran) and `brand_entities`.[\[8\]](#source-8) Take citations from `sources`, walking nested items. Store `search_results` as sources retrieved, kept apart from citations. When a response has no `search_results` array, record sources retrieved as unavailable, not as an empty list. DataForSEO documents the field for ChatGPT; check the Gemini response before you rely on it. Skip any item of type `chat_gpt_ad` in all of them, because it is a paid placement. CiteLadder keeps `brand_entities` as raw evidence and runs its own matcher, so every engine is counted by the same rule.
 
+## cloro: Bing AI Mode, Meta AI and a second route to the apps
+
+[cloro](https://cloro.dev/docs/api-reference/introduction) returns parsed answers from ChatGPT, Gemini, Google AI Mode, Google AI Overview, Bing AI Mode and Meta AI. CiteLadder uses it for Bing AI Mode and Meta AI, which DataForSEO does not collect, and as a second route to the other four. Each engine is stored separately, so a cloro ChatGPT answer is never pooled with a DataForSEO one.[\[1\]](#source-1)
+
+| Surface             | Endpoint                                                                         | Settings CiteLadder sends                          |
+| ------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------- |
+| ChatGPT             | `POST /v1/monitor/chatgpt`                                                       | `prompt`, `country`, `include.markdown`            |
+| Google AI Overview  | `POST /v1/monitor/google`                                                        | `query`, `country`, `include.aioverview.markdown` |
+| Google AI Mode      | `POST /v1/monitor/aimode`                                                        | `prompt`, `country`, `include.markdown`            |
+| Gemini              | `POST /v1/monitor/gemini`                                                        | `prompt`, `country`, `include.markdown`            |
+| Bing AI Mode        | [`POST /v1/monitor/bing/aimode`](https://cloro.dev/docs/api-reference/endpoint/monitor-bing-aimode) | `prompt`, `country`, `include.markdown`            |
+| Meta AI             | [`POST /v1/monitor/meta-ai`](https://cloro.dev/docs/api-reference/endpoint/monitor-meta-ai)         | `prompt`, `country`, `include.markdown`            |
+
+How it differs from DataForSEO:
+
+- **One synchronous call.** The answer comes back in the response, so there is no task ID to poll. Sync calls carry a surcharge; cloro's async task API avoids it for large batches.[\[11\]](#source-11)
+- **API key and credits.** Requests use an API key and draw credits from a monthly plan. The cost per request differs by engine and add-on, listed on cloro's [providers page](https://cloro.dev/docs/guides/providers).[\[11\]](#source-11)
+- **Country lists differ by engine.** Bing AI Mode answers in every country except China, South Korea and Russia; Meta AI is not offered in several more. Check `GET /v1/countries` for each engine before you submit.[\[12\]](#source-12)[\[13\]](#source-13)
+- **Some prompts get no answer.** Logged out, Meta AI ends many English "best X" prompts without an answer, and a retry does not help.[\[13\]](#source-13) Bing AI Mode rejects prompts that contain `site:` or `url:`.[\[12\]](#source-12) Record those as failed attempts, not as answers without your brand.
+
+**Getting citations out of the response.** The answer is in `result.markdown` (or `result.text`), with `sources` and, on most engines, `citationPills` for the links attached to the answer text. CiteLadder takes citations from `citationPills` when present and from `sources` otherwise, and stores `sources` as sources retrieved. For Google AI Overview the same fields sit under `result.aioverview`; a response without that section means Google showed no overview.[\[1\]](#source-1)
+
 ## How do you detect brand mentions and citations?
 
 ### Brand mentions
@@ -274,7 +296,7 @@ Not necessarily. The app runs with its own settings, location and search behavio
 
 ### How do I track Google AI Overviews without scraping Google myself?
 
-Use a SERP provider such as DataForSEO with `load_async_ai_overview` set to true, then read the `ai_overview` item and its `references`.
+Use a SERP provider such as DataForSEO with `load_async_ai_overview` set to true, then read the `ai_overview` item and its `references`. With cloro, call the Google Search endpoint with `include.aioverview` and read `result.aioverview`.
 
 ### How many repetitions do I need?
 
@@ -282,11 +304,11 @@ Enough that one odd answer does not swing the rate. Three per prompt and engine 
 
 ### What does a home-built tracker cost to run?
 
-Mostly provider fees: tokens and search fees for the model APIs, and per-task fees for DataForSEO. Multiply prompts × engines × repetitions × markets × runs per month by the per-call price before you schedule anything.
+Mostly provider fees: tokens and search fees for the model APIs, and per-task fees or credits for DataForSEO and cloro. Multiply prompts × engines × repetitions × markets × runs per month by the per-call price before you schedule anything.
 
 ## Sources
 
-1. <span id="source-1"></span> [CiteLadder source code](https://github.com/abhij1306/CiteLadder), read 23 November 2026: provider and DataForSEO configuration, answer parsing and search-surface parsing.
+1. <span id="source-1"></span> [CiteLadder source code](https://github.com/abhij1306/CiteLadder), read 23 November 2026 and, for cloro, 5 December 2026: provider, DataForSEO and cloro configuration, answer parsing and search-surface parsing.
 2. <span id="source-2"></span> OpenAI, [Web search tool guide](https://developers.openai.com/api/docs/guides/tools-web-search), reviewed 23 November 2026.
 3. <span id="source-3"></span> Anthropic, [Web search tool](https://platform.claude.com/docs/en/agents-and-tools/tool-use/web-search-tool), reviewed 23 November 2026.
 4. <span id="source-4"></span> Google, [Grounding with Google Search](https://aistudio.google.com/docs/google-search), reviewed 23 November 2026.
@@ -296,3 +318,6 @@ Mostly provider fees: tokens and search fees for the model APIs, and per-task fe
 8. <span id="source-8"></span> DataForSEO, [ChatGPT LLM Scraper task_post](https://docs.dataforseo.com/v3/ai_optimization/chat_gpt/llm_scraper/task_post/) and [task_get advanced](https://docs.dataforseo.com/v3/ai_optimization/chat_gpt/llm_scraper/task_get/advanced/), reviewed 23 November 2026.
 9. <span id="source-9"></span> DataForSEO, [Google AI Mode SERP API pricing](https://dataforseo.com/pricing/google-serp/google-ai-mode-serp-api), reviewed 23 November 2026.
 10. <span id="source-10"></span> DataForSEO, [LLM Scraper pricing](https://dataforseo.com/pricing/ai-optimization/llm-scraper), reviewed 23 November 2026.
+11. <span id="source-11"></span> cloro, [Supported providers, features and credit pricing](https://cloro.dev/docs/guides/providers), reviewed 5 December 2026.
+12. <span id="source-12"></span> cloro, [Extract Bing AI Mode](https://cloro.dev/docs/api-reference/endpoint/monitor-bing-aimode), reviewed 5 December 2026.
+13. <span id="source-13"></span> cloro, [Extract Meta AI](https://cloro.dev/docs/api-reference/endpoint/monitor-meta-ai), reviewed 5 December 2026.

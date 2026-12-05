@@ -134,7 +134,7 @@ The repository is [github.com/abhij1306/CiteLadder](https://github.com/abhij1306
 
 1. **Run it.** Clone the repository, run `docker compose up -d --build` and open http://localhost:8100. There is no sign-up and no login, and the compose file binds to 127.0.0.1 only. Without Docker you need Node.js 26 or later, pnpm 12 and PostgreSQL 16.
 2. **Create a project.** Enter your website; the tool researches the brand and proposes competitors and a buyer profile for you to confirm. Research and prompt generation need a model configured in `.env`. Anthropic and OpenAI are fully supported; any OpenAI-compatible endpoint, including a local Ollama, works for generation.
-3. **Bring your own keys.** Add OpenAI, Anthropic, Google and DataForSEO keys under Settings. They are stored encrypted in your database, and the encryption key lives in the `citeladder_data` volume, so back up both together.
+3. **Bring your own keys.** Add OpenAI, Anthropic, Google, DataForSEO and cloro keys under Settings. They are stored encrypted in your database, and the encryption key lives in the `citeladder_data` volume, so back up both together.
 4. **Write prompts like a buyer.** Generate suggestions from your site, market and competitors, review them, and accept only the ones you want tracked.
 5. **Run an audit and read the answers.** Each answer is recorded with its engine, prompt, date, where your brand appeared and the sources cited. Start with visibility and owned citation rate, and compare runs only under the same prompts and engines.
 6. **Check your site.** Site Health crawls your site without any keys and reports AI crawler access in robots.txt and llms.txt, structure and freshness, with ranked actions. The tool never publishes anything to your site.

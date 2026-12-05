@@ -31,6 +31,7 @@ export const INTEGRATIONS: readonly Integration[] = [
     mark: { kind: 'image', src: '/brand/integrations/google.png' },
   },
   { title: 'DataForSEO', mark: { kind: 'image', src: '/brand/integrations/dataforseo.png' } },
+  { title: 'cloro', mark: { kind: 'image', src: '/brand/integrations/cloro.png' } },
   { title: 'MCP clients', mark: { kind: 'mcp' } },
   { title: 'Shopify', mark: { kind: 'image', src: '/brand/integrations/shopify.png' } },
   { title: 'Anthropic', mark: { kind: 'engine', engine: 'claude' } },
@@ -46,7 +47,7 @@ export const FAQS = [
   },
   {
     q: 'Which AI engines do you track?',
-    a: 'ChatGPT, Gemini, Claude, Perplexity, Grok, Google AI Overviews and Google AI Mode, depending on your plan. The free trial covers ChatGPT answers. Answers come from the consumer apps and provider APIs, so one can differ from what a signed-in user sees.',
+    a: 'ChatGPT, Gemini, Claude, Perplexity, Grok, Bing AI Mode, Meta AI, Google AI Overviews and Google AI Mode, depending on your plan. The free trial covers ChatGPT answers. Answers come from the consumer apps and provider APIs, so one can differ from what a signed-in user sees.',
   },
   {
     q: 'What does the free trial include?',

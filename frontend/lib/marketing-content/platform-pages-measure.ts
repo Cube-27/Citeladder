@@ -6,7 +6,7 @@ export const MEASURE_PAGES: readonly PlatformPage[] = [
     updated: '2026-11-29',
     title: 'AI Visibility Tracking & Brand Monitoring | CiteLadder',
     description:
-      'Track brand mentions, position, sentiment and competitors across ChatGPT, Gemini, Claude, Perplexity, Grok, Google AI Overviews and Google AI Mode, with every result tied to its recorded answer.',
+      'Track brand mentions, position, sentiment and competitors across ChatGPT, Gemini, Claude, Perplexity, Grok, Bing AI Mode, Meta AI, Google AI Overviews and Google AI Mode, with every result tied to its recorded answer.',
     heading: 'See how often AI recommends you',
     lead: 'Track how often AI answers recommend you, and how you compare with your competitors.',
     cta: 'trial',
@@ -39,7 +39,7 @@ export const MEASURE_PAGES: readonly PlatformPage[] = [
       },
       {
         title: 'Run the same prompts on every engine',
-        body: 'Send one set of prompts to ChatGPT, Gemini, Claude, Perplexity, Grok, Google AI Overviews and Google AI Mode. Repeat each prompt in a run and schedule runs to compare month to month.',
+        body: 'Send one set of prompts to ChatGPT, Gemini, Claude, Perplexity, Grok, Bing AI Mode, Meta AI, Google AI Overviews and Google AI Mode. Repeat each prompt in a run and schedule runs to compare month to month.',
         points: [
           'Consumer answers and model APIs, labeled by surface',
           'Repetitions per prompt to measure consistency',
@@ -118,7 +118,7 @@ export const MEASURE_PAGES: readonly PlatformPage[] = [
     faqs: [
       {
         q: 'Which engines can I track?',
-        a: 'ChatGPT, Gemini, Claude, Perplexity, Grok, Google AI Overviews and Google AI Mode, depending on your plan. ChatGPT and Gemini can be tracked from their consumer answers and from their APIs, and Perplexity and Grok from their APIs. The free trial is ChatGPT only. Collected answers can differ from what a signed-in user sees.',
+        a: 'ChatGPT, Gemini, Claude, Perplexity, Grok, Bing AI Mode, Meta AI, Google AI Overviews and Google AI Mode, depending on your plan. ChatGPT and Gemini can be tracked from their consumer answers and from their APIs, Perplexity and Grok from their APIs, and Bing AI Mode and Meta AI from their consumer answers. The free trial is ChatGPT only. Collected answers can differ from what a signed-in user sees.',
       },
       {
         q: 'Does this show every answer every user gets?',

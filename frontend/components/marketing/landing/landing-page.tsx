@@ -239,7 +239,6 @@ export function LandingPage() {
             'claude',
             'perplexity',
             'grok',
-            'copilot',
             'meta_ai',
             'google',
             'google_ai_mode',
