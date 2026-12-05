@@ -160,6 +160,58 @@ describe('frozen audit execution identity', () => {
       anthropic_thinking: 'between_tools',
     });
   });
+  it('runs a cloro engine from its frozen route with the cloro key and endpoint', async () => {
+    const t = await auditTenant(db, fixtures);
+    const connection = await createConnection(
+      db,
+      t.workspaceId,
+      t.userId,
+      createConnectionInput.parse({
+        transport_provider: 'cloro',
+        api_key: 'cloro-test-key',
+        routes: [{ logical_engine: 'meta_ai' }],
+      }),
+      auditTestKey,
+      runtime.providers,
+    );
+    await probeConnection(
+      db,
+      t.workspaceId,
+      connection.id,
+      auditTestKey,
+      runtime.providers,
+      async () => ({ status: 200, body: { remaining: 50, perCycle: null, cycleResetsAt: null } }),
+    );
+    const [id] = await createAudits(
+      db,
+      t.workspaceId,
+      auditInput.parse({ project_id: t.projectId, prompt_set_id: t.setId, engines: ['meta_ai'] }),
+      {},
+      runtime,
+    );
+    const [task] = await queue.claim('worker', 1, { workspaceId: t.workspaceId, auditId: id });
+    const context = await loadExecutionContext(
+      db,
+      task!,
+      task!.lease_owner,
+      runtime,
+      auditTestKey,
+      {
+        at: new Date(),
+        env: {},
+      },
+    );
+    expect([context?.secret, context?.endpoint]).toEqual([
+      'cloro-test-key',
+      'https://api.cloro.dev',
+    ]);
+    expect(directRequest(context!)).toMatchObject({
+      logical_engine: 'meta_ai',
+      transport_provider: 'cloro',
+      transport_model: 'meta-ai',
+      country_code: 'US',
+    });
+  });
   it('rejects a frozen connection from another workspace and never reselects a replacement', async () => {
     const t = await seed(),
       other = await auditTenant(db, fixtures);
