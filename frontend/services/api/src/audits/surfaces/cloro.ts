@@ -92,13 +92,14 @@ async function settle(deps: PhaseDeps, context: ExecutionContext, state: CloroTa
     });
     return;
   }
-  const submittedAt = task.provider_task_submitted_at ?? deps.now();
   let answer;
   try {
+    const latencyMs = state.task.latencyMs;
+    if (latencyMs == null) throw new ProviderError('parse_error');
     answer = finished(
       parseCloro(state.response, directRequest(context), {
         taskId: state.task.id,
-        latencyMs: state.task.latencyMs ?? deps.now().getTime() - submittedAt.getTime(),
+        latencyMs,
         creditsCharged: state.credits?.creditsCharged ?? null,
       }),
       state.response,
@@ -169,7 +170,13 @@ export const cloroAdapter: SurfaceAdapter = {
   },
   async fail(deps, failed) {
     const { task, context, failure } = failed;
-    if (!task.provider_submission_ref) return llmSurface.fail(deps, failed);
+    const stored = await deps.db
+      .selectFrom('audit_tasks')
+      .select('provider_submission_ref')
+      .where('id', '=', task.id)
+      .where('workspace_id', '=', task.workspace_id)
+      .executeTakeFirst();
+    if (!stored?.provider_submission_ref) return llmSurface.fail(deps, failed);
     if (failure.kind === 'internal') return;
     const { error } = failureFor(failure);
     return persistSurfaceFailure(deps.db, task, deps.owner, error, deps.runtime, {

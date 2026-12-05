@@ -91,6 +91,7 @@ export function createCloroClient(
       const existing =
         reply.status === 409 ? errorSchema.safeParse(reply.body).data?.error.details?.taskId : null;
       if (existing) return existing;
+      if (reply.status === 409) throw new ProviderError('parse_error', true);
       if (!succeeded(reply)) throw replyError(reply);
       return state(reply).task.id;
     },

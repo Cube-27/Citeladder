@@ -206,6 +206,12 @@ describe('cloro consumer-app answers', () => {
         'Stores vary by state.',
       ].join('\n\n'),
     );
+    const code = ['Example:', '    print("ok")', '```', '1. Buy milk', '', '### $5', '```'].join(
+      '\n\n',
+    );
+    expect(
+      (await run(request('chatgpt_search_cloro'), { result: { markdown: code } })).answer_text,
+    ).toBe(code);
     const plain = await run(request('gemini_cloro'), recorded.bing_ai_mode);
     expect(plain.answer_text).toBe(recorded.bing_ai_mode.result.markdown.trim());
   });

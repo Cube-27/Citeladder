@@ -4,22 +4,32 @@ const LINK_ONLY = /^(\[[^\]]+\]\([^)]+\)\s*)+$/;
 const MAX_LABELS = 2;
 const MAX_DETAILS = 2;
 
+const FENCE = /^\s*(```|~~~)/gm;
+
 class Blocks {
-  readonly #blocks: string[];
+  readonly #raw: string[];
   at = 0;
   constructor(markdown: string) {
-    this.#blocks = markdown.split(/\n{2,}/).map((block) => block.trim());
+    this.#raw = markdown.split(/\n{2,}/);
   }
   get current() {
-    return this.#blocks[this.at] ?? '';
+    return (this.#raw[this.at] ?? '').trim();
+  }
+  get raw() {
+    return this.#raw[this.at] ?? '';
   }
   get done() {
-    return this.at >= this.#blocks.length;
+    return this.at >= this.#raw.length;
   }
   take() {
-    return this.#blocks[this.at++] ?? '';
+    return (this.#raw[this.at++] ?? '').trim();
+  }
+  takeRaw() {
+    return this.#raw[this.at++] ?? '';
   }
 }
+
+const opensOrClosesFence = (block: string) => (block.match(FENCE)?.length ?? 0) % 2 === 1;
 
 const startsCard = (block: string) => ITEM.test(block) || block.startsWith('#');
 const isDetail = (block: string) =>
@@ -51,16 +61,26 @@ export function foldProductCards(markdown: string) {
   const blocks = new Blocks(markdown);
   const out: string[] = [];
   let list: string[] = [];
+  let fenced = false;
+  let folded = false;
   while (!blocks.done) {
+    if (fenced || opensOrClosesFence(blocks.raw)) {
+      if (opensOrClosesFence(blocks.raw)) fenced = !fenced;
+      if (list.length) out.push(list.join('\n'));
+      list = [];
+      out.push(blocks.takeRaw());
+      continue;
+    }
     const line = card(blocks);
     if (line) {
+      folded = true;
       list.push(line);
       continue;
     }
     if (list.length) out.push(list.join('\n'));
     list = [];
-    out.push(blocks.take());
+    out.push(blocks.takeRaw());
   }
   if (list.length) out.push(list.join('\n'));
-  return out.join('\n\n');
+  return folded ? out.join('\n\n') : markdown;
 }

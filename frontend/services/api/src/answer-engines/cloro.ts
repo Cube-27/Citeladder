@@ -9,7 +9,7 @@ const cloro = providerPolicy.cloro;
 type Endpoint = (typeof cloro.engines)[keyof typeof cloro.engines];
 const endpoints: Record<string, Endpoint | undefined> = cloro.engines;
 
-export function cloroEndpoint(engine: string): Endpoint {
+function cloroEndpoint(engine: string): Endpoint {
   const endpoint = endpoints[engine];
   if (!endpoint) throw new ProviderError('invalid_route');
   return endpoint;
