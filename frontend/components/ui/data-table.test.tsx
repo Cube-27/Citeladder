@@ -73,7 +73,7 @@ describe('DataTable', () => {
         .join('\n');
     fireEvent.pointerDown(handle, { pointerId: 1, clientX: 100 });
     fireEvent.pointerMove(handle, { pointerId: 1, clientX: 300 });
-    fireEvent.pointerUp(handle, { pointerId: 1 });
+    fireEvent.lostPointerCapture(handle, { pointerId: 1 });
     expect(rules()).toContain('width: 200px');
     fireEvent.pointerMove(handle, { pointerId: 1, clientX: 400 });
     expect(rules()).toContain('width: 200px');

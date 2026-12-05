@@ -31,10 +31,7 @@ export function ColumnResizer({ width, onResize }: ColumnResize) {
         const next = drag.current.start + event.clientX - drag.current.x;
         onResize(Math.max(MIN_COLUMN_WIDTH, Math.round(next)));
       }}
-      onPointerUp={() => {
-        drag.current = null;
-      }}
-      onPointerCancel={() => {
+      onLostPointerCapture={() => {
         drag.current = null;
       }}
     />
