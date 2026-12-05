@@ -40,10 +40,12 @@ export type ChannelState =
       action: ChannelAction | null;
     }>;
 
+export type ChannelGroup = 'ai' | 'web';
+
 export type ChannelRow = Readonly<{
   key: string;
+  group: ChannelGroup;
   channel: string;
-  module: string;
   href: string;
   measure: string;
   state: ChannelState;
@@ -90,7 +92,7 @@ function leaderOf(rows: readonly Readonly<{ name: string; value: number | null }
       (best, row) => (best === null || row.value > best.value ? row : best),
       null,
     );
-  return top ? `${top.name} · ${percentText(top.value)}` : null;
+  return top ? `${top.name} ${percentText(top.value)}` : null;
 }
 
 function answersState({ data, visibility }: ChannelInputs): ChannelState {
@@ -253,72 +255,72 @@ function crawlerState({ traffic }: ChannelInputs): ChannelState {
 const CHANNELS = [
   {
     key: 'answers',
+    group: 'ai',
     channel: 'AI answers',
-    module: 'Insights',
     href: '/insights',
     measure: 'Named in answers',
     state: answersState,
   },
   {
     key: 'perception',
+    group: 'ai',
     channel: 'What AI says',
-    module: 'Perception',
     href: '/perception',
     measure: 'Positive when named',
     state: perceptionState,
   },
   {
     key: 'sources',
+    group: 'ai',
     channel: 'Pages AI cites',
-    module: 'Sources',
     href: '/visibility?tab=domains',
     measure: 'Share of citations',
     state: sourcesState,
   },
   {
-    key: 'website',
-    channel: 'Website',
-    module: 'Site health',
-    href: '/site',
-    measure: 'Fundamentals · AI readiness',
-    state: websiteState,
-  },
-  {
     key: 'shopping',
+    group: 'ai',
     channel: 'AI shopping answers',
-    module: 'Shopping',
     href: '/products/overview',
     measure: 'Share of shelf',
     state: shoppingState,
   },
   {
     key: 'voice',
+    group: 'ai',
     channel: 'Reviews, forums, video',
-    module: 'Customer voice',
     href: '/customer-voice',
     measure: 'Objections and praise',
     state: voiceState,
   },
   {
+    key: 'website',
+    group: 'web',
+    channel: 'Website',
+    href: '/site',
+    measure: 'Fundamentals · AI readiness',
+    state: websiteState,
+  },
+  {
     key: 'search',
+    group: 'web',
     channel: 'Google and Bing search',
-    module: 'Performance',
     href: '/performance',
     measure: 'Clicks and impressions',
     state: searchState,
   },
   {
     key: 'referrals',
+    group: 'web',
     channel: 'AI referral visits',
-    module: 'AI traffic',
     href: '/ai-traffic',
     measure: 'AI sessions',
     state: referralState,
   },
   {
     key: 'crawlers',
+    group: 'web',
     channel: 'AI crawlers',
-    module: 'AI traffic',
     href: '/ai-traffic',
     measure: 'Crawler requests',
     state: crawlerState,

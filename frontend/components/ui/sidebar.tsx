@@ -218,7 +218,7 @@ export function SidebarModeTrack({
       className={
         rail
           ? 'flex flex-col items-center'
-          : 'rounded-track h-tray bg-state-fill p-tray-inset flex w-full min-w-0 shrink-0'
+          : 'rounded-track h-tray bg-state-hover border-rule flex w-full min-w-0 shrink-0 border p-0.5'
       }
     />
   );
@@ -233,8 +233,17 @@ export function SidebarModeSegment({
   const Root = asChild ? Slot : 'span';
   const shape = rail
     ? RAIL_BUTTON
-    : 'focus-ring text-label text-ink rounded-tray-item relative flex h-full min-w-0 flex-1 basis-0 items-center justify-center px-2 transition-colors';
-  return <Root {...props} className={cn(shape, current ? CURRENT_TILE : AT_REST)} />;
+    : 'focus-ring text-label text-ink rounded-tray-item relative flex h-full min-w-0 flex-1 basis-0 items-center justify-center border px-2 transition-colors';
+  if (rail) return <Root {...props} className={cn(shape, current ? CURRENT_TILE : AT_REST)} />;
+  return (
+    <Root
+      {...props}
+      className={cn(
+        shape,
+        current ? 'bg-panel border-rule text-ink' : cn('border-transparent', AT_REST),
+      )}
+    />
+  );
 }
 
 export function SidebarFootList({
@@ -279,6 +288,7 @@ export function SidebarIdentButton({
   lead,
   title,
   meta,
+  variant = 'switcher',
   current = false,
   pending = false,
   ref,
@@ -289,6 +299,7 @@ export function SidebarIdentButton({
     lead: ReactNode;
     title: string;
     meta?: string;
+    variant?: 'switcher' | 'account';
     current?: boolean;
     pending?: boolean;
     ref?: Ref<HTMLButtonElement>;
@@ -313,7 +324,12 @@ export function SidebarIdentButton({
       >
         {lead}
       </span>
-      <span className="labelled:flex hidden min-w-0 flex-1 flex-col">
+      <span
+        className={cn(
+          'labelled:flex hidden min-w-0 flex-1',
+          variant === 'account' ? 'items-baseline gap-1' : 'flex-col',
+        )}
+      >
         {pending ? (
           <>
             <span aria-hidden className="bg-well rounded-control my-0.5 block h-4 w-24" />
@@ -324,8 +340,19 @@ export function SidebarIdentButton({
             <span data-sidebar-text="title" className="text-label text-ink truncate">
               {title}
             </span>
+            {variant === 'account' && meta ? (
+              <span aria-hidden className="text-ink-2">
+                ·
+              </span>
+            ) : null}
             {meta ? (
-              <span data-sidebar-text="meta" className="text-caption text-ink-2 truncate">
+              <span
+                data-sidebar-text="meta"
+                className={cn(
+                  'text-ink-2 truncate',
+                  variant === 'account' ? 'text-label shrink-[2]' : 'text-caption',
+                )}
+              >
                 {meta}
               </span>
             ) : null}

@@ -97,11 +97,10 @@
   --scrollbar-thumb: var(--ramp-zinc-21-a15);
   --color-scrim: var(--ramp-black-a50);
   --color-rule-strong: var(--color-control-line);
-  --radius-mark: 5px;
-  --radius-control: 4px;
-  --radius-track: 8px;
-  --radius-card: 10px;
-  --radius-overlay: 14px;
+  --radius-mark: 4px;
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-overlay: 10px;
   --radius-popup-item: calc(var(--radius-card) - var(--spacing-popup-inset));
   --spacing-tray-inset: 4px;
   --spacing-popup-inset: 6px;
@@ -153,7 +152,7 @@
   --spacing-tray-head-bottom: 11px;
   --spacing-tray-head-start: 8px;
   --spacing-tray-head-end: 6px;
-  --radius-tray: 14px;
+  --radius-tray: 10px;
   --radius-tray-inner: calc(var(--radius-tray) - var(--spacing-tray-frame));
 }
 
@@ -165,7 +164,7 @@
 
 @media (min-width: 900px) and (pointer: fine), (min-width: 900px) and (pointer: none) {
   :root:not([data-public-surface]) {
-    --spacing-masthead: 56px;
+    --spacing-masthead: 52px;
     --spacing-control-sm: 28px;
   }
 }

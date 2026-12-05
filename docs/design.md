@@ -276,9 +276,10 @@ marketing).
   (owner, 2026-11-28, B8). Icons 14 in `ink-2` (Tabler, the `Icon` atom), centred on and no taller than
   the 14px text beside them; empty-state tiles and website wells draw larger.
   Every target is at least 24×24.
-- **Radii** stay CiteLadder's, not HeroUI's (AR-1): tag 5 (`rounded-mark`),
-  control and menu 8 (`rounded-control`), card 10 (`rounded-card`), overlay 14
-  (`rounded-overlay`), tray 14 (`radius-tray`, its body the tray radius minus
+- **Radii** stay CiteLadder's, not HeroUI's (AR-1), and are deliberately low
+  (owner, 2026-12-05): tag 4 (`rounded-mark`),
+  control and menu 6 (`rounded-control`), card 8 (`rounded-card`), overlay 10
+  (`rounded-overlay`), tray 10 (`radius-tray`, its body the tray radius minus
   the 5 frame), badge 7, and 4 for a part inside a frame (`rounded-inner`). A
   tray item is the control radius minus the tray inset (`rounded-tray-item`,
   `p-tray-inset`), a menu item the card radius minus the menu inset
@@ -335,17 +336,20 @@ Pages are placed into these layouts, never arranged by hand (AR-10).
 
 - **Shell.** Sidebar 240 (owner, 2026-11-28, D15) on `ground` (200 below
   1280), 12 padding, a `rule` hairline on its inner edge: header row as tall
-  as the page header (workspace switcher, settings icon) over a hairline, the
-  Dashboard | Agent segmented control, 32-high nav rows with 16px icons in
+  as the page header (workspace switcher, settings icon) with no hairline
+  under it (owner, 2026-12-05), the Dashboard | Agent segmented control (a
+  `rule` outline on the tray and on the current segment, no shadow), 32-high nav rows with 16px icons in
   `ink-2` (`ink` on hover; the current row `ink` at 500 on a grey
   `nav-current` fill with no shadow), 12px group labels, foot with
-  Integrations (the collapse toggle at its end) and the account (AR-8). The
+  Integrations (the collapse toggle at its end) and the account (AR-8): an
+  accent avatar with the name's initial, then "Name · Workspace" on one line
+  and the up-down chevron (owner, 2026-12-05). The
   main column sits flush beside the sidebar (owner, 2026-11-28, #1304): no
   inset, radius or edge, `page` fill, the page's only scroller: the window never scrolls and nothing
   shows below the panel (owner, 2026-11-23). Scrollbars are the browser's thin
   bar, shown on hover. Dragging the sidebar's edge draws no line. Below 900 the column fills the
   window and the header's menu button opens the sidebar in a drawer.
-- **Page header**, 56 high (52 below 900 or under a coarse pointer), on `page` with a `rule` hairline under it across
+- **Page header**, 52 high (owner, 2026-12-05), on `page` with a `rule` hairline under it across
   the panel, its two ends padded 24 from the panel edges on every page
   whatever the page width (owner, 2026-11-22): the page title as a breadcrumb
   (section › page; a record adds its collection, and its name

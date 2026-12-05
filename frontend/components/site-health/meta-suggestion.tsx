@@ -86,18 +86,20 @@ export function MetaSuggestionView({
       <Text variant="caption" numeric wrap="nowrap">
         {formatCount([...suggestion.text].length)} chars
       </Text>
-      <CopyButton
-        value={suggestion.text}
-        iconOnly
-        variant="quiet"
-        aria-label={`Copy suggestion for ${subject}`}
-      />
-      <IconButton
-        icon={RefreshCw}
-        label={`Regenerate for ${subject}`}
-        onClick={onGenerate}
-        disabled={!allowed}
-      />
+      <Inline gap="none">
+        <CopyButton
+          value={suggestion.text}
+          iconOnly
+          variant="quiet"
+          aria-label={`Copy suggestion for ${subject}`}
+        />
+        <IconButton
+          icon={RefreshCw}
+          label={`Regenerate for ${subject}`}
+          onClick={onGenerate}
+          disabled={!allowed}
+        />
+      </Inline>
     </Inline>
   );
 }

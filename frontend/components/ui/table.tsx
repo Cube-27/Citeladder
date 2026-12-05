@@ -216,6 +216,7 @@ export function TableCell({
   wrap,
   alignTop = false,
   ground = 'table',
+  branch,
   ...props
 }: Readonly<
   Omit<TdHTMLAttributes<HTMLTableCellElement>, 'children' | 'className'> &
@@ -227,12 +228,14 @@ export function TableCell({
       tight?: boolean;
       wrap?: 'nowrap' | 'normal';
       alignTop?: boolean;
+      branch?: 'mid' | 'last';
     }
 >) {
   return (
     <td
       {...props}
       data-tone={tone}
+      data-branch={branch}
       className={cn(
         cellClasses({ numeric, desktopOnly }),
         nested === true && 'ps-[calc(var(--spacing-cell-x)_+_var(--spacing-indent))] cell-indent',

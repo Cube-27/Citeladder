@@ -224,6 +224,7 @@ import { EntitlementProvider } from '@/lib/billing/entitlement-context';
 import { ProjectSelectionProvider } from '@/lib/project/project-scope';
 import { projectScope, testEntitlement, testProjectSelection, type TestRole } from '@/test/render';
 import { makeProject } from '@/test/fixtures/project';
+import { ApiError } from '@/lib/api/errors';
 import { providerCatalogFixture } from '@/test/provider-catalog-fixture';
 import { DashboardScreen } from './dashboard-screen';
 
@@ -311,7 +312,7 @@ describe('DashboardScreen', () => {
     const { container } = renderOverview();
     const answers = container.querySelector<HTMLElement>('[data-channel="answers"]');
     expect(answers).not.toBeNull();
-    expect(within(answers ?? document.body).getByText('Rival · 30.0%')).toBeVisible();
+    expect(within(answers ?? document.body).getByText('vs Rival 30.0%')).toBeVisible();
     const search = container.querySelector<HTMLElement>('[data-channel="search"]');
     expect(within(search ?? document.body).getByText('Not connected')).toBeVisible();
     expect(
@@ -334,6 +335,25 @@ describe('DashboardScreen', () => {
         .getAllByRole('listitem')
         .map((item) => item.textContent),
     ).toEqual(['Knitted bed covers50.0%', 'Cushion covers25.0%']);
+  });
+
+  it('shows topics as not measured when no audit has completed, and other read failures as errors', () => {
+    const failed = (code: string) => ({
+      ...overviewReads(),
+      topics: {
+        isError: true,
+        error: new ApiError('No completed audit', 404, '', undefined, { code }),
+      },
+    });
+    reads.current = failed('visibility_not_measured');
+    const { unmount } = renderOverview();
+    expect(screen.getByText('No topic measured yet.')).toBeVisible();
+    expect(screen.queryByText("Couldn't load topics")).not.toBeInTheDocument();
+    unmount();
+
+    reads.current = failed('not_found');
+    renderOverview();
+    expect(screen.getByText("Couldn't load topics")).toBeVisible();
   });
 
   it('lists open actions in their shared order with priority, each linked to its Action', () => {
