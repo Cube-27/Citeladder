@@ -21,7 +21,7 @@ import {
 } from '@/lib/visibility/trends';
 
 type EngineFilter = LogicalEngine | 'all';
-const METRICS_HELP_URL = docsHref('/visibility/');
+const METRICS_HELP_URL = docsHref('/insights/');
 
 const COHORT_LABELS = {
   core: 'Unbranded',

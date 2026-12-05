@@ -194,8 +194,8 @@ The [action playbook for winning AI citations](/blog/action-playbook-winning-ai-
 
 CiteLadder sends one set of buyer questions to ChatGPT, Gemini, Claude, Perplexity, Grok, Google AI Overviews and Google AI Mode and stores each answer with the sources it cited ([AI Visibility](/platform/ai-visibility)).[\[13\]](#source-13) Which engines run for you depends on your plan and project setup, and every result shows the engine and collection method behind it ([FAQ](/faq)).[\[14\]](#source-14) The [free trial](/pricing) covers ChatGPT only: one project, 20 prompts, seven days.[\[15\]](#source-15)
 
-1. **Collect answers.** Because the same prompts run on a schedule, you can monitor sources over time and compare a run with an earlier baseline to see which sources were gained, lost or cited more or less often ([AI Visibility](/platform/ai-visibility), [API reference](https://docs.citeladder.com/api/reference/)).[\[13\]](#source-13)[\[16\]](#source-16)
-2. **Inspect citations.** [Cited Sources](/platform/cited-sources) has domain and URL views, classifies each source and reports mentions and citations separately.[\[17\]](#source-17) The API's prompt metrics split each prompt's answers into mentioned and cited, mentioned only, cited only, or neither, so mention-without-citation can be counted per prompt ([API reference](https://docs.citeladder.com/api/reference/)).[\[16\]](#source-16)
+1. **Collect answers.** Because the same prompts run on a schedule, you can monitor sources over time and compare a run with an earlier baseline to see which sources were gained, lost or cited more or less often ([AI Visibility](/platform/ai-visibility), [API reference](https://docs.citeladder.com/api/endpoints/)).[\[13\]](#source-13)[\[16\]](#source-16)
+2. **Inspect citations.** [Cited Sources](/platform/cited-sources) has domain and URL views, classifies each source and reports mentions and citations separately.[\[17\]](#source-17) The API's prompt metrics split each prompt's answers into mentioned and cited, mentioned only, cited only, or neither, so mention-without-citation can be counted per prompt ([API reference](https://docs.citeladder.com/api/endpoints/)).[\[16\]](#source-16)
 3. **Act.** When a list, comparison, directory or review page names competitors but not you, CiteLadder opens an Action with the quoted passage, and the Agent can draft an outreach brief; CiteLadder never sends it for you ([Cited Sources](/platform/cited-sources)).[\[17\]](#source-17)
 
 ## Frequently asked questions
@@ -245,7 +245,7 @@ It is a source link in an AI experience. Do not assume it has the same persisten
 13. <span id="source-13"></span> CiteLadder, [AI Visibility](/platform/ai-visibility) product page, accessed 8 November 2026.
 14. <span id="source-14"></span> CiteLadder, [FAQ](/faq), accessed 8 November 2026.
 15. <span id="source-15"></span> CiteLadder, [Pricing page](/pricing), accessed 8 November 2026.
-16. <span id="source-16"></span> CiteLadder Docs, [API reference](https://docs.citeladder.com/api/reference/), accessed 8 November 2026.
+16. <span id="source-16"></span> CiteLadder Docs, [API reference](https://docs.citeladder.com/api/endpoints/), accessed 8 November 2026.
 17. <span id="source-17"></span> CiteLadder, [Cited Sources](/platform/cited-sources) product page, accessed 8 November 2026.
 18. <span id="source-18"></span> Pew Research Center (Athena Chapekis and Anna Lieb), [Google users are less likely to click on links when an AI summary appears in the results](https://www.pewresearch.org/short-reads/2025/07/22/google-users-are-less-likely-to-click-on-links-when-an-ai-summary-appears-in-the-results/), 22 July 2025. Data from March 2025.
 19. <span id="source-19"></span> Peec AI Docs, [Understanding sources](https://docs.peec.ai/understanding-sources), accessed 8 November 2026.

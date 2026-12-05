@@ -288,7 +288,6 @@ export function SidebarIdentButton({
   lead,
   title,
   meta,
-  variant = 'switcher',
   current = false,
   pending = false,
   ref,
@@ -299,7 +298,6 @@ export function SidebarIdentButton({
     lead: ReactNode;
     title: string;
     meta?: string;
-    variant?: 'switcher' | 'account';
     current?: boolean;
     pending?: boolean;
     ref?: Ref<HTMLButtonElement>;
@@ -324,12 +322,7 @@ export function SidebarIdentButton({
       >
         {lead}
       </span>
-      <span
-        className={cn(
-          'labelled:flex hidden min-w-0 flex-1',
-          variant === 'account' ? 'items-baseline gap-1' : 'flex-col',
-        )}
-      >
+      <span className="labelled:flex hidden min-w-0 flex-1 flex-col">
         {pending ? (
           <>
             <span aria-hidden className="bg-well rounded-control my-0.5 block h-4 w-24" />
@@ -340,19 +333,8 @@ export function SidebarIdentButton({
             <span data-sidebar-text="title" className="text-label text-ink truncate">
               {title}
             </span>
-            {variant === 'account' && meta ? (
-              <span aria-hidden className="text-ink-2">
-                ·
-              </span>
-            ) : null}
             {meta ? (
-              <span
-                data-sidebar-text="meta"
-                className={cn(
-                  'text-ink-2 truncate',
-                  variant === 'account' ? 'text-label shrink-[2]' : 'text-caption',
-                )}
-              >
+              <span data-sidebar-text="meta" className="text-caption text-ink-2 truncate">
                 {meta}
               </span>
             ) : null}
