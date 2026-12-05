@@ -535,6 +535,12 @@ describe('projection decisions over stored facts', () => {
         '<div itemscope itemtype="https://schema.org/Product"><span itemprop="name">Trail Shoe</span><meta itemprop="sku" content="TS-1"><img itemprop="image" src="/a.jpg"><img itemprop="image" src="/b.jpg"></div>',
       ),
     ).toBe(2);
+    expect(
+      crawledImages(
+        productJsonLd(['https://shop.example.com/a.jpg']),
+        '<div itemscope itemtype="https://schema.org/Product"><meta itemprop="sku" content="TS-1"><img itemprop="image" src="/c.jpg"><img itemprop="image" src="/a.jpg"></div>',
+      ),
+    ).toBe(2);
     expect(crawledImages(productJsonLd([]))).toBeNull();
     expect(crawledImages(productJsonLd())).toBeNull();
   });
