@@ -36,9 +36,9 @@ If you only want to check your own brand by hand, the guide to [checking AI visi
 
 There are two kinds of source, and they measure different things:
 
-| Route                     | What you call                                                    | What you get                                                       | Main limit                                                 |
-| ------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------ | ---------------------------------------------------------- |
-| Model API with web search | OpenAI Responses, Anthropic Messages, Gemini, with a search tool | Answer text, inline citations, often the list of sources retrieved | An API answer is not what a signed-in user sees in the app |
+| Route                     | What you call                                                    | What you get                                                                    | Main limit                                                 |
+| ------------------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Model API with web search | OpenAI Responses, Anthropic Messages, Gemini, with a search tool | Answer text, inline citations, often the list of sources retrieved              | An API answer is not what a signed-in user sees in the app |
 | Search and app surfaces   | A SERP or scraper provider such as DataForSEO or cloro           | Google AI Overviews, AI Mode, ChatGPT, Gemini, Bing AI Mode and Meta AI answers | Slower, paid per task, and the response shape can change   |
 
 Store which route produced each answer, and never pool the two into one number without saying so.
@@ -198,14 +198,14 @@ citations = [overview, ...answerElements].flatMap((e) => e.references).uniqueBy(
 
 [cloro](https://cloro.dev/docs/api-reference/introduction) returns parsed answers from ChatGPT, Gemini, Google AI Mode, Google AI Overview, Bing AI Mode and Meta AI. CiteLadder uses it for Bing AI Mode and Meta AI, which DataForSEO does not collect, and as a second route to the other four. Each engine is stored separately, so a cloro ChatGPT answer is never pooled with a DataForSEO one.[\[1\]](#source-1)
 
-| Surface             | Endpoint                                                                         | Settings CiteLadder sends                          |
-| ------------------- | -------------------------------------------------------------------------------- | -------------------------------------------------- |
-| ChatGPT             | `POST /v1/monitor/chatgpt`                                                       | `prompt`, `country`, `include.markdown`            |
-| Google AI Overview  | `POST /v1/monitor/google`                                                        | `query`, `country`, `include.aioverview.markdown` |
-| Google AI Mode      | `POST /v1/monitor/aimode`                                                        | `prompt`, `country`, `include.markdown`            |
-| Gemini              | `POST /v1/monitor/gemini`                                                        | `prompt`, `country`, `include.markdown`            |
-| Bing AI Mode        | [`POST /v1/monitor/bing/aimode`](https://cloro.dev/docs/api-reference/endpoint/monitor-bing-aimode) | `prompt`, `country`, `include.markdown`            |
-| Meta AI             | [`POST /v1/monitor/meta-ai`](https://cloro.dev/docs/api-reference/endpoint/monitor-meta-ai)         | `prompt`, `country`, `include.markdown`            |
+| Surface            | Endpoint                                                                                            | Settings CiteLadder sends                         |
+| ------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| ChatGPT            | `POST /v1/monitor/chatgpt`                                                                          | `prompt`, `country`, `include.markdown`           |
+| Google AI Overview | `POST /v1/monitor/google`                                                                           | `query`, `country`, `include.aioverview.markdown` |
+| Google AI Mode     | `POST /v1/monitor/aimode`                                                                           | `prompt`, `country`, `include.markdown`           |
+| Gemini             | `POST /v1/monitor/gemini`                                                                           | `prompt`, `country`, `include.markdown`           |
+| Bing AI Mode       | [`POST /v1/monitor/bing/aimode`](https://cloro.dev/docs/api-reference/endpoint/monitor-bing-aimode) | `prompt`, `country`, `include.markdown`           |
+| Meta AI            | [`POST /v1/monitor/meta-ai`](https://cloro.dev/docs/api-reference/endpoint/monitor-meta-ai)         | `prompt`, `country`, `include.markdown`           |
 
 How it differs from DataForSEO:
 

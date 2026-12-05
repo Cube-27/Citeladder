@@ -135,13 +135,13 @@ The open-source build at [github.com/abhij1306/CiteLadder](https://github.com/ab
 
 ## LLM rank tracker vs SEO rank tracker
 
-| Aspect            | SEO rank tracker                       | LLM rank tracker                                                                      |
-| ----------------- | -------------------------------------- | ------------------------------------------------------------------------------------- |
-| Unit tracked      | A keyword                              | A prompt, usually a full question                                                     |
-| Position means    | Your URL among ranked results          | Your brand among the brands named in one generated answer                             |
-| Possible outcomes | Ranked at N, or not in the top N       | Named, cited, named and cited, absent, or collection failed                           |
-| Stability         | One result page per query and location | A distribution; the same prompt gives different answers                               |
-| Sources           | The result itself is the URL           | Cited pages are a separate signal from the brand mention                              |
+| Aspect            | SEO rank tracker                       | LLM rank tracker                                                                                             |
+| ----------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| Unit tracked      | A keyword                              | A prompt, usually a full question                                                                            |
+| Position means    | Your URL among ranked results          | Your brand among the brands named in one generated answer                                                    |
+| Possible outcomes | Ranked at N, or not in the top N       | Named, cited, named and cited, absent, or collection failed                                                  |
+| Stability         | One result page per query and location | A distribution; the same prompt gives different answers                                                      |
+| Sources           | The result itself is the URL           | Cited pages are a separate signal from the brand mention                                                     |
 | Engines           | Google, Bing                           | ChatGPT, Claude, Gemini, Perplexity, Grok, Bing AI Mode, Meta AI, Google AI Overviews, each on its own terms |
 
 Rank tracking is one input to [generative engine optimization](/generative-engine-optimization). For a broader shortlist of [AI visibility platforms](/best-ai-visibility-platforms), see our comparison.

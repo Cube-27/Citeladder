@@ -55,7 +55,7 @@ Because the scoring code is public, you can read how a metric is produced rather
 | Setup           | Docker Compose, or Node.js 26+, pnpm 12 and PostgreSQL 16                         | Sign in and create a project                                          |
 | Login and users | No login. Anyone who can reach the port can use the workspace                     | Accounts and team workspaces                                          |
 | Workspaces      | One workspace per installation                                                    | Workspace-scoped projects, prompts and history                        |
-| Provider keys   | Bring your own OpenAI, Anthropic, Google, DataForSEO and cloro keys                      | Set per workspace; see the pricing page for what plans include        |
+| Provider keys   | Bring your own OpenAI, Anthropic, Google, DataForSEO and cloro keys               | Set per workspace; see the pricing page for what plans include        |
 | Maintenance     | You run upgrades, backups and the reverse proxy                                   | Operated by CiteLadder                                                |
 | Cost            | Free software; you pay your providers for each call                               | Subscription; 7-day free trial on ChatGPT answers. Trial limits apply |
 | Who it suits    | Engineers, agencies with their own infrastructure, teams with data-locality rules | Marketing and SEO teams that want results without operating a server  |
