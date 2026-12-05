@@ -9,6 +9,11 @@ const connector = z.strictObject({
   server_url: z.url({ protocol: /^https$/u }),
   hosts: z.array(z.string().regex(/^[a-z0-9.-]+$/u)).min(1),
   registration: z.enum(['dynamic']),
+  scopes: z
+    .array(z.string().regex(/^[\x21\x23-\x5b\x5d-\x7e]+$/u))
+    .min(1)
+    .optional(),
+  only_tools: z.array(z.string().min(1)).min(1).optional(),
 });
 
 const schema = z.strictObject({

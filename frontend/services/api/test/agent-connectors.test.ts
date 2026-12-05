@@ -74,23 +74,24 @@ describe('Agent connectors on PostgreSQL', () => {
     const row = await grant(scope);
     expect(row.access_token_encrypted).not.toContain('access-1');
     expect(integrationSecrets().cipher.decrypt(row.access_token_encrypted)).toBe('access-1');
-    expect(await listConnectors(db, scope)).toEqual([
-      {
-        id: 'notion',
-        name: 'Notion',
-        enabled: true,
-        connection: {
-          status: 'connected',
-          connected_at: row.created_at.toISOString(),
-          read_tools: 2,
-          write_tools: 1,
-          allowed_tools: [],
-        },
+    expect((await listConnectors(db, scope))[0]).toEqual({
+      id: 'notion',
+      name: 'Notion',
+      enabled: true,
+      connection: {
+        status: 'connected',
+        connected_at: row.created_at.toISOString(),
+        read_tools: 2,
+        write_tools: 1,
+        allowed_tools: [],
       },
-    ]);
-    expect(await listConnectors(db, other)).toEqual([
-      { id: 'notion', name: 'Notion', enabled: false, connection: { status: 'not_connected' } },
-    ]);
+    });
+    expect((await listConnectors(db, other))[0]).toEqual({
+      id: 'notion',
+      name: 'Notion',
+      enabled: false,
+      connection: { status: 'not_connected' },
+    });
     await expect(
       completeSignIn(db, { state, code, nonce: started.nonce, io: server.fetch }),
     ).rejects.toMatchObject({ code: 'connector_state_invalid' });

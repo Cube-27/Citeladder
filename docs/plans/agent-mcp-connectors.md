@@ -69,8 +69,8 @@ Shopify, Cloudflare) stays on native integrations.
    reads working in a chat. Migration.
 2. **Writes and the composer.** The connector write card and "always allow",
    the composer connectors menu with per-chat toggles and Connect.
-3. **The rest of the list.** Linear, Atlassian, Asana, WordPress.com, Webflow
-   (DCR servers), then Slack, GitHub and Google Drive/Docs once their apps
+3. **The rest of the list.** Linear, Atlassian, WordPress.com, Webflow (DCR
+   servers), then Slack, GitHub, Google Drive/Docs and Asana once their apps
    exist (owner actions below). One connector per entry in config plus any
    vendor quirk, each tested against recorded fixtures.
 4. **Skills.** Agent skills that use connectors: an Action to a Jira, Linear or
@@ -88,6 +88,9 @@ guardrail line matches.
 
 - Create a Slack app (MCP server access; workspace admins may need to approve).
 - Create a GitHub App or OAuth app for GitHub's hosted MCP server.
+- Create an Asana MCP app in Asana's developer console: its V2 server
+  (`https://mcp.asana.com/v2/mcp`) offers no Dynamic Client Registration and
+  the V1 server that did shut down in 2026.
 - A Google OAuth client for the Workspace MCP servers; Drive scopes may need
   Google's verification, which takes weeks: start it with PR 1.
 

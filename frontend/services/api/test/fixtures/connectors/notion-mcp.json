@@ -91,27 +91,29 @@
       }
     }
   ],
-  "search_result": {
-    "content": [
-      {
-        "type": "text",
-        "text": "Q4 content plan (page 1f2e): publish the pricing comparison and the buyer guide."
-      },
-      {
-        "type": "image",
-        "data": "AAAA",
-        "mimeType": "image/png"
-      }
-    ],
-    "isError": false
-  },
-  "create_result": {
-    "content": [
-      {
-        "type": "text",
-        "text": "Created page \"Launch notes\" (page 9a1b)."
-      }
-    ],
-    "isError": false
+  "results": {
+    "notion-search": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Q4 content plan (page 1f2e): publish the pricing comparison and the buyer guide."
+        },
+        {
+          "type": "image",
+          "data": "AAAA",
+          "mimeType": "image/png"
+        }
+      ],
+      "isError": false
+    },
+    "notion-create-pages": {
+      "content": [
+        {
+          "type": "text",
+          "text": "Created page \"Launch notes\" (page 9a1b)."
+        }
+      ],
+      "isError": false
+    }
   }
 }

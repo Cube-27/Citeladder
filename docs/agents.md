@@ -336,12 +336,17 @@ never create Citation rows or affect Visibility scoring.
 
 ## Connectors
 
-Connectors are outside tools (Notion first) reached through each vendor's
+Connectors are outside tools (Notion, Linear, Jira and Confluence, WordPress.com,
+Webflow) reached through each vendor's
 official hosted MCP server, signed in per person
 ([plan](plans/agent-mcp-connectors.md), [invariant 13](invariants.md#13-the-agent-is-bounded-orchestration)).
 The list is config ([`agent-connectors.json`](../frontend/services/api/src/config/agent-connectors.json)):
-id, name, server URL, the hosts every connector URL must stay on, and how the
-client registers. There are no custom server URLs.
+id, name, server URL, the hosts every connector URL must stay on (the
+authorization server's too: Atlassian signs in on `auth.atlassian.com`), how
+the client registers, the OAuth `scopes` a vendor needs sent on registration
+and authorize, and `only_tools` when a vendor lists more tools than are useful
+or fit under `max_tools_per_connector` (WordPress.com). There are no custom
+server URLs.
 
 - **Enablement.** An Owner or Admin turns a connector on for the workspace in
   Settings → Connectors (`manage_credentials`). Turning it off removes its
@@ -351,6 +356,9 @@ client registers. There are no custom server URLs.
   Client Registration once per connector, issuer and redirect URI, then the
   OAuth 2.1 code flow with PKCE and the `resource` parameter. The state is
   single use, expires, and is bound to the starting browser by a cookie nonce;
+  Atlassian refuses consent unless `read:me read:account offline_access` are
+  requested, and an Atlassian organization admin must add CiteLadder's domain
+  under Rovo MCP server domain settings before its members can connect;
   the member must still hold `run` when it returns. Every URL is HTTPS on the
   connector's approved hosts and redirects are refused.
 - **Grants** (`agent_connector_grants`) are keyed by workspace, member and

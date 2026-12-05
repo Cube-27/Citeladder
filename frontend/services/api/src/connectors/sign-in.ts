@@ -21,6 +21,8 @@ const registration = z.object({
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 const secret = () => randomBytes(32).toString('base64url');
 
+const scopeParam = ({ scopes }: ConnectorConfig) => (scopes ? { scope: scopes.join(' ') } : {});
+
 function callbackUrl() {
   return `${integrationSecrets().frontendUrl}${agentConnectors.callback_path}`;
 }
@@ -57,6 +59,7 @@ async function registeredClient(
       grant_types: ['authorization_code', 'refresh_token'],
       response_types: ['code'],
       token_endpoint_auth_method: 'none',
+      ...scopeParam(connector),
     }),
   });
   const parsed = registration.safeParse(body);
@@ -131,6 +134,7 @@ export async function startSignIn(db: Database, input: SignInStart) {
     code_challenge_method: 'S256',
     state,
     resource: client.resource,
+    ...scopeParam(connector),
   }))
     url.searchParams.set(key, value);
   return { url: url.href, nonce, maxAge: agentConnectors.state_ttl_seconds };

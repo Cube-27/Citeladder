@@ -50,14 +50,15 @@ function cached(raw: unknown): CachedTool | null {
   };
 }
 
-async function listTools(session: McpSession): Promise<CachedTool[]> {
+async function listTools(session: McpSession, { only_tools }: ConnectorConfig) {
   const tools: CachedTool[] = [];
   let cursor: string | undefined;
   for (let count = 0; count < agentConnectors.tool_list_max_pages; count++) {
     const page = await session.request('tools/list', cursor ? { cursor } : {}); // NOSONAR
     const listed = toolPage.safeParse(page);
     if (!listed.success) throw new ConnectorError('connector_protocol', 'Invalid MCP tool list');
-    tools.push(...listed.data.tools.flatMap((raw) => cached(raw) ?? []));
+    const listedTools = listed.data.tools.flatMap((raw) => cached(raw) ?? []);
+    tools.push(...listedTools.filter((tool) => !only_tools || only_tools.includes(tool.name)));
     cursor = listed.data.nextCursor;
     if (!cursor) break;
   }
@@ -67,7 +68,7 @@ async function listTools(session: McpSession): Promise<CachedTool[]> {
 export async function fetchToolList(options: SessionOptions) {
   const session = await McpSession.open(options);
   try {
-    return await listTools(session);
+    return await listTools(session, options.connector);
   } finally {
     await session.close();
   }
