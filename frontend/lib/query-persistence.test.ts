@@ -81,6 +81,27 @@ describe('persisted query cache', () => {
     ]);
   });
 
+  it('saves when the tab is hidden, even while a saved read is refetching', () => {
+    const client = signedInClient(WORKSPACE_A);
+    observe(client, queryKeys.projects.summaries(WORKSPACE_A), [{ id: PROJECT_A }]);
+    void client.fetchQuery({
+      queryKey: queryKeys.projects.summaries(WORKSPACE_A),
+      queryFn: () => new Promise<never>(() => {}),
+      staleTime: 0,
+    });
+    Object.defineProperty(document, 'visibilityState', { value: 'hidden', configurable: true });
+
+    document.dispatchEvent(new Event('visibilitychange'));
+    Reflect.deleteProperty(document, 'visibilityState');
+
+    const next = new QueryClient();
+    restoreQueryCache(next, RELEASE);
+    expect(next.getQueryData(queryKeys.projects.summaries(WORKSPACE_A))).toEqual([
+      { id: PROJECT_A },
+    ]);
+    expect(next.getQueryState(queryKeys.projects.summaries(WORKSPACE_A))?.fetchStatus).toBe('idle');
+  });
+
   it('forgets the saved workspace when the user switches workspace', () => {
     writeStoredActiveWorkspaceId(WORKSPACE_A);
     const client = signedInClient(WORKSPACE_A);

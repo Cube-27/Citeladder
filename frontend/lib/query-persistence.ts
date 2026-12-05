@@ -123,13 +123,17 @@ export function saveQueryCache(client: QueryClient, context: PersistenceContext)
     shouldDehydrateQuery: (query) => persistable(query, workspaceId),
     shouldDehydrateMutation: () => false,
   });
+  const queries = state.queries.map((query) => ({
+    ...query,
+    state: { ...query.state, fetchStatus: 'idle', fetchMeta: null },
+  }));
   const serialized = JSON.stringify({
     format: FORMAT,
     release: context.release,
     userId,
     workspaceId,
     savedAt: Date.now(),
-    state,
+    state: { queries, mutations: [] },
   });
   try {
     if (serialized.length > PERSISTED_QUERY_CACHE_MAX_CHARS)
@@ -195,6 +199,13 @@ export function confirmQueryCacheOwner(
 
 export function persistQueryCache(client: QueryClient, context: PersistenceContext): () => void {
   const save = () => saveQueryCache(client, context);
+  const saveWhenHidden = () => {
+    if (document.visibilityState === 'hidden') save();
+  };
   window.addEventListener('pagehide', save);
-  return () => window.removeEventListener('pagehide', save);
+  document.addEventListener('visibilitychange', saveWhenHidden);
+  return () => {
+    window.removeEventListener('pagehide', save);
+    document.removeEventListener('visibilitychange', saveWhenHidden);
+  };
 }

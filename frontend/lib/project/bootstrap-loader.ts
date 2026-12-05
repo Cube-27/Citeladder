@@ -262,9 +262,13 @@ export async function bootstrapPrivateRoutes({ request }: { request: Request }) 
   await capturePricingSelection(url);
 
   const guess = guessScope(client, url);
+  const session = requireSession(client, url);
   const [sessionResolved, scope] = await Promise.all([
-    requireSession(client, url),
-    resolveScope(client, url, guess),
+    session,
+    resolveScope(client, url, guess).catch(async (error: unknown) => {
+      await session;
+      throw error;
+    }),
   ]);
   if (sessionResolved) skipChooser(client, url);
   if (!sessionResolved || !scope) return null;
