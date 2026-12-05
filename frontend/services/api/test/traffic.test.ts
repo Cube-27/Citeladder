@@ -735,8 +735,8 @@ describe('traffic projections and Performance', () => {
       impressions: 0,
       position: null,
     });
-    const builder = new TrafficProjectionBuilder(options);
+    const builder = new TrafficProjectionBuilder({ ...options, granularities: ['day'] });
     builder.addBatch([row]);
-    expect(builder.build()).toEqual(buildTrafficProjection({ ...options, rows: [row] }));
+    expect(builder.build('day')).toEqual(buildTrafficProjection({ ...options, rows: [row] }));
   });
 });

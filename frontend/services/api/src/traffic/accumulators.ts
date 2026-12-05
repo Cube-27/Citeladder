@@ -36,6 +36,34 @@ export function numberOrNull(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
+class IdSample {
+  private kept: string[] = [];
+  private ceiling: string | null = null;
+  total = 0;
+
+  add(id: string) {
+    this.total += 1;
+    if (this.ceiling !== null && compareText(id, this.ceiling) >= 0) return;
+    this.kept.push(id);
+    if (this.kept.length >= 2 * policy.traffic.TRAFFIC_PROVENANCE_ID_LIMIT) this.trim();
+  }
+
+  get held() {
+    return this.kept.length;
+  }
+
+  ids(): string[] {
+    this.trim();
+    return [...this.kept];
+  }
+
+  private trim() {
+    const limit = policy.traffic.TRAFFIC_PROVENANCE_ID_LIMIT;
+    this.kept = [...new Set(this.kept)].sort(compareText).slice(0, limit);
+    if (this.kept.length === limit) this.ceiling = this.kept.at(-1) ?? null;
+  }
+}
+
 export function provenance(ids: Iterable<string>) {
   const all = [...new Set(ids)].sort(compareText);
   return { ids: all.slice(0, policy.traffic.TRAFFIC_PROVENANCE_ID_LIMIT), total: all.length };
@@ -47,7 +75,7 @@ export class GscAccum {
   weighted = 0;
   positionImpressions = 0;
   hasRows = false;
-  rowIds = new Set<string>();
+  rowIds = new IdSample();
   artifactIds = new Set<string>();
 
   add(row: MetricRow) {
@@ -79,7 +107,7 @@ export class Ga4Accum {
   engaged = 0;
   events = 0;
   hasRows = false;
-  rowIds = new Set<string>();
+  rowIds = new IdSample();
   artifactIds = new Set<string>();
 
   add(row: MetricRow) {
@@ -101,7 +129,10 @@ export class Ga4Accum {
 }
 
 export function sourceFields(...accums: (GscAccum | Ga4Accum)[]) {
-  const rows = provenance(accums.flatMap((a) => [...a.rowIds]));
+  const rows = {
+    ids: provenance(accums.flatMap((a) => a.rowIds.ids())).ids,
+    total: accums.reduce((sum, a) => sum + a.rowIds.total, 0),
+  };
   const artifacts = provenance(accums.flatMap((a) => [...a.artifactIds]));
   const counts: Record<string, number> = {};
   if (rows.ids.length < rows.total) counts.source_metric_row_count = rows.total;

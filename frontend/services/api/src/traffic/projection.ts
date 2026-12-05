@@ -39,7 +39,7 @@ export type Projection = Sources & {
 export type ProjectionWindow = {
   windowStart: string;
   windowEnd: string;
-  granularity: string;
+  granularities: NonEmpty<string>;
   projectOrigin?: string | null;
   allowedHosts?: ReadonlySet<string>;
   referrals: ReferralClassifications;
@@ -50,18 +50,20 @@ function bucketStart(day: string, grain: string): string {
   return grain === 'month' ? `${day.slice(0, 7)}-01` : day;
 }
 
-function startsFor(window: ProjectionWindow): string[] {
-  const starts: string[] = [];
-  let start = bucketStart(window.windowStart, window.granularity);
+type Buckets = Map<string, { gsc: GscAccum; ga4: Ga4Accum }>;
+
+function bucketsFor(window: ProjectionWindow, grain: string): Buckets {
+  const buckets: Buckets = new Map();
+  let start = bucketStart(window.windowStart, grain);
   while (start <= window.windowEnd) {
-    starts.push(start);
-    if (window.granularity === 'month') {
+    buckets.set(start, { gsc: new GscAccum(), ga4: new Ga4Accum() });
+    if (grain === 'month') {
       const date = new Date(`${start}T00:00:00Z`);
       date.setUTCMonth(date.getUTCMonth() + 1);
       start = date.toISOString().slice(0, 10);
-    } else start = addDays(start, window.granularity === 'week' ? 7 : 1);
+    } else start = addDays(start, grain === 'week' ? 7 : 1);
   }
-  return starts;
+  return buckets;
 }
 
 const identity = (row: MetricRow) =>
@@ -82,12 +84,11 @@ function stat(gsc: GscAccum, ga4?: Ga4Accum): Stat {
 
 export class TrafficProjectionBuilder {
   private readonly window: ProjectionWindow;
-  private readonly starts: string[];
+  private readonly series = new Map<string, Buckets>();
   private readonly pending = new Map<string, MetricRow>();
   private orderedIdentity: string | null = null;
   private readonly totalsGsc = new GscAccum();
   private readonly totalsGa4 = new Ga4Accum();
-  private readonly buckets = new Map<string, { gsc: GscAccum; ga4: Ga4Accum }>();
   private readonly pages = new Map<string, { gsc: GscAccum; ga4: Ga4Accum }>();
   private readonly queries = new Map<string, GscAccum>();
   private readonly dimensions = new Map<string, Map<string, GscAccum>>();
@@ -96,14 +97,16 @@ export class TrafficProjectionBuilder {
 
   constructor(window: ProjectionWindow) {
     if (
-      !p.TRAFFIC_SNAPSHOT_GRANULARITIES.includes(window.granularity) ||
+      window.granularities.some((grain) => !p.TRAFFIC_SNAPSHOT_GRANULARITIES.includes(grain)) ||
       window.windowEnd < window.windowStart
     )
       throw new Error('Invalid traffic window');
     this.window = window;
-    this.starts = startsFor(window);
-    for (const start of this.starts)
-      this.buckets.set(start, { gsc: new GscAccum(), ga4: new Ga4Accum() });
+    for (const grain of window.granularities) this.series.set(grain, bucketsFor(window, grain));
+  }
+
+  private bucketsOn(day: string) {
+    return [...this.series].map(([grain, buckets]) => buckets.get(bucketStart(day, grain))!);
   }
 
   addBatch(rows: readonly MetricRow[], orderedByIdentity = false) {
@@ -124,7 +127,7 @@ export class TrafficProjectionBuilder {
       if (!observesZero(q) || day < this.window.windowStart || day > this.window.windowEnd)
         continue;
       this.totalsGsc.hasRows = true;
-      this.buckets.get(bucketStart(day, this.window.granularity))!.gsc.hasRows = true;
+      for (const bucket of this.bucketsOn(day)) bucket.gsc.hasRows = true;
     }
   }
   private measures(
@@ -174,48 +177,61 @@ export class TrafficProjectionBuilder {
     const values = dimensionValues(row);
     if (!values) return;
     this.dimension(row, values);
-    const bucket = this.buckets.get(bucketStart(row.date, this.window.granularity))!;
+    const buckets = this.bucketsOn(row.date);
     if (row.dataset === p.DATASET_GSC_DAY_DAILY) {
       this.totalsGsc.add(row);
-      bucket.gsc.add(row);
+      for (const bucket of buckets) bucket.gsc.add(row);
     } else if (row.dataset === p.DATASET_GSC_PAGE_DAILY) this.page(values[0])?.gsc.add(row);
     else if (row.dataset === p.DATASET_GSC_QUERY_DAILY) {
       const query = normalizeQuery(values[0]);
       if (query) getOrAdd(this.queries, query, () => new GscAccum()).add(row);
-    } else this.foldGa4(row, values, bucket.ga4);
+    } else
+      this.foldGa4(
+        row,
+        values,
+        buckets.map((bucket) => bucket.ga4),
+      );
   }
 
-  private foldGa4(row: MetricRow, values: NonEmpty<string>, bucket: Ga4Accum) {
+  private foldGa4(row: MetricRow, values: NonEmpty<string>, buckets: Ga4Accum[]) {
     const ai = (source: string | undefined, medium: string | undefined) =>
       this.window.referrals.aiSource(row.property_ref, row.date, source ?? '', medium ?? '') !==
       null;
-    if (row.dataset === p.DATASET_GA4_LANDING_DAILY) {
-      const hosts =
-        this.window.allowedHosts ??
-        new Set(this.window.projectOrigin ? [new URL(this.window.projectOrigin).hostname] : []);
-      const [path, source, medium, host] = values;
-      if (medium === undefined || host === undefined)
-        throw new Error('Expected medium and host dimensions on a GA4 landing row');
-      if (!hosts.has(host.toLowerCase())) {
-        this.excludedHostRows++;
-        return;
-      }
-      const canonical = landingPage(path, host, hosts);
-      if (p.TRAFFIC_GA4_ORGANIC_MEDIUMS.includes(medium.trim().toLowerCase()) || ai(source, medium))
-        if (canonical) this.page(canonical)?.ga4.add(row);
-      return;
-    }
+    if (row.dataset === p.DATASET_GA4_LANDING_DAILY) return this.foldLanding(row, values, ai);
     const included =
       row.dataset === p.DATASET_GA4_CHANNEL_DAILY
         ? p.TRAFFIC_GA4_ORGANIC_CHANNEL_GROUPS.includes(values[0].trim())
         : row.dataset === p.DATASET_GA4_SOURCE_MEDIUM_DAILY && ai(values[0], values[1]);
     if (included) {
       this.totalsGa4.add(row);
-      bucket.add(row);
+      for (const bucket of buckets) bucket.add(row);
     }
   }
 
-  build(): Projection {
+  private foldLanding(
+    row: MetricRow,
+    values: NonEmpty<string>,
+    ai: (source: string | undefined, medium: string | undefined) => boolean,
+  ) {
+    const hosts =
+      this.window.allowedHosts ??
+      new Set(this.window.projectOrigin ? [new URL(this.window.projectOrigin).hostname] : []);
+    const [path, source, medium, host] = values;
+    if (medium === undefined || host === undefined)
+      throw new Error('Expected medium and host dimensions on a GA4 landing row');
+    if (!hosts.has(host.toLowerCase())) {
+      this.excludedHostRows++;
+      return;
+    }
+    const canonical = landingPage(path, host, hosts);
+    if (p.TRAFFIC_GA4_ORGANIC_MEDIUMS.includes(medium.trim().toLowerCase()) || ai(source, medium))
+      if (canonical) this.page(canonical)?.ga4.add(row);
+  }
+
+  build(granularity: string): Projection {
+    const buckets = this.series.get(granularity);
+    if (!buckets) throw new Error('Granularity not built by this traffic projection');
+    const starts = [...buckets.keys()];
     this.flush();
     this.orderedIdentity = null;
     const pages = ordered(this.pages).map(([url, a]) => ({
@@ -262,11 +278,10 @@ export class TrafficProjectionBuilder {
     const series: Record<string, Point[]> = Object.fromEntries(
       Object.keys(totals).map((key) => [key, []]),
     );
-    for (const start of this.starts) {
-      const bucket = this.buckets.get(start)!;
-      const end = this.starts[this.starts.indexOf(start) + 1]
-        ? addDays(this.starts[this.starts.indexOf(start) + 1]!, -1)
-        : this.window.windowEnd;
+    for (const [index, start] of starts.entries()) {
+      const bucket = buckets.get(start)!;
+      const next = starts[index + 1];
+      const end = next ? addDays(next, -1) : this.window.windowEnd;
       const measures = {
         ...this.measures(bucket.gsc.measures(true), [p.DATASET_GSC_DAY_DAILY], start, end),
         ...this.measures(bucket.ga4.measures(), ga4Datasets, start, end),
@@ -279,8 +294,8 @@ export class TrafficProjectionBuilder {
     }
     const stats = [...pages, ...queries, ...dimensions];
     const rows = provenance([
-      ...provenance(this.totalsGsc.rowIds).ids,
-      ...provenance(this.totalsGa4.rowIds).ids,
+      ...this.totalsGsc.rowIds.ids(),
+      ...this.totalsGa4.rowIds.ids(),
       ...stats.flatMap((row) => row.source_metric_row_ids),
     ]);
     const artifacts = provenance([
@@ -289,7 +304,7 @@ export class TrafficProjectionBuilder {
       ...stats.flatMap((row) => row.source_artifact_ids),
     ]);
     return {
-      granularity: this.window.granularity,
+      granularity,
       metrics: {
         totals,
         series,
@@ -317,9 +332,9 @@ export class TrafficProjectionBuilder {
 }
 
 export function buildTrafficProjection(
-  input: ProjectionWindow & { rows: MetricRow[] },
+  input: Omit<ProjectionWindow, 'granularities'> & { granularity: string; rows: MetricRow[] },
 ): Projection {
-  const builder = new TrafficProjectionBuilder(input);
+  const builder = new TrafficProjectionBuilder({ ...input, granularities: [input.granularity] });
   builder.addBatch(input.rows);
-  return builder.build();
+  return builder.build(input.granularity);
 }
