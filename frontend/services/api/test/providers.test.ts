@@ -14,6 +14,7 @@ import { providerSettings } from '../src/providers/config.ts';
 import { createConnectionInput, updateConnectionInput } from '../src/providers/inputs.ts';
 import { probeConnection } from '../src/providers/probes.ts';
 import { connectionStates } from '../src/providers/states.ts';
+import { connectionSecret } from '../src/providers/platform-secrets.ts';
 import { Fixtures, sessionToken, testConfig, testDatabase } from './support.ts';
 
 const config = testConfig();
@@ -272,6 +273,40 @@ describe('provider credential custody', () => {
       authorization: 'Bearer cloro-test-key',
       body: undefined,
     });
+  });
+
+  it('runs managed cloro on the platform key only while its reference matches, and BYOK cloro on the workspace key', () => {
+    const env = {
+      PROVIDER_PLATFORM_CLORO_CREDENTIAL_REF: 'vault://platform/cloro',
+      PROVIDER_PLATFORM_CLORO_API_KEY: 'cloro-platform-key',
+    };
+    const platform = (platform_credential_ref: string) => () =>
+      connectionSecret(
+        {
+          credential_source: 'platform',
+          transport_provider: 'cloro',
+          platform_credential_ref,
+          api_key_encrypted: '',
+        },
+        key,
+        env,
+      );
+    expect(platform('vault://platform/cloro')()).toBe('cloro-platform-key');
+    expect(platform('vault://platform/cloro-old')).toThrow(
+      expect.objectContaining({ code: 'auth_failure' }),
+    );
+    expect(
+      connectionSecret(
+        {
+          credential_source: 'byok',
+          transport_provider: 'cloro',
+          platform_credential_ref: '',
+          api_key_encrypted: createSecretCipher(key).encrypt('cloro-workspace-key'),
+        },
+        key,
+        env,
+      ),
+    ).toBe('cloro-workspace-key');
   });
 
   it.each([

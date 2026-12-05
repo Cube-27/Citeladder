@@ -220,6 +220,18 @@
         "type": "str",
         "default": ""
       }
+    },
+    "cloro": {
+      "reference": {
+        "env": ["PROVIDER_PLATFORM_CLORO_CREDENTIAL_REF"],
+        "type": "str",
+        "default": ""
+      },
+      "secret": {
+        "env": ["PROVIDER_PLATFORM_CLORO_API_KEY"],
+        "type": "str",
+        "default": ""
+      }
     }
   },
   "platform_dataforseo": {

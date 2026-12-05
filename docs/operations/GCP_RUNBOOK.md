@@ -139,7 +139,7 @@ owner as required reviewer.
 | `BILLING_INDIA_GST_APPROVAL_REFERENCE` | optional | approval record for the rate; required with it |
 | `BILLING_SELLER_SAC` / `BILLING_SELLER_LUT_REFERENCE` | optional | receipt SAC and current LUT reference; empty by default. The rest of the seller identity defaults in `billing.json` |
 | `BILLING_FUNDED_MONTHLY_BUDGET_MINOR` | optional | managed-plan monthly platform spend ceiling in US cents; app default `50000` |
-| `PROVIDER_PLATFORM_OPENAI_CREDENTIAL_REF` / `…_GOOGLE_…` / `…_ANTHROPIC_…` / `…_XAI_…` | optional | opaque reference that the platform connection for that engine stores; it must match for the platform key to be used. Empty by default |
+| `PROVIDER_PLATFORM_OPENAI_CREDENTIAL_REF` / `…_GOOGLE_…` / `…_ANTHROPIC_…` / `…_XAI_…` / `…_CLORO_…` | optional | opaque reference that the platform connection for that engine stores; it must match for the platform key to be used. Empty by default |
 | `DATAFORSEO_PLATFORM_CREDENTIAL_REF` | optional | the same for the platform DataForSEO connection, which uses the `DATAFORSEO_API_*` pair |
 
 To open sign-up, set `OAUTH_GOOGLE_ENABLED` and `PUBLIC_SIGNUP_ENABLED` here
@@ -170,7 +170,7 @@ leaves checkout closed. The deploy refuses a name ending in `SECRET`,
 | `BILLING_RAZORPAY_KEY_SECRET` | **new**, optional | Razorpay API key secret for `BILLING_RAZORPAY_MODE`; required when the mode is not `disabled` |
 | `BILLING_RAZORPAY_WEBHOOK_SECRET` | **new**, optional | Razorpay webhook signing secret, never the API key secret; required when the mode is not `disabled` |
 | `BILLING_RAZORPAY_WEBHOOK_PREVIOUS_SECRET` | **new**, optional | only during a webhook-secret rotation, with the window variables in section 1.3 |
-| `PROVIDER_PLATFORM_OPENAI_API_KEY` / `…_GOOGLE_…` / `…_ANTHROPIC_…` / `…_XAI_…` | **new**, optional | platform engine keys that managed plans measure on; each is used only while its `…_CREDENTIAL_REF` matches |
+| `PROVIDER_PLATFORM_OPENAI_API_KEY` / `…_GOOGLE_…` / `…_ANTHROPIC_…` / `…_XAI_…` / `…_CLORO_…` | **new**, optional | platform engine keys that managed plans measure on; each is used only while its `…_CREDENTIAL_REF` matches |
 
 Every deploy copies these into Secret Manager. Changed values create a new
 version, and every older version of that secret is destroyed: Cloud Run reads

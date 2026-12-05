@@ -610,8 +610,8 @@ not the grok.com app.
 
 The cloro engines (ChatGPT full and web search, Google AI Overview, Google AI Mode, Gemini, Bing AI Mode, Meta AI)
 are consumer-app answers scraped by cloro, run through the synchronous `/v1/monitor/*` calls on the `cloro`
-transport ([cloro.ts](../frontend/services/api/src/answer-engines/cloro.ts)) with a workspace (BYOK) key only; no
-platform key exists. They are `surface_kind` `llm` because the call answers in one request, but they are separate
+transport ([cloro.ts](../frontend/services/api/src/answer-engines/cloro.ts)) with a workspace (BYOK) key or, on managed plans, CiteLadder's platform key, resolved like
+the other platform transports. They are `surface_kind` `llm` because the call answers in one request, but they are separate
 engines from the DataForSEO ones that cover the same apps, and the user picks per run. Only the prompt and the market
 country (`US` when the market has none) are sent; the frozen system instruction is not. Inline citation pills are the
 citations, or the shown sources when an answer has none; `searchedPages` (Meta AI), else `sources`, are the retrieved sources and
