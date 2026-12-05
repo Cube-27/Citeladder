@@ -48,6 +48,39 @@ function SelectablePrompts() {
 }
 
 describe('DataTable', () => {
+  it('resizes a column by dragging its head edge, writes the width into the column rules, and resets on double-click', () => {
+    const { container } = render(
+      <DataTable
+        title="Prompts"
+        columns={[
+          { key: 'prompt', label: 'Prompt' },
+          { key: 'runs', label: 'Runs', kind: 'number' },
+        ]}
+      >
+        <TableRow>
+          <TableCell>{PROMPTS[0]}</TableCell>
+          <TableCell>3</TableCell>
+        </TableRow>
+      </DataTable>,
+    );
+    const handles = container.querySelectorAll<HTMLElement>('th [data-column-resizer]');
+    expect(handles).toHaveLength(1);
+    const handle = handles[0]!;
+    handle.setPointerCapture = () => undefined;
+    const rules = () =>
+      document.adoptedStyleSheets
+        .flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText))
+        .join('\n');
+    fireEvent.pointerDown(handle, { pointerId: 1, clientX: 100 });
+    fireEvent.pointerMove(handle, { pointerId: 1, clientX: 300 });
+    fireEvent.lostPointerCapture(handle, { pointerId: 1 });
+    expect(rules()).toContain('width: 200px');
+    fireEvent.pointerMove(handle, { pointerId: 1, clientX: 400 });
+    expect(rules()).toContain('width: 200px');
+    fireEvent.doubleClick(handle);
+    expect(rules()).not.toContain('width: 200px');
+  });
+
   it('pins the selection column together with the first', () => {
     const { container } = render(
       <DataTable

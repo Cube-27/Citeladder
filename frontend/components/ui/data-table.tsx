@@ -2,6 +2,7 @@ import {
   useContext,
   useId,
   useLayoutEffect,
+  useState,
   type ComponentProps,
   type ReactNode,
   type RefObject,
@@ -11,6 +12,7 @@ import { createPortal } from 'react-dom';
 import { BusyRung } from '@/components/ui/rung-meter';
 import {
   DataTableColumns,
+  type ColumnWidths,
   type DataTableColumn,
   type DataTableSelection,
 } from '@/components/ui/data-table-columns';
@@ -80,10 +82,12 @@ export function DataTable({
   const headingId = useId();
   const level = useContext(StateHeadingLevelContext);
   const parts = dataTableParts({ title, label, headingId, columns, selection });
+  const [widths, setWidths] = useState<ColumnWidths>({});
   const { frameRef, probe, layout, shown, shownKeys } = useFittedColumns({
     columns,
     selection: Boolean(selection),
     scope: headingId,
+    widths,
   });
   const paging = pagingLayout(pager, pageSize);
   const scroll = useScrollFrame({ label: parts.regionLabel, start: false });
@@ -123,7 +127,17 @@ export function DataTable({
           probe={probe}
           foot={<DataTableFoot footer={footer} pager={paging.pager} />}
         >
-          <DataTableColumns columns={columns} selection={selection} />
+          <DataTableColumns
+            columns={columns}
+            selection={selection}
+            resize={{
+              widths,
+              onResize: (key, width) =>
+                setWidths(({ [key]: _previous, ...rest }) =>
+                  width === null ? rest : { ...rest, [key]: width },
+                ),
+            }}
+          />
           <DataTableBody
             cells={parts.colSpan}
             colSpan={shown.length + (selection ? 1 : 0)}

@@ -94,6 +94,17 @@
 :root:not([data-public-surface]) .table-frame tbody > tr:last-child > :not(:last-child) {
   box-shadow: inset calc(-1 * var(--rule-width)) 0 0 var(--color-edge-cell);
 }
+[data-column-resizer]::after {
+  content: '';
+  position: absolute;
+  inset-block: 25%;
+  inset-inline-end: 0;
+  border-inline-end: var(--rule-width) solid transparent;
+}
+th:hover > [data-column-resizer]::after,
+[data-column-resizer]:active::after {
+  border-color: var(--color-rule-strong);
+}
 .table-frame td[data-branch] {
   position: relative;
 }
