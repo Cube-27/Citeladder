@@ -76,17 +76,21 @@ describe('cloro consumer-app answers', () => {
     expect(JSON.parse(String(sent[0]!.init.body))).toMatchObject({ country: 'US' });
   });
 
-  it('reads cited pills, deduplicated sources and the charged credits from a Bing AI Mode answer', async () => {
+  it('reads cited pills, deduplicated sources and the charged credits from a recorded Bing AI Mode answer', async () => {
     const answer = await run(request('bing_ai_mode'), ok(recorded.bing_ai_mode));
-    expect(answer.answer_text.startsWith('The **ASICS Novablast 6** is')).toBe(true);
+    expect(
+      answer.answer_text.startsWith('Small marketing agencies most commonly use **NetHunt CRM**'),
+    ).toBe(true);
     expect(answer.citations.map((citation) => [citation.ordinal, citation.domain])).toEqual([
-      [0, 'rtings.com'],
-      [1, 'rtings.com'],
+      [0, 'nethunt.com'],
+      [1, 'nethunt.com'],
+      [2, 'nethunt.com'],
+      [3, 'nethunt.com'],
     ]);
     expect(answer.retrieved_sources?.map((source) => source.domain)).toEqual([
-      'runrepeat.com',
-      'rtings.com',
-      'runtothefinish.com',
+      'nethunt.com',
+      'forbes.com',
+      'leadsavvy.pro',
     ]);
     expect(answer).toMatchObject({
       transport_provider: 'cloro',
@@ -95,6 +99,26 @@ describe('cloro consumer-app answers', () => {
       search_events: [],
       provider_metadata: { id: 'req-1', credits_charged: 6, model: 'bing-aimode' },
     });
+  });
+
+  it('reads every page Meta AI searched as retrieved and its search step as a search event', async () => {
+    const answer = await run(request('meta_ai'), ok(recorded.meta_ai));
+    expect(answer.citations.map((citation) => citation.domain)).toEqual([
+      'software.firstreviewers.com',
+      'velotouch.com',
+      'runsonwhat.com',
+      'mentionfox.com',
+    ]);
+    expect(answer.retrieved_sources?.map((source) => source.domain)).toEqual([
+      'runsonwhat.com',
+      'strategicrevenueinsights.com',
+      'resonatehq.com',
+      'stackedreview.com',
+      'destinationcrm.com',
+    ]);
+    expect(answer.search_events.map((event) => event.query)).toEqual([
+      'Searching CRM usage trends',
+    ]);
   });
 
   it('keeps ChatGPT fan-out queries and cites its sources when the answer has no pills', async () => {
@@ -119,8 +143,15 @@ describe('cloro consumer-app answers', () => {
       request('google_ai_overview_cloro'),
       ok(recorded.google_ai_overview),
     );
-    expect(overview.answer_text).toContain('**16GB of RAM**');
-    expect(overview.citations.map((citation) => citation.domain)).toEqual(['example.com']);
+    expect(overview.answer_text).toContain(
+      '**CRM (Customer Relationship Management) for small agencies**',
+    );
+    expect(overview.citations.map((citation) => citation.domain)).toEqual([
+      'salesforce.com',
+      'hubspot.com',
+      'uschamber.com',
+      'uschamber.com',
+    ]);
     await expect(
       run(request('google_ai_overview_cloro'), ok(recorded.google_without_ai_overview)),
     ).rejects.toMatchObject({ code: 'no_ai_overview', retryable: false });

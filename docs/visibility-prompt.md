@@ -614,12 +614,13 @@ transport ([cloro.ts](../frontend/services/api/src/answer-engines/cloro.ts)) wit
 platform key exists. They are `surface_kind` `llm` because the call answers in one request, but they are separate
 engines from the DataForSEO ones that cover the same apps, and the user picks per run. Only the prompt and the market
 country (`US` when the market has none) are sent; the frozen system instruction is not. Inline citation pills are the
-citations, or the shown sources when an answer has none; `sources` are the retrieved sources and ChatGPT's
-`searchQueries` are the search events. Google Search with no AI Overview fails the answer as `no_ai_overview`, not
+citations, or the shown sources when an answer has none; `searchedPages` (Meta AI), else `sources`, are the retrieved sources and
+`searchQueries` (ChatGPT, Meta AI) are the search events. Google Search with no AI Overview fails the answer as `no_ai_overview`, not
 retried, because cloro still charges it. Credits per endpoint are in the `cloro` block of `providers.json`; the
 charged count from `X-Credits-Charged` is kept in the answer's provider metadata, and the money cost stays unknown
 because the price per credit depends on the plan. cloro answers 403 when credits run out, which pauses the
-connection like an out-of-funds DataForSEO account; the connection test reads the free `/v1/credits` balance.
+connection like an out-of-funds DataForSEO account; the connection test reads the free `/v1/credits` balance. A plan's
+concurrency limit is account-wide (1 on the free tier) and answers over it with a retried 429.
 cloro discontinued Perplexity and Copilot (logged-out walls), so neither is offered through it.
 
 Every DataForSEO audit surface submits `priority` 2 (priority queue) tasks.

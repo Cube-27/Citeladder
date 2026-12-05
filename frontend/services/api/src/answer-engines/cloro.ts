@@ -32,6 +32,7 @@ const answerSchema = z.object({
   markdown: z.string().nullish(),
   model: z.string().nullish(),
   sources: z.array(linkSchema).nullish(),
+  searchedPages: z.array(linkSchema).nullish(),
   citationPills: z.array(linkSchema).nullish(),
   searchQueries: z.array(z.unknown()).nullish(),
 });
@@ -100,7 +101,7 @@ export function parseCloro(
 ): Answer {
   const answer = answerOf(payload, request.logical_engine);
   const citations = citationsOf(answer);
-  const retrieved = retrievedOf(answer.sources);
+  const retrieved = retrievedOf(answer.searchedPages ?? answer.sources);
   const searchEvents = searchEventsOf(answer.searchQueries);
   const usage = {
     uncached_input_tokens: null,
