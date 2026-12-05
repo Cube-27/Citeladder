@@ -10,6 +10,7 @@ import {
 
 import {
   OptionText,
+  type ChoiceFilter,
   type FilterDefinition,
   type FilterIcon,
   type FilterPages,
@@ -186,8 +187,6 @@ export function ValueChip({ filter }: Readonly<{ filter: FilterDefinition }>) {
 
 const SEARCH_FROM = 10;
 
-type ChoiceFilter = Extract<FilterDefinition, { kind: 'choice' }>;
-
 function isSearchable(filter: ChoiceFilter): boolean {
   const total = filter.groups.reduce((sum, group) => sum + group.options.length, 0);
   return filter.searchable ?? total > SEARCH_FROM;
@@ -214,7 +213,7 @@ function resetTarget(label: string): string {
   return named ? label : `${label.charAt(0).toLowerCase()}${label.slice(1)}`;
 }
 
-function ChoiceOptions({ filter }: Readonly<{ filter: ChoiceFilter }>) {
+export function ChoiceOptions({ filter }: Readonly<{ filter: ChoiceFilter }>) {
   const [query, setQuery] = useState('');
   const needle = query.trim().toLowerCase();
   const groups = needle
