@@ -77,8 +77,8 @@ function MerchantTables({ merchant }: Readonly<{ merchant: CommerceMerchantCente
             : { kind: 'empty', inline: true, message: emptyMessage(merchant) }
         }
       >
-        {statuses.map((row) => (
-          <TableRow key={`${row.offer}-${row.reporting_context}`}>
+        {statuses.map((row, index) => (
+          <TableRow key={`${row.offer}-${row.reporting_context}-${index}`}>
             <TableCell>
               <TableCellLines primary={row.offer} secondary={row.reporting_context} />
             </TableCell>

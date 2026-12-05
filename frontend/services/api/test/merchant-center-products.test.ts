@@ -41,11 +41,17 @@ const product = {
 };
 
 describe('Merchant API products', () => {
-  it('parses status and issues per country and skips products without a name', () => {
+  it('parses status and issues per country and skips products without a name or with malformed status', () => {
     expect(() => merchantProducts({ products: {} })).toThrow();
     expect(merchantProducts({}).products).toEqual([]);
-    const parsed = merchantProducts({ products: [product, { offerId: 'no-name' }] });
-    expect(parsed.invalid).toBe(1);
+    const malformed = {
+      ...product,
+      name: 'accounts/42/products/en~US~sku-2',
+      productStatus: { itemLevelIssues: [product.productStatus.itemLevelIssues[0], null] },
+    };
+    const parsed = merchantProducts({ products: [product, { offerId: 'no-name' }, malformed] });
+    expect(parsed.invalid).toBe(2);
+    expect(parsed.products.map((entry) => entry.offerId)).toEqual(['sku-1']);
     expect(parsed.products[0]?.productStatus).toEqual({
       destinationStatuses: [
         { reporting_context: 'SHOPPING_ADS', approved: ['US'], pending: [], disapproved: ['DE'] },

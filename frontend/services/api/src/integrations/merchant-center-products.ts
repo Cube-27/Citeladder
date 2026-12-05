@@ -70,21 +70,18 @@ const destinationSchema = z
     disapproved: status.disapprovedCountries,
   }));
 
-export const merchantProductSchema = z.object({
+const merchantProductSchema = z.object({
   name: z.string().min(1),
   offerId: text.default(''),
   productAttributes: attributesSchema.catch({}).default({}),
   productStatus: z
     .object({
-      destinationStatuses: z.array(destinationSchema).catch([]).default([]),
-      itemLevelIssues: z.array(issueSchema).catch([]).default([]),
+      destinationStatuses: z.array(destinationSchema).default([]),
+      itemLevelIssues: z.array(issueSchema).default([]),
     })
-    .catch({ destinationStatuses: [], itemLevelIssues: [] })
     .default({ destinationStatuses: [], itemLevelIssues: [] }),
 });
 export type MerchantProduct = z.infer<typeof merchantProductSchema>;
-export type MerchantIssue = MerchantProduct['productStatus']['itemLevelIssues'][number];
-export type MerchantDestination = MerchantProduct['productStatus']['destinationStatuses'][number];
 
 const pageSchema = z.object({ products: z.array(z.unknown()).default([]) });
 
