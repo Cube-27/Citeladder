@@ -144,9 +144,7 @@ export async function executeAnswer(
     });
     return finished(routed.answer, routed.payload, settings);
   }
-  const url = `${approvedEndpoint(request.transport_provider, credential.base_url, settings)}${
-    request.transport_provider === 'cloro' ? cloroEndpoint(request.logical_engine).path : ''
-  }`;
+  const url = requestUrl(request, credential.base_url, settings);
   const headers = authHeaders(request.transport_provider, credential.secret, settings);
   const signal = AbortSignal.any([
     AbortSignal.timeout(request.timeout_seconds * 1000),
@@ -181,16 +179,18 @@ export async function executeAnswer(
     throw new ProviderError(signal.aborted ? 'timeout' : 'parse_error', signal.aborted);
   }
   if (request.transport_provider === 'anthropic') assertNoAnthropicSearchError(payload);
-  let answer: Answer;
-  try {
-    answer = parsedAnswer(payload, request, {
-      latencyMs: Math.round(performance.now() - started),
-      headers: response.headers,
-    });
-  } catch (error) {
-    throw error instanceof ProviderError ? error : new ProviderError('parse_error');
-  }
+  const answer = parsedAnswer(payload, request, {
+    latencyMs: Math.round(performance.now() - started),
+    headers: response.headers,
+  });
   return finished(answer, payload, settings);
+}
+
+function requestUrl(request: AnswerRequest, baseUrl: string, settings: ProviderSettings) {
+  const base = approvedEndpoint(request.transport_provider, baseUrl, settings);
+  return request.transport_provider === 'cloro'
+    ? `${base}${cloroEndpoint(request.logical_engine).path}`
+    : base;
 }
 
 function parsedAnswer(
@@ -199,9 +199,13 @@ function parsedAnswer(
   response: { latencyMs: number; headers: Headers },
 ) {
   if (request.transport_provider === 'cloro') return parseCloro(payload, request, response);
-  return request.transport_provider === 'xai'
-    ? parseGrok(payload, request, response.latencyMs)
-    : parseAnswer(payload, request, response.latencyMs);
+  try {
+    return request.transport_provider === 'xai'
+      ? parseGrok(payload, request, response.latencyMs)
+      : parseAnswer(payload, request, response.latencyMs);
+  } catch {
+    throw new ProviderError('parse_error');
+  }
 }
 
 function finished(answer: Answer, payload: unknown, settings: ProviderSettings) {
