@@ -11,7 +11,7 @@ import { enqueueTask } from '../queue/enqueue.ts';
 import { addDays } from '../calendar-days.ts';
 import type { QueueTask } from '../queue/task-queue.ts';
 import { payloadWindow, requireProject, taskProject, type Executor } from '../queue/executor.ts';
-import { TrafficProjectionBuilder, type Projection } from './projection.ts';
+import { TrafficProjectionBuilder, type Projection, type ProjectionWindow } from './projection.ts';
 import { PageDays, projectPageDays } from './page-days.ts';
 import { DemandRevision, scanWindow } from './scan.ts';
 import { textSpan } from '../text-order.ts';
@@ -246,6 +246,55 @@ function windowsOf(targets: readonly TargetWindow[]) {
   );
 }
 
+async function projectWindows(
+  db: Database,
+  run: Readonly<{
+    task: QueueTask;
+    partitionScope: { workspaceId: string; projectId: string };
+    targets: readonly TargetWindow[];
+    datasets: readonly string[];
+    allQuality: Quality;
+    coverage: Record<string, unknown>;
+    demand: { revision: DemandRevision; window: readonly [string, string] } | null;
+    base: Omit<ProjectionWindow, 'windowStart' | 'windowEnd' | 'granularities'>;
+    checkCancelled: (boundary: string) => Promise<void>;
+  }>,
+) {
+  const verifying: string[] = [];
+  for (const window of windowsOf(run.targets)) {
+    const quality: Quality = {};
+    for (const dataset of run.datasets)
+      quality[dataset] = (run.allQuality[dataset] ?? []).filter(
+        (q) => q.day >= window.start && q.day <= window.end,
+      );
+    const builder = new TrafficProjectionBuilder({
+      ...run.base,
+      windowStart: window.start,
+      windowEnd: window.end,
+      granularities: window.grains,
+    });
+    for (const [dataset, days] of Object.entries(quality)) builder.partitionQuality(dataset, days);
+    const isDemand = window.start === run.demand?.window[0] && window.end === run.demand.window[1];
+    await scanWindow(
+      db,
+      { ...run.partitionScope, ...window },
+      {
+        builder,
+        demand: isDemand ? run.demand.revision : null,
+        checkCancelled: run.checkCancelled,
+      },
+    ); // NOSONAR
+    const evidence = { ...run.coverage, analytics_quality: quality };
+    for (const target of window.targets) {
+      const projection = builder.build(target.grain);
+      const preserve = run.demand === null;
+      const snapshotId = await persist(db, run.task, { ...target, projection }, evidence, preserve); // NOSONAR
+      if (snapshotId && target.verifies) verifying.push(snapshotId);
+    }
+  }
+  return verifying;
+}
+
 function executor(displayOnly: boolean): Executor {
   return async (task, { db, checkCancelled, maxAttempts }) => {
     const projectId = await taskProject(db, task);
@@ -328,41 +377,17 @@ function executor(displayOnly: boolean): Executor {
       );
       for (const dataset of datasets)
         allQuality[dataset] = await partitionQuality(trx, qualityScope, dataset); // NOSONAR
-      const verifying: string[] = [];
-      for (const window of windowsOf(targets)) {
-        const quality: Quality = {};
-        for (const dataset of datasets)
-          quality[dataset] = allQuality[dataset]!.filter(
-            (q) => q.day >= window.start && q.day <= window.end,
-          );
-        const builder = new TrafficProjectionBuilder({
-          windowStart: window.start,
-          windowEnd: window.end,
-          granularities: window.grains,
-          projectOrigin: origin?.root_url,
-          allowedHosts,
-          referrals,
-        });
-        for (const dataset of datasets) builder.partitionQuality(dataset, quality[dataset]!);
-        const isDemand = window.start === demandWindow[0] && window.end === demandWindow[1];
-        await scanWindow(
-          trx,
-          { ...partitionScope, ...window },
-          { builder, demand: !displayOnly && isDemand ? demand : null, checkCancelled },
-        ); // NOSONAR
-        const evidence = { ...coverage, analytics_quality: quality };
-        for (const target of window.targets) {
-          const projection = builder.build(target.grain);
-          const snapshotId = await persist(
-            trx,
-            task,
-            { ...target, projection },
-            evidence,
-            displayOnly,
-          ); // NOSONAR
-          if (snapshotId && target.verifies) verifying.push(snapshotId);
-        }
-      }
+      const verifying = await projectWindows(trx, {
+        task,
+        partitionScope,
+        targets,
+        datasets,
+        allQuality,
+        coverage,
+        demand: displayOnly ? null : { revision: demand, window: demandWindow },
+        base: { projectOrigin: origin?.root_url, allowedHosts, referrals },
+        checkCancelled,
+      });
       if (!displayOnly)
         await projectPageDays(
           trx,

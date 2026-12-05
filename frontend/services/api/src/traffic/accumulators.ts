@@ -36,7 +36,7 @@ export function numberOrNull(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
-export class IdSample {
+class IdSample {
   private kept: string[] = [];
   private ceiling: string | null = null;
   total = 0;

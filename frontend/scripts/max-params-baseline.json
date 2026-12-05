@@ -391,7 +391,7 @@
   "services/api/src/source-pages/sync.ts": 5,
   "services/api/src/traffic/performance.ts": 4,
   "services/api/src/traffic/projection.ts": 1,
-  "services/api/src/traffic/snapshot.ts": 4,
+  "services/api/src/traffic/snapshot.ts": 3,
   "services/api/src/visibility/baselines.ts": 1,
   "services/api/src/visibility/comparison.ts": 5,
   "services/api/src/visibility/dashboard.ts": 3,

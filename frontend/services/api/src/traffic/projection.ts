@@ -197,22 +197,7 @@ export class TrafficProjectionBuilder {
     const ai = (source: string | undefined, medium: string | undefined) =>
       this.window.referrals.aiSource(row.property_ref, row.date, source ?? '', medium ?? '') !==
       null;
-    if (row.dataset === p.DATASET_GA4_LANDING_DAILY) {
-      const hosts =
-        this.window.allowedHosts ??
-        new Set(this.window.projectOrigin ? [new URL(this.window.projectOrigin).hostname] : []);
-      const [path, source, medium, host] = values;
-      if (medium === undefined || host === undefined)
-        throw new Error('Expected medium and host dimensions on a GA4 landing row');
-      if (!hosts.has(host.toLowerCase())) {
-        this.excludedHostRows++;
-        return;
-      }
-      const canonical = landingPage(path, host, hosts);
-      if (p.TRAFFIC_GA4_ORGANIC_MEDIUMS.includes(medium.trim().toLowerCase()) || ai(source, medium))
-        if (canonical) this.page(canonical)?.ga4.add(row);
-      return;
-    }
+    if (row.dataset === p.DATASET_GA4_LANDING_DAILY) return this.foldLanding(row, values, ai);
     const included =
       row.dataset === p.DATASET_GA4_CHANNEL_DAILY
         ? p.TRAFFIC_GA4_ORGANIC_CHANNEL_GROUPS.includes(values[0].trim())
@@ -221,6 +206,26 @@ export class TrafficProjectionBuilder {
       this.totalsGa4.add(row);
       for (const bucket of buckets) bucket.add(row);
     }
+  }
+
+  private foldLanding(
+    row: MetricRow,
+    values: NonEmpty<string>,
+    ai: (source: string | undefined, medium: string | undefined) => boolean,
+  ) {
+    const hosts =
+      this.window.allowedHosts ??
+      new Set(this.window.projectOrigin ? [new URL(this.window.projectOrigin).hostname] : []);
+    const [path, source, medium, host] = values;
+    if (medium === undefined || host === undefined)
+      throw new Error('Expected medium and host dimensions on a GA4 landing row');
+    if (!hosts.has(host.toLowerCase())) {
+      this.excludedHostRows++;
+      return;
+    }
+    const canonical = landingPage(path, host, hosts);
+    if (p.TRAFFIC_GA4_ORGANIC_MEDIUMS.includes(medium.trim().toLowerCase()) || ai(source, medium))
+      if (canonical) this.page(canonical)?.ga4.add(row);
   }
 
   build(granularity: string): Projection {
