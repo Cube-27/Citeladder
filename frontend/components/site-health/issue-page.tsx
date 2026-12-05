@@ -71,16 +71,26 @@ export type IssueHead = Pick<
 function IssueBrief({ issue }: Readonly<{ issue: IssueHead }>) {
   if (!issue.description && !issue.remediation) return null;
   return (
-    <Stack gap="item">
+    <Stack gap="group">
       {issue.description ? (
-        <Text as="p" variant="body" box="prose">
-          {issue.description}
-        </Text>
+        <Stack gap="tight">
+          <Text as="h3" variant="caption-strong" tone="ink-2">
+            Passes when
+          </Text>
+          <Text as="p" variant="body" box="prose">
+            {issue.description}
+          </Text>
+        </Stack>
       ) : null}
       {issue.remediation ? (
-        <Text as="p" variant="body" box="prose" wrap="lines">
-          {issue.remediation}
-        </Text>
+        <Stack gap="tight">
+          <Text as="h3" variant="caption-strong" tone="ink-2">
+            How to fix
+          </Text>
+          <Text as="p" variant="body" box="prose" wrap="lines">
+            {issue.remediation}
+          </Text>
+        </Stack>
       ) : null}
     </Stack>
   );
