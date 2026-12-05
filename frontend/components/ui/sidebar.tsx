@@ -218,7 +218,7 @@ export function SidebarModeTrack({
       className={
         rail
           ? 'flex flex-col items-center'
-          : 'rounded-track h-tray bg-state-hover border-rule p-tray-inset flex w-full min-w-0 shrink-0 border'
+          : 'rounded-track h-tray bg-state-hover border-rule flex w-full min-w-0 shrink-0 border p-0.5'
       }
     />
   );
