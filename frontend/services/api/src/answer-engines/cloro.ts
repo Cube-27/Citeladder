@@ -90,8 +90,8 @@ function answerOf(payload: unknown, engine: string) {
 }
 
 const headerCount = (value: string | null) => {
-  const count = Number(value ?? '');
-  return value !== null && Number.isSafeInteger(count) && count >= 0 ? count : null;
+  const count = Number(value?.trim() || Number.NaN);
+  return Number.isSafeInteger(count) && count >= 0 ? count : null;
 };
 
 export function parseCloro(

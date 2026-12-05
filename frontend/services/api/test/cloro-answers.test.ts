@@ -99,6 +99,10 @@ describe('cloro consumer-app answers', () => {
       search_events: [],
       provider_metadata: { id: 'req-1', credits_charged: 6, model: 'bing-aimode' },
     });
+    const blank = await run(request('bing_ai_mode'), () =>
+      Response.json(recorded.bing_ai_mode, { headers: { 'x-credits-charged': ' ' } }),
+    );
+    expect(blank.provider_metadata).toMatchObject({ credits_charged: null });
   });
 
   it('reads every page Meta AI searched as retrieved and its search step as a search event', async () => {
