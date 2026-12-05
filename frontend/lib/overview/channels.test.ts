@@ -61,7 +61,7 @@ describe('channelRows', () => {
     expect(stateOf(rows, 'answers')).toEqual({
       kind: 'live',
       value: '10.0%',
-      leader: 'Spaces · 30.0%',
+      leader: 'Spaces 30.0%',
       stamp: { kind: 'at', verb: 'Measured', at: RUN_AT },
     });
     expect(stateOf(rows, 'perception')).toMatchObject({ kind: 'live', value: '100.0%' });
@@ -173,7 +173,7 @@ describe('channelRows', () => {
     expect(stateOf(rows, 'shopping')).toEqual({
       kind: 'live',
       value: '25.0%',
-      leader: 'Spaces · 50.0%',
+      leader: 'Spaces 50.0%',
       stamp: { kind: 'window', days: 30 },
     });
     expect(stateOf(rows, 'search')).toEqual({

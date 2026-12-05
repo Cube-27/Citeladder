@@ -59,6 +59,7 @@ export function DataTable({
   selection,
   footer,
   label,
+  columnLines = true,
 }: Readonly<{
   title?: string;
   description?: ReactNode;
@@ -74,6 +75,7 @@ export function DataTable({
   selection?: DataTableSelection;
   footer?: ReactNode;
   label?: string;
+  columnLines?: boolean;
 }>) {
   const headingId = useId();
   const level = useContext(StateHeadingLevelContext);
@@ -99,6 +101,7 @@ export function DataTable({
       aria-label={parts.naming.ariaLabel}
       aria-busy={busy?.active || undefined}
       data-data-table=""
+      data-column-lines={columnLines ? undefined : 'off'}
     >
       <DataTableHeader
         title={title}

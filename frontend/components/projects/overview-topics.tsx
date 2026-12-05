@@ -11,6 +11,7 @@ import { Absence } from '@/components/ui/absence';
 import { StateBlock } from '@/components/ui/state-block';
 import { Text } from '@/components/ui/typography';
 import { percentText } from '@/lib/format';
+import { isNotMeasured } from '@/lib/api/visibility-queries';
 
 function rankedTopics(topics: VisibilityTopics) {
   return topics.items
@@ -22,7 +23,10 @@ function rankedTopics(topics: VisibilityTopics) {
     .sort((a, b) => b.rate - a.rate || a.name.localeCompare(b.name));
 }
 
+const NONE_MEASURED = <StateBlock kind="empty" inline message="No topic measured yet." />;
+
 function TopicRows({ topics }: Readonly<{ topics: UseQueryResult<VisibilityTopics> }>) {
+  if (topics.isError && isNotMeasured(topics.error)) return NONE_MEASURED;
   if (topics.isError)
     return (
       <Notice
@@ -39,7 +43,7 @@ function TopicRows({ topics }: Readonly<{ topics: UseQueryResult<VisibilityTopic
     return topics.data.items.some((row) => row.kind === 'measured') ? (
       <Absence state="unavailable" />
     ) : (
-      <StateBlock kind="empty" inline message="No topic measured yet." />
+      NONE_MEASURED
     );
   return (
     <Stack as="ul" aria-label="AI visibility by topic" gap="group">

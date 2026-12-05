@@ -5,26 +5,30 @@ import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
 import { ProjectLink } from '@/components/ui/project-link';
 import { SkeletonBlock } from '@/components/ui/skeleton-block';
 import { StatusMark } from '@/components/ui/status-mark';
-import { TableCell, TableRow } from '@/components/ui/table';
+import { TableCell, TableGroupRow, TableRow } from '@/components/ui/table';
 import { TextLink } from '@/components/ui/text-link';
 import { Text } from '@/components/ui/typography';
 import { useDisplayTimeZone } from '@/lib/display-timezone';
 import { availabilityLabel, formatDisplayShortDate, formatShortDate } from '@/lib/format';
 import type {
   ChannelAction,
+  ChannelGroup,
   ChannelRow,
   ChannelStamp,
   ChannelState,
 } from '@/lib/overview/channels';
 import { useWorkspaceCapability } from '@/lib/project/project-context';
 
+const GROUP_LABEL = {
+  ai: 'AI engines',
+  web: 'Website and search',
+} as const satisfies Record<ChannelGroup, string>;
+
 function columns(brand: string): readonly DataTableColumn[] {
   return [
     { key: 'channel', label: 'Channel', kind: 'identity' },
-    { key: 'module', label: 'Module', width: 'status' },
     { key: 'measure', label: 'Measure', width: 'category', priority: 'low' },
     { key: 'brand', label: brand, width: 'category' },
-    { key: 'leader', label: 'Leader', width: 'status' },
     { key: 'state', label: 'State', width: 'button' },
   ];
 }
@@ -45,10 +49,10 @@ function StampText({ stamp }: Readonly<{ stamp: ChannelStamp }>) {
 
 function ActionControl({ action }: Readonly<{ action: ChannelAction }>) {
   const canWrite = useWorkspaceCapability('write');
-  if (action.kind === 'launch') return <LaunchAuditButton secondary />;
+  if (action.kind === 'launch') return <LaunchAuditButton />;
   if (!canWrite) return null;
   return (
-    <Button asChild variant="secondary">
+    <Button asChild variant="primary">
       <ProjectLink href={action.href}>{action.label}</ProjectLink>
     </Button>
   );
@@ -61,7 +65,16 @@ function ValueCell({ state }: Readonly<{ state: ChannelState }>) {
     case 'failed':
       return <Absence state="unavailable" />;
     case 'live':
-      return state.value;
+      return state.leader ? (
+        <span>
+          {state.value}{' '}
+          <Text as="span" variant="body" tone="ink-2">
+            vs {state.leader}
+          </Text>
+        </span>
+      ) : (
+        state.value
+      );
     case 'working':
       return <Absence state="not_run" label={state.label} />;
     case 'missing':
@@ -106,14 +119,21 @@ export function OverviewChannels({
   brand,
   rows,
 }: Readonly<{ brand: string; rows: readonly ChannelRow[] }>) {
+  const shown = columns(brand);
   return (
-    <DataTable title={`Where buyers find ${brand}`} columns={columns(brand)}>
-      {rows.map((row) => (
+    <DataTable title={`Where buyers find ${brand}`} columns={shown} columnLines={false}>
+      {rows.flatMap((row, index) => [
+        rows[index - 1]?.group === row.group ? null : (
+          <TableGroupRow key={`group-${row.group}`} span={shown.length}>
+            <Text as="span" variant="caption-strong" tone="ink-2">
+              {GROUP_LABEL[row.group]}
+            </Text>
+          </TableGroupRow>
+        ),
         <TableRow key={row.key} data-channel={row.key}>
-          <TableCell>{row.channel}</TableCell>
           <TableCell>
-            <TextLink href={row.href} underline="hover" text="inherit" tone="muted">
-              {row.module}
+            <TextLink href={row.href} underline="hover" text="inherit">
+              {row.channel}
             </TextLink>
           </TableCell>
           <TableCell>{row.measure}</TableCell>
@@ -121,13 +141,10 @@ export function OverviewChannels({
             <ValueCell state={row.state} />
           </TableCell>
           <TableCell>
-            {row.state.kind === 'live' && row.state.leader ? row.state.leader : <Absence />}
-          </TableCell>
-          <TableCell>
             <StateCell state={row.state} />
           </TableCell>
-        </TableRow>
-      ))}
+        </TableRow>,
+      ])}
     </DataTable>
   );
 }

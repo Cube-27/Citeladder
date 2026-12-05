@@ -94,3 +94,9 @@
 :root:not([data-public-surface]) .table-frame tbody > tr:last-child > :not(:last-child) {
   box-shadow: inset calc(-1 * var(--rule-width)) 0 0 var(--color-edge-cell);
 }
+:root:not([data-public-surface]) [data-column-lines='off'] .table-frame :is(thead, tbody) > tr > * {
+  box-shadow: inset 0 calc(-1 * var(--rule-width)) 0 var(--color-rule);
+}
+:root:not([data-public-surface]) [data-column-lines='off'] .table-frame tbody > tr:last-child > * {
+  box-shadow: none;
+}

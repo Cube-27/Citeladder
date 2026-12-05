@@ -218,7 +218,7 @@ export function SidebarModeTrack({
       className={
         rail
           ? 'flex flex-col items-center'
-          : 'rounded-track h-tray bg-state-hover border-control-edge p-tray-inset flex w-full min-w-0 shrink-0 border'
+          : 'rounded-track h-tray bg-state-hover border-rule p-tray-inset flex w-full min-w-0 shrink-0 border'
       }
     />
   );
@@ -240,7 +240,7 @@ export function SidebarModeSegment({
       {...props}
       className={cn(
         shape,
-        current ? 'bg-panel border-control-edge text-ink' : cn('border-transparent', AT_REST),
+        current ? 'bg-panel border-rule text-ink' : cn('border-transparent', AT_REST),
       )}
     />
   );
@@ -359,17 +359,10 @@ export function SidebarIdentButton({
           </>
         )}
       </span>
-      {variant === 'account' ? (
-        <ChevronDown
-          className="text-ink-2 labelled:block hidden size-(--spacing-nav-icon) shrink-0"
-          aria-hidden
-        />
-      ) : (
-        <ChevronsUpDown
-          className="text-ink-2 labelled:block hidden size-(--spacing-nav-icon) shrink-0"
-          aria-hidden
-        />
-      )}
+      <ChevronsUpDown
+        className="text-ink-2 labelled:block hidden size-(--spacing-nav-icon) shrink-0"
+        aria-hidden
+      />
     </button>
   );
 }
