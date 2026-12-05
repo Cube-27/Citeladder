@@ -98,3 +98,23 @@ ALTER TABLE ONLY public.agent_connector_oauth_states
 
 ALTER TABLE ONLY public.agent_connector_oauth_states
     ADD CONSTRAINT agent_connector_oauth_states_client_fkey FOREIGN KEY (client_ref) REFERENCES public.agent_connector_clients(id) ON DELETE CASCADE;
+
+-- Connector writes and the composer
+
+CREATE TABLE public.agent_connector_tool_allows (
+    workspace_id uuid NOT NULL,
+    user_id uuid NOT NULL,
+    connector_id character varying(64) NOT NULL,
+    tool_name character varying(64) NOT NULL,
+    created_at timestamp with time zone NOT NULL
+);
+
+ALTER TABLE ONLY public.agent_connector_tool_allows
+    ADD CONSTRAINT agent_connector_tool_allows_pkey PRIMARY KEY (workspace_id, user_id, connector_id, tool_name);
+
+ALTER TABLE ONLY public.agent_connector_tool_allows
+    ADD CONSTRAINT agent_connector_tool_allows_member_fkey FOREIGN KEY (workspace_id, user_id) REFERENCES public.workspace_members(workspace_id, user_id) ON DELETE CASCADE;
+
+ALTER TABLE public.agent_chats
+    ADD COLUMN connectors_off jsonb DEFAULT '[]'::jsonb NOT NULL,
+    ADD CONSTRAINT ck_agent_chats_connectors_off CHECK (jsonb_typeof(connectors_off) = 'array');

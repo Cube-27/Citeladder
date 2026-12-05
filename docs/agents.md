@@ -363,15 +363,35 @@ client registers. There are no custom server URLs.
 - **Tools** are listed on connect and again at turn start once the cached list
   is older than `tool_list_ttl_seconds`, capped at `max_tools_per_connector`
   and named `<connector>__<tool>`. A tool is a read only when the server marks
-  it `readOnlyHint`; until write cards ship, only reads enter a turn, and only
-  from enabled connectors where the chat member's grant is connected.
+  it `readOnlyHint`; anything else is a write. A turn offers the tools of
+  enabled connectors where the chat member's grant is connected, minus those
+  the chat switched off.
+- **Writes** stop at a card: the call is staged as a `connector` proposal
+  (counted by `max_proposals_per_turn`) whose preview is the tool's title and
+  its inputs as row values, with no dry run, because a vendor tool cannot be
+  rehearsed. Only the member whose account it runs on can approve or dismiss
+  it. Approving records the outcome and, in the same transaction, queues the
+  next run in the chat with an "Approved: …" message; that run calls the tool
+  first, puts the result in its opening message and continues, so the click
+  is the person's turn and the runtime never resumes on its own. The click
+  records an `agent.connector.approve` security event (`agent.connector.allow`
+  when it also grants "always allow"). Ticking
+  "always allow" on the card stores a per-member grant for that tool
+  (`agent_connector_tool_allows`); a granted tool runs like a read with no card.
+  Grants are revoked in Settings → Connectors and on disconnect.
+- **Composer.** The composer's menu lists the workspace's enabled connectors:
+  connected ones as on/off toggles (on by default), others with Connect or
+  Reconnect. The chat keeps the switched-off list (`agent_chats.connectors_off`),
+  sent with each turn.
 - **Calls** go through the MCP client (streamable HTTP, JSON or event-stream
   answers, `max_response_bytes`) in the Agent worker, one session per
   connector per turn. A 401 refreshes once and retries; a second marks the
   grant for reconnection. Each call counts toward `max_tool_calls` and
   `max_parallel_tool_calls`, records an `agent_tool_attempts` row, and its
   text is cut at `tool_result_max_chars` with a marker. Results live only in
-  the run transcript: never sources, evidence or a read.
+  the run transcript: never sources, evidence or a read. An approved write's
+  result, carried in the next run's opening message, is withheld from other
+  members' replay like any connector result.
 
 ## Proposed changes
 
@@ -461,6 +481,9 @@ owner's normal error, rolls the decision back, leaves the card confirmable
 and appends a `refused` row with that reason. The card shows open (Confirm and Dismiss, or "Editors only"),
 executed, dismissed, or no longer available when its kind is gone; an open card
 shows its latest refusal's reason, read from that row.
+
+A connector write's card is not a change kind: it has no dry run and its
+approval starts the next run ([Connectors](#connectors)).
 
 The Agent learns what happened in its next turn's opening message, never the
 cached prefix: each earlier card whose proposal or outcome is newer than the

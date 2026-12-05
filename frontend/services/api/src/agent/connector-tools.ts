@@ -21,7 +21,9 @@ import {
   namespaced,
   toolDefinition,
   type CachedTool,
+  type ToolAccess,
 } from '../connectors/tools.ts';
+import { isAllowed, memberAllows } from '../connectors/allows.ts';
 import { getLogger } from '../logging.ts';
 import type { ConversationTool } from '../models/conversation.ts';
 import type { Json, Scope } from './contracts.ts';
@@ -29,7 +31,13 @@ import { refused, type ToolOutcome } from './tools.ts';
 import { bounded } from './turn-ending.ts';
 
 const logger = getLogger('workers.agent.connectors');
-type Entry = Readonly<{ connector: ConnectorConfig; grant: GrantRef; tool: CachedTool }>;
+type Entry = Readonly<{
+  connector: ConnectorConfig;
+  grant: GrantRef;
+  tool: CachedTool;
+  access: ToolAccess;
+}>;
+type Listed = Omit<Entry, 'access'>;
 type Opened = Readonly<{ session: McpSession; credential: Credential }>;
 type GrantRow = Readonly<{
   id: string;
@@ -67,7 +75,7 @@ async function currentTools(
       return [];
     }
   }
-  return tools.filter((tool) => tool.read_only).map((tool): Entry => ({ connector, grant, tool }));
+  return tools.map((tool): Listed => ({ connector, grant, tool }));
 }
 
 const timedOut = (signal: AbortSignal) =>
@@ -90,7 +98,12 @@ export class TurnConnectors {
   }
   static async open(
     db: Database,
-    { scope, io, signal }: { scope: Scope; io: ConnectorFetch; signal?: AbortSignal },
+    {
+      scope,
+      io,
+      signal,
+      off = [],
+    }: { scope: Scope; io: ConnectorFetch; signal?: AbortSignal; off?: readonly string[] },
   ) {
     const rows = await db
       .selectFrom('agent_connector_grants as grant')
@@ -103,17 +116,38 @@ export class TurnConnectors {
       .where('grant.workspace_id', '=', scope.workspaceId)
       .where('grant.user_id', '=', scope.userId)
       .where('grant.status', '=', 'connected')
+      .$if(off.length > 0, (query) => query.where('grant.connector_id', 'not in', off))
       .execute();
-    const lists = await Promise.all(
-      rows.map((row) => currentTools(db, { scope, row, io, signal })),
+    const [lists, allows] = await Promise.all([
+      Promise.all(rows.map((row) => currentTools(db, { scope, row, io, signal }))),
+      memberAllows(db, scope),
+    ]);
+    const allowed = new Set(allows.map((allow) => `${allow.connector_id}/${allow.tool_name}`));
+    const access = ({ connector, tool }: Listed): ToolAccess => {
+      if (tool.read_only) return 'read';
+      return allowed.has(`${connector.id}/${tool.name}`) ? 'allowed' : 'card';
+    };
+    return new TurnConnectors(
+      db,
+      io,
+      lists.flat().map((entry) => ({ ...entry, access: access(entry) })),
     );
-    return new TurnConnectors(db, io, lists.flat());
   }
   definitions(): ConversationTool[] {
-    return [...this.#tools.values()].map(({ connector, tool }) => toolDefinition(connector, tool));
+    return [...this.#tools.values()].map(({ connector, tool, access }) =>
+      toolDefinition(connector, { tool, access }),
+    );
   }
   has(name: string) {
     return this.#tools.has(name);
+  }
+  async cardFor(name: string, scope: Scope) {
+    const entry = this.#tools.get(name);
+    if (!entry || entry.access === 'read') return null;
+    const card = { connector: entry.connector, tool: entry.tool };
+    if (entry.access === 'card') return card;
+    const ref = { ...scope, connectorId: entry.connector.id, tool: entry.tool.name };
+    return (await isAllowed(this.#db, ref)) ? null : card;
   }
   #session(entry: Entry, signal: AbortSignal) {
     const id = entry.connector.id;

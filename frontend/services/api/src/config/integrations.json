@@ -41,7 +41,8 @@
       "/search-intelligence",
       "/ai-traffic",
       "/products",
-      "/settings"
+      "/settings",
+      "/agent"
     ],
     "INTEGRATION_OAUTH_TRANSACTION_COOKIE": "citeladder_integration_oauth",
     "INTEGRATION_OAUTH_TRANSACTION_COOKIE_PATH": "/api/v1/integrations/oauth",

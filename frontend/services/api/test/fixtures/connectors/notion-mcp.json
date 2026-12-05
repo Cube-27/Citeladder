@@ -104,5 +104,14 @@
       }
     ],
     "isError": false
+  },
+  "create_result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "Created page \"Launch notes\" (page 9a1b)."
+      }
+    ],
+    "isError": false
   }
 }

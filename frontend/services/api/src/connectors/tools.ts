@@ -10,19 +10,25 @@ const SEPARATOR = '__';
 
 const listedTool = z.object({
   name: z.string().regex(TOOL_NAME),
+  title: z.string().optional(),
   description: z.string().optional(),
   inputSchema: z.looseObject({ type: z.literal('object') }),
-  annotations: z.looseObject({ readOnlyHint: z.boolean().optional() }).optional(),
+  annotations: z
+    .looseObject({ title: z.string().optional(), readOnlyHint: z.boolean().optional() })
+    .optional(),
 });
 const toolPage = z.object({ tools: z.array(z.unknown()), nextCursor: z.string().optional() });
 const jsonObject = z.record(z.string(), z.json());
 
-const cachedToolSchema = z.strictObject({
-  name: z.string().regex(TOOL_NAME),
-  description: z.string(),
-  input_schema: jsonObject,
-  read_only: z.boolean(),
-});
+const cachedToolSchema = z
+  .strictObject({
+    name: z.string().regex(TOOL_NAME),
+    title: z.string().optional(),
+    description: z.string(),
+    input_schema: jsonObject,
+    read_only: z.boolean(),
+  })
+  .transform((tool) => ({ ...tool, title: tool.title?.trim() || tool.name }));
 export type CachedTool = z.infer<typeof cachedToolSchema>;
 export const cachedToolsSchema = z.array(cachedToolSchema);
 
@@ -33,6 +39,11 @@ function cached(raw: unknown): CachedTool | null {
   if (!schema.success) return null;
   return {
     name: tool.data.name,
+    title:
+      [tool.data.title, tool.data.annotations?.title, tool.data.name]
+        .find((title) => title?.trim())
+        ?.trim()
+        .slice(0, agentConnectors.tool_title_max_chars) ?? tool.data.name,
     description: (tool.data.description ?? '').slice(0, agentConnectors.tool_description_max_chars),
     input_schema: schema.data,
     read_only: tool.data.annotations?.readOnlyHint === true,
@@ -71,13 +82,30 @@ export function namespaced(connector: Pick<ConnectorConfig, 'id'>, tool: string)
   return `${connector.id}${SEPARATOR}${tool}`;
 }
 
+export type ToolAccess = 'read' | 'allowed' | 'card';
+
+function accessNote(access: ToolAccess) {
+  switch (access) {
+    case 'read':
+      return 'read only';
+    case 'allowed':
+      return 'changes data there; the person always allows this tool';
+    case 'card':
+      return 'changes data there; calling it shows the person a card and runs only on their approval';
+    default: {
+      const unknown: never = access;
+      throw new Error(`Unknown tool access ${String(unknown)}`);
+    }
+  }
+}
+
 export function toolDefinition(
   connector: Pick<ConnectorConfig, 'id' | 'name'>,
-  tool: CachedTool,
+  { tool, access }: { tool: CachedTool; access: ToolAccess },
 ): ConversationTool {
   return {
     name: namespaced(connector, tool.name),
-    description: `${connector.name} (outside CiteLadder, read only): ${tool.description}`,
+    description: `${connector.name} (outside CiteLadder, ${accessNote(access)}): ${tool.description}`,
     input_schema: tool.input_schema,
   };
 }

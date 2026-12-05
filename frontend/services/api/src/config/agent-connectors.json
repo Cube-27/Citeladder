@@ -12,6 +12,7 @@
   "tool_list_max_pages": 5,
   "max_tools_per_connector": 40,
   "tool_description_max_chars": 1024,
+  "tool_title_max_chars": 120,
   "token_refresh_skew_seconds": 60,
   "token_refresh_claim_seconds": 30,
   "token_refresh_wait_ms": 10000,

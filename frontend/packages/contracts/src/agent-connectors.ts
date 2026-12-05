@@ -6,6 +6,8 @@ const agentConnectorConnectionSchema = z.discriminatedUnion('status', [
     status: z.enum(['connected', 'needs_reauth']),
     connected_at: z.string(),
     read_tools: z.number().int().nonnegative().nullable(),
+    write_tools: z.number().int().nonnegative().nullable(),
+    allowed_tools: z.array(z.object({ name: z.string(), title: z.string() })),
   }),
 ]);
 

@@ -14,6 +14,7 @@
     "agent_connector_enablements": ["src/connectors/grants.ts"],
     "agent_connector_grants": ["src/connectors/tokens.ts"],
     "agent_connector_oauth_states": ["src/connectors/sign-in.ts"],
+    "agent_connector_tool_allows": ["src/connectors/allows.ts"],
     "agent_chats": ["src/agent/messages.ts", "src/agent/store.ts", "src/agent/target-adapter.ts"],
     "agent_instruction_revisions": ["src/agent/outputs.ts"],
     "agent_messages": ["src/agent/messages.ts"],

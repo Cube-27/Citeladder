@@ -7,6 +7,7 @@ import { Composer } from '@/components/agent/composer';
 import { useModelPicker } from '@/components/agent/model-picker';
 import { useSkillChoice } from '@/components/agent/skill-picker';
 import { useComposerCommands } from '@/components/agent/use-composer-commands';
+import { useChatConnectors } from '@/components/agent/use-chat-connectors';
 import { useFollowLatest } from '@/components/agent/use-follow-latest';
 import { useChatDetail, useCreateChat } from '@/components/agent/use-chat-turns';
 import { isAgentPath } from '@/lib/navigation/app-routes';
@@ -105,6 +106,7 @@ function PanelStart({
   const [context, setContext] = useState(seed.context);
   const [skillId, setSkillId] = useState<string | null | undefined>(seed.skillId ?? undefined);
   const commands = useComposerCommands({ workspaceId, projectId });
+  const connectors = useChatConnectors('new', []);
   const access = useAgentAccess();
   const create = useCreateChat(workspaceId, projectId, onStarted);
   const model = useModelPicker();
@@ -129,6 +131,7 @@ function PanelStart({
                 skillId,
                 actionId: seed.actionId,
                 context,
+                connectorsOff: connectors.off,
               }),
             )
           }
@@ -137,6 +140,7 @@ function PanelStart({
           placeholder="Ask a question"
           chips={contextChips(context)}
           commands={commands}
+          connectors={connectors}
           onRemoveChip={(chip) => setContext((current) => withoutContext(current, chip.key))}
           skill={skill}
           model={model.picker}
