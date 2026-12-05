@@ -81,6 +81,13 @@ sources into one admission path (CM3):
   are parsed, and ambiguous ones (`$59`, `1,299.00`) are rejected, not guessed.
 - **CSV template** (downloadable in the dialog): `title` and `brand` required,
   the rest optional.
+- **Merchant Center sync**: a mapped Merchant Center account
+  ([integrations](integrations-traffic-analytics.md#merchant-center)) imports
+  its processed products through the same stage and apply, as a Merchant
+  Center feed in Content API JSON
+  ([mapping](../frontend/services/api/src/integrations/merchant-center-products.ts));
+  the sync applies it with no categories cleared. Up to `import_max_rows`
+  products are read; the artifact records `capped` when more exist.
 
 `POST /commerce/catalog/imports` stages the source: it keeps the raw content
 (the fetched pages for a store) and returns the proposed category tree, the
@@ -192,6 +199,10 @@ wins over a text-list rank). Per holder (formula version 1):
   `additional_image_link` URLs across the item group, a CSV's `image_link`
   as 0 or 1, a Shopify or BigCommerce product's images, a crawled page's Product structured
   data images. A source that does not say stays null (unknown), never 0.
+- Issues: Merchant Center item-level issues of the product's offers in the
+  latest succeeded sync of the project; null (not 0) for a product that sync did
+  not list, for every product before a sync, and for competitors.
+  `issues=with_issues` keeps the rows with at least one issue.
 
 Sorts are visibility, win rate, position (each best first) or name; the cursor
 is bound to the filters and a cursor from other filters is refused (422).
@@ -219,7 +230,12 @@ returns, from the same scoped slots and bounded by `products.detail` in
 - its editable record for a catalog product (null for a competitor), its
   description and image, merchants, citations, fan-out queries, per-prompt
   metrics, the executions it appeared in and, for an owned product, the open
-  Actions whose live commerce Opportunities target it.
+  Actions whose live commerce Opportunities target it;
+- for an owned product, its Merchant Center status from the latest succeeded
+  sync: `not_synced`, `not_listed`, or `listed` with each offer's
+  approved, pending and disapproved countries per reporting context and its
+  item-level issues (severity, attribute, countries, Google's description and
+  help link) as Merchant Center reported them.
 
 Commerce Actions come from measured answers, so the page has no Generate
 action of its own.
@@ -515,8 +531,10 @@ Not part of the shipped feature:
 - product ratings and attribute extraction (CM4);
 - shopping carousels from engines other than ChatGPT, whose products come only
   from answer text;
-- Merchant Center API sync, Shopify OAuth or an app install: the catalog comes
-  from crawls, the public storefront list, a feed file or the CSV template;
+- Shopify OAuth or an app install: the catalog comes from crawls, the public
+  storefront list, a feed file, a Merchant Center sync or the CSV template;
+- Merchant Center account-level issues, performance reports and feed edits:
+  the sync reads products, their status and item-level issues only;
 - order facts and revenue beyond GA4's AI-referral item revenue per SKU
   ([integrations](integrations-traffic-analytics.md)), feed remediation and publishing,
   autonomous publishing, JavaScript rendering, family aggregation, sentiment

@@ -4,7 +4,9 @@
 
 This owner turns authorized first-party provider observations into persisted
 Performance, AI Referrals, query evidence and Demand projections. Google Search
-Console, GA4 and Bing Webmaster Tools are implemented connectors. Shopify
+Console, GA4 and Bing Webmaster Tools are implemented connectors, and Google
+Merchant Center feeds the [Commerce](commerce-intelligence.md) catalog and its
+item issues ([below](#merchant-center)). Shopify
 OAuth/product/order sync is retired; [Commerce](commerce-intelligence.md)
 uses Site Health and CSV. Reports, agents and reads never call these providers.
 
@@ -39,7 +41,7 @@ and under the workspace lock before grant persistence; exchange holds no
 database transaction open.
 
 OAuth start accepts a same-origin `return_to` path. Only the configured app
-screens qualify (Performance, Keyword research, AI traffic and Settings); the
+screens qualify (Performance, Keyword research, AI traffic, Products and Settings); the
 validated path travels in the signed state, and the callback lands there with
 `connected=` or `error=`, otherwise on Settings → Integrations. A start that
 fails before consent redirects with the reason instead of returning JSON to a
@@ -94,6 +96,33 @@ also serves the Agent's persisted tool reads.
 If saving a mapping succeeds but its history import cannot be queued, the API
 reports the failure with the saved mapping ID. Retrying the same binding reuses
 the mapping and retries missing history work rather than creating a duplicate.
+
+## Merchant Center
+
+Merchant Center (`merchant_center`) rides the Google grant but asks for its
+own scope (`INTEGRATION_PROVIDER_SCOPES`): its consent requests only the
+content scope with `include_granted_scopes`, so Search Console and GA4 consent
+is unchanged and a Merchant Center consent keeps their scopes. Completion
+creates a provider's connection only when the token covers that provider's own
+scopes. Discovery lists the accounts the grant can read (Merchant API
+`accounts.list`); like GA4 an account carries no site, so its match is unknown
+and mapping accepts any numeric account ID. The Google consent can still be
+in Testing until Google verifies the content scope, which limits it to the
+consent screen's test users.
+
+It is a snapshot provider (`snapshot_providers`): mapping queues one
+`catch_up` sync instead of history windows, and a run's window is
+bookkeeping. The [sync](../frontend/services/api/src/integrations/merchant-center-sync.ts)
+pages `products.list` by page token, one artifact per page with the next token
+in its `query_snapshot`, so a retried run resumes after its last stored page.
+After the last page it stages and applies the products as a catalog import,
+then appends one `merchant_center_product_statuses` row per product with its
+destination statuses and item-level issues per country, the catalog product
+the import matched, the source artifact and the run. Rows are append-only (the
+app role cannot update or delete them). Readers take the project's latest
+succeeded run. Post-sync Traffic, Referral and Demand work is not queued for a
+snapshot provider. Scheduled sync follows `scheduled_sync_enabled` like the
+other providers.
 
 ## Sync and evidence
 
