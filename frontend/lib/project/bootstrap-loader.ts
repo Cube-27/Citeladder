@@ -8,7 +8,8 @@ import { httpErrorStatus } from '@/lib/api/client';
 import { policyQueries } from '@/lib/api/policies';
 import { projectQueries } from '@/lib/api/projects';
 import { workspaceQueries } from '@/lib/api/workspaces';
-import { getAppQueryClient, warmQuery } from '@/lib/api/query-client';
+import { getAppQueryClient } from '@/lib/api/query-client';
+import { confirmQueryCacheOwner, hasRestoredQueryCache } from '@/lib/query-persistence';
 import { queryKeys } from '@/lib/api/query-keys';
 import type { Project, ProjectSummary, Workspace } from '@citeladder/contracts';
 import { projectDestination, workspaceDestination } from '@/lib/navigation/project-destination';
@@ -40,11 +41,19 @@ async function settle<T>(work: Promise<T>): Promise<T | null> {
   }
 }
 
-async function requireSession(client: QueryClient): Promise<boolean> {
+async function requireSession(client: QueryClient, url: URL): Promise<boolean> {
+  const memberships = hasRestoredQueryCache(client)
+    ? settle(client.fetchQuery({ ...workspaceQueries.list(), staleTime: 0 }))
+    : null;
   try {
-    await client.ensureQueryData(authQueries.me());
+    const user = await client.ensureQueryData(authQueries.me());
+    const workspaceIds = (await memberships)?.map((workspace) => workspace.id) ?? [];
+    if (!confirmQueryCacheOwner(client, { userId: user.id, workspaceIds }))
+      throw redirect(url.pathname + url.search + url.hash);
     return true;
   } catch (error) {
+    if (error instanceof Response) throw error;
+    confirmQueryCacheOwner(client, null);
     if (httpErrorStatus(error) === 401)
       throw redirect(
         withAuthReturnPath(
@@ -209,12 +218,6 @@ function readWorkspaceState(client: QueryClient, workspaceId: string, pathname: 
   ]);
 }
 
-function warmUsage(client: QueryClient, workspaceId: string, workspaces: readonly Workspace[]) {
-  const workspace = workspaces.find((candidate) => candidate.id === workspaceId);
-  if (workspace?.capabilities.includes('manage_billing'))
-    warmQuery(client, billingQueries.usage(workspaceId));
-}
-
 function resolveSelection(scope: Scope, listed: ProjectSummary[]) {
   const { workspaceId, resolvedProject, requestedProjectId } = scope;
   const known = listed.some((project) => project.id === resolvedProject?.id);
@@ -259,16 +262,19 @@ export async function bootstrapPrivateRoutes({ request }: { request: Request }) 
   await capturePricingSelection(url);
 
   const guess = guessScope(client, url);
+  const session = requireSession(client, url);
   const [sessionResolved, scope] = await Promise.all([
-    requireSession(client),
-    resolveScope(client, url, guess),
+    session,
+    resolveScope(client, url, guess).catch(async (error: unknown) => {
+      await session;
+      throw error;
+    }),
   ]);
   if (sessionResolved) skipChooser(client, url);
   if (!sessionResolved || !scope) return null;
 
   if (isWorkspaceFreeRoute(url.pathname, url.search)) return null;
   const { workspaceId, workspaces, requestedProjectId } = scope;
-  warmUsage(client, workspaceId, workspaces);
   const [listed, entitlement] = await readWorkspaceState(client, workspaceId, url.pathname);
   if (!listed) return null;
 

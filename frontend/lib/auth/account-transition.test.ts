@@ -2,6 +2,8 @@ import { QueryClient } from '@tanstack/react-query';
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { restartAt } from '@/lib/auth/account-transition';
+import { queryKeys } from '@/lib/api/query-keys';
+import { QUERY_CACHE_STORAGE_KEY, persistQueryCache } from '@/lib/query-persistence';
 import { hardNavigate } from '@/lib/navigation/hard-navigate';
 import {
   ACTIVE_PROJECT_STORAGE_KEY,
@@ -31,6 +33,12 @@ describe('restartAt', () => {
   it('keeps the departing page drawn and drops its cache only once the document is left', async () => {
     const queryClient = new QueryClient();
     queryClient.setQueryData(['old-account'], { private: true });
+    queryClient.setQueryData(queryKeys.auth.me(), { id: 'old-user' });
+    const stopPersisting = persistQueryCache(queryClient, {
+      release: 'release-1',
+      activeWorkspaceId: () => 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa',
+    });
+    window.localStorage.setItem(QUERY_CACHE_STORAGE_KEY, '{"old":"cache"}');
     window.localStorage.setItem(ACTIVE_PROJECT_STORAGE_KEY, 'old-project');
     window.localStorage.setItem(
       ACTIVE_WORKSPACE_STORAGE_KEY,
@@ -45,9 +53,13 @@ describe('restartAt', () => {
     expect(window.localStorage.getItem(ACTIVE_WORKSPACE_STORAGE_KEY)).toBeNull();
     expect(document.cookie).toContain(`${THEME_COOKIE}=dark`);
 
+    expect(window.localStorage.getItem(QUERY_CACHE_STORAGE_KEY)).toBeNull();
+
     window.dispatchEvent(new Event('pagehide'));
     expect(queryClient.getQueryData(['old-account'])).toBeUndefined();
+    expect(window.localStorage.getItem(QUERY_CACHE_STORAGE_KEY)).toBeNull();
     expect(settled()).toBe(false);
+    stopPersisting();
   });
 
   it('aborts the old account requests and still navigates when cancellation fails', async () => {

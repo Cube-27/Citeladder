@@ -93,8 +93,17 @@ their first. The frontend crosses the
 identity boundary with full-document navigation so a prefetched anonymous
 layout cannot be reused. Crossing cancels in-flight requests and removes the
 stored project selection first; the departing page stays drawn until the next
-document replaces it, its query cache is dropped when the page is hidden, and a
-copy restored from the back-forward cache reloads.
+document replaces it, its query cache is dropped when the page is hidden, its
+saved copy in browser storage is deleted, and a copy restored from the
+back-forward cache reloads.
+
+The browser saves the shell's and the open screen's reads in local storage when
+the page is hidden, so a reload or a new tab draws from them while they
+revalidate ([query-persistence.ts](../frontend/lib/query-persistence.ts)).
+The copy holds one person and one workspace: the bootstrap loader drops it
+unless `/auth/me` names the person who saved it and a fresh workspace list
+still holds its workspace, changing or clearing the workspace deletes it,
+it never holds auth, API-key or MCP reads, and a new release ignores it.
 
 TypeScript issues sessions and owns OAuth, abuse policy and Argon2 parameters.
 Native account administration, local login and deployment bootstrap share the

@@ -395,7 +395,9 @@ dynamic `import()` of its API module is required, not a regression
 (`route-prefetch.ts` says why).
 **Check:** An `await` before an independent request, or a read enabled only
 after an unrelated one answers. Count the request rounds on a production
-build when these files change.
+build when these files change. On the dev server StrictMode aborts every read
+a component starts on mount and sends it again; that second identical batch is
+not a regression.
 
 ### Work a person waits on runs in the request
 
