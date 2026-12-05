@@ -10,7 +10,7 @@ Additions and changes within `v1`. Existing fields keep their meaning; new field
 
 ## December 5, 2026: cloro engines
 
-- `bing_ai_mode`, `meta_ai`, `chatgpt_full_cloro`, `chatgpt_search_cloro`, `google_ai_overview_cloro`, `google_ai_mode_cloro` and `gemini_cloro` are new engine values in [Launch an audit](/api/endpoints/audits/launch-an-audit/), [Estimate an audit](/api/endpoints/audits/estimate-an-audit/) and audit schedules, and appear in visibility results for runs that measured them. Their answers come from the consumer apps through cloro, which needs the workspace's own cloro API key, and `cloro` is a new transport provider value.
+- `bing_ai_mode`, `meta_ai`, `chatgpt_full_cloro`, `chatgpt_search_cloro`, `google_ai_overview_cloro`, `google_ai_mode_cloro` and `gemini_cloro` are new engine values in [Launch an audit](/api/endpoints/audits/launch-an-audit/), [Estimate an audit](/api/endpoints/audits/estimate-an-audit/) and audit schedules, and appear in visibility results for runs that measured them. Their answers come from the consumer apps through cloro, on the workspace's own cloro key or, on managed plans, the platform key, and `cloro` is a new transport provider value.
 
 ## December 5, 2026: Grok engine
 

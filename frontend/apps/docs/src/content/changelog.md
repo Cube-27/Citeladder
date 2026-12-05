@@ -12,7 +12,7 @@ These notes describe implemented changes in the codebase. Dates are the recorded
 
 **cloro** is a new provider group below DataForSEO in **Settings → Providers** and the run launcher. It adds two engines, **Bing AI Mode** and **Meta AI**, and a second route to four apps: **ChatGPT full (cloro)**, **ChatGPT web search (cloro)**, **Google AI Overview (cloro)**, **Google AI Mode (cloro)** and **Gemini (cloro)**. Each is its own engine, so its answers are never pooled with the DataForSEO or API version of the same app. Answers keep their citations and the sources the app showed, and the market you pick is sent as cloro's country. Meta AI is collected logged out and gives no answer to some prompts; those attempts show as failed, not as answers without your brand.
 
-**For your team:** connect your cloro API key under the cloro group in **Settings → Providers** and save; the key is tested before the engines unlock. Each answer counts as one prompt run and uses credits on your cloro plan ([credits per engine](https://cloro.dev/docs/guides/providers)). Then tick the cloro engines when you launch a run or edit a schedule.
+**For your team:** connect your own cloro API key under the cloro group in **Settings → Providers** and save, or use the platform key on a managed plan; the key is tested before the engines unlock. Each answer counts as one prompt run; on your own key it also uses credits on your cloro plan ([credits per engine](https://cloro.dev/docs/guides/providers)). Then tick the cloro engines when you launch a run or edit a schedule.
 
 [Runs](/runs/)
 
