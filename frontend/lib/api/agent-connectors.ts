@@ -1,0 +1,52 @@
+import { mutationOptions, queryOptions } from '@tanstack/react-query';
+
+import { agentConnectorListSchema } from '@citeladder/contracts/agent-connectors';
+import { strictValidate } from '@citeladder/contracts/validation';
+import { API_BASE_URL } from '@/lib/config/operational';
+import { apiClient } from './client';
+import { queryKeys } from './query-keys';
+
+const base = '/agent/connectors';
+
+export const agentConnectorsApi = {
+  list: async (workspaceId: string | null, signal?: AbortSignal) =>
+    strictValidate(
+      agentConnectorListSchema,
+      await apiClient.get<unknown>(base, { workspaceId, signal }),
+      'agent.connectors',
+    ).items,
+  enable: (workspaceId: string, connectorId: string) =>
+    apiClient.put<void>(`${base}/${connectorId}/enablement`, null, { workspaceId }),
+  disable: (workspaceId: string, connectorId: string) =>
+    apiClient.delete<void>(`${base}/${connectorId}/enablement`, { workspaceId }),
+  disconnect: (workspaceId: string, connectorId: string) =>
+    apiClient.delete<void>(`${base}/${connectorId}/connection`, { workspaceId }),
+  connectUrl: (workspaceId: string, connectorId: string) =>
+    `${API_BASE_URL}${base}/workspaces/${workspaceId}/${connectorId}/connect`,
+};
+
+export const agentConnectorQueries = {
+  list: (workspaceId: string | null) =>
+    queryOptions({
+      queryKey: queryKeys.agentConnectors.list(workspaceId),
+      queryFn: ({ signal }) => agentConnectorsApi.list(workspaceId, signal),
+    }),
+};
+
+const refreshing = (run: (connectorId: string) => Promise<void>) =>
+  mutationOptions({
+    mutationFn: run,
+    // oxlint-disable-next-line max-params
+    onSuccess: (_data, _id, _result, { client }) => {
+      void client.invalidateQueries({ queryKey: queryKeys.agentConnectors.all });
+    },
+  });
+
+export const agentConnectorMutations = {
+  enable: (workspaceId: string) =>
+    refreshing((connectorId) => agentConnectorsApi.enable(workspaceId, connectorId)),
+  disable: (workspaceId: string) =>
+    refreshing((connectorId) => agentConnectorsApi.disable(workspaceId, connectorId)),
+  disconnect: (workspaceId: string) =>
+    refreshing((connectorId) => agentConnectorsApi.disconnect(workspaceId, connectorId)),
+};

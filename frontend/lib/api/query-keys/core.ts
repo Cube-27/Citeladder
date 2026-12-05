@@ -94,6 +94,11 @@ export const alertKeys = {
   all: ['alerts'] as const,
   settings: (projectId: string) => ['alerts', 'settings', projectId] as const,
 };
+export const agentConnectorKeys = {
+  all: ['agent-connectors'] as const,
+  list: (workspaceId: string | null) => ['agent-connectors', workspaceId] as const,
+};
+
 export const mcpConnectionKeys = {
   all: ['mcp-connections'] as const,
   list: (workspaceId?: string) => ['mcp-connections', workspaceId ?? 'account'] as const,

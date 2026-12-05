@@ -1,0 +1,28 @@
+{
+  "client_name": "CiteLadder",
+  "protocol_version": "2025-06-18",
+  "callback_path": "/api/v1/agent/connectors/oauth/callback",
+  "landing_path": "/settings?tab=connectors",
+  "transaction_cookie": "citeladder_connector_oauth",
+  "transaction_cookie_path": "/api/v1/agent/connectors/oauth",
+  "state_ttl_seconds": 600,
+  "request_timeout_ms": 20000,
+  "max_response_bytes": 1048576,
+  "tool_list_ttl_seconds": 86400,
+  "tool_list_max_pages": 5,
+  "max_tools_per_connector": 40,
+  "tool_description_max_chars": 1024,
+  "token_refresh_skew_seconds": 60,
+  "token_refresh_claim_seconds": 30,
+  "token_refresh_wait_ms": 10000,
+  "token_refresh_poll_ms": 250,
+  "connectors": [
+    {
+      "id": "notion",
+      "name": "Notion",
+      "server_url": "https://mcp.notion.com/mcp",
+      "hosts": ["mcp.notion.com"],
+      "registration": "dynamic"
+    }
+  ]
+}

@@ -60,6 +60,7 @@ import { leaseSignal } from '../queue/heartbeat.ts';
 import { logLaneFailure } from '../queue/lane-log.ts';
 import { AGENT_LANE } from '../queue/task-queue.ts';
 import { ToolRegistry, type ToolOutcome } from './tools.ts';
+import type { TurnConnectors } from './connector-tools.ts';
 import {
   nextSearches,
   noReply,
@@ -92,8 +93,12 @@ export type RuntimeDependencies = {
   modelFor: (run: Awaited<ReturnType<typeof lockRun>>) => AgentModel | Promise<AgentModel>;
   attachTarget: AttachTarget;
   config: () => ServiceConfig;
+  connectors: (
+    db: Database,
+    input: { scope: Scope; signal?: AbortSignal },
+  ) => Promise<TurnConnectors>;
 };
-export type Turn = Awaited<ReturnType<AgentRuntime['load']>>;
+export type Turn = Awaited<ReturnType<AgentRuntime['load']>> & { connectors: TurnConnectors };
 type Progress = {
   summary?: PromptSummary;
   open?: { turn: Turn; model: AgentModel; state: TurnState };
@@ -234,13 +239,28 @@ export class AgentRuntime {
   }
   private async turn(lease: Lease, latest: Progress, signal?: AbortSignal, events?: TurnEvents) {
     signal?.throwIfAborted();
-    const turn = await this.load(lease);
+    const loaded = await this.load(lease);
+    const connectors = await this.deps.connectors(this.db, { scope: loaded.scope, signal });
+    try {
+      return await this.converse(lease, { ...loaded, connectors }, { latest, signal, events });
+    } finally {
+      await connectors.close();
+    }
+  }
+  private async converse(
+    lease: Lease,
+    turn: Turn,
+    { latest, signal, events }: { latest: Progress; signal?: AbortSignal; events?: TurnEvents },
+  ) {
     const { budget } = turn;
     const model = await this.deps.modelFor(turn.run);
     const { state, kept } = this.opened(turn, model, latest);
     const history = kept.flatMap((item) => item.messages);
     const system = systemPrefix(this.deps.catalog);
-    const tools = agentToolList(this.deps.tools, this.deps.catalog, budget);
+    const tools = [
+      ...agentToolList(this.deps.tools, this.deps.catalog, budget),
+      ...turn.connectors.definitions(),
+    ];
     let effort = budget.reasoning_effort;
     let previousResponseId = await this.replayedResponseId(turn, kept);
     for (let ordinal = 1; ordinal <= budget.max_model_calls; ordinal++) {
@@ -354,7 +374,7 @@ export class AgentRuntime {
           return result(call, outcome.text, !outcome.ok);
         });
       const limit = readLimit(turn.budget, state.toolsUsed, parallel);
-      if (!limit && this.deps.tools.has(call.name)) {
+      if (!limit && (this.deps.tools.has(call.name) || turn.connectors.has(call.name))) {
         state.toolsUsed++;
         parallel++;
       }
@@ -377,16 +397,22 @@ export class AgentRuntime {
     signal?: AbortSignal,
   ) {
     const started = performance.now();
-    const outcome =
-      limit ??
-      (await this.deps.tools.execute(
-        this.db,
-        turn.scope,
-        call.name,
-        call.input,
-        leaseSignal(AbortSignal.timeout(turn.budget.execution_timeout_seconds * 1000), signal),
-        turn.budget.tool_result_max_chars,
-      ));
+    const callSignal = leaseSignal(
+      AbortSignal.timeout(turn.budget.execution_timeout_seconds * 1000),
+      signal,
+    );
+    const maxChars = turn.budget.tool_result_max_chars;
+    let outcome = limit;
+    if (!outcome && turn.connectors.has(call.name))
+      outcome = await turn.connectors.call(call.name, call.input, { signal: callSignal, maxChars });
+    outcome ??= await this.deps.tools.execute(
+      this.db,
+      turn.scope,
+      call.name,
+      call.input,
+      callSignal,
+      maxChars,
+    );
     await this.recordTool(
       lease,
       turn.scope,

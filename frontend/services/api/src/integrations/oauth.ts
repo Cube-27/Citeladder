@@ -69,11 +69,14 @@ async function holdsIncrementalScope(db: Database, workspaceId: string) {
   return scopes.some((scope) => incrementalScopeSet.has(scope));
 }
 
-export function oauthCookieOptions(maxAge: number) {
+export function oauthCookieOptions(
+  maxAge: number,
+  path: string = endpoints.INTEGRATION_OAUTH_TRANSACTION_COOKIE_PATH,
+) {
   const isInsecure = policy.development_env_names.includes(
     (process.env.APP_ENV ?? '').toLowerCase(),
   );
-  return `Path=${endpoints.INTEGRATION_OAUTH_TRANSACTION_COOKIE_PATH}; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${isInsecure ? '' : '; Secure'}`;
+  return `Path=${path}; Max-Age=${maxAge}; HttpOnly; SameSite=Lax${isInsecure ? '' : '; Secure'}`;
 }
 
 const RETURN_PATH_MAX = 512;

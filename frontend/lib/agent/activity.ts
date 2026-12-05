@@ -69,6 +69,15 @@ const TOOL_ACTIVITY: Record<string, { verb: Verb; noun: string }> = {
   read_rank_tracking: { verb: VERB.read, noun: 'rank tracking' },
 };
 const OTHER_READ = { verb: VERB.read, noun: 'CiteLadder data' };
+const CONNECTOR_TOOL = /^([a-z][a-z0-9]{1,15})__/u;
+
+function readActivity(tool: string) {
+  const known = TOOL_ACTIVITY[tool];
+  if (known) return known;
+  const connector = CONNECTOR_TOOL.exec(tool)?.[1];
+  if (!connector) return OTHER_READ;
+  return { verb: VERB.read, noun: connector[0]?.toUpperCase() + connector.slice(1) };
+}
 
 type ActivityState = 'running' | 'done' | 'unavailable' | 'failed' | 'unknown';
 export type ActivityRow = {
@@ -98,7 +107,7 @@ function callRow(
 ): ActivityRow[] {
   const state = callState(status);
   if (!state) return [];
-  const { verb, noun } = TOOL_ACTIVITY[tool] ?? OTHER_READ;
+  const { verb, noun } = readActivity(tool);
   let outcome = '';
   if (state === 'unavailable') outcome = 'no data yet';
   else if (state === 'unknown') outcome = 'outcome unknown';

@@ -37,8 +37,8 @@ evidence append-only with provenance; PostgreSQL owns state and queues (no
 Redis); policy in config, not service code; browser APIs on same-origin
 `/api/v1`; unknown, zero, unavailable and not-applicable stay distinct; models
 never become raw truth or redefine deterministic metrics; the Agent orchestrates
-existing owners and never publishes, activates prompts, mutates externally or
-loops unboundedly.
+existing owners and never publishes, activates prompts, mutates externally
+without the person's card or standing allow, or loops unboundedly.
 
 ## Implementation workflow
 

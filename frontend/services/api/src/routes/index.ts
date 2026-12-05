@@ -23,6 +23,7 @@ import { projectRoutes } from './projects.ts';
 import { projectNoteRoutes } from './project-notes.ts';
 import { brandDiscoveryRoutes } from './brand-discoveries.ts';
 import { integrationRoutes } from './integrations.ts';
+import { agentConnectorRoutes } from './agent-connectors.ts';
 import { authRoutes } from './auth.ts';
 import { workspaceRoutes } from './workspaces.ts';
 import { MCP_CONNECTION_ROUTES } from './mcp-connections.ts';
@@ -72,6 +73,7 @@ export const ROUTE_MODULES: Readonly<Record<string, readonly ProductRoute[]>> = 
   'routes/rank-tracking.ts': rankTrackingRoutes,
   'routes/prompts.ts': promptRoutes,
   'routes/integrations.ts': integrationRoutes,
+  'routes/agent-connectors.ts': agentConnectorRoutes,
   'routes/audit-schedules.ts': auditScheduleRoutes,
   'routes/audits.ts': auditRoutes,
   'public-api/routes.ts': publicApiRoutes,

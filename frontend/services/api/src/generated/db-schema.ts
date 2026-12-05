@@ -122,6 +122,62 @@ export interface AgentChats {
   workspace_id: string;
 }
 
+export interface AgentConnectorClients {
+  authorization_endpoint: string;
+  client_id: string;
+  client_secret_encrypted: string;
+  connector_id: string;
+  created_at: Timestamp;
+  id: string;
+  issuer: string;
+  redirect_uri: string;
+  resource: string;
+  revocation_endpoint: string | null;
+  token_endpoint: string;
+}
+
+export interface AgentConnectorEnablements {
+  connector_id: string;
+  created_at: Timestamp;
+  enabled_by: string | null;
+  workspace_id: string;
+}
+
+export interface AgentConnectorGrants {
+  access_token_encrypted: string;
+  client_ref: string;
+  connector_id: string;
+  created_at: Timestamp;
+  granted_scopes: Json | null;
+  id: string;
+  refresh_claim_expires_at: Timestamp | null;
+  refresh_claim_id: string | null;
+  refresh_token_encrypted: string;
+  status: string;
+  token_expires_at: Timestamp | null;
+  token_revision: number;
+  tools: Json;
+  tools_fetched_at: Timestamp | null;
+  updated_at: Timestamp;
+  user_id: string;
+  workspace_id: string;
+}
+
+export interface AgentConnectorOauthStates {
+  browser_nonce_hash: string;
+  client_ref: string;
+  code_verifier_encrypted: string;
+  connector_id: string;
+  consumed_at: Timestamp | null;
+  created_at: Timestamp;
+  expires_at: Timestamp;
+  id: string;
+  return_to: string | null;
+  state_hash: string;
+  user_id: string;
+  workspace_id: string;
+}
+
 export interface AgentInstructionRevisions {
   created_at: Timestamp;
   created_by_user_id: string | null;
@@ -4123,6 +4179,10 @@ export interface DB {
   action_urls: ActionUrls;
   actions: Actions;
   agent_chats: AgentChats;
+  agent_connector_clients: AgentConnectorClients;
+  agent_connector_enablements: AgentConnectorEnablements;
+  agent_connector_grants: AgentConnectorGrants;
+  agent_connector_oauth_states: AgentConnectorOauthStates;
   agent_instruction_revisions: AgentInstructionRevisions;
   agent_messages: AgentMessages;
   agent_model_attempts: AgentModelAttempts;
