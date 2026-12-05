@@ -17,7 +17,7 @@ const listedTool = z.object({
 const toolPage = z.object({ tools: z.array(z.unknown()), nextCursor: z.string().optional() });
 const jsonObject = z.record(z.string(), z.json());
 
-export const cachedToolSchema = z.strictObject({
+const cachedToolSchema = z.strictObject({
   name: z.string().regex(TOOL_NAME),
   description: z.string(),
   input_schema: jsonObject,
@@ -39,7 +39,7 @@ function cached(raw: unknown): CachedTool | null {
   };
 }
 
-export async function listTools(session: McpSession): Promise<CachedTool[]> {
+async function listTools(session: McpSession): Promise<CachedTool[]> {
   const tools: CachedTool[] = [];
   let cursor: string | undefined;
   for (let count = 0; count < agentConnectors.tool_list_max_pages; count++) {

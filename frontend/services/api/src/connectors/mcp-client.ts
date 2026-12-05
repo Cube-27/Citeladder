@@ -45,7 +45,7 @@ function eventData(event: string) {
     .join('\n');
 }
 
-export async function readEventStream(response: Response, id: number, maxBytes: number) {
+async function readEventStream(response: Response, id: number, maxBytes: number) {
   const decoder = new TextDecoder();
   let buffer = '';
   let size = 0;

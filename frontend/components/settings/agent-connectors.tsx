@@ -51,10 +51,11 @@ function rowState(connector: AgentConnector): RowState {
 function Caption({ connector }: Readonly<{ connector: AgentConnector }>) {
   const { connection } = connector;
   if (connection.status === 'not_connected') return null;
+  const tools = connection.read_tools;
   return (
     <span>
-      Connected <DisplayTime value={connection.connected_at} dateOnly /> ·{' '}
-      {connection.read_tools === 1 ? '1 read tool' : `${connection.read_tools} read tools`}
+      Connected <DisplayTime value={connection.connected_at} dateOnly />
+      {tools === null ? null : ` · ${tools === 1 ? '1 read tool' : `${tools} read tools`}`}
     </span>
   );
 }

@@ -16,8 +16,11 @@ const family = 'agent-connectors';
 const base = '/api/v1/agent/connectors';
 const uuid = { scalar: { kind: 'uuid' }, required: true } as const;
 const connectorPath = {
-  connector_id: { scalar: { kind: 'str', maxLength: 16 }, required: true },
+  workspace_id: uuid,
+  connector_id: { scalar: { kind: 'str', maxLength: 64 }, required: true },
 } as const;
+const workspaceBase = `${base}/workspaces/{workspace_id}/{connector_id}`;
+const memberRoute = { family, authorize: 'workspace-path' } as const;
 const optional = { scalar: { kind: 'str' }, required: false } as const;
 const cookie = agentConnectors.transaction_cookie;
 const logger = getLogger('api.agent.connectors');
@@ -59,8 +62,8 @@ export const agentConnectorRoutes: readonly ProductRoute[] = [
     handle: async ({ c, db }) => ({ items: await listConnectors(db, member(c)) }),
   }),
   definePutRoute({
-    family,
-    path: `${base}/{connector_id}/enablement`,
+    ...memberRoute,
+    path: `${workspaceBase}/enablement`,
     status: 204,
     capability: 'manage_credentials',
     params: { path: connectorPath, query: {} },
@@ -75,28 +78,27 @@ export const agentConnectorRoutes: readonly ProductRoute[] = [
     },
   }),
   defineDeleteRoute({
-    family,
-    path: `${base}/{connector_id}/enablement`,
+    ...memberRoute,
+    path: `${workspaceBase}/enablement`,
     capability: 'manage_credentials',
     params: { path: connectorPath, query: {} },
     handle: ({ c, db }, { path }) =>
       setConnectorEnabled(db, { ...member(c), connectorId: path.connector_id, enabled: false }),
   }),
   defineDeleteRoute({
-    family,
-    path: `${base}/{connector_id}/connection`,
+    ...memberRoute,
+    path: `${workspaceBase}/connection`,
     capability: 'run',
     params: { path: connectorPath, query: {} },
     handle: ({ c, db }, { path }) =>
       disconnectConnector(db, { ...member(c), connectorId: path.connector_id, io: fetch }),
   }),
   defineGetRoute({
-    family,
-    path: `${base}/workspaces/{workspace_id}/{connector_id}/connect`,
-    authorize: 'workspace-path',
+    ...memberRoute,
+    path: `${workspaceBase}/connect`,
     capability: 'run',
     raw: true,
-    params: { path: { workspace_id: uuid, ...connectorPath }, query: { return_to: optional } },
+    params: { path: connectorPath, query: { return_to: optional } },
     response: z.null(),
     async handle({ c, db }, { path, query }) {
       const returnTo = oauthReturnPath(query.return_to);

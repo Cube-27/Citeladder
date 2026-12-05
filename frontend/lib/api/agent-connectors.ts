@@ -7,6 +7,8 @@ import { apiClient } from './client';
 import { queryKeys } from './query-keys';
 
 const base = '/agent/connectors';
+const member = (workspaceId: string, connectorId: string) =>
+  `${base}/workspaces/${workspaceId}/${connectorId}`;
 
 export const agentConnectorsApi = {
   list: async (workspaceId: string | null, signal?: AbortSignal) =>
@@ -16,13 +18,13 @@ export const agentConnectorsApi = {
       'agent.connectors',
     ).items,
   enable: (workspaceId: string, connectorId: string) =>
-    apiClient.put<void>(`${base}/${connectorId}/enablement`, null, { workspaceId }),
+    apiClient.put<void>(`${member(workspaceId, connectorId)}/enablement`, null, { workspaceId }),
   disable: (workspaceId: string, connectorId: string) =>
-    apiClient.delete<void>(`${base}/${connectorId}/enablement`, { workspaceId }),
+    apiClient.delete<void>(`${member(workspaceId, connectorId)}/enablement`, { workspaceId }),
   disconnect: (workspaceId: string, connectorId: string) =>
-    apiClient.delete<void>(`${base}/${connectorId}/connection`, { workspaceId }),
+    apiClient.delete<void>(`${member(workspaceId, connectorId)}/connection`, { workspaceId }),
   connectUrl: (workspaceId: string, connectorId: string) =>
-    `${API_BASE_URL}${base}/workspaces/${workspaceId}/${connectorId}/connect`,
+    `${API_BASE_URL}${member(workspaceId, connectorId)}/connect`,
 };
 
 export const agentConnectorQueries = {

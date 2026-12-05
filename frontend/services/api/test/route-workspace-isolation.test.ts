@@ -297,6 +297,7 @@ const FACTORIES: Record<string, (owner: SiteSeed) => Promise<string>> = {
     return row.id;
   },
   '/api/v1/agent/chats/{chat_id}': chat,
+  '/api/v1/agent/connectors/workspaces/{workspace_id}': async (owner) => owner.workspaceId,
   '/api/v1/api-keys/{key_id}': apiKey,
   '/api/v1/audits/{audit_id}': (owner) => fixtures.audit(owner),
   '/api/v1/billing/activations/{activation_id}': activation,

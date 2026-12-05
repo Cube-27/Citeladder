@@ -1,15 +1,15 @@
 import { z } from 'zod';
 
-export const agentConnectorConnectionSchema = z.discriminatedUnion('status', [
+const agentConnectorConnectionSchema = z.discriminatedUnion('status', [
   z.object({ status: z.literal('not_connected') }),
   z.object({
     status: z.enum(['connected', 'needs_reauth']),
     connected_at: z.string(),
-    read_tools: z.number().int().nonnegative(),
+    read_tools: z.number().int().nonnegative().nullable(),
   }),
 ]);
 
-export const agentConnectorSchema = z.object({
+const agentConnectorSchema = z.object({
   id: z.string(),
   name: z.string(),
   enabled: z.boolean(),

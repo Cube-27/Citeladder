@@ -56,7 +56,7 @@ export async function listConnectors(db: Database, member: Member): Promise<Agen
       .execute(),
     db
       .selectFrom('agent_connector_grants')
-      .select(['connector_id', 'status', 'created_at', 'tools'])
+      .select(['connector_id', 'status', 'created_at', 'tools', 'tools_fetched_at'])
       .where('workspace_id', '=', member.workspaceId)
       .where('user_id', '=', member.userId)
       .execute(),
@@ -74,7 +74,9 @@ export async function listConnectors(db: Database, member: Member): Promise<Agen
         ? {
             status: grant.status === 'connected' ? 'connected' : 'needs_reauth',
             connected_at: grant.created_at.toISOString(),
-            read_tools: tools.filter((tool) => tool.read_only).length,
+            read_tools: grant.tools_fetched_at
+              ? tools.filter((tool) => tool.read_only).length
+              : null,
           }
         : { status: 'not_connected' },
     };
