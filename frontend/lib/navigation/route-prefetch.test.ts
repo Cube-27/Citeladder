@@ -255,7 +255,7 @@ describe('prefetchRoute', () => {
     expect(warmed).toEqual(keys.map((key) => JSON.stringify(key)).sort());
   });
 
-  it('files a cold issue catalog under the crawl the project read names, then asks that crawl for its summary, before the dashboard lands', async () => {
+  it('files a cold issue catalog under the crawl the project read names, with no second crawl read, before the dashboard lands', async () => {
     const summary = {
       issue_count: 0,
       occurrence_count: 0,
@@ -266,7 +266,6 @@ describe('prefetchRoute', () => {
       section_counts: { technical: 0, content: 0, aeo: 0 },
     };
     const page = { items: [], next_cursor: null, summary };
-    const worst = { items: [], next_cursor: null, summary: { ...summary, issue_count: 3 } };
     const asked: string[] = [];
     const dashboard = heldAnswer();
     mswServer.use(
@@ -279,7 +278,7 @@ describe('prefetchRoute', () => {
       ),
       http.get(`/api/v1/site-crawls/${CRAWL_ID}/issues`, ({ request }) => {
         asked.push(new URL(request.url).search);
-        return HttpResponse.json(worst);
+        return HttpResponse.json(page);
       }),
     );
     prefetchRoute(client, '/issues', PROJECT);
@@ -289,10 +288,9 @@ describe('prefetchRoute', () => {
         .getQueryCache()
         .findAll({ queryKey: queryKeys.siteHealth.crawlIssues(CRAWL_ID) })
         .map((query) => query.state.data);
-      expect(filed).toHaveLength(2);
-      expect(filed).toEqual(expect.arrayContaining([page, worst]));
+      expect(filed).toEqual([page]);
     });
-    expect(asked).toEqual(['?limit=3']);
+    expect(asked).toEqual([]);
     dashboard.release();
   });
 

@@ -302,11 +302,7 @@ async function warmSiteHealth(
 }
 
 async function warmIssues(
-  [
-    { siteHealthQueries },
-    { latestCrawlQueries },
-    { emptyIssueFilters, issueCatalogParams, ISSUE_PRIORITY_PARAMS },
-  ]: [
+  [{ siteHealthQueries }, { latestCrawlQueries }, { emptyIssueFilters, issueCatalogParams }]: [
     typeof import('@/lib/api/site-health-queries'),
     typeof import('@/lib/api/site-health-latest-crawl'),
     typeof import('@/lib/site-health/issue-filters'),
@@ -318,11 +314,8 @@ async function warmIssues(
   const cachedCrawlId = client.getQueryData(dashboard.queryKey)?.crawl?.id;
   warmQuery(client, dashboard);
   const params = { ...issueCatalogParams(emptyIssueFilters, null), section: undefined };
-  const warmSummary = (crawlId: string) =>
-    warmQuery(client, siteHealthQueries.issues(workspaceId, crawlId, ISSUE_PRIORITY_PARAMS));
   if (cachedCrawlId) {
     warmQuery(client, siteHealthQueries.issues(workspaceId, cachedCrawlId, params));
-    warmSummary(cachedCrawlId);
     return;
   }
   const latest = await readFromIntent(client, latestCrawlQueries.issues(scope, params));
@@ -330,7 +323,6 @@ async function warmIssues(
   const { crawl_id: crawlId, ...page } = latest;
   const key = siteHealthQueries.issues(workspaceId, crawlId, params).queryKey;
   if (client.getQueryData(key) === undefined) client.setQueryData(key, page);
-  warmSummary(crawlId);
 }
 
 const shellReads = () => import('@/lib/api/actions');

@@ -51,6 +51,8 @@ export type FilterDefinition = FilterBase &
     | Readonly<{ kind: 'custom'; content: ReactNode }>
   );
 
+export type ChoiceFilter = Extract<FilterDefinition, { kind: 'choice' }>;
+
 export function choiceFilter<T extends string>({
   id,
   label,
@@ -77,7 +79,7 @@ export function choiceFilter<T extends string>({
   icon?: FilterIcon;
   windowLabel?: string;
   disabled?: boolean;
-}>): FilterDefinition {
+}>): ChoiceFilter {
   const options = groups.flatMap((group) => group.options);
   const labelOf = (key: T) => options.find((option) => option.value === key)?.label ?? label;
   return {

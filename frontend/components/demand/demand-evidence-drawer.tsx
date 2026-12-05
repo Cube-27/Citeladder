@@ -162,13 +162,9 @@ function demandEvidenceDetails(signal: DemandSignal) {
     cohortMedianCtr: numericMetric(signal, 'cohort_median_ctr'),
     positionBand:
       typeof rawBand === 'number' && Number.isFinite(rawBand) ? Math.floor(rawBand) : null,
-    metricRowCount: sourceCount(evidence.source_metric_row_ids),
-    artifactCount: sourceCount(evidence.source_artifact_ids),
+    metricRowCount: signal.source_metric_row_count,
+    artifactCount: signal.source_artifact_count,
   };
-}
-
-function sourceCount(value: unknown): number | null {
-  return Array.isArray(value) ? value.length : null;
 }
 
 function ProvenanceCount({ value }: Readonly<{ value: number | null }>) {

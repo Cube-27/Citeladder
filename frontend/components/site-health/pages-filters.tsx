@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 
 import { choiceFilter, type FilterDefinition } from '@/components/ui/all-filters';
+import { ChoiceOptions } from '@/components/ui/filter-chip';
 import type { PageFilterParams, PageScoreRole } from '@/lib/api/site-health';
 import { siteHealthQueries } from '@/lib/api/site-health-queries';
 import { ISSUE_FILTER_OPTION_LIMIT } from '@/lib/config/site-health';
@@ -108,42 +109,67 @@ export function pagesFilterParams(
   };
 }
 
-export function usePagesFilters({
-  workspaceId,
-  crawlId,
-}: Readonly<{
-  workspaceId: string;
-  crawlId: string;
-}>): FilterDefinition[] {
-  const state = usePagesFilterState();
-  const { data } = useQuery(
-    siteHealthQueries.issues(workspaceId, crawlId, { limit: ISSUE_FILTER_OPTION_LIMIT }),
-  );
+type IssueRuleSource = Readonly<{ workspaceId: string; crawlId: string }>;
+type RuleChoice = Readonly<{ rule: string; setRule: (rule: string) => void }>;
+
+const issueRuleOptions = ({ workspaceId, crawlId }: IssueRuleSource) =>
+  siteHealthQueries.issues(workspaceId, crawlId, { limit: ISSUE_FILTER_OPTION_LIMIT });
+
+function useIssueRuleFilter({
+  source,
+  choice,
+  loadOptions,
+}: Readonly<{ source: IssueRuleSource; choice: RuleChoice; loadOptions: boolean }>) {
+  const { data } = useQuery({ ...issueRuleOptions(source), enabled: loadOptions });
   const rules = new Map(
     (data?.items ?? [])
       .filter((issue) => !isSiteLevelRule(issue.rule_id))
       .map((issue) => [issue.rule_id, issueTitle(issue)]),
   );
-  if (state.rule && state.rule !== ANY_ISSUE && !rules.has(state.rule))
-    rules.set(state.rule, state.rule);
+  if (choice.rule && choice.rule !== ANY_ISSUE && !rules.has(choice.rule))
+    rules.set(choice.rule, choice.rule);
+  return choiceFilter({
+    id: 'rule',
+    label: 'Issue',
+    value: choice.rule,
+    defaultValue: '',
+    searchable: true,
+    onChange: choice.setRule,
+    groups: [
+      {
+        options: [
+          { value: '', label: 'All pages' },
+          { value: ANY_ISSUE, label: 'Any issue' },
+          ...[...rules].map(([value, label]) => ({ value, label })),
+        ],
+      },
+    ],
+  });
+}
+
+function IssueRuleOptions({
+  source,
+  choice,
+}: Readonly<{ source: IssueRuleSource; choice: RuleChoice }>) {
+  return <ChoiceOptions filter={useIssueRuleFilter({ source, choice, loadOptions: true })} />;
+}
+
+export function usePagesFilters(source: IssueRuleSource): FilterDefinition[] {
+  const state = usePagesFilterState();
+  const choice = { rule: state.rule, setRule: state.setRule };
+  const named = state.rule !== '' && state.rule !== ANY_ISSUE;
+  const rule = useIssueRuleFilter({ source, choice, loadOptions: named });
   return [
-    choiceFilter({
-      id: 'rule',
-      label: 'Issue',
-      value: state.rule,
-      defaultValue: '',
-      searchable: true,
-      onChange: state.setRule,
-      groups: [
-        {
-          options: [
-            { value: '', label: 'All pages' },
-            { value: ANY_ISSUE, label: 'Any issue' },
-            ...[...rules].map(([value, label]) => ({ value, label })),
-          ],
-        },
-      ],
-    }),
+    {
+      kind: 'custom',
+      id: rule.id,
+      label: rule.label,
+      valueLabel: rule.valueLabel,
+      isDefault: rule.isDefault,
+      defaultLabel: rule.defaultLabel,
+      reset: rule.reset,
+      content: <IssueRuleOptions source={source} choice={choice} />,
+    },
     choiceFilter({
       id: 'indexable',
       label: 'Indexable',
