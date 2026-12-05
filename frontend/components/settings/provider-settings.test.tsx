@@ -52,10 +52,11 @@ describe('ProviderSettings', () => {
       dataforseo.getByText('ChatGPT Search · Gemini · Google AI Overview · Google AI Mode'),
     ).toBeInTheDocument();
     expect((await row('OpenAI')).getByText('ChatGPT API')).toBeInTheDocument();
+    expect((await row('cloro')).getByText('Meta AI')).toBeInTheDocument();
     expect(screen.queryByText(new RegExp(CHATGPT_MODEL))).toBeNull();
     expect(screen.getByRole('heading', { name: 'Google' })).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Anthropic' })).toBeInTheDocument();
-    expect(screen.getAllByText('Not connected')).toHaveLength(4);
+    expect(screen.getAllByText('Not connected')).toHaveLength(5);
     expect(screen.queryByText(/coming soon/i)).toBeNull();
     expect(screen.queryByLabelText(/api login/i)).toBeNull();
   });

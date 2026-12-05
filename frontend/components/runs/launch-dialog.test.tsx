@@ -315,6 +315,37 @@ describe('Inline provider setup', () => {
     await screen.findByRole('button', { name: 'Launch run' });
     expect(screen.queryByRole('region', { name: 'Connect Anthropic' })).toBeNull();
   });
+
+  it('puts cloro engines in their own group below DataForSEO, unlocked by one cloro key', async () => {
+    stubApis();
+    vi.spyOn(providersApi, 'getCatalog').mockResolvedValue(providerCatalogFixture as never);
+    vi.spyOn(providersApi, 'getConnectionStates').mockResolvedValue({
+      workspace_id: WORKSPACE_ID,
+      providers: [],
+    } as never);
+    renderWithProviders(
+      <RoutedLaunchDialog
+        open
+        onOpenChange={() => undefined}
+        projectId={PROJECT_ID}
+        fixedPromptIds={PROMPT_IDS}
+      />,
+    );
+    const cloro = await screen.findByRole('group', { name: 'cloro' });
+    const groupNames = screen
+      .getAllByRole('group')
+      .map(
+        (group) =>
+          document.getElementById(group.getAttribute('aria-labelledby') ?? '')?.textContent,
+      );
+    expect(groupNames.slice(-3)).toEqual(['Consumer apps', 'cloro', 'Direct APIs']);
+    expect(
+      within(cloro).getByRole('button', { name: 'Meta AI, not connected' }),
+    ).toBeInTheDocument();
+    fireEvent.click(within(cloro).getByRole('button', { name: 'Connect' }));
+    const setup = await screen.findByRole('region', { name: 'Connect cloro' });
+    expect(within(setup).getByLabelText(/api key/i)).toBeInTheDocument();
+  });
 });
 
 describe('Engine availability changes', () => {

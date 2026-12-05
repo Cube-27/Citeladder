@@ -13,7 +13,7 @@ import { Columns, Inline, Stack } from '@/components/ui/layout';
 import { Select } from '@/components/ui/select';
 import { Check, Minus, Plus, X } from '@/lib/icons';
 import type { MutationNotice as MutationNoticeData } from '@/lib/api/mutation-notice';
-import type { LogicalEngine, Prompt, PromptSet } from '@citeladder/contracts';
+import type { LogicalEngine, Prompt, PromptSet, TransportProvider } from '@citeladder/contracts';
 import type { ProjectMarket } from '@citeladder/contracts/markets';
 import { useEngineCatalog } from '@/lib/providers/engines';
 import {
@@ -35,7 +35,13 @@ import { Tag } from '@/components/ui/tag';
 import { pluralCount } from '@/lib/format';
 import { TRANSPORT_DOMAINS, TRANSPORT_LABELS } from '@/lib/providers/catalog';
 
-const SCRAPED_TRANSPORT = 'dataforseo';
+const CONSUMER_GROUPS = [
+  { transport: 'dataforseo', label: 'Consumer apps' },
+  { transport: 'cloro', label: 'cloro' },
+] as const satisfies readonly { transport: TransportProvider; label: string }[];
+const CONSUMER_TRANSPORTS: readonly (TransportProvider | null)[] = CONSUMER_GROUPS.map(
+  (group) => group.transport,
+);
 
 type PromptSetsRead = RetryableRead & Readonly<{ status: 'pending' | 'error' | 'success' }>;
 
@@ -389,11 +395,15 @@ export function LaunchDialogView({
   const sheetId = useId();
   const labelId = useId();
   const selected = new Set(engines);
-  const scraped = catalog.order.filter((engine) => catalog.transport(engine) === SCRAPED_TRANSPORT);
-  const direct = catalog.order.filter((engine) => catalog.transport(engine) !== SCRAPED_TRANSPORT);
+  const consumer = CONSUMER_GROUPS.map((group) => ({
+    ...group,
+    engines: catalog.order.filter((engine) => catalog.transport(engine) === group.transport),
+  })).filter((group) => group.engines.length > 0);
+  const direct = catalog.order.filter(
+    (engine) => !CONSUMER_TRANSPORTS.includes(catalog.transport(engine)),
+  );
   const connected = catalog.order.filter((engine) => configuredEngines.includes(engine));
   const allSelected = connected.length > 0 && connected.every((engine) => selected.has(engine));
-  const scrapedConnected = scraped.some((engine) => configuredEngines.includes(engine));
   const tile = (engine: LogicalEngine, connect: 'pill' | 'lock') => {
     const ready = configuredEngines.includes(engine);
     const transport = catalog.transport(engine);
@@ -482,20 +492,22 @@ export function LaunchDialogView({
               {allSelected ? 'Deselect all' : 'Select all connected'}
             </Button>
           </Inline>
-          {scraped.length ? (
+          {consumer.map((group) => (
             <ChoiceTileGroup
-              label="Consumer apps"
+              key={group.transport}
+              label={group.label}
               banner={
                 <ScrapedBanner
-                  count={scraped.length}
-                  connected={scrapedConnected}
-                  onConnect={() => setConnecting(scraped[0] ?? null)}
+                  transport={group.transport}
+                  count={group.engines.length}
+                  connected={group.engines.some((engine) => configuredEngines.includes(engine))}
+                  onConnect={() => setConnecting(group.engines[0] ?? null)}
                 />
               }
             >
-              {scraped.map((engine) => tile(engine, 'lock'))}
+              {group.engines.map((engine) => tile(engine, 'lock'))}
             </ChoiceTileGroup>
-          ) : null}
+          ))}
           {direct.length ? (
             <ChoiceTileGroup label="Direct APIs" aside="Bring your own API key">
               {direct.map((engine) => tile(engine, 'pill'))}
@@ -509,14 +521,21 @@ export function LaunchDialogView({
 }
 
 function ScrapedBanner({
+  transport,
   count,
   connected,
   onConnect,
-}: Readonly<{ count: number; connected: boolean; onConnect: () => void }>) {
+}: Readonly<{
+  transport: TransportProvider;
+  count: number;
+  connected: boolean;
+  onConnect: () => void;
+}>) {
+  const name = TRANSPORT_LABELS[transport];
   if (connected)
     return (
       <Inline gap="compact">
-        <StatusMark tone="positive">DataForSEO connected</StatusMark>
+        <StatusMark tone="positive">{name} connected</StatusMark>
         <Button variant="quiet" onClick={onConnect}>
           Edit
         </Button>
@@ -526,13 +545,13 @@ function ScrapedBanner({
     <Inline gap="compact" justify="between" box="fill">
       <Inline gap="compact">
         <BrandMark
-          name="DataForSEO"
-          logoUrl={TRANSPORT_LOGOS.dataforseo}
-          websiteUrl={TRANSPORT_DOMAINS.dataforseo}
+          name={name}
+          logoUrl={TRANSPORT_LOGOS[transport]}
+          websiteUrl={TRANSPORT_DOMAINS[transport]}
         />
         <Text as="p" variant="caption">
           <Text as="span" variant="caption-value">
-            Powered by DataForSEO.
+            Powered by {name}.
           </Text>{' '}
           Connect once to unlock all {count} consumer apps.
         </Text>
