@@ -221,7 +221,7 @@ function TopicName({
   if (!topicId) return <Absence state="none" label="No topic" />;
   const name = names?.get(topicId);
   if (name === undefined) return <Absence state="unavailable" />;
-  return <ClampText text="description">{name}</ClampText>;
+  return <ClampText>{name}</ClampText>;
 }
 
 function PromptRowMenu({

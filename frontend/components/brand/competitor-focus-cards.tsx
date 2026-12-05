@@ -97,9 +97,7 @@ export function NamedInsteadOfYou({ focus }: Readonly<{ focus: CompetitorFocus }
             </ClampText>
           </TableCell>
           <TableCell>
-            <ClampText lines={1} text="description">
-              {row.topic}
-            </ClampText>
+            <ClampText lines={1}>{row.topic}</ClampText>
           </TableCell>
           <TableCell numeric>
             {row.engines} of {row.engines_answered}
