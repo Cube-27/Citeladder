@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Input } from '@/components/ui/input';
+import { Stepper } from '@/components/ui/stepper';
 import { Stack } from '@/components/ui/layout';
 import { SectionStack } from '@/components/ui/section';
 import { SettingField, SettingRow, SettingRows, SettingsGroup } from '@/components/ui/setting-row';
@@ -199,15 +199,14 @@ function CountField({
   return (
     <SettingField inline label="Number of prompts" hint={`1–${max}`}>
       {(field) => (
-        <Input
+        <Stepper
           {...field}
-          type="number"
-          inputMode="numeric"
+          decreaseLabel="Fewer prompts"
+          increaseLabel="More prompts"
           min={1}
           max={max}
-          width="quantity"
           value={settings.count}
-          onChange={(event) => onChange({ ...settings, count: event.target.value })}
+          onValueChange={(count) => onChange({ ...settings, count })}
         />
       )}
     </SettingField>

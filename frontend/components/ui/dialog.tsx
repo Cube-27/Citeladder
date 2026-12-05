@@ -66,7 +66,6 @@ export function Dialog({
   toolbar,
   tone = 'default',
   width = 'narrow',
-  sheet,
 }: Readonly<{
   open: boolean;
   onOpenChange: (open: boolean) => void;
@@ -77,7 +76,6 @@ export function Dialog({
   toolbar?: ReactNode;
   tone?: 'default' | 'danger';
   width?: 'narrow' | 'wide' | 'prose' | 'detail' | 'answer';
-  sheet?: Readonly<{ content: ReactNode; onClose: () => void }> | null;
 }>) {
   const returnFocus = useReturnFocus(open);
   const danger = tone === 'danger';
@@ -99,11 +97,6 @@ export function Dialog({
               target.focus();
             }}
             onCloseAutoFocus={returnFocus}
-            onEscapeKeyDown={(event) => {
-              if (!sheet) return;
-              event.preventDefault();
-              sheet.onClose();
-            }}
             className={cn(
               SHEET_FACE,
               'dialog-panel z-modal fixed left-1/2 flex w-dialog-fit -translate-x-1/2 flex-col overflow-hidden',
@@ -113,7 +106,7 @@ export function Dialog({
               !answer && overlayWidth(danger || width === 'answer' ? 'narrow' : width),
             )}
           >
-            <div inert={Boolean(sheet)} className="contents">
+            <div className="contents">
               <DialogHeader
                 title={title}
                 description={description}
@@ -133,7 +126,6 @@ export function Dialog({
               )}
               <DialogBody footer={footer}>{children}</DialogBody>
             </div>
-            {sheet?.content}
           </DialogPrimitive.Content>
         </ButtonEmphasis>
       </DialogPrimitive.Portal>

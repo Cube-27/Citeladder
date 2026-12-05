@@ -135,12 +135,6 @@ export function LaunchDialog({
   const [repetitions, setRepetitions] = useState(DEFAULT_REPETITIONS);
   const markets = useProjectMarkets(projectId, workspaceId, open);
   const [marketIds, setMarketIds] = useState<(string | null)[]>([null]);
-  const [connecting, setConnecting] = useState<LogicalEngine | null>(null);
-  const [wasOpen, setWasOpen] = useState(open);
-  if (open !== wasOpen) {
-    setWasOpen(open);
-    if (!open) setConnecting(null);
-  }
   const [batchIndex, setBatchIndex] = useState<number | null>(null);
   const promptSelection = useMemo(
     () =>
@@ -235,8 +229,6 @@ export function LaunchDialog({
       launchPending={launchMutation.isPending}
       launchNotice={launchNotice}
       onLaunch={launch}
-      connecting={connecting}
-      setConnecting={setConnecting}
       promptSetLocked={fixedSelection.locked}
       promptSelectionLabel={fixedSelection.label}
       blocker={blocker}

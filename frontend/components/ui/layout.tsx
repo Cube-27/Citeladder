@@ -203,12 +203,15 @@ export function Inline({
 const COLUMN_TEMPLATE = {
   'label-value': 'grid-cols-label-value phone:grid-cols-1',
   'fields-action': 'grid-cols-[1fr_1fr_auto]',
-  'fields-stepper': 'desktop:grid-cols-[minmax(0,3fr)_minmax(0,2fr)_auto]',
+  'fields-stepper': 'desktop:grid-cols-[minmax(0,22rem)_minmax(0,11rem)_auto] justify-start',
   'body-field': 'grid-cols-[minmax(0,1fr)_96px]',
   choices: 'grid-cols-[auto_auto] justify-start',
   'rail-panel': 'desktop:grid-cols-label-value',
   'halves-desktop': 'desktop:grid-cols-2',
   two: 'grid-cols-2',
+  thirds: 'grid-cols-3 phone:grid-cols-1',
+  'engine-key': 'grid-cols-[minmax(0,13rem)_minmax(0,1fr)_7.5rem] phone:grid-cols-1 items-center',
+  'pair-action': 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7.5rem] phone:grid-cols-1 items-center',
 } as const;
 
 type ColumnTemplate = keyof typeof COLUMN_TEMPLATE;

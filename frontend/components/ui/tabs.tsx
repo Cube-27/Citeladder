@@ -346,7 +346,16 @@ const TAB_PANEL_BOX = {
   block: undefined,
   shrink: 'min-w-0',
   'fill-column': 'flex min-h-0 flex-1 flex-col',
+  stacked: 'col-start-1 row-start-1 [&[hidden]]:invisible [&[hidden]]:block',
 } as const;
+
+export function TabStack({ children }: Readonly<{ children: ReactNode }>) {
+  return <div className="grid">{children}</div>;
+}
+
+export function PillTabRow<T extends string>({ items, ariaLabel, onIntent }: TabRowProps<T>) {
+  return <TabStrip kind="section" items={items} ariaLabel={ariaLabel} onIntent={onIntent} />;
+}
 
 export function TabPanel({
   value,
