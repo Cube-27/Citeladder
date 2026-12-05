@@ -184,6 +184,20 @@ function searchSignals(r: JoinedPage, searchComplete: boolean, clicks: Leg) {
     search_position: r.position,
   };
 }
+function conversions(
+  r: JoinedPage,
+  context: Awaited<ReturnType<typeof pageContext>>,
+  flagged: boolean,
+) {
+  let keyEvents = r.key_events;
+  if (keyEvents === null) keyEvents = context.ga4Complete ? 0 : null;
+  else if (keyEvents === 0 && flagged) keyEvents = null;
+  let revenue = context.currencyCode === null ? null : r.purchase_revenue;
+  if (r.sessions === null)
+    revenue = context.currencyCode && context.ga4Complete && context.revenueMeasured ? 0 : null;
+  else if (revenue === 0 && flagged) revenue = null;
+  return { key_events: keyEvents, purchase_revenue: revenue };
+}
 function pageRow(
   r: JoinedPage,
   context: Awaited<ReturnType<typeof pageContext>>,
@@ -228,13 +242,6 @@ function pageRow(
     ...strings(r.analytics_quality),
     ...quality.flatMap((q) => q.flags).filter((f) => f !== 'unavailable'),
   ];
-  let keyEvents = r.key_events;
-  if (keyEvents === null) keyEvents = context.ga4Complete ? 0 : null;
-  else if (keyEvents === 0 && flags.length > 0) keyEvents = null;
-  let revenue = context.currencyCode === null ? null : r.purchase_revenue;
-  if (r.sessions === null)
-    revenue = context.currencyCode && context.ga4Complete && context.revenueMeasured ? 0 : null;
-  else if (revenue === 0 && flags.length > 0) revenue = null;
   return {
     url_hash: r.url_hash,
     canonical_url: r.canonical_url,
@@ -272,8 +279,7 @@ function pageRow(
       flags,
       comparable,
     ),
-    key_events: keyEvents,
-    purchase_revenue: revenue,
+    ...conversions(r, context, flags.length > 0),
     errors_4xx: r.errors_4xx ?? (context.crawlComplete ? 0 : null),
     errors_5xx: r.errors_5xx ?? (context.crawlComplete ? 0 : null),
     last_crawl: r.last_crawl,

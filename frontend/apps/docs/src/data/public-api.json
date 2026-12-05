@@ -1954,6 +1954,9 @@
           "window_end": {
             "type": "string"
           },
+          "currency_code": {
+            "type": ["string", "null"]
+          },
           "items": {
             "type": "array",
             "items": {
@@ -2001,6 +2004,9 @@
                 "key_events": {
                   "type": ["number", "null"]
                 },
+                "purchase_revenue": {
+                  "type": ["number", "null"]
+                },
                 "last_crawl": {
                   "type": ["string", "null"]
                 },
@@ -2026,6 +2032,7 @@
                 "search_position",
                 "organic_sessions",
                 "key_events",
+                "purchase_revenue",
                 "last_crawl",
                 "errors_4xx",
                 "errors_5xx"
@@ -2081,6 +2088,7 @@
         "required": [
           "window_start",
           "window_end",
+          "currency_code",
           "items",
           "next_cursor",
           "observed_crawl_coverage"
@@ -11687,6 +11695,7 @@
                 "example": {
                   "window_start": "Example window start",
                   "window_end": "Example window end",
+                  "currency_code": null,
                   "items": [
                     {
                       "url_hash": "Example url hash",
@@ -11733,6 +11742,7 @@
                         "reason": null
                       },
                       "key_events": null,
+                      "purchase_revenue": null,
                       "last_crawl": null,
                       "errors_4xx": null,
                       "errors_5xx": null
