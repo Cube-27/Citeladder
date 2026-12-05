@@ -18,6 +18,7 @@ export class NotionServer {
   rejectNext = false;
   failToolList = false;
   readonly revoked: string[] = [];
+  readonly toolCalls: { name: string; arguments: unknown }[] = [];
   readonly fetch: ConnectorFetch = async (url, init) => {
     const { pathname } = new URL(url);
     const body = typeof init.body === 'string' ? init.body : '';
@@ -77,7 +78,11 @@ export class NotionServer {
       return new Response(null, { status: 401 });
     }
     if (method === 'DELETE') return new Response(null, { status: 200 });
-    const message = JSON.parse(body) as { id?: number; method: string };
+    const message = JSON.parse(body) as {
+      id?: number;
+      method: string;
+      params?: { name?: string; arguments?: unknown };
+    };
     if (message.id === undefined) return new Response(null, { status: 202 });
     if (message.method === 'initialize')
       return json({ jsonrpc: '2.0', id: message.id, result: recorded.initialize }, 200, {
@@ -87,7 +92,10 @@ export class NotionServer {
       return new Response(null, { status: 503 });
     if (message.method === 'tools/list')
       return json({ jsonrpc: '2.0', id: message.id, result: { tools: recorded.tools } });
-    const event = `event: message\rdata: ${JSON.stringify({ jsonrpc: '2.0', id: message.id, result: recorded.search_result })}\r\r`;
+    const name = message.params?.name ?? '';
+    this.toolCalls.push({ name, arguments: message.params?.arguments });
+    const answer = name === 'notion-create-pages' ? recorded.create_result : recorded.search_result;
+    const event = `event: message\rdata: ${JSON.stringify({ jsonrpc: '2.0', id: message.id, result: answer })}\r\r`;
     return new Response(`: keepalive\r\r${event}`, {
       status: 200,
       headers: { 'content-type': 'Text/Event-Stream; charset=utf-8' },

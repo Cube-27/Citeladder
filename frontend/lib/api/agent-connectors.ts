@@ -23,9 +23,18 @@ export const agentConnectorsApi = {
     apiClient.delete<void>(`${member(workspaceId, connectorId)}/enablement`, { workspaceId }),
   disconnect: (workspaceId: string, connectorId: string) =>
     apiClient.delete<void>(`${member(workspaceId, connectorId)}/connection`, { workspaceId }),
-  connectUrl: (workspaceId: string, connectorId: string) =>
+  revokeAllow: (workspaceId: string, connectorId: string, tool: string) =>
+    apiClient.delete<void>(
+      `${member(workspaceId, connectorId)}/allows/${encodeURIComponent(tool)}`,
+      { workspaceId },
+    ),
+  connectUrl: (
+    workspaceId: string,
+    connectorId: string,
+    returnTo = `/settings?${new URLSearchParams({ tab: 'connectors', workspace: workspaceId })}`,
+  ) =>
     `${API_BASE_URL}${member(workspaceId, connectorId)}/connect?${new URLSearchParams({
-      return_to: `/settings?${new URLSearchParams({ tab: 'connectors', workspace: workspaceId })}`,
+      return_to: returnTo,
     })}`,
 };
 
@@ -37,7 +46,7 @@ export const agentConnectorQueries = {
     }),
 };
 
-const refreshing = (run: (connectorId: string) => Promise<void>) =>
+const refreshing = <Input>(run: (input: Input) => Promise<void>) =>
   mutationOptions({
     mutationFn: run,
     // oxlint-disable-next-line max-params
@@ -48,9 +57,13 @@ const refreshing = (run: (connectorId: string) => Promise<void>) =>
 
 export const agentConnectorMutations = {
   enable: (workspaceId: string) =>
-    refreshing((connectorId) => agentConnectorsApi.enable(workspaceId, connectorId)),
+    refreshing((connectorId: string) => agentConnectorsApi.enable(workspaceId, connectorId)),
   disable: (workspaceId: string) =>
-    refreshing((connectorId) => agentConnectorsApi.disable(workspaceId, connectorId)),
+    refreshing((connectorId: string) => agentConnectorsApi.disable(workspaceId, connectorId)),
   disconnect: (workspaceId: string) =>
-    refreshing((connectorId) => agentConnectorsApi.disconnect(workspaceId, connectorId)),
+    refreshing((connectorId: string) => agentConnectorsApi.disconnect(workspaceId, connectorId)),
+  revokeAllow: (workspaceId: string) =>
+    refreshing(({ connectorId, tool }: { connectorId: string; tool: string }) =>
+      agentConnectorsApi.revokeAllow(workspaceId, connectorId, tool),
+    ),
 };

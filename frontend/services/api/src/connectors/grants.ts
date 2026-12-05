@@ -5,6 +5,7 @@ import { notFound } from '../errors.ts';
 import { integrationSecrets } from '../integrations/config.ts';
 import { getLogger } from '../logging.ts';
 import type { ConnectorFetch } from './http.ts';
+import { memberAllows, revokeConnectorAllows } from './allows.ts';
 import { removeGrant, revokeTokens } from './tokens.ts';
 import { cachedToolsSchema } from './tools.ts';
 
@@ -48,7 +49,7 @@ export async function setConnectorEnabled(
 }
 
 export async function listConnectors(db: Database, member: Member): Promise<AgentConnector[]> {
-  const [enabled, grants] = await Promise.all([
+  const [enabled, grants, allows] = await Promise.all([
     db
       .selectFrom('agent_connector_enablements')
       .select('connector_id')
@@ -60,12 +61,14 @@ export async function listConnectors(db: Database, member: Member): Promise<Agen
       .where('workspace_id', '=', member.workspaceId)
       .where('user_id', '=', member.userId)
       .execute(),
+    memberAllows(db, member),
   ]);
   const on = new Set(enabled.map((row) => row.connector_id));
   const byConnector = new Map(grants.map((grant) => [grant.connector_id, grant]));
   return agentConnectors.connectors.map((connector) => {
     const grant = byConnector.get(connector.id);
     const tools = cachedToolsSchema.safeParse(grant?.tools).data ?? [];
+    const title = (name: string) => tools.find((tool) => tool.name === name)?.title ?? name;
     return {
       id: connector.id,
       name: connector.name,
@@ -77,6 +80,12 @@ export async function listConnectors(db: Database, member: Member): Promise<Agen
             read_tools: grant.tools_fetched_at
               ? tools.filter((tool) => tool.read_only).length
               : null,
+            write_tools: grant.tools_fetched_at
+              ? tools.filter((tool) => !tool.read_only).length
+              : null,
+            allowed_tools: allows
+              .filter((allow) => allow.connector_id === connector.id)
+              .map((allow) => ({ name: allow.tool_name, title: title(allow.tool_name) })),
           }
         : { status: 'not_connected' },
     };
@@ -89,6 +98,7 @@ export async function disconnectConnector(
 ) {
   const removed = await removeGrant(db, input);
   if (!removed) throw notFound('Connector connection');
+  await revokeConnectorAllows(db, input);
   const client = await db
     .selectFrom('agent_connector_clients')
     .selectAll()

@@ -61,6 +61,8 @@ import { logLaneFailure } from '../queue/lane-log.ts';
 import { AGENT_LANE } from '../queue/task-queue.ts';
 import { ToolRegistry, type ToolOutcome } from './tools.ts';
 import type { TurnConnectors } from './connector-tools.ts';
+import { approvedCall, approvedResult, stageConnectorCard } from './connector-proposals.ts';
+import { chatConnectorsOff } from './messages.ts';
 import {
   nextSearches,
   noReply,
@@ -95,7 +97,7 @@ export type RuntimeDependencies = {
   config: () => ServiceConfig;
   connectors: (
     db: Database,
-    input: { scope: Scope; signal?: AbortSignal },
+    input: { scope: Scope; signal?: AbortSignal; off: readonly string[] },
   ) => Promise<TurnConnectors>;
 };
 export type Turn = Awaited<ReturnType<AgentRuntime['load']>> & { connectors: TurnConnectors };
@@ -240,7 +242,11 @@ export class AgentRuntime {
   private async turn(lease: Lease, latest: Progress, signal?: AbortSignal, events?: TurnEvents) {
     signal?.throwIfAborted();
     const loaded = await this.load(lease);
-    const connectors = await this.deps.connectors(this.db, { scope: loaded.scope, signal });
+    const connectors = await this.deps.connectors(this.db, {
+      scope: loaded.scope,
+      signal,
+      off: chatConnectorsOff(loaded.chat),
+    });
     try {
       return await this.converse(lease, { ...loaded, connectors }, { latest, signal, events });
     } finally {
@@ -255,6 +261,7 @@ export class AgentRuntime {
     const { budget } = turn;
     const model = await this.deps.modelFor(turn.run);
     const { state, kept } = this.opened(turn, model, latest);
+    if (turn.manifest.approved) await this.approved({ lease, turn, state, signal });
     const history = kept.flatMap((item) => item.messages);
     const system = systemPrefix(this.deps.catalog);
     const tools = [
@@ -339,6 +346,34 @@ export class AgentRuntime {
     if (result.stop === 'refusal') throw new AgentError('model_refused');
     return result;
   }
+  private async approved({
+    lease,
+    turn,
+    state,
+    signal,
+  }: {
+    lease: Lease;
+    turn: Turn;
+    state: TurnState;
+    signal?: AbortSignal;
+  }) {
+    const ref = turn.manifest.approved;
+    if (!ref) return;
+    const found = await approvedCall(this.db, {
+      scope: turn.scope,
+      ref,
+      offered: (name) => turn.connectors.has(name),
+    });
+    let text = found.kind === 'skipped' ? found.text : '';
+    if (found.kind === 'call') {
+      state.toolsUsed++;
+      text = approvedResult(
+        found.name,
+        await this.read(lease, turn, state, 1, found.call, null, signal),
+      );
+    }
+    state.messages[0]?.content.splice(-1, 0, { type: 'text', text });
+  }
   private async runTools(
     lease: Lease,
     turn: Turn,
@@ -359,6 +394,12 @@ export class AgentRuntime {
         return Promise.resolve(
           result(call, 'The turn has reached its last step. Answer without this call.', true),
         );
+      }
+      const card = turn.connectors.cardFor(call.name);
+      if (card) {
+        const staged = stageConnectorCard(state, { scope: turn.scope, card, args: call.input });
+        tool(staged.ok ? 'completed' : 'refused');
+        return Promise.resolve(result(call, staged.text, !staged.ok));
       }
       if (isBuiltin(call.name))
         return runBuiltin(this.db, this.deps, { turn, state, call }).then((outcome) => {

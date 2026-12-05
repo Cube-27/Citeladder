@@ -107,6 +107,7 @@ export interface ActionUrls {
 export interface AgentChats {
   action_id: string | null;
   archived_at: Timestamp | null;
+  connectors_off: Generated<Json>;
   context_refs: Json;
   created_at: Timestamp;
   created_by_user_id: string | null;
@@ -174,6 +175,14 @@ export interface AgentConnectorOauthStates {
   id: string;
   return_to: string | null;
   state_hash: string;
+  user_id: string;
+  workspace_id: string;
+}
+
+export interface AgentConnectorToolAllows {
+  connector_id: string;
+  created_at: Timestamp;
+  tool_name: string;
   user_id: string;
   workspace_id: string;
 }
@@ -4183,6 +4192,7 @@ export interface DB {
   agent_connector_enablements: AgentConnectorEnablements;
   agent_connector_grants: AgentConnectorGrants;
   agent_connector_oauth_states: AgentConnectorOauthStates;
+  agent_connector_tool_allows: AgentConnectorToolAllows;
   agent_instruction_revisions: AgentInstructionRevisions;
   agent_messages: AgentMessages;
   agent_model_attempts: AgentModelAttempts;

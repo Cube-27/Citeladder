@@ -1,6 +1,7 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
 import { isConnectorTool } from '../connectors/tools.ts';
+import { APPROVED_RESULT } from './connector-proposals.ts';
 import type { Database } from '../db/database.ts';
 import {
   blocksSchema,
@@ -86,14 +87,15 @@ function withheldConnectorResults(messages: ConversationMessage[], own: boolean)
       ),
     ),
   );
-  if (!connectorCalls.size) return messages;
+  const withheld = (block: ConversationBlock) =>
+    (block.type === 'tool_result' && connectorCalls.has(String(block.tool_use_id))) ||
+    (block.type === 'text' && String(block.text).startsWith(APPROVED_RESULT));
   return messages.map((message) => ({
     ...message,
-    content: message.content.map((block) =>
-      block.type === 'tool_result' && connectorCalls.has(String(block.tool_use_id))
-        ? { ...block, content: WITHHELD }
-        : block,
-    ),
+    content: message.content.map((block) => {
+      if (!withheld(block)) return block;
+      return block.type === 'text' ? { ...block, text: WITHHELD } : { ...block, content: WITHHELD };
+    }),
   }));
 }
 

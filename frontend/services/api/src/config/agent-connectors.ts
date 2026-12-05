@@ -25,6 +25,7 @@ const schema = z.strictObject({
   tool_list_max_pages: positive,
   max_tools_per_connector: positive,
   tool_description_max_chars: positive,
+  tool_title_max_chars: positive,
   token_refresh_skew_seconds: positive,
   token_refresh_claim_seconds: positive,
   token_refresh_wait_ms: positive,

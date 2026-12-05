@@ -4,6 +4,7 @@ import { getCookie } from 'hono/cookie';
 import { z } from 'zod';
 import type { AppEnv } from '../context.ts';
 import { agentConnectors } from '../config/agent-connectors.ts';
+import { revokeAllow } from '../connectors/allows.ts';
 import { disconnectConnector, listConnectors, setConnectorEnabled } from '../connectors/grants.ts';
 import { ConnectorError } from '../connectors/http.ts';
 import { completeSignIn, startSignIn } from '../connectors/sign-in.ts';
@@ -93,6 +94,20 @@ export const agentConnectorRoutes: readonly ProductRoute[] = [
     params: { path: connectorPath, query: {} },
     handle: ({ c, db }, { path }) =>
       disconnectConnector(db, { ...member(c), connectorId: path.connector_id, io: fetch }),
+  }),
+  defineDeleteRoute({
+    ...memberRoute,
+    path: `${workspaceBase}/allows/{tool_name}`,
+    capability: 'run',
+    params: {
+      path: {
+        ...connectorPath,
+        tool_name: { scalar: { kind: 'str', maxLength: 64 }, required: true },
+      },
+      query: {},
+    },
+    handle: ({ c, db }, { path }) =>
+      revokeAllow(db, { ...member(c), connectorId: path.connector_id, tool: path.tool_name }),
   }),
   defineGetRoute({
     ...memberRoute,

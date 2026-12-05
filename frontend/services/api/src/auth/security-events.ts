@@ -39,6 +39,8 @@ type SecurityEvent =
   | 'mcp.revoke'
   | 'mcp.token_reuse'
   | 'mcp.workspace_revoke'
+  | 'agent.connector.approve'
+  | 'agent.connector.allow'
   | `agent.change.${AgentChangeKind}`
   | `agent.change.${AgentChangeKind}.unauthorized`;
 

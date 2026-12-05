@@ -18,7 +18,7 @@ import {
   agentConnectorQueries,
   agentConnectorsApi,
 } from '@/lib/api/agent-connectors';
-import { Plug } from '@/lib/icons';
+import { Check, Plug } from '@/lib/icons';
 import { hardNavigate } from '@/lib/navigation/hard-navigate';
 import { useUrlParam } from '@/lib/navigation/url-params';
 import { useActiveWorkspaceId, useWorkspaceCapability } from '@/lib/project/project-context';
@@ -50,15 +50,73 @@ function rowState(connector: AgentConnector): RowState {
   return connector.enabled ? connector.connection.status : 'off';
 }
 
+const count = (tools: number | null, kind: string) =>
+  tools === null ? '' : ` · ${tools} ${kind} ${tools === 1 ? 'tool' : 'tools'}`;
+
 function Caption({ connector }: Readonly<{ connector: AgentConnector }>) {
   const { connection } = connector;
   if (connection.status === 'not_connected') return null;
-  const tools = connection.read_tools;
   return (
     <span>
       Connected <DisplayTime value={connection.connected_at} dateOnly />
-      {tools === null ? null : ` · ${tools === 1 ? '1 read tool' : `${tools} read tools`}`}
+      {count(connection.read_tools, 'read')}
+      {count(connection.write_tools, 'write')}
     </span>
+  );
+}
+
+type Allowed = Readonly<{ connector: AgentConnector; name: string; title: string }>;
+
+function allowedTools(connectors: readonly AgentConnector[]): Allowed[] {
+  return connectors.flatMap((connector) =>
+    connector.connection.status === 'not_connected'
+      ? []
+      : connector.connection.allowed_tools.map((tool) => ({ connector, ...tool })),
+  );
+}
+
+function AllowedRow({ workspaceId, tool }: Readonly<{ workspaceId: string; tool: Allowed }>) {
+  const revoke = useMutation(agentConnectorMutations.revokeAllow(workspaceId));
+  return (
+    <ItemRow
+      icon={<Icon icon={Check} tone="ink-2" />}
+      title={tool.title}
+      caption={tool.connector.name}
+      status={
+        revoke.isError ? <StatusMark tone="negative">Couldn&rsquo;t revoke</StatusMark> : null
+      }
+      actions={
+        <Button
+          variant="quiet"
+          pending={revoke.isPending}
+          pendingLabel="Revoking…"
+          onClick={() => revoke.mutate({ connectorId: tool.connector.id, tool: tool.name })}
+        >
+          Revoke
+        </Button>
+      }
+    />
+  );
+}
+
+function AlwaysAllowed({
+  workspaceId,
+  connectors,
+}: Readonly<{ workspaceId: string; connectors: readonly AgentConnector[] }>) {
+  const tools = allowedTools(connectors);
+  if (tools.length === 0) return null;
+  return (
+    <SettingsGroup title="Always allowed">
+      <SectionBleed as="ul" rows>
+        {tools.map((tool) => (
+          <AllowedRow
+            key={`${tool.connector.id}/${tool.name}`}
+            workspaceId={workspaceId}
+            tool={tool}
+          />
+        ))}
+      </SectionBleed>
+    </SettingsGroup>
   );
 }
 
@@ -82,7 +140,7 @@ function Disconnect({
           open
             ? {
                 question: `Disconnect ${connector.name}`,
-                body: `The Agent stops reading ${connector.name} in your chats.`,
+                body: `The Agent stops using ${connector.name} in your chats, and its always-allowed tools are revoked.`,
                 confirmLabel: 'Disconnect',
                 destructive: true,
                 onConfirm: () => disconnect.mutate(connector.id, { onSuccess: close }),
@@ -239,6 +297,9 @@ export function AgentConnectors() {
           </SectionBleed>
         ) : null}
       </SettingsGroup>
+      {workspaceId !== null && query.isSuccess ? (
+        <AlwaysAllowed workspaceId={workspaceId} connectors={connectors} />
+      ) : null}
     </>
   );
 }
