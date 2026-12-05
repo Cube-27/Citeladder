@@ -20,13 +20,15 @@ const listedTool = z.object({
 const toolPage = z.object({ tools: z.array(z.unknown()), nextCursor: z.string().optional() });
 const jsonObject = z.record(z.string(), z.json());
 
-const cachedToolSchema = z.strictObject({
-  name: z.string().regex(TOOL_NAME),
-  title: z.string(),
-  description: z.string(),
-  input_schema: jsonObject,
-  read_only: z.boolean(),
-});
+const cachedToolSchema = z
+  .strictObject({
+    name: z.string().regex(TOOL_NAME),
+    title: z.string().optional(),
+    description: z.string(),
+    input_schema: jsonObject,
+    read_only: z.boolean(),
+  })
+  .transform((tool) => ({ ...tool, title: tool.title?.trim() || tool.name }));
 export type CachedTool = z.infer<typeof cachedToolSchema>;
 export const cachedToolsSchema = z.array(cachedToolSchema);
 
@@ -37,10 +39,11 @@ function cached(raw: unknown): CachedTool | null {
   if (!schema.success) return null;
   return {
     name: tool.data.name,
-    title: (tool.data.title ?? tool.data.annotations?.title ?? tool.data.name).slice(
-      0,
-      agentConnectors.tool_title_max_chars,
-    ),
+    title:
+      [tool.data.title, tool.data.annotations?.title, tool.data.name]
+        .find((title) => title?.trim())
+        ?.trim()
+        .slice(0, agentConnectors.tool_title_max_chars) ?? tool.data.name,
     description: (tool.data.description ?? '').slice(0, agentConnectors.tool_description_max_chars),
     input_schema: schema.data,
     read_only: tool.data.annotations?.readOnlyHint === true,

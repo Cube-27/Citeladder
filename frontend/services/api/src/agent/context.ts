@@ -27,7 +27,7 @@ const packageSchema = z.object({
   sections: z.record(z.string(), z.json()).default({}),
   summary: z.record(z.string(), z.json()),
 });
-export const approvedRefSchema = z.strictObject({
+const approvedRefSchema = z.strictObject({
   message_id: z.uuid(),
   index: z.number().int().nonnegative(),
 });

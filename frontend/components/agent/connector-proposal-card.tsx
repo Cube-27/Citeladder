@@ -109,7 +109,15 @@ export function ConnectorProposalCard({
             </Text>
           )}
           {decide.error ? (
-            <Notice kind="mutation" error={decide.error} act="approve this change" />
+            <Notice
+              kind="mutation"
+              error={decide.error}
+              act={
+                decide.variables?.decision === 'dismiss'
+                  ? 'dismiss this change'
+                  : 'approve this change'
+              }
+            />
           ) : null}
         </DraftSheet>
       );

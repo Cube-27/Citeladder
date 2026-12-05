@@ -33,7 +33,7 @@ export const AGENT_CHANGE_KINDS = CHANGE_KINDS.filter(
 export const isAgentChangeKind = memberOf(AGENT_CHANGE_KINDS);
 
 const previewRows = changePreviewSchema.shape.rows;
-export const connectorProposalSchema = z.strictObject({
+const connectorProposalSchema = z.strictObject({
   kind: z.literal('connector'),
   connector: z.string(),
   tool: z.string(),

@@ -532,8 +532,7 @@ export function agentRequestSchemas(bounds: {
   const connectorsOff = z
     .array(z.string().max(64))
     .max(bounds.connectors_max)
-    .refine((ids) => new Set(ids).size === ids.length, 'Connectors must be unique')
-    .default([]);
+    .refine((ids) => new Set(ids).size === ids.length, 'Connectors must be unique');
   return {
     create: z.strictObject({
       message,
@@ -545,7 +544,7 @@ export function agentRequestSchemas(bounds: {
       attachments,
       model,
       reasoning_effort: reasoningEffort,
-      connectors_off: connectorsOff,
+      connectors_off: connectorsOff.default([]),
     }),
     message: z.strictObject({
       message,
@@ -554,9 +553,11 @@ export function agentRequestSchemas(bounds: {
       attachments,
       model,
       reasoning_effort: reasoningEffort,
-      connectors_off: connectorsOff,
+      connectors_off: connectorsOff.optional(),
     }),
-    decision: z.strictObject({ always_allow: z.boolean().default(false) }),
+    decision: z
+      .strictObject({ always_allow: z.boolean().default(false) })
+      .default({ always_allow: false }),
     edit: z.strictObject({
       base_revision_id: uuid(),
       title: z.string().max(bounds.output_title_max_chars).trim().min(1),

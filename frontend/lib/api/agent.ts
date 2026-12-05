@@ -393,7 +393,7 @@ export const agentMutations = {
         attachments?: AgentAttachment[];
         model?: string;
         reasoning_effort?: AgentMessageRequest['reasoning_effort'];
-        connectorsOff: string[];
+        connectorsOff?: string[];
         idempotencyKey: string;
       }) =>
         agentApi.sendMessage(

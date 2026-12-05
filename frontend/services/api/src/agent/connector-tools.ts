@@ -23,7 +23,7 @@ import {
   type CachedTool,
   type ToolAccess,
 } from '../connectors/tools.ts';
-import { memberAllows } from '../connectors/allows.ts';
+import { isAllowed, memberAllows } from '../connectors/allows.ts';
 import { getLogger } from '../logging.ts';
 import type { ConversationTool } from '../models/conversation.ts';
 import type { Json, Scope } from './contracts.ts';
@@ -141,9 +141,13 @@ export class TurnConnectors {
   has(name: string) {
     return this.#tools.has(name);
   }
-  cardFor(name: string) {
+  async cardFor(name: string, scope: Scope) {
     const entry = this.#tools.get(name);
-    return entry?.access === 'card' ? { connector: entry.connector, tool: entry.tool } : null;
+    if (!entry || entry.access === 'read') return null;
+    const card = { connector: entry.connector, tool: entry.tool };
+    if (entry.access === 'card') return card;
+    const ref = { ...scope, connectorId: entry.connector.id, tool: entry.tool.name };
+    return (await isAllowed(this.#db, ref)) ? null : card;
   }
   #session(entry: Entry, signal: AbortSignal) {
     const id = entry.connector.id;

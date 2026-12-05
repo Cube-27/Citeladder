@@ -37,6 +37,18 @@ export async function allowTool(db: Database, ref: AllowRef) {
     .execute();
 }
 
+export async function isAllowed(db: Database, ref: AllowRef) {
+  const row = await db
+    .selectFrom('agent_connector_tool_allows')
+    .select('tool_name')
+    .where('workspace_id', '=', ref.workspaceId)
+    .where('user_id', '=', ref.userId)
+    .where('connector_id', '=', ref.connectorId)
+    .where('tool_name', '=', ref.tool)
+    .executeTakeFirst();
+  return row !== undefined;
+}
+
 export async function revokeAllow(db: Database, ref: AllowRef) {
   const removed = await db
     .deleteFrom('agent_connector_tool_allows')

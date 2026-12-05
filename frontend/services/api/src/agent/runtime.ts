@@ -383,6 +383,9 @@ export class AgentRuntime {
     events?: TurnEvents,
   ) {
     let parallel = 0;
+    const cards = await Promise.all(
+      calls.map((call) => turn.connectors.cardFor(call.name, turn.scope)),
+    );
     const pending = calls.map((call, index) => {
       const callId = (call.id || `call_${index}`).slice(0, 64);
       const target = isBuiltin(call.name) ? null : stepTarget(call.input);
@@ -395,7 +398,7 @@ export class AgentRuntime {
           result(call, 'The turn has reached its last step. Answer without this call.', true),
         );
       }
-      const card = turn.connectors.cardFor(call.name);
+      const card = cards[index];
       if (card) {
         const staged = stageConnectorCard(state, { scope: turn.scope, card, args: call.input });
         tool(staged.ok ? 'completed' : 'refused');

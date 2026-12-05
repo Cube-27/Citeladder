@@ -96,9 +96,9 @@ export async function disconnectConnector(
   db: Database,
   input: Member & { connectorId: string; io: ConnectorFetch },
 ) {
+  await revokeConnectorAllows(db, input);
   const removed = await removeGrant(db, input);
   if (!removed) throw notFound('Connector connection');
-  await revokeConnectorAllows(db, input);
   const client = await db
     .selectFrom('agent_connector_clients')
     .selectAll()

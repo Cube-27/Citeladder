@@ -83,7 +83,7 @@ export function useCreateChat(
       context,
       ...(mentions.length > 0 ? { mentions } : {}),
       ...(attachments.length > 0 ? { attachments } : {}),
-      connectors_off: connectorsOff,
+      ...(connectorsOff.length > 0 ? { connectors_off: connectorsOff } : {}),
     };
     mutation.mutate(
       { projectId, idempotencyKey: requestKey.keyFor({ projectId, input }), input },
@@ -158,7 +158,7 @@ export function useFollowUp(workspaceId: string, detail: AgentChatDetail) {
     message,
     skillId: skill,
     ...model.request,
-    connectorsOff: connectors.off,
+    ...(connectors.picked ? { connectorsOff: connectors.off } : {}),
     ...(sent.mentions.length > 0 ? { mentions: sent.mentions } : {}),
     ...(sent.attachments.length > 0 ? { attachments: sent.attachments } : {}),
   });

@@ -531,6 +531,7 @@ export class AgentStore {
         pinned_skill_id: input.skillId ?? null,
         model: choice.model,
         reasoning_effort: choice.effort,
+        connectors_off: JSON.stringify(input.connectorsOff ?? []),
         turn_count: 0,
         created_at: now,
         updated_at: now,
