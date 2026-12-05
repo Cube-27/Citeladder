@@ -129,6 +129,7 @@ const aiTrafficPageSchema = z.object({
   search_position: z.number().nullable(),
   organic_sessions: trafficLegSchema,
   key_events: z.number().nullable(),
+  purchase_revenue: z.number().nullable(),
   last_crawl: z.string().nullable(),
   errors_4xx: z.number().nullable(),
   errors_5xx: z.number().nullable(),
@@ -136,6 +137,7 @@ const aiTrafficPageSchema = z.object({
 export const aiTrafficPagesSchema = z.object({
   window_start: z.string(),
   window_end: z.string(),
+  currency_code: z.string().nullable(),
   items: z.array(aiTrafficPageSchema),
   next_cursor: z.string().nullable(),
   observed_crawl_coverage: z.object({

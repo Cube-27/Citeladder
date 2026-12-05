@@ -29,7 +29,7 @@ const datasets = [
   'ga4_ecommerce_source_medium_daily',
   ATTRIBUTED,
 ];
-export async function referralEvidence(db: Database, scope: PartitionScope) {
+export async function metricRows(db: Database, scope: PartitionScope, sources: string[]) {
   const size = policy.traffic.TRAFFIC_METRIC_ROW_BATCH_SIZE;
   const fetch = (
     partition: SelectedPartition,
@@ -47,9 +47,12 @@ export async function referralEvidence(db: Database, scope: PartitionScope) {
       .limit(size)
       .execute();
   const rows: Awaited<ReturnType<typeof fetch>> = [];
-  const partitions = await selectedPartitions(db, { ...scope, datasets });
+  const partitions = await selectedPartitions(db, { ...scope, datasets: sources });
   for await (const batch of partitionBatches(partitions, fetch, size)) rows.push(...batch.rows);
-  rows.sort((a, b) => compareText(a.id, b.id));
+  return rows.sort((a, b) => compareText(a.id, b.id));
+}
+export async function referralEvidence(db: Database, scope: PartitionScope) {
+  const rows = await metricRows(db, scope, datasets);
   const qualities = await Promise.all(
     datasets.map(async (dataset) => [dataset, await partitionQuality(db, scope, dataset)] as const),
   );
@@ -270,17 +273,15 @@ export async function replaceReferralLandings(
     await db // NOSONAR
       .insertInto('ai_referral_landing_daily')
       .values(
-        extras.landing
-          .slice(i, i + policy.traffic.TRAFFIC_METRIC_ROW_BATCH_SIZE)
-          .map(({ purchase_revenue: _revenue, ...r }) => ({
-            ...r,
-            id: randomUUID(),
-            workspace_id: scope.workspaceId,
-            project_id: scope.projectId,
-            analytics_quality: JSON.stringify(r.analytics_quality),
-            source_metric_row_ids: JSON.stringify(r.source_metric_row_ids),
-            formula_version: aiTraffic.formula_version,
-          })),
+        extras.landing.slice(i, i + policy.traffic.TRAFFIC_METRIC_ROW_BATCH_SIZE).map((r) => ({
+          ...r,
+          id: randomUUID(),
+          workspace_id: scope.workspaceId,
+          project_id: scope.projectId,
+          analytics_quality: JSON.stringify(r.analytics_quality),
+          source_metric_row_ids: JSON.stringify(r.source_metric_row_ids),
+          formula_version: aiTraffic.formula_version,
+        })),
       )
       .execute();
   }

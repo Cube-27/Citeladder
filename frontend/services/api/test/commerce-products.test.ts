@@ -415,6 +415,138 @@ describe('Products table read', () => {
   });
 });
 
+describe('AI referral item revenue', () => {
+  const end = '2026-11-30';
+  const days = Array.from({ length: 7 }, (_, i) =>
+    new Date(Date.parse(end) - i * 86_400_000).toISOString().slice(0, 10),
+  );
+  const product = (tenant: Tenant, name: string) =>
+    db
+      .updateTable('commerce_products')
+      .where('workspace_id', '=', tenant.workspaceId)
+      .where('project_id', '=', tenant.projectId)
+      .where('name', '=', name);
+  const coverDays = (
+    tenant: Tenant,
+    {
+      complete = () => true,
+      currency = 'USD',
+      purchases = 4,
+    }: { complete?: (day: string) => boolean; currency?: string | null; purchases?: number } = {},
+  ) =>
+    db
+      .insertInto('ga4_item_revenue_days')
+      .values(
+        days.map((day) => ({
+          workspace_id: tenant.workspaceId,
+          project_id: tenant.projectId,
+          reporting_date: day,
+          complete: complete(day),
+          currency_code: currency,
+          item_rows: day === end ? purchases : 0,
+          formula_version: 'test',
+        })),
+      )
+      .execute();
+  const sold = (tenant: Tenant, item: string, revenue: number) =>
+    db
+      .insertInto('ga4_item_revenue_daily')
+      .values({
+        id: randomUUID(),
+        workspace_id: tenant.workspaceId,
+        project_id: tenant.projectId,
+        reporting_date: end,
+        item_id: item,
+        ai_item_revenue: revenue,
+        ai_items_purchased: 1,
+        source_metric_row_ids: '[]',
+        formula_version: 'test',
+      })
+      .execute();
+  const clear = () =>
+    db
+      .deleteFrom('ga4_item_revenue_days')
+      .where('workspace_id', 'in', [t.workspaceId, foreign.workspaceId])
+      .execute();
+  const revenue = async (tenant: Tenant) => {
+    const { body } = await read(tenant, 'window=7&source=all');
+    return [
+      body.revenue_currency,
+      body.items
+        .map((row) => [row.name, row.ai_revenue])
+        .sort(([a], [b]) => String(a).localeCompare(String(b))),
+    ];
+  };
+
+  it('matches item IDs to one product’s SKU or variant SKU and keeps unavailable apart from zero', async () => {
+    await product(t, 'Acme Road Runner')
+      .set({
+        sku: 'SKU-ROAD',
+        variants: JSON.stringify([
+          { title: 'Wide', sku: 'SHARED', gtin: '', price: null, url: '' },
+        ]),
+      })
+      .execute();
+    await product(t, 'Acme Trail Climber')
+      .set({
+        sku: 'SHARED',
+        variants: JSON.stringify([
+          { title: 'Nine', sku: 'SKU-TRAIL-9', gtin: '', price: null, url: '' },
+        ]),
+      })
+      .execute();
+    const unavailable = [
+      null,
+      [
+        ['Acme Road Runner', null],
+        ['Acme Trail Climber', null],
+        ['Rival Pacer', null],
+        ['Zoom Glide', null],
+      ],
+    ];
+    expect(await revenue(t)).toEqual(unavailable);
+
+    await coverDays(t);
+    await coverDays(foreign);
+    await sold(t, 'SKU-ROAD', 40);
+    await sold(t, 'SHARED', 99);
+    await sold(t, 'NOT-IN-CATALOG', 5);
+    await sold(foreign, 'SKU-ROAD', 1000);
+    await product(foreign, 'Acme Road Runner').set({ sku: 'SKU-ROAD' }).execute();
+    expect(await revenue(t)).toEqual([
+      'USD',
+      [
+        ['Acme Road Runner', 40],
+        ['Acme Trail Climber', 0],
+        ['Rival Pacer', null],
+        ['Zoom Glide', null],
+      ],
+    ]);
+    await sold(t, 'SKU-TRAIL-9', 15);
+    const detailed = await detail(t, await holderId(t, 'Acme Trail Climber'), 'window=7');
+    expect([detailed.body.revenue_currency, detailed.body.product.ai_revenue]).toEqual(['USD', 15]);
+    expect(await revenue(foreign)).toEqual([
+      'USD',
+      [
+        ['Acme Road Runner', 1000],
+        ['Acme Trail Climber', 0],
+      ],
+    ]);
+
+    await clear();
+    for (const gap of [
+      { complete: (day: string) => day !== days[3] },
+      { currency: null },
+      { purchases: 0 },
+    ]) {
+      await clear();
+      await coverDays(t, gap);
+      expect(await revenue(t)).toEqual(unavailable);
+    }
+    await clear();
+  });
+});
+
 async function detail(t: Tenant, holder: string, query = 'window=90') {
   const token = await sessionToken({ sub: t.userId, ver: 0 });
   const response = await app.request(

@@ -21,6 +21,7 @@ import {
   type SelectedPartition,
 } from '../integrations/partitions.ts';
 import { referralEvidence, referralExtras, replaceReferralLandings } from './landing.ts';
+import { itemRevenue, replaceItemRevenue } from './item-revenue.ts';
 import { insightsRefresh } from '../config/ai-traffic.ts';
 import { enqueueCoalesced } from '../queue/enqueue.ts';
 import { isRecord } from '../db/json.ts';
@@ -140,9 +141,11 @@ export const refreshAiReferralsSnapshot: Executor = async (task, { db, checkCanc
       }));
 
     const evidence = await referralEvidence(trx, scope);
+    const items = await itemRevenue(trx, scope, evidence.classifications);
     if ((await partitionEpoch(trx, scope)) !== epoch)
       throw new Error('Integration partitions changed during Referrals projection; retry');
     await replaceReferralLandings(trx, scope, referralExtras(evidence, scope.start, scope.end));
+    await replaceItemRevenue(trx, scope, items);
     for (const window of windows) {
       const projection = buildAiReferralsProjection({
         facts,
