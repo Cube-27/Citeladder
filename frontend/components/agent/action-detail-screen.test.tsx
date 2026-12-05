@@ -444,7 +444,15 @@ describe('An Action page’s sections and hand-off', () => {
 
     const why = await screen.findByRole('region', { name: 'Why this matters' });
     expect(within(why).getByText('Pricing comparison')).toBeVisible();
-    expect(within(why).getByText('Globex (globex.com) · 5 citations')).toBeVisible();
+    expect(
+      within(why).getByText(
+        (_, element) =>
+          element?.textContent === 'Globex (globex.com) · 5 citations' &&
+          ![...element.children].some(
+            (child) => child.textContent === 'Globex (globex.com) · 5 citations',
+          ),
+      ),
+    ).toBeVisible();
     expect(
       within(screen.getByRole('region', { name: 'What to do' })).getByText('Cover the angle.'),
     ).toBeVisible();
