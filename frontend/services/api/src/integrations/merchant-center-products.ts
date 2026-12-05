@@ -1,5 +1,7 @@
 import { z } from 'zod';
 
+import { fitsIndexKey } from '../db/index-key.ts';
+
 const countries = z.array(z.string()).catch([]);
 const text = z.string().catch('');
 
@@ -82,6 +84,12 @@ const merchantProductSchema = z.object({
     .default({ destinationStatuses: [], itemLevelIssues: [] }),
 });
 export type MerchantProduct = z.infer<typeof merchantProductSchema>;
+
+const NAME_MAX_CHARS = 1024;
+
+export function storableName(name: string): boolean {
+  return name.length <= NAME_MAX_CHARS && fitsIndexKey(name);
+}
 
 const pageSchema = z.object({ products: z.array(z.unknown()).default([]) });
 

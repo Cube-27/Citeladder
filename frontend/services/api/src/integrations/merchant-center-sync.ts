@@ -4,7 +4,6 @@ import { z } from 'zod';
 
 import { policy } from '../config.ts';
 import { inTransaction, type Database } from '../db/database.ts';
-import { fitsIndexKey } from '../db/index-key.ts';
 import type { MerchantCenterProductStatuses } from '../generated/db-schema.ts';
 import { applyImport, stageImport } from '../commerce/import.ts';
 import type { IntegrationClient } from './client.ts';
@@ -16,6 +15,7 @@ import {
   feedGroupKey,
   merchantPageSize,
   merchantProducts,
+  storableName,
   type MerchantProduct,
 } from './merchant-center-products.ts';
 
@@ -190,7 +190,7 @@ async function importCatalog(sync: MerchantSync) {
 async function writeStatuses(sync: MerchantSync, products: ReadonlyMap<string, string>) {
   const rows: Insertable<MerchantCenterProductStatuses>[] = [];
   await eachProduct(sync, (product, artifact) => {
-    if (!fitsIndexKey(product.name)) return;
+    if (!storableName(product.name)) return;
     const { destinationStatuses, itemLevelIssues } = product.productStatus;
     rows.push({
       id: randomUUID(),

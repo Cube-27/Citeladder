@@ -5,6 +5,7 @@ import {
   feedEntry,
   feedGroupKey,
   merchantProducts,
+  storableName,
 } from '../src/integrations/merchant-center-products.ts';
 
 const product = {
@@ -81,6 +82,14 @@ describe('Merchant API products', () => {
         },
       ],
     });
+  });
+
+  it('stores a product name only when it fits both the column and the index key', () => {
+    expect(['a'.repeat(1024), 'a'.repeat(1025), 'é'.repeat(1024)].map(storableName)).toEqual([
+      true,
+      false,
+      true,
+    ]);
   });
 
   it('maps products into the Merchant Center feed the catalog importer reads', () => {
