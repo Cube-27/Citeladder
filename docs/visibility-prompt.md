@@ -729,7 +729,10 @@ phrase never counts. An entity with a name or alias that is one common word
 (`common_noun_names`, the generator's common words or binding stopwords) defaults
 to `context_required`, seeded from
 category terms, offerings and the project's other tracked names that are not
-common words (a rival named beside it marks a brand comparison); only rules a
+common words (a rival named beside it marks a brand comparison). Answers also list brands as table rows or list items,
+where the neighbour sits a whole row away: a common-word name that is the first cell of a table row, or the leading label
+of a list item, counts in that answer when another row or item of the same table or list names one of its context terms
+([structured-mentions.ts](../frontend/services/api/src/analysis/structured-mentions.ts)). Only rules a
 person changed are saved. Admission
 freezes the effective rules into the audit configuration, analysis reads that
 frozen copy, and the comparison key includes it. One
