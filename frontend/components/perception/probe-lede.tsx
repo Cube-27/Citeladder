@@ -1,4 +1,5 @@
 import { PageTabEnd } from '@/components/templates/page-tab-end';
+import { Joined } from '@/components/ui/joined';
 import { FigureStrip, type FigureSegment } from '@/components/ui/figure-strip';
 import { Section, SectionHeader } from '@/components/ui/section';
 import { Text } from '@/components/ui/typography';
@@ -24,7 +25,7 @@ export function ProbeLede({
       <SectionHeader>
         <PageTabEnd>
           <Text as="p" variant="caption" box="shrink" wrap="truncate">
-            From the market probe · {formatDisplayDate(createdAt, timeZone)}
+            <Joined parts={['From the market probe', formatDisplayDate(createdAt, timeZone)]} />
           </Text>
         </PageTabEnd>
         <Text as="h2" variant="heading">

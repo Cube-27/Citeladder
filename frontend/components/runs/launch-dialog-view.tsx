@@ -72,7 +72,7 @@ function PromptSetField({
       {(props) => {
         if (locked) {
           return (
-            <Text as="p" variant="body" tone="ink-2">
+            <Text as="p" variant="description">
               {label}
             </Text>
           );
@@ -89,7 +89,7 @@ function PromptSetField({
         }
         if (promptSetsRead.status === 'success' && !promptSets.length) {
           return (
-            <Text as="p" variant="body" tone="ink-2">
+            <Text as="p" variant="description">
               No prompt set yet. Add prompts on the Prompts screen first.
             </Text>
           );
@@ -234,7 +234,7 @@ function LaunchFooter({
       <Stack gap="none" box="fill">
         {estimate && !blocker ? <EstimateNote estimate={estimate} /> : null}
         {blocker ? (
-          <Text as="p" id={reasonId} variant="caption" tone="ink-2">
+          <Text as="p" id={reasonId} variant="caption">
             {blocker}
           </Text>
         ) : null}
@@ -315,7 +315,7 @@ function runMathLabel(estimate: Estimate) {
 function EstimateNote({ estimate }: Readonly<{ estimate: Estimate }>) {
   return (
     <Stack gap="none">
-      <Text variant="caption-strong" tone="ink">
+      <Text variant="caption-value">
         {pluralCount(estimate.execution_count, 'total execution')}
       </Text>
       <Text variant="caption">{runMathLabel(estimate)}</Text>
@@ -530,8 +530,8 @@ function ScrapedBanner({
           logoUrl={TRANSPORT_LOGOS.dataforseo}
           websiteUrl={TRANSPORT_DOMAINS.dataforseo}
         />
-        <Text as="p" variant="caption" tone="ink-2">
-          <Text as="span" variant="caption-strong" tone="ink">
+        <Text as="p" variant="caption">
+          <Text as="span" variant="caption-value">
             Powered by DataForSEO.
           </Text>{' '}
           Connect once to unlock all {count} consumer apps.

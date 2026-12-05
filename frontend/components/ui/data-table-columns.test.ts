@@ -20,15 +20,18 @@ describe('columnLayout', () => {
       '[data-data-table-frame="t1"] { --data-table-share: 50.000%; }',
       `[data-data-table-frame="t1"] ${ROW}:not([data-data-table-frame="t1"] [data-data-table-frame] tr) > :nth-child(1) { width: calc(var(--spacing) * 10); min-width: calc(var(--spacing) * 10); padding-inline-end: calc(var(--spacing) * 2); }`,
       `[data-data-table-frame="t1"] ${ROW}:not([data-data-table-frame="t1"] [data-data-table-frame] tr) > :nth-child(2) { text-align: start; width: var(--data-table-share); max-width: 0; min-width: 25ch; }`,
+      `:where([data-data-table-frame="t1"] tbody > ${ROW}:not([data-data-table-frame="t1"] [data-data-table-frame] tr) > :nth-child(2)) { color: var(--text-color-ink-soft); font-weight: var(--text-body--font-weight); }`,
       `[data-data-table-frame="t1"] ${ROW}:not([data-data-table-frame="t1"] [data-data-table-frame] tr) > :nth-child(3) { text-align: start; width: var(--data-table-share); max-width: 0; min-width: 25ch; padding-inline-end: calc(var(--spacing) * 4); }`,
+      `:where([data-data-table-frame="t1"] tbody > ${ROW}:not([data-data-table-frame="t1"] [data-data-table-frame] tr) > :nth-child(3)) { color: var(--text-color-ink-soft); font-weight: var(--text-body--font-weight); }`,
       `[data-data-table-frame="t1"] ${ROW}:not([data-data-table-frame="t1"] [data-data-table-frame] tr) > :nth-child(4) { text-align: end; width: 1px; white-space: nowrap; min-width: calc(var(--spacing) * 16); }`,
       `[data-data-table-frame="t1"] ${ROW}:not([data-data-table-frame="t1"] [data-data-table-frame] tr) > :nth-child(4) > :is(.truncate, :has(.truncate)) { width: max-content; max-width: 40ch; }`,
+      `:where([data-data-table-frame="t1"] tbody > ${ROW}:not([data-data-table-frame="t1"] [data-data-table-frame] tr) > :nth-child(4)) { color: var(--text-color-ink); font-weight: var(--text-label--font-weight); }`,
       `[data-data-table-frame="t1"] tbody > ${ROW}:not([data-data-table-frame="t1"] [data-data-table-frame] tr) > :nth-child(4) { font-variant-numeric: tabular-nums; }`,
       '[data-data-table-frame="t1"] tr:not(:has(> [colspan])):not([data-data-table-frame="t1"] [data-data-table-frame] tr) > :nth-child(4) { display: none; }',
     ]);
   });
 
-  it('adds a gutter where a start-aligned column follows an end-aligned one', () => {
+  it('adds a gutter where a start-aligned column follows an end-aligned one, and gives each kind its text role', () => {
     const css = columnLayout({
       columns: [
         { key: 'visits', label: 'Visits', kind: 'number' },
@@ -46,5 +49,14 @@ describe('columnLayout', () => {
       `[data-data-table-frame="t2"] ${ROW}:not([data-data-table-frame="t2"] [data-data-table-frame] tr) > :nth-child(3) { text-align: start; width: var(--data-table-share); max-width: 0; min-width: 25ch; }`,
     );
     expect(css).toContain('--data-table-share: 100.000%;');
+    const roleOf = (position: number) =>
+      css
+        .split('\n')
+        .find((rule) => rule.startsWith(':where(') && rule.includes(`:nth-child(${position}))`));
+    expect([1, 2, 3].map(roleOf)).toEqual([
+      `:where([data-data-table-frame="t2"] tbody > ${ROW}:not([data-data-table-frame="t2"] [data-data-table-frame] tr) > :nth-child(1)) { color: var(--text-color-ink); font-weight: var(--text-label--font-weight); }`,
+      `:where([data-data-table-frame="t2"] tbody > ${ROW}:not([data-data-table-frame="t2"] [data-data-table-frame] tr) > :nth-child(2)) { color: var(--text-color-ink-2); font-weight: var(--text-body--font-weight); }`,
+      `:where([data-data-table-frame="t2"] tbody > ${ROW}:not([data-data-table-frame="t2"] [data-data-table-frame] tr) > :nth-child(3)) { color: var(--text-color-ink); font-weight: var(--text-label--font-weight); }`,
+    ]);
   });
 });

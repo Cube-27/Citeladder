@@ -80,7 +80,7 @@ function Lede({ data }: Readonly<{ data: ProbeObjectionsValue }>) {
 }
 
 const COLUMNS: readonly DataTableColumn[] = [
-  { key: 'objection', label: 'Objection' },
+  { key: 'objection', kind: 'identity', label: 'Objection' },
   {
     key: 'score',
     label: 'Position score',

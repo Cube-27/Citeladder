@@ -99,7 +99,7 @@ export function EnginesCard({
 }
 
 const ENGINE_COLUMNS: readonly DataTableColumn[] = [
-  { key: 'engine', label: 'Engine' },
+  { key: 'engine', kind: 'identity', label: 'Engine' },
   { key: 'retrievals', label: 'Retrievals', width: 'figure', kind: 'number' },
 ];
 

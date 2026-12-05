@@ -92,6 +92,7 @@ export const MERGE_ROLES = {
     'caption',
     'caption-strong',
     'eyebrow',
+    'table-head',
     'code',
     'body',
     'label',

@@ -65,7 +65,10 @@ export function CompetingProducts({
   );
 }
 
-const MERCHANT_COLUMNS: readonly DataTableColumn[] = [{ key: 'merchant', label: 'Merchant' }, runs];
+const MERCHANT_COLUMNS: readonly DataTableColumn[] = [
+  { key: 'merchant', kind: 'identity', label: 'Merchant' },
+  runs,
+];
 
 export function Merchants({ detail }: Readonly<{ detail: CommerceProductDetail }>) {
   return (
@@ -88,7 +91,7 @@ export function Merchants({ detail }: Readonly<{ detail: CommerceProductDetail }
 }
 
 const SEEN_IN_COLUMNS: readonly DataTableColumn[] = [
-  { key: 'name', label: 'Shopping prompt' },
+  { key: 'name', kind: 'identity', label: 'Shopping prompt' },
   { key: 'kind', label: 'Kind', width: 'category', priority: 'low' },
   runs,
 ];
@@ -155,7 +158,10 @@ export function Sources({ detail }: Readonly<{ detail: CommerceProductDetail }>)
   );
 }
 
-const QUERY_COLUMNS: readonly DataTableColumn[] = [{ key: 'query', label: 'Query' }, runs];
+const QUERY_COLUMNS: readonly DataTableColumn[] = [
+  { key: 'query', kind: 'identity', label: 'Query' },
+  runs,
+];
 
 export function FanOutQueries({ detail }: Readonly<{ detail: CommerceProductDetail }>) {
   return (

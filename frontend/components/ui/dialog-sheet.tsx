@@ -57,7 +57,7 @@ export function DialogSheet({
               {title}
             </Text>
             {description ? (
-              <Text as="p" variant="caption" tone="ink-2">
+              <Text as="p" variant="description">
                 {description}
               </Text>
             ) : null}

@@ -126,12 +126,12 @@ function breakdownColumns(label: string, compact: boolean): DataTableColumn[] {
   };
   if (compact)
     return [
-      { key: 'label', label },
+      { key: 'label', kind: 'identity', label },
       { key: 'visitors', label: 'Visitors', kind: 'number', width: 'figure' },
       visits,
     ];
   return [
-    { key: 'label', label },
+    { key: 'label', kind: 'identity', label },
     { key: 'visitors', label: 'Visitors', kind: 'number', width: 'figure' },
     visits,
     { key: 'views', label: 'Page views', kind: 'number', width: 'figure', priority: 'low' },

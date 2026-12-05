@@ -67,7 +67,7 @@ export function InsightsLede({ selected }: Readonly<{ selected: Visibility }>) {
             {headline}
           </Text>
           {sub ? (
-            <Text as="p" variant="body" tone="ink-2">
+            <Text as="p" variant="description">
               {sub}
             </Text>
           ) : null}

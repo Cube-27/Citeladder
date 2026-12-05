@@ -68,7 +68,7 @@ function ValueCell({ state }: Readonly<{ state: ChannelState }>) {
       return state.leader ? (
         <span>
           {state.value}{' '}
-          <Text as="span" variant="body" tone="ink-2">
+          <Text as="span" variant="description">
             vs {state.leader}
           </Text>
         </span>
@@ -79,9 +79,7 @@ function ValueCell({ state }: Readonly<{ state: ChannelState }>) {
       return <Absence state="not_run" label={state.label} />;
     case 'missing':
       return state.action ? (
-        <Text variant="body" tone="ink-2">
-          {availabilityLabel(state.absence)}
-        </Text>
+        <Text variant="description">{availabilityLabel(state.absence)}</Text>
       ) : (
         <Absence state={state.absence} />
       );
@@ -125,7 +123,7 @@ export function OverviewChannels({
       {rows.flatMap((row, index) => [
         rows[index - 1]?.group === row.group ? null : (
           <TableGroupRow key={`group-${row.group}`} span={shown.length}>
-            <Text as="span" variant="caption-strong" tone="ink-2">
+            <Text as="span" variant="caption-strong">
               {GROUP_LABEL[row.group]}
             </Text>
           </TableGroupRow>

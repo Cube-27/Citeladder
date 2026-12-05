@@ -61,7 +61,7 @@ function FilePick({
     <Stack gap="compact">
       <CsvImportFileInput label={label} accept={accept} onSelect={(next) => onFile(next ?? null)} />
       {file ? (
-        <Text as="p" variant="body" tone="ink-2">
+        <Text as="p" variant="description">
           Chosen: {file.name}
         </Text>
       ) : null}
@@ -89,7 +89,7 @@ function CategoryReview({
   const leftOut = leftOutCategories(stage.categories, unticked);
   return (
     <>
-      <Text as="p" variant="body" tone="ink-2">
+      <Text as="p" variant="description">
         {pluralCount(stage.products, 'product')} ready from {stage.source_label}
         {stage.rejected ? `; ${pluralCount(stage.rejected, 'row')} cannot be imported` : ''}.
       </Text>
@@ -113,7 +113,7 @@ function CategoryReview({
           </TreeList>
         </Section>
       ) : (
-        <Text as="p" variant="body" tone="ink-2">
+        <Text as="p" variant="description">
           The file names no categories.
         </Text>
       )}
@@ -130,7 +130,7 @@ function ImportResults({
       {repeated ? (
         <Notice tone="info">This content was imported before; these are its results.</Notice>
       ) : null}
-      <Text as="p" variant="body" tone="ink-2" aria-label="Import results">
+      <Text as="p" variant="description" aria-label="Import results">
         {result.created} added, {result.updated} updated, {result.unchanged} unchanged,{' '}
         {result.rejected} rejected
       </Text>
@@ -138,7 +138,7 @@ function ImportResults({
         <SectionBleed as="ul" rows aria-label="Rows">
           {result.row_outcomes.map((row) => (
             <Inline as="li" key={row.row_number} gap="compact" wrap>
-              <Text variant="body" tone="ink-2" numeric>
+              <Text variant="description" numeric>
                 Row {row.row_number}
               </Text>
               {row.status === 'rejected' ? (
@@ -146,11 +146,7 @@ function ImportResults({
               ) : (
                 <Tag>{STATUS_LABEL[row.status]}</Tag>
               )}
-              {row.detail ? (
-                <Text variant="body" tone="ink-2">
-                  {row.detail}
-                </Text>
-              ) : null}
+              {row.detail ? <Text variant="description">{row.detail}</Text> : null}
             </Inline>
           ))}
         </SectionBleed>
@@ -211,7 +207,7 @@ function SourceStep({
               onFile={onFile}
               sample={CATALOG_SAMPLE}
             />
-            <Text as="p" variant="body" tone="ink-2">
+            <Text as="p" variant="description">
               Title and brand are required. A category is a path such as Footwear &gt; Running.
             </Text>
           </Stack>

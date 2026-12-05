@@ -142,7 +142,7 @@ export function CsvPreviewTable<R extends PreviewRow>({
     <DataTable paging={{ noun: 'rows' }} label={label} columns={columns}>
       {rows.map((row) => (
         <TableRow key={row.line} dimmed={row.errors.length > 0}>
-          <TableCell numeric tone="ink-2">
+          <TableCell numeric meta>
             {row.line}
           </TableCell>
           <TableCell>{row.input.topic || <Absence state="not_set" />}</TableCell>

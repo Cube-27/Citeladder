@@ -119,6 +119,17 @@ test('a text role nobody listed is measured on every ground of its palette', () 
   );
 });
 
+test('the faint absence ink holds 3:1, not the 4.5:1 every other text role holds', () => {
+  const passing = paletteViolations(css({ light: { '--text-color-faint': '#8a8a8a' } }));
+  assert.ok(!passing.some((violation) => violation.includes('--text-color-faint')));
+  const failing = paletteViolations(css({ light: { '--text-color-faint': '#aaaaaa' } }));
+  assert.ok(
+    failing.includes(
+      'apps/app/src/globals.css: :root:not([data-public-surface]) --text-color-faint on --color-panel is 2.32:1; needs 3:1',
+    ),
+  );
+});
+
 test('only the owner-accepted Search Console tiles are exempt, and the same ink elsewhere fails', () => {
   const source = css({
     light: {

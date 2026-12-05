@@ -56,7 +56,7 @@ export function PerceptionMarket({ data }: Readonly<{ data: ProbeMarketValue }>)
           title="Brand shape"
           actions={
             mayEdit ? (
-              <TextLink underline="hover" box="go" href="/agent/context?tab=themes">
+              <TextLink text="link" underline="hover" box="go" href="/agent/context?tab=themes">
                 Edit themes
               </TextLink>
             ) : undefined
@@ -118,7 +118,7 @@ function Lede({ data }: Readonly<{ data: ProbeMarketValue }>) {
 }
 
 const RANK_COLUMNS: readonly DataTableColumn[] = [
-  { key: 'theme', label: 'Theme' },
+  { key: 'theme', kind: 'identity', label: 'Theme' },
   { key: 'score', label: 'Your score', kind: 'number', width: 'shortMetric' },
   { key: 'rank', label: 'Rank', kind: 'number', width: 'shortMetric' },
   { key: 'leader', label: 'Leader', width: 'name' },
@@ -194,7 +194,7 @@ function Gap({ leads, named, gap }: Readonly<{ leads: boolean; named: boolean; g
 }
 
 const ENGINE_COLUMNS: readonly DataTableColumn[] = [
-  { key: 'engine', label: 'Engine', width: 'name' },
+  { key: 'engine', kind: 'identity', label: 'Engine', width: 'name' },
   { key: 'themes', label: 'Top themes for you' },
   { key: 'rank', label: 'Your rank in its top theme', kind: 'number', width: 'metric' },
 ];

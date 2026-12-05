@@ -26,6 +26,8 @@
   --text-color-ink: var(--ramp-neutral-17_8);
   --text-color-ink-2: var(--ramp-neutral-43_9);
   --text-color-ink-placeholder: var(--text-color-ink-2);
+  --text-color-ink-soft: var(--text-color-ink);
+  --text-color-faint: color-mix(in oklch, var(--text-color-ink-2) 78%, var(--color-panel));
   --text-color-on-ink: var(--ramp-white);
   --color-accent: var(--ramp-orange-63_4-h38);
   --text-color-accent-text: var(--ramp-orange-52_3);

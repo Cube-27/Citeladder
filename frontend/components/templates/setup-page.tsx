@@ -73,11 +73,7 @@ function SetupStepper({
           <Inline as="li" key={step} aria-current={index === current ? 'step' : undefined}>
             {index > 0 ? <StepConnector done={index <= current} /> : null}
             <StepMark state={stepState(index, current)} number={index + 1} />
-            <Text
-              variant={index === current ? 'label' : 'body'}
-              tone={index > current ? 'ink-2' : 'ink'}
-              wrap="nowrap"
-            >
+            <Text variant={stepRole(index, current)} wrap="nowrap">
               {step}
             </Text>
           </Inline>
@@ -164,4 +160,9 @@ export function StepBack({
       {children}
     </Button>
   );
+}
+
+function stepRole(index: number, current: number) {
+  if (index === current) return 'label';
+  return index > current ? 'description' : 'body';
 }

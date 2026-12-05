@@ -59,9 +59,7 @@ function ConnectionRow({
         {connection.last_used_at ? (
           <DisplayTime value={connection.last_used_at} dateOnly />
         ) : (
-          <Text variant="body" tone="ink-2">
-            Not used yet
-          </Text>
+          <Text variant="description">Not used yet</Text>
         )}
       </TableCell>
       <TableActionsCell>

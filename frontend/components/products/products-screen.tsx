@@ -62,9 +62,7 @@ function ColumnSettings({
         <Button variant="secondary">
           <Icon icon={Columns3} />
           Columns
-          <Text variant="label" tone="ink-2">
-            {shown.length}
-          </Text>
+          <Text variant="description">{shown.length}</Text>
         </Button>
       </MenuTrigger>
       <MenuContent>

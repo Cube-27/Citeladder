@@ -71,13 +71,15 @@ export function ExecutionsTable({
               <ClampText>{prompt}</ClampText>
             </TableCell>
             <TableCell>
-              <TableCellLines title primary={engines.label(execution.logical_engine)} />
+              <TableCellLines primary={engines.label(execution.logical_engine)} />
             </TableCell>
             <TableCell>
               <Inline as="span">
                 <StatusBadge execution={execution} />
                 {execution.status === 'failed' ? (
-                  <ClampText tone="ink-2">{executionFailureReason(execution.error_code)}</ClampText>
+                  <ClampText text="description">
+                    {executionFailureReason(execution.error_code)}
+                  </ClampText>
                 ) : null}
               </Inline>
             </TableCell>

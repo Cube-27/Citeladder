@@ -13,7 +13,7 @@ export function OverviewActions({ actions }: Readonly<{ actions: readonly Opport
     <Section aria-labelledby="overview-actions">
       <SectionHeader
         actions={
-          <TextLink href="/actions" underline="hover" box="go">
+          <TextLink text="link" href="/actions" underline="hover" box="go">
             Open Actions
           </TextLink>
         }

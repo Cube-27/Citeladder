@@ -92,7 +92,7 @@ export function SourcesRail({ sources }: Readonly<{ sources: readonly AnswerSour
                 </RailCount>
               </RailLine>
               {source.title ? (
-                <Text variant="caption" tone="ink" wrap="truncate" title={source.title}>
+                <Text variant="caption-value" wrap="truncate" title={source.title}>
                   {source.title}
                 </Text>
               ) : null}

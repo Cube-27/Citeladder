@@ -137,7 +137,7 @@ export function ConnectStrip({
         </MenuContent>
       </Menu>
       <Inline>
-        <Text variant="body" tone="ink-2" box="fixed">
+        <Text variant="description" box="fixed">
           MCP URL
         </Text>
         <CodeToken>{MCP_SERVER_URL}</CodeToken>

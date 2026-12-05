@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { useId, useMemo, useState } from 'react';
 
+import { Joined } from '@/components/ui/joined';
 import { Button } from '@/components/ui/button';
 import { TextLink } from '@/components/ui/text-link';
 import { DataTable, type DataTableColumn } from '@/components/ui/data-table';
@@ -18,7 +19,9 @@ import { pluralCount } from '@/lib/format';
 import { PROMPT_BUILDER_REVIEW_HREF } from '@/lib/prompts/routes';
 import { Text } from '@/components/ui/typography';
 
-const COLUMNS: readonly DataTableColumn[] = [{ key: 'suggestion', label: 'Suggestion' }];
+const COLUMNS: readonly DataTableColumn[] = [
+  { key: 'suggestion', kind: 'identity', label: 'Suggestion' },
+];
 
 export function useCandidateSelection(candidates: readonly PromptCandidate[]) {
   const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set());
@@ -120,11 +123,16 @@ export function CandidateReview({
                   primary={candidate.text}
                   secondary={
                     topicName || notes.length ? (
-                      <>
-                        {topicName}
-                        {topicName && notes.length ? ' · ' : null}
-                        {notes.length ? <span id={notesId}>{notes.join(' · ')}</span> : null}
-                      </>
+                      <Joined
+                        parts={[
+                          topicName,
+                          notes.length ? (
+                            <span key="notes" id={notesId}>
+                              <Joined parts={notes} />
+                            </span>
+                          ) : null,
+                        ]}
+                      />
                     ) : null
                   }
                 />
@@ -204,7 +212,7 @@ export function PendingReviewNotice({ count, shown }: Readonly<{ count: number; 
     <Notice
       tone="info"
       action={
-        <TextLink underline="hover" box="go" href={PROMPT_BUILDER_REVIEW_HREF}>
+        <TextLink text="link" underline="hover" box="go" href={PROMPT_BUILDER_REVIEW_HREF}>
           Review suggestions
         </TextLink>
       }

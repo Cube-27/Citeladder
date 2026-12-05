@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react';
 
+import { JoinMark, Joined } from '@/components/ui/joined';
 import { Checkbox } from '@/components/ui/checkbox';
 import { ClampText } from '@/components/ui/clamp-text';
 import { EngineLabel, EngineStack } from '@/components/ui/engine-mark';
@@ -201,11 +202,10 @@ const cadenceLabel = (plan: SchedulePlan) =>
     : CADENCE_LABELS[plan.cadence];
 
 function marketSummary(plan: SchedulePlan, markets: readonly ProjectMarket[]): string {
-  if (markets.length < 2) return '';
   const labels = plan.market_ids.map(
     (id) => markets.find((market) => market.id === id)?.label ?? 'Removed market',
   );
-  return ` · ${labels.join(', ')}`;
+  return labels.join(', ');
 }
 
 export function ScheduleLine({
@@ -224,9 +224,16 @@ export function ScheduleLine({
   const line = (
     <>
       <Text variant="label">{cadenceLabel(plan)}</Text>
-      {` · ${promptSet} · ${SCOPE_LABELS[plan.audit_scope]} · `}
+      <JoinMark />
+      <Joined parts={[promptSet, SCOPE_LABELS[plan.audit_scope]]} />
+      <JoinMark />
       <EngineStack engines={plan.engines} />
-      {marketSummary(plan, markets)}
+      {markets.length < 2 ? null : (
+        <>
+          <JoinMark />
+          {marketSummary(plan, markets)}
+        </>
+      )}
     </>
   );
   return wrap ? (

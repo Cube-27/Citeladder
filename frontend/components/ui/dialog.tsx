@@ -2,6 +2,7 @@ import * as DialogPrimitive from '@radix-ui/react-dialog';
 import type { ReactNode } from 'react';
 
 import { AlertTriangle, X } from '@/lib/icons';
+import { textRoleClass } from '@/components/ui/text-role';
 import { cn } from '@/lib/utils';
 import { Button, ButtonEmphasis, IconButton } from './button';
 import { Icon } from './icon';
@@ -39,12 +40,12 @@ function DialogHeader({
         </span>
       ) : null}
       <div className="min-w-0 flex-1">
-        <DialogPrimitive.Title className="text-heading text-ink text-balance">
+        <DialogPrimitive.Title className={cn(textRoleClass('heading'), 'text-balance')}>
           {title}
         </DialogPrimitive.Title>
         {description ? (
           <DialogPrimitive.Description asChild>
-            <div className="text-body text-ink-2 mt-1">{description}</div>
+            <div className={cn(textRoleClass('description'), 'mt-1')}>{description}</div>
           </DialogPrimitive.Description>
         ) : null}
         {toolbar ? (

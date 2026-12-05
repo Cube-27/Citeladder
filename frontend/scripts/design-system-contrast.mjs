@@ -74,14 +74,21 @@ const TEXT_ON = {
     only: 'app',
   },
   'metric-ink-dark': { surfaces: [color('metric-position')], only: 'app' },
+  faint: { minimum: 3 },
 };
 
 const CONTRAST_PAIRS = [
   {
-    inks: ['ink', 'ink-2'].map(text),
+    inks: ['ink', 'ink-soft', 'ink-2'].map(text),
     surfaces: ['state-hover', 'state-pressed', 'state-selected'].map(color),
     over: SHARED_GROUNDS,
     minimum: 4.5,
+  },
+  {
+    inks: [text('faint')],
+    surfaces: ['state-hover', 'state-pressed', 'state-selected'].map(color),
+    over: SHARED_GROUNDS,
+    minimum: 3,
   },
   {
     inks: [text('ink')],
@@ -111,7 +118,7 @@ const CONTRAST_PAIRS = [
     only: 'app',
   },
   {
-    inks: ['ink', 'ink-2'].map(text),
+    inks: ['ink', 'ink-soft', 'ink-2'].map(text),
     surfaces: [
       'state-hover',
       'state-pressed',
@@ -154,9 +161,7 @@ function textRows(palette) {
     .filter((token) => token.startsWith(TEXT))
     .map((token) => {
       const placed = TEXT_ON[token.slice(TEXT.length)];
-      return placed
-        ? { inks: [token], minimum: 4.5, ...placed }
-        : { inks: [token], surfaces: undefined, minimum: 4.5 };
+      return { inks: [token], surfaces: undefined, minimum: 4.5, ...placed };
     });
 }
 
@@ -171,7 +176,10 @@ export function contrastRoles() {
       ]),
     ],
     surfaces: [
-      ...new Set([...rows.flatMap(({ surfaces }) => surfaces), ...Object.values(GROUNDS).flat()]),
+      ...new Set([
+        ...rows.flatMap(({ surfaces = [] }) => surfaces),
+        ...Object.values(GROUNDS).flat(),
+      ]),
     ],
   };
 }

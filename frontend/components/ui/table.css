@@ -12,10 +12,10 @@
 }
 :root:not([data-public-surface]) .table-frame thead th {
   height: var(--table-head-height);
-  font-size: var(--text-caption-strong);
-  line-height: var(--text-caption-strong--line-height);
-  font-weight: var(--text-caption-strong--font-weight);
-  letter-spacing: var(--text-caption-strong--letter-spacing);
+  font-size: var(--text-table-head);
+  line-height: var(--text-table-head--line-height);
+  font-weight: var(--text-table-head--font-weight);
+  letter-spacing: var(--text-table-head--letter-spacing);
   text-transform: none;
   color: var(--text-color-ink-2);
   background: var(--color-table-head);
@@ -83,9 +83,6 @@
   outline-offset: calc(-1 * var(--focus-width));
 }
 
-:root:not([data-public-surface]) .table-frame tbody td:not([data-tone]) {
-  color: var(--text-color-ink-soft);
-}
 :root:not([data-public-surface]) .table-frame :is(thead, tbody) > tr > :not(:last-child) {
   box-shadow:
     inset calc(-1 * var(--rule-width)) 0 0 var(--color-edge-cell),

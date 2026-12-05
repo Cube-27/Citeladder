@@ -88,7 +88,7 @@ export function ProviderConnectSheet({
   if (!group) {
     return sheet(
       'Connect a provider',
-      <Text as="p" variant="body" tone="ink-2">
+      <Text as="p" variant="description">
         This engine has no provider to connect.
       </Text>,
     );
@@ -128,7 +128,7 @@ function ConnectForm({
     </Stack>
   ) : (
     <Inline gap="compact" justify="between">
-      <Text as="p" variant="body" tone="ink-2">
+      <Text as="p" variant="description">
         Ask a workspace owner to connect {group.label}.
       </Text>
       <Button type="button" variant="quiet" onClick={onClose}>

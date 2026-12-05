@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
 
 import { Minus } from '@/lib/icons';
+import { textRoleClass } from '@/components/ui/text-role';
 import { cn } from '@/lib/utils';
 
 type VisibleCheckboxLabel = Exclude<ReactNode, null | undefined | boolean>;
@@ -144,8 +145,10 @@ export function Checkbox({
     >
       <span className={cn(CHECK_TARGET, '-my-0.5 target-hit-fine')}>{control}</span>
       <span className="flex min-w-0 flex-col">
-        <span className="text-body text-ink">{label}</span>
-        {description != null ? <span className="text-body text-ink-2">{description}</span> : null}
+        <span className={textRoleClass('body')}>{label}</span>
+        {description != null ? (
+          <span className={textRoleClass('caption')}>{description}</span>
+        ) : null}
       </span>
     </label>
   );

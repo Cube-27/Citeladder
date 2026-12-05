@@ -56,7 +56,7 @@ const STATUS_COPY: Record<string, string> = {
 };
 
 const MOVER_COLUMNS: readonly DataTableColumn[] = [
-  { key: 'source', label: 'Source' },
+  { key: 'source', kind: 'identity', label: 'Source' },
   { key: 'share', label: 'Share', width: 'status', kind: 'number' },
   { key: 'change', label: 'Change', width: 'figure', kind: 'number' },
 ];
@@ -150,7 +150,7 @@ export function TopMoversCard({
           <TableCell>
             <ClampText lines={1}>{dimension === 'url' ? pathOf(mover.key) : mover.key}</ClampText>
           </TableCell>
-          <TableCell numeric tone="ink-2">
+          <TableCell numeric meta>
             {`${percent(mover.previous_share)} → ${percent(mover.current_share)}`}
           </TableCell>
           <TableCell numeric>

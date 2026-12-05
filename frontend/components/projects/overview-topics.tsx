@@ -72,7 +72,7 @@ export function OverviewTopics({
       <SectionHeader
         actions={
           measuredAt ? (
-            <Text variant="caption" tone="ink-2">
+            <Text variant="caption">
               <DisplayTime value={measuredAt} dateOnly /> run · Insights
             </Text>
           ) : undefined

@@ -81,7 +81,7 @@ export function SourcePrompts({
 }
 
 const COLUMNS: readonly DataTableColumn[] = [
-  { key: 'prompt', label: 'Prompt' },
+  { key: 'prompt', kind: 'identity', label: 'Prompt' },
   { key: 'citations', label: 'Citations', width: 'figure', kind: 'number' },
   { key: 'mentioned', label: 'Mentioned', width: 'status', desktopOnly: true },
   { key: 'sources', label: 'Sources', width: 'status', desktopOnly: true },

@@ -87,9 +87,7 @@ export function OptionRow({
     >
       <span className="flex min-w-0 flex-1 items-start gap-3">
         <span className="min-w-0 flex-1">
-          <ClampText text="body" tone={disabled ? 'ink-2' : undefined}>
-            {title}
-          </ClampText>
+          <ClampText text={disabled ? 'description' : 'body'}>{title}</ClampText>
           {caption ? (
             <ClampText text="caption" numeric>
               {caption}

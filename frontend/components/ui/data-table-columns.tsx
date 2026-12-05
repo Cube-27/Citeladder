@@ -3,8 +3,9 @@ import type { ReactNode } from 'react';
 import { ArrowDown, ArrowUp } from '@/lib/icons';
 import { ColumnResizer } from '@/components/ui/column-resizer';
 import { Checkbox } from '@/components/ui/checkbox';
-import { HintedTableHead, SortableTableHead } from '@/components/ui/table-heads';
+import { HeadSublabel, HintedTableHead, SortableTableHead } from '@/components/ui/table-heads';
 import { TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { roleDeclarations, type TextRole } from '@/components/ui/text-role';
 
 const COLUMN_WIDTH = {
   flex: { kind: 'rest' },
@@ -32,16 +33,21 @@ type DataTableColumnWidth = keyof typeof COLUMN_WIDTH;
 
 type ColumnKind = 'identity' | 'text' | 'number' | 'date' | 'status' | 'url' | 'actions';
 
-type KindSpec = Readonly<{ align: 'start' | 'end'; tabular: boolean; width: DataTableColumnWidth }>;
+type KindSpec = Readonly<{
+  align: 'start' | 'end';
+  tabular: boolean;
+  width: DataTableColumnWidth;
+  text: TextRole;
+}>;
 
 const KIND = {
-  identity: { align: 'start', tabular: false, width: 'flex' },
-  text: { align: 'start', tabular: false, width: 'flex' },
-  number: { align: 'end', tabular: true, width: 'figure' },
-  date: { align: 'start', tabular: true, width: 'date' },
-  status: { align: 'start', tabular: false, width: 'status' },
-  url: { align: 'start', tabular: false, width: 'flex' },
-  actions: { align: 'end', tabular: false, width: 'rowActions' },
+  identity: { align: 'start', tabular: false, width: 'flex', text: 'value' },
+  text: { align: 'start', tabular: false, width: 'flex', text: 'body' },
+  number: { align: 'end', tabular: true, width: 'figure', text: 'value' },
+  date: { align: 'start', tabular: true, width: 'date', text: 'description' },
+  status: { align: 'start', tabular: false, width: 'status', text: 'body' },
+  url: { align: 'start', tabular: false, width: 'flex', text: 'body' },
+  actions: { align: 'end', tabular: false, width: 'rowActions', text: 'body' },
 } as const satisfies Record<ColumnKind, KindSpec>;
 
 export type DataTableColumn = Readonly<{
@@ -159,6 +165,9 @@ export function columnLayout({
       rules.push(
         `${cell(position)} > :is(.truncate, :has(.truncate)) { width: max-content; max-width: 40ch; }`,
       );
+    rules.push(
+      `:where(${cell(position, 'tbody > tr:not([data-table-state])')}) { ${roleDeclarations(KIND[columnKind(column)].text).join('; ')}; }`,
+    );
     if (KIND[columnKind(column)].tabular)
       rules.push(
         `${cell(position, 'tbody > tr:not([data-table-state])')} { font-variant-numeric: tabular-nums; }`,
@@ -302,9 +311,7 @@ function ColumnHead({
     >
       {hidden ? <span className="sr-only">{column.label || 'Actions'}</span> : column.label}
       {column.order ? <OrderMark order={column.order} /> : null}
-      {column.sublabel ? (
-        <span className="text-caption text-ink-2 block">{column.sublabel}</span>
-      ) : null}
+      {column.sublabel ? <HeadSublabel>{column.sublabel}</HeadSublabel> : null}
     </TableHead>
   );
 }

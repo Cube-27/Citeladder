@@ -15,7 +15,7 @@ import { Notice } from '@/components/ui/notice';
 import { Text } from '@/components/ui/typography';
 
 const COMPARISON_COLUMNS: readonly DataTableColumn[] = [
-  { key: 'channel', label: 'Channel' },
+  { key: 'channel', kind: 'identity', label: 'Channel' },
   { key: 'sessions', label: 'Sessions', width: 'figure', kind: 'number' },
   { key: 'engagement', label: 'Engagement rate', width: 'metric', kind: 'number' },
   { key: 'key-events', label: 'Key events', width: 'figure', kind: 'number' },

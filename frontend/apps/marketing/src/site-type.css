@@ -12,6 +12,10 @@
   --text-eyebrow--line-height: var(--text-caption--line-height);
   --text-eyebrow--font-weight: var(--weight-medium);
   --text-eyebrow--letter-spacing: 0.08em;
+  --text-table-head: var(--text-caption-strong);
+  --text-table-head--line-height: var(--text-caption-strong--line-height);
+  --text-table-head--font-weight: var(--weight-medium);
+  --text-table-head--letter-spacing: 0;
   --text-data: var(--text-code);
   --text-data--line-height: calc(var(--text-data) + 3.5 * var(--type-step));
   --text-data--font-weight: var(--weight-regular);

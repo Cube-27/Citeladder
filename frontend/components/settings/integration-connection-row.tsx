@@ -10,6 +10,7 @@ import {
   useActiveMapping,
   usePropertyPicker,
 } from '@/components/settings/property-picker';
+import { Joined } from '@/components/ui/joined';
 import { StatusMark } from '@/components/ui/status-mark';
 import { Button, IconButton } from '@/components/ui/button';
 import {
@@ -208,7 +209,14 @@ function RunSummary({ run, runActive }: Readonly<{ run: SyncRun; runActive: bool
             `${rows} · ${window}`
           ) : (
             <>
-              Enqueued <DisplayTime value={run.created_at} /> · {waitingLabel(run.status)}
+              <Joined
+                parts={[
+                  <span key="enqueued">
+                    Enqueued <DisplayTime value={run.created_at} />
+                  </span>,
+                  waitingLabel(run.status),
+                ]}
+              />
             </>
           )
         }

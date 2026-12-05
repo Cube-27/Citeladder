@@ -1,5 +1,6 @@
 import type { BillingEntitlement } from '@/lib/api/billing';
 
+import { JoinMark } from '@/components/ui/joined';
 import { Input } from '@/components/ui/input';
 import { SettingField } from '@/components/ui/setting-row';
 import { Text } from '@/components/ui/typography';
@@ -36,7 +37,7 @@ export function SubscriptionDetail({
       Subscription: {subscription.status.replaceAll('_', ' ')}
       {periodEnd ? (
         <>
-          {' · '}
+          <JoinMark />
           {subscription.cancel_at_period_end ? 'Access scheduled to end ' : 'Current period ends '}
           <DisplayTime value={periodEnd} dateOnly />.
         </>

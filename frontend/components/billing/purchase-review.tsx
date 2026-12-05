@@ -70,7 +70,7 @@ export function PurchaseReview({
           currencyMinorUnits={catalog.currency_minor_units}
         />
         {upgradedPlan?.base_price ? (
-          <Text as="p" variant="body" tone="ink-2">
+          <Text as="p" variant="description">
             Then renews at {formatMoney(upgradedPlan.base_price, catalog.currency_minor_units)} a
             month before tax
             {renewsOn ? (

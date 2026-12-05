@@ -79,7 +79,7 @@ function domainColumns(
   engineLabel: (key: string) => string,
 ): DataTableColumn[] {
   return [
-    { key: 'source', label: 'Source', sort: sortProps(sort, onSort, 'key') },
+    { key: 'source', kind: 'identity', label: 'Source', sort: sortProps(sort, onSort, 'key') },
     {
       key: 'type',
       label: 'Domain type',
@@ -229,7 +229,7 @@ function urlColumns(
   engineLabel: (key: string) => string,
 ): DataTableColumn[] {
   return [
-    { key: 'url', label: 'URL', sort: sortProps(sort, onSort, 'key') },
+    { key: 'url', kind: 'identity', label: 'URL', sort: sortProps(sort, onSort, 'key') },
     {
       key: 'type',
       label: 'URL type',

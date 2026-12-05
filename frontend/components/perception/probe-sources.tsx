@@ -11,7 +11,7 @@ import { classificationBadgeValue } from '@/lib/runs/status';
 import { typeLabel } from '@/lib/visibility/sources';
 
 const PAGE_COLUMNS: readonly DataTableColumn[] = [
-  { key: 'page', label: 'Page' },
+  { key: 'page', kind: 'identity', label: 'Page' },
   { key: 'page-type', label: 'Page type', width: 'category' },
   { key: 'type', label: 'Source type', width: 'category' },
   { key: 'mentions', label: 'Mentions you', width: 'category' },
