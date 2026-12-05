@@ -190,7 +190,7 @@ wins over a text-list rank). Per holder (formula version 1):
   product belongs to, 0 without one) and image count. Image count is recorded
   at import: a Merchant Center feed's distinct `image_link` and
   `additional_image_link` URLs across the item group, a CSV's `image_link`
-  as 0 or 1, a Shopify product's images, a crawled page's Product structured
+  as 0 or 1, a Shopify or BigCommerce product's images, a crawled page's Product structured
   data images. A source that does not say stays null (unknown), never 0.
 
 Sorts are visibility, win rate, position (each best first) or name; the cursor

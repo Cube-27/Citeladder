@@ -5,6 +5,7 @@ import { fragmentText } from '../web-evidence/html.ts';
 import {
   boundedRows,
   pathsOf,
+  imageCount,
   priceSpan,
   refuse,
   rowItem,
@@ -103,6 +104,11 @@ function priceValues(product: Product, variants: readonly CatalogVariant[]) {
   return { price: priceOf(product) ?? undefined };
 }
 
+const storeImageCount = (product: Product) =>
+  product.images
+    ? imageCount(product.images.map((image) => image.url_zoom || image.url_standard || ''))
+    : undefined;
+
 function variantsOf(product: Product): CatalogVariant[] {
   return (product.variants ?? []).map((variant) => ({
     title:
@@ -141,6 +147,7 @@ export function parseBigCommercePayload(content: string): CatalogItem[] {
           currency,
           canonical_url: productUrl(store.url, product),
           image_url: leadImage(product),
+          image_count: storeImageCount(product),
           sku: product.sku ?? '',
           gtin: product.gtin || product.upc || '',
           mpn: product.mpn ?? '',
