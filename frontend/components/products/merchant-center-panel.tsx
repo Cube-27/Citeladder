@@ -52,7 +52,7 @@ function emptyMessage(merchant: CommerceMerchantCenter) {
     case 'not_synced':
       return 'No Merchant Center sync yet.';
     case 'not_listed':
-      return 'Not in the synced Merchant Center account.';
+      return 'Not listed in the latest Merchant Center sync.';
     case 'listed':
       return 'No destination status reported.';
     default: {

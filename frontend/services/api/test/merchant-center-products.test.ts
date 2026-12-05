@@ -42,6 +42,8 @@ const product = {
 
 describe('Merchant API products', () => {
   it('parses status and issues per country and skips products without a name', () => {
+    expect(() => merchantProducts({ products: {} })).toThrow();
+    expect(merchantProducts({}).products).toEqual([]);
     const parsed = merchantProducts({ products: [product, { offerId: 'no-name' }] });
     expect(parsed.invalid).toBe(1);
     expect(parsed.products[0]?.productStatus).toEqual({

@@ -86,7 +86,7 @@ export type MerchantProduct = z.infer<typeof merchantProductSchema>;
 export type MerchantIssue = MerchantProduct['productStatus']['itemLevelIssues'][number];
 export type MerchantDestination = MerchantProduct['productStatus']['destinationStatuses'][number];
 
-const pageSchema = z.object({ products: z.array(z.unknown()).catch([]).default([]) });
+const pageSchema = z.object({ products: z.array(z.unknown()).default([]) });
 
 export function merchantProducts(payload: unknown): {
   products: MerchantProduct[];
