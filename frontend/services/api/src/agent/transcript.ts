@@ -1,5 +1,6 @@
 import { createHash, randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import { isConnectorTool } from '../connectors/tools.ts';
 import type { Database } from '../db/database.ts';
 import {
   blocksSchema,
@@ -55,6 +56,7 @@ export async function chatTranscripts(
       'transcript.context_hash',
       'transcript.skill_id',
       'transcript.messages',
+      'run.user_id',
     ])
     .where('transcript.workspace_id', '=', scope.workspaceId)
     .where('transcript.project_id', '=', scope.projectId)
@@ -66,7 +68,32 @@ export async function chatTranscripts(
     runId: row.run_id,
     contextHash: row.context_hash,
     skillId: row.skill_id,
-    messages: messagesSchema.parse(row.messages),
+    messages: withheldConnectorResults(
+      messagesSchema.parse(row.messages),
+      row.user_id === scope.userId,
+    ),
+  }));
+}
+
+const WITHHELD = "[Result from another member's connected account, withheld from this member]";
+
+function withheldConnectorResults(messages: ConversationMessage[], own: boolean) {
+  if (own) return messages;
+  const connectorCalls = new Set(
+    messages.flatMap(({ content }) =>
+      content.flatMap((block) =>
+        block.type === 'tool_use' && isConnectorTool(String(block.name)) ? [String(block.id)] : [],
+      ),
+    ),
+  );
+  if (!connectorCalls.size) return messages;
+  return messages.map((message) => ({
+    ...message,
+    content: message.content.map((block) =>
+      block.type === 'tool_result' && connectorCalls.has(String(block.tool_use_id))
+        ? { ...block, content: WITHHELD }
+        : block,
+    ),
   }));
 }
 

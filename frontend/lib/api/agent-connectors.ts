@@ -24,7 +24,9 @@ export const agentConnectorsApi = {
   disconnect: (workspaceId: string, connectorId: string) =>
     apiClient.delete<void>(`${member(workspaceId, connectorId)}/connection`, { workspaceId }),
   connectUrl: (workspaceId: string, connectorId: string) =>
-    `${API_BASE_URL}${member(workspaceId, connectorId)}/connect`,
+    `${API_BASE_URL}${member(workspaceId, connectorId)}/connect?${new URLSearchParams({
+      return_to: `/settings?${new URLSearchParams({ tab: 'connectors', workspace: workspaceId })}`,
+    })}`,
 };
 
 export const agentConnectorQueries = {

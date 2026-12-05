@@ -50,26 +50,25 @@ it('lets only an Owner or Admin turn a connector on for the workspace', async ()
   expect(enable.mock.calls[0]?.[1]).toBe('notion');
 });
 
-it('connects a member through the sign-in route and disconnects only after confirmation', async () => {
+it('connects a member through the sign-in route and disconnects only after confirmation, even once turned off', async () => {
   const user = userEvent.setup();
   list.mockResolvedValueOnce([notion({ enabled: true })]);
   const view = renderTab('member');
   await user.click(await screen.findByRole('button', { name: 'Connect' }));
   expect(navigate.mock.calls[0]?.[0]).toMatch(
-    /\/agent\/connectors\/workspaces\/[^/]+\/notion\/connect$/u,
+    /\/agent\/connectors\/workspaces\/([^/]+)\/notion\/connect\?return_to=%2Fsettings%3Ftab%3Dconnectors%26workspace%3D\1$/u,
   );
   view.unmount();
 
   list.mockResolvedValue([
     notion({
-      enabled: true,
+      enabled: false,
       connection: { status: 'connected', connected_at: '2026-12-01T10:00:00Z', read_tools: 2 },
     }),
   ]);
   renderTab('member');
   const row = await screen.findByTestId('connector-row-notion');
-  expect(row).toHaveTextContent('2 read tools');
-  expect(row).toHaveTextContent('Connected');
+  expect(row).toHaveTextContent('Off');
   await user.click(within(row).getByRole('button', { name: 'Disconnect' }));
   expect(disconnect).not.toHaveBeenCalled();
   await user.click(

@@ -206,8 +206,9 @@ that each call's funding hold covers; the Agent never fetches, submits to or
 changes a page it found. Connector tools run on the chat member's own signed-in
 account at a vendor-hosted MCP server from the config list that an Owner or
 Admin enabled for the workspace; they count toward the turn's tool budget, and
-their results stay in the run transcript, never as evidence or in a read. A
-connector write needs the person's explicit decision: a click on its card or
+their results stay in the run transcript, never as evidence or in a read, and
+replay only into runs the same member starts; other members' runs in the chat
+see them withheld. A connector write needs the person's explicit decision: a click on its card or
 their standing "always allow" for that tool. Connector tokens are encrypted per
 workspace and member and never reach the browser or the model. Persisted run transcripts
 are run records replayed to the model, never a knowledge store: no read returns

@@ -41,7 +41,9 @@ const SIGN_IN_ERRORS: Record<string, string> = {
 };
 
 function signInError(code: string) {
-  return SIGN_IN_ERRORS[code] ?? 'The connection could not be completed. Try again.';
+  return Object.hasOwn(SIGN_IN_ERRORS, code)
+    ? SIGN_IN_ERRORS[code]
+    : 'The connection could not be completed. Try again.';
 }
 
 function rowState(connector: AgentConnector): RowState {
@@ -125,7 +127,7 @@ function Actions({
           Reconnect
         </Button>
       ) : null}
-      {state === 'connected' || state === 'needs_reauth' ? (
+      {canRun && connector.connection.status !== 'not_connected' ? (
         <Disconnect workspaceId={workspaceId} connector={connector} />
       ) : null}
       {canManage && state === 'off' ? (
@@ -203,7 +205,10 @@ export function AgentConnectors() {
   const [callback] = useState(() => ({ connected, error }));
   const hasCallback = connected !== null || error !== null;
   useEffect(() => {
-    if (hasCallback) window.history.replaceState(null, '', '/settings?tab=connectors');
+    if (!hasCallback) return;
+    const url = new URL(window.location.href);
+    for (const key of ['connected', 'error', 'connector']) url.searchParams.delete(key);
+    window.history.replaceState(null, '', url);
   }, [hasCallback]);
   const query = useQuery({
     ...agentConnectorQueries.list(workspaceId),

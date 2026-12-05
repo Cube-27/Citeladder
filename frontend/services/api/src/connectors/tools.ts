@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import type { ConnectorConfig } from '../config/agent-connectors.ts';
-import { agentConnectors } from '../config/agent-connectors.ts';
+import { agentConnectors, connectorById } from '../config/agent-connectors.ts';
 import type { ConversationTool } from '../models/conversation.ts';
 import { ConnectorError } from './http.ts';
 import { McpSession, type SessionOptions } from './mcp-client.ts';
@@ -60,6 +60,11 @@ export async function fetchToolList(options: SessionOptions) {
   } finally {
     await session.close();
   }
+}
+
+export function isConnectorTool(name: string) {
+  const at = name.indexOf(SEPARATOR);
+  return at > 0 && connectorById(name.slice(0, at)) !== undefined;
 }
 
 export function namespaced(connector: Pick<ConnectorConfig, 'id'>, tool: string) {

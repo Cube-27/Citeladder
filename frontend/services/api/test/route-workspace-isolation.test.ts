@@ -447,6 +447,11 @@ it('serves each family resource to its own workspace, so the stranger 404s are n
     answers.push([path, response.status]);
   }
   expect(answers).toEqual(reads.map(({ path }) => [path, 200]));
+  const enablement = await app.request(
+    `/api/v1/agent/connectors/workspaces/${owner.workspaceId}/notion/enablement`,
+    { method: 'PUT', headers: { cookie: session } },
+  );
+  expect(enablement.status).toBe(204);
 });
 
 it('hides every other-workspace resource from a stranger on every registered route, and changes nothing', async () => {
@@ -456,6 +461,7 @@ it('hides every other-workspace resource from a stranger on every registered rou
       .replace(family.slice(family.lastIndexOf('{')), resources.get(family) ?? 'missing-factory')
       .replace('{provider}', 'google')
       .replace('{index}', '0')
+      .replace('{connector_id}', 'notion')
       .replaceAll(/\{[a-z_]+\}/gu, () => randomUUID());
     const write = method !== 'GET' && method !== 'DELETE';
     const response = await app.request(concrete, {

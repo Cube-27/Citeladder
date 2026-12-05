@@ -7,7 +7,13 @@ import {
 import type { Database } from '../db/database.ts';
 import { ConnectorError, type ConnectorFetch } from '../connectors/http.ts';
 import { McpRpcError, McpSession } from '../connectors/mcp-client.ts';
-import { grantToken, markReauth, storeToolList, type GrantRef } from '../connectors/tokens.ts';
+import {
+  grantToken,
+  markReauth,
+  storeToolList,
+  type Credential,
+  type GrantRef,
+} from '../connectors/tokens.ts';
 import {
   cachedToolsSchema,
   callText,
@@ -24,6 +30,7 @@ import { bounded } from './turn-ending.ts';
 
 const logger = getLogger('workers.agent.connectors');
 type Entry = Readonly<{ connector: ConnectorConfig; grant: GrantRef; tool: CachedTool }>;
+type Opened = Readonly<{ session: McpSession; credential: Credential }>;
 type GrantRow = Readonly<{
   id: string;
   connector_id: string;
@@ -48,9 +55,9 @@ async function currentTools(
   let tools = cached;
   if (age >= agentConnectors.tool_list_ttl_seconds * 1000) {
     try {
-      const token = await grantToken(db, { ...grant, io });
+      const { token, revision } = await grantToken(db, { ...grant, io });
       tools = await fetchToolList({ io, connector, token, signal });
-      await storeToolList(db, { ...grant, tools });
+      await storeToolList(db, { ...grant, revision, tools });
     } catch (error) {
       if (error instanceof ConnectorError && error.code === 'connector_reauth') return [];
       if (signal?.aborted) throw error;
@@ -63,13 +70,17 @@ async function currentTools(
   return tools.filter((tool) => tool.read_only).map((tool): Entry => ({ connector, grant, tool }));
 }
 
+const timedOut = (signal: AbortSignal) =>
+  signal.reason instanceof DOMException && signal.reason.name === 'TimeoutError';
+
 export class TurnConnectors {
   readonly #db: Database;
   readonly #io: ConnectorFetch;
   readonly #tools: ReadonlyMap<string, Entry>;
-  readonly #sessions = new Map<string, Promise<McpSession>>();
+  readonly #sessions = new Map<string, Promise<Opened>>();
+  readonly #retired: Promise<Opened>[] = [];
   readonly #rejected = new Map<string, string>();
-  readonly #tokens = new Map<string, string>();
+  readonly #credentials = new WeakMap<Promise<Opened>, Credential>();
   private constructor(db: Database, io: ConnectorFetch, entries: readonly Entry[]) {
     this.#db = db;
     this.#io = io;
@@ -106,38 +117,57 @@ export class TurnConnectors {
   }
   #session(entry: Entry, signal: AbortSignal) {
     const id = entry.connector.id;
-    let opening = this.#sessions.get(id);
+    const opening = this.#sessions.get(id);
     if (!opening) {
       const rejected = this.#rejected.get(id);
-      opening = grantToken(this.#db, { ...entry.grant, io: this.#io, rejected }).then((token) => {
-        this.#tokens.set(id, token);
-        return McpSession.open({ io: this.#io, connector: entry.connector, token, signal });
+      const started: Promise<Opened> = grantToken(this.#db, {
+        ...entry.grant,
+        io: this.#io,
+        rejected,
+      }).then(async (credential) => {
+        this.#credentials.set(started, credential);
+        const session = await McpSession.open({
+          io: this.#io,
+          connector: entry.connector,
+          token: credential.token,
+          signal,
+        });
+        return { credential, session };
       });
-      this.#sessions.set(id, opening);
-      opening.catch(() => this.#sessions.delete(id));
+      this.#sessions.set(id, started);
+      started.catch(() => this.#retire(id, started));
+      return started;
     }
     return opening;
   }
+  #retire(id: string, opening: Promise<Opened>) {
+    if (this.#sessions.get(id) !== opening) return;
+    this.#sessions.delete(id);
+    this.#retired.push(opening);
+  }
   async #invoke(entry: Entry, args: Record<string, Json>, signal: AbortSignal) {
+    const id = entry.connector.id;
     for (let attempt = 0; ; attempt++) {
       const opening = this.#session(entry, signal);
       try {
-        const session = await opening; // NOSONAR
-        return await session.request(
+        const opened = await opening; // NOSONAR
+        return await opened.session.request(
           'tools/call',
           { name: entry.tool.name, arguments: args },
           signal,
         ); // NOSONAR
       } catch (error) {
-        if (!(error instanceof ConnectorError && error.code === 'connector_unauthorized'))
-          throw error;
-        if (attempt > 0) {
-          await markReauth(this.#db, entry.grant);
+        const code = error instanceof ConnectorError ? error.code : null;
+        if (code !== 'connector_unauthorized' && code !== 'connector_session_expired') throw error;
+        const credential = this.#credentials.get(opening);
+        if (attempt > 0 && code === 'connector_unauthorized' && credential) {
+          await markReauth(this.#db, { ...entry.grant, revision: credential.revision });
           throw new ConnectorError('connector_reauth');
         }
-        this.#sessions.delete(entry.connector.id);
-        const used = this.#tokens.get(entry.connector.id);
-        if (used) this.#rejected.set(entry.connector.id, used);
+        if (attempt > 0) throw error;
+        if (code === 'connector_unauthorized' && credential)
+          this.#rejected.set(id, credential.token);
+        this.#retire(id, opening);
       }
     }
   }
@@ -163,7 +193,7 @@ export class TurnConnectors {
         error: isError ? 'connector_tool_error' : '',
       };
     } catch (error) {
-      if (signal.aborted) throw error;
+      if (signal.aborted && !timedOut(signal)) throw error;
       if (error instanceof McpRpcError)
         return refused('invalid_arguments', error.message.slice(0, 500));
       if (error instanceof ConnectorError && error.code === 'connector_reauth')
@@ -185,9 +215,11 @@ export class TurnConnectors {
     }
   }
   async close() {
-    const opened = await Promise.allSettled(this.#sessions.values());
+    const opened = await Promise.allSettled([...this.#sessions.values(), ...this.#retired]);
     await Promise.all(
-      opened.flatMap((result) => (result.status === 'fulfilled' ? [result.value.close()] : [])),
+      opened.flatMap((result) =>
+        result.status === 'fulfilled' ? [result.value.session.close()] : [],
+      ),
     );
   }
 }

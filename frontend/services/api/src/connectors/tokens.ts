@@ -118,6 +118,7 @@ export async function revokeTokens(
 export const encryptToken = (value: string) => cipher().encrypt(value);
 
 export type GrantRef = Readonly<{ grantId: string; workspaceId: string }>;
+export type Credential = Readonly<{ token: string; revision: number }>;
 
 function claimRefresh(db: Database, ref: GrantRef, rejected: string | undefined) {
   return db.transaction().execute(async (trx) => {
@@ -133,11 +134,13 @@ function claimRefresh(db: Database, ref: GrantRef, rejected: string | undefined)
     const cutoff = Date.now() + agentConnectors.token_refresh_skew_seconds * 1000;
     if (grant.token_expires_at === null || grant.token_expires_at.getTime() > cutoff) {
       const token = decrypt(grant.access_token_encrypted);
-      if (token !== rejected) return { kind: 'token' as const, token };
+      if (token !== rejected)
+        return { kind: 'token' as const, token, revision: grant.token_revision };
     }
     if (grant.refresh_claim_expires_at && grant.refresh_claim_expires_at.getTime() > Date.now())
       return { kind: 'busy' as const };
-    if (!grant.refresh_token_encrypted) return { kind: 'reauth' as const };
+    if (!grant.refresh_token_encrypted)
+      return { kind: 'reauth' as const, revision: grant.token_revision };
     const claimId = randomUUID();
     await trx
       .updateTable('agent_connector_grants')
@@ -165,12 +168,13 @@ function claimRefresh(db: Database, ref: GrantRef, rejected: string | undefined)
   });
 }
 
-export function markReauth(db: Database, ref: GrantRef) {
+export function markReauth(db: Database, ref: GrantRef & { revision: number }) {
   return db
     .updateTable('agent_connector_grants')
     .set({ status: 'needs_reauth', refresh_claim_id: null, refresh_claim_expires_at: null })
     .where('id', '=', ref.grantId)
     .where('workspace_id', '=', ref.workspaceId)
+    .where('token_revision', '=', ref.revision)
     .execute();
 }
 
@@ -188,7 +192,7 @@ async function rotate(
     });
   } catch (error) {
     if (error instanceof ConnectorError && error.code === 'connector_reauth')
-      await markReauth(db, ref);
+      await markReauth(db, { ...ref, revision: claim.revision });
     else
       await db
         .updateTable('agent_connector_grants')
@@ -218,24 +222,31 @@ async function rotate(
     .where('status', '=', 'connected')
     .returning('id')
     .executeTakeFirst();
-  return updated ? tokens.accessToken : null;
+  if (updated) return { token: tokens.accessToken, revision: claim.revision + 1 };
+  await revokeTokens(io, claim.client, [
+    ...(tokens.refreshToken
+      ? [{ token: tokens.refreshToken, hint: 'refresh_token' as const }]
+      : []),
+    { token: tokens.accessToken, hint: 'access_token' as const },
+  ]).catch(() => false);
+  return null;
 }
 
 export async function grantToken(
   db: Database,
   input: GrantRef & { io: ConnectorFetch; rejected?: string },
-): Promise<string> {
+): Promise<Credential> {
   const deadline = Date.now() + agentConnectors.token_refresh_wait_ms;
   while (Date.now() <= deadline) {
     const claimed = await claimRefresh(db, input, input.rejected); // NOSONAR
-    if (claimed.kind === 'token') return claimed.token;
+    if (claimed.kind === 'token') return { token: claimed.token, revision: claimed.revision };
     if (claimed.kind === 'reauth') {
-      await markReauth(db, input);
+      await markReauth(db, { ...input, revision: claimed.revision });
       throw new ConnectorError('connector_reauth', 'Connect this connector again');
     }
     if (claimed.kind === 'claimed') {
-      const token = await rotate(db, { io: input.io, ref: input, claim: claimed }); // NOSONAR
-      if (token !== null) return token;
+      const rotated = await rotate(db, { io: input.io, ref: input, claim: claimed }); // NOSONAR
+      if (rotated !== null) return rotated;
     } else
       await new Promise<void>((resolve) => {
         setTimeout(resolve, agentConnectors.token_refresh_poll_ms);
@@ -308,11 +319,15 @@ export function removeGrant(db: Database, input: Member & { connectorId: string 
     .executeTakeFirst();
 }
 
-export function storeToolList(db: Database, input: GrantRef & { tools: CachedTool[] }) {
+export function storeToolList(
+  db: Database,
+  input: GrantRef & { revision: number; tools: CachedTool[] },
+) {
   return db
     .updateTable('agent_connector_grants')
     .set({ tools: JSON.stringify(input.tools), tools_fetched_at: new Date() })
     .where('id', '=', input.grantId)
     .where('workspace_id', '=', input.workspaceId)
+    .where('token_revision', '=', input.revision)
     .execute();
 }

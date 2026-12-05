@@ -24,6 +24,8 @@ export type Authorization = Readonly<{
   revocationEndpoint: string | null;
 }>;
 
+const identity = (value: string) => value.replace(/\/$/u, '');
+
 function wellKnown(base: URL, names: readonly string[]) {
   const path = base.pathname.replace(/\/$/u, '');
   return names.flatMap((name) =>
@@ -55,17 +57,29 @@ export async function discoverAuthorization(
     urls: wellKnown(server, ['oauth-protected-resource']),
     schema: resourceMetadata,
   });
-  const issuer = connectorUrl(connector, resource.authorization_servers[0] ?? '');
+  const resourceId = connectorUrl(connector, resource.resource).href;
+  if (![server.href, server.origin].map(identity).includes(identity(resourceId)))
+    throw new ConnectorError(
+      'connector_protocol',
+      'Protected resource metadata names another resource',
+    );
+  const issuerId = resource.authorization_servers[0] ?? '';
+  const issuer = connectorUrl(connector, issuerId);
   const metadata = await firstDocument(io, connector, {
     urls: wellKnown(issuer, ['oauth-authorization-server', 'openid-configuration']),
     schema: serverMetadata,
   });
+  if (identity(metadata.issuer) !== identity(issuerId))
+    throw new ConnectorError(
+      'connector_protocol',
+      'Authorization server metadata names another issuer',
+    );
   if (!metadata.code_challenge_methods_supported?.includes('S256'))
     throw new ConnectorError('connector_protocol', 'The connector does not support PKCE S256');
   const endpoint = (value: string) => connectorUrl(connector, value).href;
   return {
     issuer: metadata.issuer,
-    resource: connectorUrl(connector, resource.resource).href,
+    resource: resourceId,
     authorizationEndpoint: endpoint(metadata.authorization_endpoint),
     tokenEndpoint: endpoint(metadata.token_endpoint),
     registrationEndpoint: metadata.registration_endpoint

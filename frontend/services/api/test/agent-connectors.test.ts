@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { testDatabase } from './support.ts';
 import { AgentFixtures, reply, scripted, toolUse } from './agent-support.ts';
@@ -9,15 +10,25 @@ import {
   setConnectorEnabled,
 } from '../src/connectors/grants.ts';
 import { completeSignIn, startSignIn } from '../src/connectors/sign-in.ts';
-import { grantToken } from '../src/connectors/tokens.ts';
+import { grantToken, markReauth } from '../src/connectors/tokens.ts';
+import { chatTranscripts } from '../src/agent/transcript.ts';
 import { integrationSecrets } from '../src/integrations/config.ts';
 import type { Scope } from '../src/agent/contracts.ts';
 
 describe('Agent connectors on PostgreSQL', () => {
   const db = testDatabase();
   const fixtures = new AgentFixtures(db);
-  const dropClients = () =>
-    db.deleteFrom('agent_connector_clients').where('connector_id', '=', 'notion').execute();
+  const dropClients = async () => {
+    const recorded = db
+      .selectFrom('agent_connector_clients')
+      .select('id')
+      .where('client_id', '=', 'recorded-dcr-client');
+    await db.deleteFrom('agent_connector_grants').where('client_ref', 'in', recorded).execute();
+    await db
+      .deleteFrom('agent_connector_clients')
+      .where('client_id', '=', 'recorded-dcr-client')
+      .execute();
+  };
   beforeAll(dropClients);
   afterAll(async () => {
     await fixtures.cleanup();
@@ -108,9 +119,12 @@ describe('Agent connectors on PostgreSQL', () => {
       grantToken(db, ref),
       grantToken(db, ref),
     ]);
-    expect(tokens).toEqual(['access-2', 'access-2', 'access-2']);
+    const fresh = { token: 'access-2', revision: row.token_revision + 1 };
+    expect(tokens).toEqual([fresh, fresh, fresh]);
     expect(server.refreshes).toBe(1);
     expect((await grant(scope)).token_revision).toBe(row.token_revision + 1);
+    await markReauth(db, { ...ref, revision: row.token_revision });
+    expect((await listConnectors(db, scope))[0]?.connection.status).toBe('connected');
     server.refuseRefresh = true;
     await expect(grantToken(db, { ...ref, rejected: 'access-2' })).rejects.toMatchObject({
       code: 'connector_reauth',
@@ -191,6 +205,16 @@ describe('Agent connectors on PostgreSQL', () => {
       content: 'The Q4 plan publishes the pricing comparison.',
       evidence_refs: [],
     });
+    const results = async (userId: string) =>
+      (await chatTranscripts(db, { ...scope, userId }, run.chat_id))
+        .flatMap((item) => item.messages)
+        .flatMap((entry) => entry.content)
+        .filter((block) => block.type === 'tool_result')
+        .map((block) => String(block.content));
+    expect((await results(scope.userId))[0]).toContain('Q4 content plan');
+    expect(await results(randomUUID())).toEqual(
+      Array(2).fill("[Result from another member's connected account, withheld from this member]"),
+    );
   });
 
   it("disconnect revokes at the vendor and removes only that member's grant", async () => {

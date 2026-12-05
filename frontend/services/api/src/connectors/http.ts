@@ -11,7 +11,8 @@ export type ConnectorErrorCode =
   | 'connector_too_large'
   | 'connector_state_invalid'
   | 'connector_not_enabled'
-  | 'connector_sign_in_failed';
+  | 'connector_sign_in_failed'
+  | 'connector_session_expired';
 
 export class ConnectorError extends Error {
   readonly code: ConnectorErrorCode;

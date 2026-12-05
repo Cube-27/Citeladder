@@ -80,18 +80,26 @@ export class McpSession {
   }
   static async open(options: SessionOptions) {
     const session = new McpSession(options);
+    try {
+      await session.#initialize();
+    } catch (error) {
+      await session.close();
+      throw error;
+    }
+    return session;
+  }
+  async #initialize() {
     const result = z.object({ protocolVersion: z.string() }).safeParse(
-      await session.request('initialize', {
+      await this.request('initialize', {
         protocolVersion: agentConnectors.protocol_version,
         capabilities: {},
         clientInfo: { name: agentConnectors.client_name, version: '1' },
       }),
     );
     if (!result.success) throw new ConnectorError('connector_protocol', 'Invalid MCP initialize');
-    session.#protocol = result.data.protocolVersion;
-    const ack = await session.#post({ jsonrpc: '2.0', method: 'notifications/initialized' });
+    this.#protocol = result.data.protocolVersion;
+    const ack = await this.#post({ jsonrpc: '2.0', method: 'notifications/initialized' });
     await ack.body?.cancel().catch(() => undefined);
-    return session;
   }
   #headers() {
     return {
@@ -115,6 +123,8 @@ export class McpSession {
     if (response.status === 401) throw new ConnectorError('connector_unauthorized');
     if (!response.ok) {
       await response.body?.cancel().catch(() => undefined);
+      if (response.status === 404 && this.#sessionId)
+        throw new ConnectorError('connector_session_expired');
       throw new ConnectorError('connector_unavailable', `MCP server answered ${response.status}`);
     }
     this.#sessionId ??= response.headers.get('mcp-session-id');

@@ -66,6 +66,7 @@ export const agentConnectorRoutes: readonly ProductRoute[] = [
     path: `${workspaceBase}/enablement`,
     status: 204,
     capability: 'manage_credentials',
+    raw: true,
     params: { path: connectorPath, query: {} },
     response: z.null(),
     handle: async ({ c, db }, { path }) => {
@@ -74,7 +75,7 @@ export const agentConnectorRoutes: readonly ProductRoute[] = [
         connectorId: path.connector_id,
         enabled: true,
       });
-      return null;
+      return c.body(null, 204);
     },
   }),
   defineDeleteRoute({
