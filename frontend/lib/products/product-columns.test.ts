@@ -147,7 +147,7 @@ describe('productCell mentioned price', () => {
   it('keeps zero Merchant Center issues apart from a product with no Merchant Center status', () => {
     expect(
       [0, 3, null].map((issues) =>
-        productCell({ ...road, merchant_issues: issues }, 'merchant_issues'),
+        productCell({ ...road, merchant_issues: issues }, 'merchant_issues', null),
       ),
     ).toEqual([
       { kind: 'value', text: '0' },
@@ -158,6 +158,7 @@ describe('productCell mentioned price', () => {
       productCell(
         { ...road, kind: 'approved_competitor', merchant_issues: null },
         'merchant_issues',
+        null,
       ),
     ).toEqual({ kind: 'missing', state: 'not_applicable' });
   });

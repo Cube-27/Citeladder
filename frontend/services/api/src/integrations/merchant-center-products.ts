@@ -13,6 +13,7 @@ const attributesSchema = z.object({
   description: text.optional(),
   link: text.optional(),
   imageLink: text.optional(),
+  additionalImageLinks: z.array(z.string()).catch([]).optional(),
   brand: text.optional(),
   gtins: z.array(z.string()).catch([]).optional(),
   mpn: text.optional(),
@@ -115,23 +116,26 @@ function decimalPrice(micros: string | number): string {
   return `${negative ? '-' : ''}${units}${fraction ? `.${fraction}` : ''}`;
 }
 
+function feedPrice(price: MerchantProduct['productAttributes']['price']) {
+  const value = price ? decimalPrice(price.amountMicros) : '';
+  return price && value ? { price: { value, currency: price.currencyCode } } : {};
+}
+
 export function feedEntry(product: MerchantProduct) {
   const attributes = product.productAttributes;
-  const price = attributes.price;
   return {
     offerId: product.offerId,
     title: attributes.title ?? '',
     description: attributes.description ?? '',
     link: attributes.link ?? '',
     imageLink: attributes.imageLink ?? '',
+    additionalImageLinks: attributes.additionalImageLinks ?? [],
     brand: attributes.brand ?? '',
     gtin: attributes.gtins?.[0] ?? '',
     mpn: attributes.mpn ?? '',
     itemGroupId: attributes.itemGroupId ?? '',
     productTypes: attributes.productTypes ?? [],
-    ...(price && decimalPrice(price.amountMicros)
-      ? { price: { value: decimalPrice(price.amountMicros), currency: price.currencyCode } }
-      : {}),
+    ...feedPrice(attributes.price),
   };
 }
 
