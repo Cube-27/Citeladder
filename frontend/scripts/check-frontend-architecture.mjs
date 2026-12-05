@@ -12,6 +12,21 @@ import {
 
 const root = process.cwd();
 const failures = [];
+const ignored = new Set(
+  execFileSync(
+    '/usr/bin/git',
+    ['-C', root, 'ls-files', '-z', '--others', '--ignored', '--exclude-standard', '--directory'],
+    {
+      encoding: 'utf8',
+    },
+  )
+    .split('\0')
+    .filter(Boolean),
+);
+const isIgnored = (relative) =>
+  [...ignored].some(
+    (entry) => relative === entry || relative.startsWith(entry.endsWith('/') ? entry : `${entry}/`),
+  );
 
 for (const owner of [
   'ai-traffic.ts',
@@ -39,6 +54,7 @@ function sourceFiles(directory) {
   return fs.readdirSync(absolute, { withFileTypes: true }).flatMap((entry) => {
     if (['node_modules', 'dist', 'build'].includes(entry.name)) return [];
     const relative = `${directory}/${entry.name}`;
+    if (isIgnored(entry.isDirectory() ? `${relative}/` : relative)) return [];
     if (entry.isDirectory()) return sourceFiles(relative);
     return /\.(?:ts|tsx)$/.test(entry.name) ? [relative] : [];
   });
