@@ -284,6 +284,10 @@ how to add or change an entry.
   for an enterprise customer; before a crawl of the project's own site the user
   may choose to ignore robots.txt, with no verification required. Owner,
   2026-11-11.
+- **VM-size performance fixes take the easiest reversible change.** A
+  performance problem caused by the VM's size gets the simplest change that can
+  be undone once the VM grows, such as a config switch, never a resize unless
+  the owner asks. Owner, 2026-12-05.
 - **No automatic daily import until the owner turns it on.** Scheduled
   integration imports are off by config (`scheduled_sync_enabled`, default
   false); a consent still queues its catch-up sync. Owner, 2026-12-05.
