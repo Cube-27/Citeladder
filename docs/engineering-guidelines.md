@@ -45,6 +45,18 @@ including keys a writer stops writing. If there are N readers and the diff
 changes fewer than N, each one left alone needs a reason. A new table that
 holds credits joins `projectHoldsReservations`.
 
+### Test answer rules on the shapes engines write
+
+**Rule:** A rule that reads answer text (brand matching, positions, citations)
+is tested on the prose, markdown tables and numbered lists engines actually
+return, not only on one sentence.
+**Why:** Target, a common-word brand, was fixed for sentences in #1188 with a
+12-word context window. Engine answers list stores as table rows and list
+items, where the next brand sits a whole row away, so Target kept going
+unmatched in comparison tables.
+**Check:** The test table for an answer rule includes a table row and a list
+item, plus the same name in prose where it must not count.
+
 ### Take limits from their owner
 
 **Rule:** A size, count or length limit in a UI check or request schema
