@@ -1,7 +1,9 @@
 import { policy } from '../config.ts';
+import type { Database } from '../db/database.ts';
 import { ApiError, notFound } from '../errors.ts';
 import type { ParamSpecs } from '../http/params.ts';
 import { InvalidCursorError } from '../http/keyset-cursor.ts';
+import { resolvedRuns } from '../visibility/dashboard.ts';
 import {
   AnalysisNotFoundError,
   TrendQueryError,
@@ -83,6 +85,16 @@ export const BASELINE_ID = {
   scalar: { kind: 'uuid' },
   description:
     'An earlier run to compare against. Omitted: the previous run with the same measurement context.',
+} as const;
+export const SELECTION_MODE = {
+  scalar: { kind: 'literal', values: ['latest', 'run', 'range'] },
+  description:
+    "`latest`: the market's newest finished run. `run`: the run named by `audit_id`. `range`: the runs of one configuration between `from` and `to`.",
+} as const;
+export const CONFIGURATION_KEY = {
+  scalar: { kind: 'str' },
+  description:
+    'With `range`: which measurement configuration to read when the period mixes several. Omitted: the one measured most recently, preferring whole prompt sets.',
 } as const;
 export const BASELINE_RUNS = {
   scalar: { kind: 'uuid' },
@@ -177,6 +189,59 @@ export function runSelection(
     toAt: query.to_at,
     topicId: query.topic ?? null,
     persona: query.persona ?? null,
+  };
+}
+
+export const RESOLVED_SELECTION = {
+  selection_mode: {
+    ...SELECTION_MODE,
+    description: `${SELECTION_MODE.description} The read resolves the runs, and the comparison baseline, as \`GET /visibility\` does with the same parameters. Omitted: the runs named by \`audit_id\` or \`audit_ids\`.`,
+  },
+  configuration_key: CONFIGURATION_KEY,
+  baseline_id: BASELINE_ID,
+} as const satisfies ParamSpecs;
+
+type ResolvedQuery = SelectionQuery & {
+  selection_mode: 'latest' | 'run' | 'range' | null;
+  configuration_key: string | null;
+  baseline_id: string | null;
+  baseline_audit_ids?: string[] | null;
+};
+
+export async function resolvedRunSelection(
+  db: Database,
+  scope: { workspaceId: string; projectId: string; compare: boolean },
+  query: ResolvedQuery,
+): Promise<{ selection: RunSelection; baselineAuditIds: string[] | null }> {
+  const named = runSelection(scope.workspaceId, scope.projectId, query);
+  const mode = query.selection_mode;
+  if (mode === null)
+    return { selection: named, baselineAuditIds: query.baseline_audit_ids ?? null };
+  if (query.audit_ids?.length || query.baseline_audit_ids?.length)
+    throw new TrendQueryError(
+      'With selection_mode the read resolves its runs and baseline: omit audit_ids and baseline_audit_ids',
+    );
+  const runs = await resolvedRuns(db, marketScope(scope.workspaceId, scope.projectId, query), {
+    auditId: query.audit_id,
+    logicalEngine: query.engine,
+    baselineId: query.baseline_id,
+    selectionMode: mode,
+    fromAt: query.from_at,
+    toAt: query.to_at,
+    configurationKey: query.configuration_key,
+    cohort: query.cohort,
+    compare: scope.compare,
+  });
+  return {
+    selection: {
+      ...named,
+      marketId: null,
+      auditId: runs.auditId,
+      auditIds: runs.auditIds,
+      fromAt: null,
+      toAt: null,
+    },
+    baselineAuditIds: runs.baselineAuditIds,
   };
 }
 

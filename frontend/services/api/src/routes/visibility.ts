@@ -54,6 +54,7 @@ import {
   BASELINE_ID,
   BASELINE_RUNS,
   COHORT,
+  CONFIGURATION_KEY,
   cohortFilter,
   CURSOR,
   ENGINE,
@@ -67,6 +68,7 @@ import {
   RUNS,
   runSelection,
   selectionErrors,
+  SELECTION_MODE,
   PERSONA,
   TOPIC,
   WINDOW,
@@ -79,18 +81,9 @@ const DASHBOARD_SELECTION = {
   ...TOPIC,
   ...PERSONA,
   engine: ENGINE,
-  selection_mode: {
-    scalar: { kind: 'literal', values: ['latest', 'run', 'range'] },
-    default: 'latest',
-    description:
-      "`latest`: the market's newest finished run. `run`: the run named by `audit_id`. `range`: the runs of one configuration between `from` and `to`.",
-  },
+  selection_mode: { ...SELECTION_MODE, default: 'latest' },
   ...WINDOW,
-  configuration_key: {
-    scalar: { kind: 'str' },
-    description:
-      'With `range`: which measurement configuration to read when the period mixes several. Omitted: the one measured most recently, preferring whole prompt sets.',
-  },
+  configuration_key: CONFIGURATION_KEY,
   cohort: COHORT,
 } as const;
 
