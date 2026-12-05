@@ -22,15 +22,17 @@ import {
 import { commerceMissing, type CommerceScope } from './reads.ts';
 import { recordCatalogRevision } from './catalog-revisions.ts';
 import {
-  catalogItems,
   catalogValuesSchema,
+  type CatalogItem,
+  type CatalogValues,
+  type CatalogVariant,
+} from './catalog-rows.ts';
+import {
+  catalogItems,
   keptCategories,
   proposedTree,
   treeProposal,
   type CatalogFormat,
-  type CatalogItem,
-  type CatalogValues,
-  type CatalogVariant,
 } from './catalog-sources.ts';
 import { categorySet, comparable, editHolds, importedBaseline } from './edits.ts';
 import { categoryKey } from './projection-facts.ts';
@@ -331,7 +333,7 @@ async function writeParents(
   }
 }
 
-function resultOf(row: ImportRow): CatalogImport {
+export function resultOf(row: ImportRow): CatalogImport {
   return catalogImportSchema.parse({
     import_id: row.id,
     created: row.created_count,

@@ -1,13 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import {
-  catalogItems,
-  keptCategories,
-  parsePrice,
-  treeProposal,
-  type CatalogItem,
-} from '../src/commerce/catalog-sources.ts';
+import { parsePrice, type CatalogItem } from '../src/commerce/catalog-rows.ts';
+import { catalogItems, keptCategories, treeProposal } from '../src/commerce/catalog-sources.ts';
 
 const fixture = (name: string) =>
   readFileSync(new URL(`./fixtures/catalog-sources/${name}`, import.meta.url), 'utf8');

@@ -9,6 +9,7 @@ import {
   buyerPromptSchema,
   catalogImportSchema,
   catalogImportStageSchema,
+  catalogStoreSyncSchema,
   commerceCatalogSchema,
   commerceMarketplacesSchema,
   commerceProductDetailSchema,
@@ -39,6 +40,11 @@ import {
   setProductLifecycle,
 } from '../commerce/edits.ts';
 import { applyImport, stageImport } from '../commerce/import.ts';
+import {
+  catalogStoreSync,
+  linkImportedStore,
+  stageBigCommerce,
+} from '../commerce/bigcommerce-sync.ts';
 import { fetchShopifyStore } from '../commerce/shopify-store.ts';
 import { marketplaces } from '../commerce/marketplaces.ts';
 import { shoppingOverview } from '../commerce/overview.ts';
@@ -197,6 +203,8 @@ export const commerceRoutes = [
     async handle({ c, db }, { path }) {
       const scope = await writeScopeOf(db, c, path.project_id);
       const body = await readBody(c, importBody);
+      if (body.source === 'bigcommerce')
+        return stageBigCommerce(db, scope, { connectionId: body.connection_id });
       if (body.source !== 'shopify')
         return stageImport(db, scope, {
           format: body.source,
@@ -221,7 +229,18 @@ export const commerceRoutes = [
     async handle({ c, db }, { path }) {
       const scope = await writeScopeOf(db, c, path.project_id);
       const { excluded_categories } = await readBody(c, applyBody);
-      return applyImport(db, scope, path.import_id, excluded_categories);
+      const result = await applyImport(db, scope, path.import_id, excluded_categories);
+      await linkImportedStore(db, scope, path.import_id);
+      return result;
+    },
+  }),
+  defineGetRoute({
+    ...family,
+    path: `${root}/catalog/store-sync`,
+    params: { path: projectPath, query: {} },
+    response: catalogStoreSyncSchema.nullable(),
+    async handle({ c, db }, { path }) {
+      return catalogStoreSync(db, projectScopeOf(c, path.project_id));
     },
   }),
   defineGetRoute({

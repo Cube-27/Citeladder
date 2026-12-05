@@ -1,0 +1,157 @@
+import {
+  catalogStoreSyncSchema,
+  type CatalogStoreSync,
+} from '@citeladder/contracts/commerce-suite';
+import { z } from 'zod';
+
+import type { Database } from '../db/database.ts';
+import { requireFlag } from '../entitlements/access.ts';
+import {
+  bigCommerceIO,
+  fetchBigCommerceCatalog,
+  type BigCommerceIO,
+} from '../integrations/bigcommerce.ts';
+import {
+  bigCommerceCredential,
+  linkCatalogStore,
+  refuseStoreOwnedElsewhere,
+  storeRefusal,
+} from '../integrations/catalog-connections.ts';
+import { applyImport, resultOf, stageImport } from './import.ts';
+import type { CommerceScope } from './reads.ts';
+
+const FORMAT = 'bigcommerce';
+const excludedSchema = z.array(z.string());
+const syncStatus = catalogStoreSyncSchema.shape.sync.unwrap().shape.status.catch('queued');
+
+async function projectOrigin(db: Database, scope: CommerceScope): Promise<string> {
+  const project = await db
+    .selectFrom('projects')
+    .select('website_url')
+    .where('workspace_id', '=', scope.workspaceId)
+    .where('id', '=', scope.projectId)
+    .executeTakeFirst();
+  try {
+    return project?.website_url ? new URL(project.website_url).origin : '';
+  } catch {
+    return '';
+  }
+}
+
+function storeImports(db: Database, scope: CommerceScope, storeHash: string) {
+  return db
+    .selectFrom('commerce_csv_imports')
+    .selectAll()
+    .where('workspace_id', '=', scope.workspaceId)
+    .where('project_id', '=', scope.projectId)
+    .where('source_format', '=', FORMAT)
+    .where('source_ref', '=', storeHash)
+    .where('applied_at', 'is not', null)
+    .orderBy('applied_at', 'desc')
+    .limit(1);
+}
+
+async function fetchCatalog(
+  db: Database,
+  input: { scope: CommerceScope; connectionId: string; io: BigCommerceIO },
+) {
+  const credential = await bigCommerceCredential(db, {
+    workspaceId: input.scope.workspaceId,
+    connectionId: input.connectionId,
+  });
+  const content = await fetchBigCommerceCatalog(
+    { credential, fallbackUrl: await projectOrigin(db, input.scope) },
+    input.io,
+  );
+  return { storeHash: credential.storeHash, content };
+}
+
+export async function stageBigCommerce(
+  db: Database,
+  scope: CommerceScope,
+  { connectionId, io = bigCommerceIO }: Readonly<{ connectionId: string; io?: BigCommerceIO }>,
+) {
+  const credential = await bigCommerceCredential(db, {
+    workspaceId: scope.workspaceId,
+    connectionId,
+  }).catch(storeRefusal);
+  await refuseStoreOwnedElsewhere(db, scope, credential.storeHash);
+  const { content } = await fetchCatalog(db, { scope, connectionId, io }).catch(storeRefusal);
+  return stageImport(db, scope, { format: FORMAT, content, label: credential.storeHash });
+}
+
+export async function linkImportedStore(db: Database, scope: CommerceScope, importId: string) {
+  const row = await db
+    .selectFrom('commerce_csv_imports')
+    .select(['source_format', 'source_ref'])
+    .where('workspace_id', '=', scope.workspaceId)
+    .where('project_id', '=', scope.projectId)
+    .where('id', '=', importId)
+    .executeTakeFirst();
+  if (row?.source_format !== FORMAT) return;
+  await db.transaction().execute((trx) => linkCatalogStore(trx, scope, row.source_ref));
+}
+
+export async function syncBigCommerceCatalog(
+  db: Database,
+  run: Readonly<{ workspace_id: string; project_id: string; connection_id: string }>,
+  io: BigCommerceIO = bigCommerceIO,
+) {
+  const scope = { workspaceId: run.workspace_id, projectId: run.project_id };
+  await requireFlag(db, scope.workspaceId, 'commerce');
+  const { storeHash, content } = await fetchCatalog(db, {
+    scope,
+    connectionId: run.connection_id,
+    io,
+  });
+  const staged = await stageImport(db, scope, { format: FORMAT, content, label: storeHash });
+  const previous = await storeImports(db, scope, storeHash).executeTakeFirst();
+  return applyImport(
+    db,
+    scope,
+    staged.import_id,
+    excludedSchema.parse(previous?.excluded_categories ?? []),
+  );
+}
+
+export async function catalogStoreSync(
+  db: Database,
+  scope: CommerceScope,
+): Promise<CatalogStoreSync | null> {
+  const mapping = await db
+    .selectFrom('integration_property_mappings')
+    .select(['id', 'connection_id', 'property_ref'])
+    .where('workspace_id', '=', scope.workspaceId)
+    .where('project_id', '=', scope.projectId)
+    .where('provider', '=', FORMAT)
+    .where('status', '=', 'active')
+    .executeTakeFirst();
+  if (!mapping) return null;
+  const [sync, last] = await Promise.all([
+    db
+      .selectFrom('integration_sync_runs')
+      .select(['id', 'status', 'error_code', 'created_at', 'completed_at'])
+      .where('workspace_id', '=', scope.workspaceId)
+      .where('mapping_id', '=', mapping.id)
+      .orderBy('created_at', 'desc')
+      .limit(1)
+      .executeTakeFirst(),
+    storeImports(db, scope, mapping.property_ref).executeTakeFirst(),
+  ]);
+  return {
+    connection_id: mapping.connection_id,
+    store_hash: mapping.property_ref,
+    sync: sync
+      ? {
+          id: sync.id,
+          status: syncStatus.parse(sync.status),
+          error_code: sync.error_code,
+          created_at: sync.created_at.toISOString(),
+          completed_at: sync.completed_at?.toISOString() ?? null,
+        }
+      : null,
+    last_import: last?.applied_at
+      ? { ...resultOf(last), applied_at: last.applied_at.toISOString() }
+      : null,
+  };
+}

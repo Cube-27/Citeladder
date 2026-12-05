@@ -21,7 +21,6 @@ import { freshAccessToken } from '../integrations/tokens.ts';
 import { normalizedRows } from '../integrations/normalize.ts';
 import { extractMetadata } from '../integrations/partitions.ts';
 import { projectHosts } from '../integrations/host-scope.ts';
-import { adoptReportingTimezone } from '../crawl-logs/state.ts';
 import { recordIntegrationEvents } from '../integrations/events.ts';
 import { markGrantNeedsReauth } from '../integrations/grants.ts';
 import {
@@ -41,16 +40,18 @@ import {
   startedEvents,
   templateRange,
 } from './integration-worker-support.ts';
+import { adoptGa4Metadata, insertMetricRows } from './integration-metric-rows.ts';
+import { syncBigCommerceCatalog } from '../commerce/bigcommerce-sync.ts';
 
 const logger = getLogger('workers.integrations');
 const statuses = policy.task_queue.statuses;
 const templates = Object.values(integrationPolicy.datasets);
 const excluded = new Set(integrationPolicy.excluded_datasets);
-const METRIC_INSERT_BATCH = 2_000;
 const DEADLINE = Symbol('deadline');
 
 type Run = {
   id: string;
+  provider: string;
   workspace_id: string;
   connection_id: string;
   mapping_id: string;
@@ -124,7 +125,7 @@ export class IntegrationWorker {
 
   async #claim(): Promise<Run | null> {
     const scope = this.#scope;
-    let window: Pick<Run, 'window_start' | 'window_end'> | undefined;
+    let window: Pick<Run, 'window_start' | 'window_end' | 'provider'> | undefined;
     const [row] = await this.#queue.claim({
       owner: this.#owner,
       where:
@@ -136,13 +137,19 @@ export class IntegrationWorker {
         const [run] = claimed;
         if (!run) return;
         window = await trx
-          .selectFrom('integration_sync_runs')
+          .selectFrom('integration_sync_runs as run')
+          .innerJoin('integration_property_mappings as mapping', (join) =>
+            join
+              .onRef('mapping.id', '=', 'run.mapping_id')
+              .onRef('mapping.workspace_id', '=', 'run.workspace_id'),
+          )
           .select([
-            sql<string>`window_start::text`.as('window_start'),
-            sql<string>`window_end::text`.as('window_end'),
+            'mapping.provider',
+            sql<string>`run.window_start::text`.as('window_start'),
+            sql<string>`run.window_end::text`.as('window_end'),
           ])
-          .where('id', '=', run.id)
-          .where('workspace_id', '=', run.workspace_id)
+          .where('run.id', '=', run.id)
+          .where('run.workspace_id', '=', run.workspace_id)
           .executeTakeFirstOrThrow();
       },
     });
@@ -180,6 +187,10 @@ export class IntegrationWorker {
       throw new IntegrationError('unmapped_property', 'Integration connection no longer exists');
     if (connection.grant_status !== 'connected')
       throw new IntegrationError('grant_auth_failed', 'Integration grant needs reconnection');
+    if (run.provider === 'bigcommerce') {
+      await syncBigCommerceCatalog(this.#db, run);
+      return;
+    }
     const provider = connection.provider as 'gsc' | 'ga4' | 'bing';
     const artifacts = await this.#db
       .selectFrom('integration_import_artifacts')
@@ -431,66 +442,14 @@ export class IntegrationWorker {
           created_at: new Date(),
         })
         .execute();
-      const createdAt = new Date();
-      for (let index = 0; index < rows.length; index += METRIC_INSERT_BATCH) {
-        await trx // NOSONAR
-          .insertInto('integration_metric_rows')
-          .values(
-            rows.slice(index, index + METRIC_INSERT_BATCH).map((row) => ({
-              id: randomUUID(),
-              workspace_id: run.workspace_id,
-              project_id: run.project_id,
-              property_ref: run.property_ref,
-              provider,
-              dataset: template.dataset,
-              date: new Date(`${row.date}T00:00:00Z`),
-              dimension_key: row.dimension_key,
-              metrics: JSON.stringify(row.metrics),
-              source_artifact_id: id,
-              resync_seq: run.resync_seq,
-              importer_version: integrationPolicy.importer_version,
-              created_at: createdAt,
-            })),
-          )
-          .onConflict((conflict) =>
-            conflict
-              .columns([
-                'project_id',
-                'property_ref',
-                'provider',
-                'dataset',
-                'date',
-                'dimension_key',
-                'resync_seq',
-              ])
-              .doNothing(),
-          )
-          .execute();
-      }
-      if (provider === 'ga4') {
-        const updated = await trx
-          .updateTable('integration_property_mappings')
-          .set({
-            reporting_timezone: metadata.timeZone,
-            currency_code: metadata.currencyCode,
-          })
-          .where('workspace_id', '=', run.workspace_id)
-          .where('id', '=', run.mapping_id)
-          .where(sql<boolean>`not exists (
-            select 1 from integration_sync_runs newer
-            join integration_import_artifacts artifact on artifact.workspace_id=newer.workspace_id and artifact.sync_run_id=newer.id
-            where newer.workspace_id=${run.workspace_id}::uuid and newer.mapping_id=${run.mapping_id}::uuid
-              and newer.resync_seq>${run.resync_seq} and artifact.provider='ga4')`)
-          .returning('id')
-          .executeTakeFirst();
-        if (updated && metadata.timeZone) {
-          await adoptReportingTimezone(
-            trx,
-            { workspaceId: run.workspace_id, projectId: run.project_id },
-            metadata.timeZone,
-          );
-        }
-      }
+      await insertMetricRows(trx, {
+        run,
+        provider,
+        dataset: template.dataset,
+        artifactId: id,
+        rows,
+      });
+      if (provider === 'ga4') await adoptGa4Metadata(trx, run, metadata);
     });
   }
 
@@ -659,7 +618,7 @@ export class IntegrationWorker {
       error: failure,
       code: 'provider_api_error',
     });
-    if (!retry) await enqueuePostSyncProjections(trx, run, true);
+    if (!retry && run.provider !== 'bigcommerce') await enqueuePostSyncProjections(trx, run, true);
   }
 
   #retryDelay(run: Run, failure: unknown): number {
