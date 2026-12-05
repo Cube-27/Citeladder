@@ -57,7 +57,7 @@ function SortedRuns() {
   return (
     <DataTable
       title="Runs"
-      paging={{ noun: 'prompts', resetKey: sorted.key }}
+      paging={{ noun: 'prompts' }}
       columns={sorted.columns([
         { key: 'prompt', label: 'Prompt' },
         { key: 'runs', label: 'Runs', kind: 'number' },

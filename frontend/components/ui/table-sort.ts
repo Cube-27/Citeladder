@@ -38,7 +38,6 @@ export function useTableSort<T, K extends string>(
   });
   return {
     rows: sort ? sortRows(rows, sortBy[sort.key], sort.descending) : rows,
-    key: sort ? `${sort.key}:${String(sort.descending)}` : undefined,
     columns: (columns: readonly DataTableColumn[]) =>
       columns.map((column) =>
         sortable(column.key) ? { ...column, sort: sortFor(column.key) } : column,

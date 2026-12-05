@@ -1,9 +1,9 @@
-import { Children, type ReactNode } from 'react';
+import { Children, isValidElement, type ReactNode } from 'react';
 
 import { pageNumberControls, useResizableTablePage } from '@/components/ui/pager';
 import type { DataTablePager } from '@/components/ui/data-table';
 
-export type DataTablePaging = Readonly<{ noun: string; resetKey?: string }>;
+export type DataTablePaging = Readonly<{ noun: string }>;
 
 export function useRowPaging({
   children,
@@ -17,7 +17,8 @@ export function useRowPaging({
   pageSize: number | undefined;
 }>): Readonly<{ rows: ReactNode; pager?: DataTablePager; pageSize?: number }> {
   const rows = paging ? Children.toArray(children) : [];
-  const client = useResizableTablePage(rows.length, { resetKey: paging?.resetKey });
+  const resetKey = rows.map((row) => (isValidElement(row) ? row.key : '')).join('|');
+  const client = useResizableTablePage(rows.length, { resetKey });
   if (!paging) return { rows: children, pager, pageSize };
   const { page, setPage, pageCount, from, to } = client;
   return {

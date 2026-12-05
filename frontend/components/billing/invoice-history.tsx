@@ -95,7 +95,7 @@ export function InvoiceHistory({
         <Notice tone="negative">Receipt download failed. Please retry.</Notice>
       ) : null}
       <DataTable
-        paging={{ noun: 'invoices', resetKey: sorted.key }}
+        paging={{ noun: 'invoices' }}
         label="Invoices"
         columns={sorted.columns(COLUMNS)}
         {...invoicesState(read, invoices.length)}

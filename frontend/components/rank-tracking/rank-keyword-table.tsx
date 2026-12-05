@@ -42,11 +42,7 @@ export function RankKeywordTable({
 }: Readonly<{ data: RankTracking; onOpen: (keywordId: string) => void }>) {
   const sorted = useTableSort(data.keywords, SORT_BY);
   return (
-    <DataTable
-      paging={{ noun: 'keywords', resetKey: sorted.key }}
-      title="Keywords"
-      columns={sorted.columns(COLUMNS)}
-    >
+    <DataTable paging={{ noun: 'keywords' }} title="Keywords" columns={sorted.columns(COLUMNS)}>
       {sorted.rows.map((row) => (
         <TableRow key={row.id} onOpen={() => onOpen(row.id)}>
           <TableCell>
