@@ -303,6 +303,6 @@ describe('integration OAuth state and persistence', () => {
       .select(['sync_kind', 'status'])
       .where('connection_id', '=', gsc.id)
       .execute();
-    expect(runs).toEqual([{ sync_kind: 'scheduled', status: 'queued' }]);
+    expect(runs).toEqual([{ sync_kind: 'catch_up', status: 'queued' }]);
   });
 });

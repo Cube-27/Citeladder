@@ -303,7 +303,7 @@ type SyncInput = {
   projectId?: string;
   windowStart?: string;
   windowEnd?: string;
-  syncKind?: 'on_demand' | 'scheduled' | 'backfill';
+  syncKind?: 'on_demand' | 'scheduled' | 'catch_up' | 'backfill';
 };
 
 export async function enqueueHistoryBackfill(db: Database, input: BackfillInput): Promise<void> {

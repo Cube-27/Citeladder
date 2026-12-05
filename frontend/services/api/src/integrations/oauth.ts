@@ -306,7 +306,7 @@ async function queueCatchUp(db: Database, workspaceId: string, grantId: string) 
       connectionId: mapping.connection_id,
       mappingId: mapping.id,
       projectId: mapping.project_id,
-      syncKind: 'scheduled' as const,
+      syncKind: 'catch_up' as const,
     };
     try {
       await enqueueSyncRun(db, target); // NOSONAR

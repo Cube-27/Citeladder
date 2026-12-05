@@ -43,9 +43,14 @@ screens qualify (Performance, Keyword research, AI traffic and Settings); the
 validated path travels in the signed state, and the callback lands there with
 `connected=` or `error=`, otherwise on Settings → Integrations. A start that
 fails before consent redirects with the reason instead of returning JSON to a
-full-page navigation. A completed consent queues a catch-up sync for the
-grant's active mappings, so a reconnect resumes without waiting for the
-scheduled run.
+full-page navigation. A completed consent queues a `catch_up` sync for the
+grant's active mappings, so a reconnect resumes at once.
+
+Automatic daily import is off by config until the owner turns it on
+(`scheduled_sync_enabled`, env `INTEGRATION_SCHEDULED_SYNC_ENABLED`, default
+false). Only then does the dispatcher queue a `scheduled` sync for each active
+mapping once per `sync_cadence_seconds`; a catch-up run counts toward that
+cadence.
 
 Disconnect acts on the grant: it moves to `pending_revocation` (the dispatcher
 revokes it at the provider) and every mapping it serves is retired. Connections,
@@ -96,14 +101,14 @@ day (`reporting_time_zones`). A GA4 property whose zone is not yet recorded uses
 UTC-12, so no sync imports a day the property is still recording. An explicit
 window is cut at that day.
 
-An unwindowed on-demand or scheduled sync re-reads only the configured late-data
+An unwindowed on-demand, catch-up or scheduled sync re-reads only the configured late-data
 days after the newest succeeded window for its mapping; the default window applies
 only before anything has succeeded. A Search Console sync also re-reads from the
 day after the property's latest selected row (every day, before any row),
 within `sync_search_console_finality_days`, so a day Search Console finalizes
 late is fetched again until it reports. Gaps left by failed history chunks belong to
 history retry, never to a routine sync. Only one such sync is in flight per
-mapping: while an on-demand or scheduled run for it is queued, leased, running or
+mapping: while an on-demand, catch-up or scheduled run for it is queued, leased, running or
 retry-waiting, another unwindowed one is refused with `409
 sync_active_window_conflict` (the dispatcher skips it). Performance sync queues
 the mappings without one and returns the active run for each mapping that has
@@ -121,7 +126,7 @@ windows require fewer than 20 active sync runs in that workspace and use a
 10/workspace/minute request budget. Queued, leased, running and retry-wait runs
 count toward capacity; terminal runs free it. An identical active window keeps
 the existing 409 conflict without spending another budget unit or slot.
-Scheduled imports and approved backfills bypass these admission limits.
+Catch-up and scheduled imports and approved backfills bypass these admission limits.
 
 After manual sync admission, the browser starts a separate authorized execution
 POST for the exact connection and sync run. Mapping creation can start the first

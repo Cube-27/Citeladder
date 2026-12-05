@@ -25,7 +25,7 @@ const integrationGrantStatusSchema = z.enum([
   'error',
 ]);
 
-const integrationSyncKindSchema = z.enum(['scheduled', 'on_demand', 'backfill']);
+const integrationSyncKindSchema = z.enum(['scheduled', 'on_demand', 'catch_up', 'backfill']);
 
 const integrationSyncRunStatusSchema = z.enum([
   'queued',

@@ -19,17 +19,20 @@ const settings = integrationSettings();
 export class IntegrationDispatcher {
   readonly #db: Database;
   readonly #client: Pick<IntegrationClient, 'secrets' | 'revoke'>;
+  readonly #scheduledSync: boolean;
 
   constructor(
     db: Database,
     client: Pick<IntegrationClient, 'secrets' | 'revoke'> = new IntegrationClient(),
+    scheduledSync = settings.scheduled_sync_enabled,
   ) {
     this.#db = db;
     this.#client = client;
+    this.#scheduledSync = scheduledSync;
   }
 
   async runOnce(canAdmit = () => true): Promise<void> {
-    if (canAdmit()) await this.#schedule(canAdmit);
+    if (this.#scheduledSync && canAdmit()) await this.#schedule(canAdmit);
     if (canAdmit()) await this.#revoke(canAdmit);
   }
 
@@ -59,7 +62,7 @@ export class IntegrationDispatcher {
             .select('run.created_at as last_scheduled')
             .whereRef('run.mapping_id', '=', 'mapping.id')
             .whereRef('run.workspace_id', '=', 'mapping.workspace_id')
-            .where('run.sync_kind', '=', 'scheduled')
+            .where('run.sync_kind', 'in', ['scheduled', 'catch_up'])
             .orderBy('run.created_at', 'desc')
             .limit(1)
             .as('scheduled'),
