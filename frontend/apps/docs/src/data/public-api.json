@@ -4188,7 +4188,14 @@
           "google_ai_overview",
           "google_ai_mode",
           "chatgpt_search",
-          "gemini_consumer"
+          "gemini_consumer",
+          "chatgpt_full_cloro",
+          "chatgpt_search_cloro",
+          "google_ai_overview_cloro",
+          "google_ai_mode_cloro",
+          "gemini_cloro",
+          "bing_ai_mode",
+          "meta_ai"
         ]
       },
       "MeasurementCounts": {
@@ -8640,7 +8647,7 @@
       },
       "TransportProvider": {
         "type": "string",
-        "enum": ["openai", "anthropic", "google", "xai", "dataforseo"]
+        "enum": ["openai", "anthropic", "google", "xai", "dataforseo", "cloro"]
       },
       "UrlActions": {
         "type": "object",

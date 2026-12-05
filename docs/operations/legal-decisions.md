@@ -98,5 +98,7 @@ These keep published promises true; none needs an owner decision.
 
 Platform subprocessors (Cube27's accounts): Google Cloud (US), Cloudflare
 (global), Anthropic (US), OpenAI (US), Google Gemini (US), xAI (US), DataForSEO (Estonia,
-L12), Resend (US), Amplitude (US), Keenable (US), Tavily (US), TypeSafe AI (US). The table on
-`/subprocessors` gives each provider's purpose and data.
+L12), cloro (Malta), Resend (US), Amplitude (US), Keenable (US), Tavily (US), TypeSafe AI (US). The table on
+`/subprocessors` gives each provider's purpose and data. cloro, the consumer-app
+answer scraper, runs on CiteLadder's key for managed plans (owner, 2026-12-05), so under
+R16 it is a subprocessor there; on a workspace's own key it is not.

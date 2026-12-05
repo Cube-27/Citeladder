@@ -296,7 +296,14 @@
     "google_ai_overview": {},
     "google_ai_mode": {},
     "chatgpt_search": {},
-    "gemini_consumer": {}
+    "gemini_consumer": {},
+    "chatgpt_full_cloro": {},
+    "chatgpt_search_cloro": {},
+    "google_ai_overview_cloro": {},
+    "google_ai_mode_cloro": {},
+    "gemini_cloro": {},
+    "bing_ai_mode": {},
+    "meta_ai": {}
   },
   "dev_test_allow_platform": {
     "env": ["DEV_TEST_LOGIN_ALLOW_PLATFORM_CREDENTIALS"],

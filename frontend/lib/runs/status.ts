@@ -81,6 +81,7 @@ const FAILURE_REASONS: Record<string, string> = {
   poll_ceiling_exceeded: 'Google did not return a result within the polling limit.',
   submission_unreconciled: 'The provider result could not be matched to this answer.',
   keyword_too_long: 'The prompt is too long for this search surface. Shorten it.',
+  no_ai_overview: 'Google showed no AI Overview for this prompt.',
   cancelled: 'The run was cancelled.',
 };
 const GENERIC_FAILURE = 'The answer could not be collected. Try running it again.';

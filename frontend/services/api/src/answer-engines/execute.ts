@@ -8,6 +8,7 @@ import { ProviderError } from '../providers/errors.ts';
 import { parseAnswer } from './parse.ts';
 import { executePerplexity, perplexityPayload } from './perplexity.ts';
 import { grokPayload, parseGrok } from './grok.ts';
+import { cloroEndpoint, cloroPayload, parseCloro } from './cloro.ts';
 import { boundedJson } from '../providers/response.ts';
 import { isOutOfCredit, mayBeOutOfCredit, OUT_OF_CREDIT_CODE } from '../providers/out-of-credit.ts';
 
@@ -30,6 +31,7 @@ export function answerPayload(request: AnswerRequest): Record<string, unknown> {
   if (request.transport_provider === 'google') return googlePayload(request);
   if (request.transport_provider === 'xai') return grokPayload(request);
   if (request.transport_provider === 'dataforseo') return perplexityPayload(request);
+  if (request.transport_provider === 'cloro') return cloroPayload(request);
   return anthropicPayload(request);
 }
 function approximateLocation(request: AnswerRequest) {
@@ -102,7 +104,8 @@ function authHeaders(
   secret: string,
   settings: ProviderSettings,
 ): Record<string, string> {
-  if (provider === 'openai' || provider === 'xai') return { authorization: `Bearer ${secret}` };
+  if (provider === 'openai' || provider === 'xai' || provider === 'cloro')
+    return { authorization: `Bearer ${secret}` };
   if (provider === 'google') return { 'x-goog-api-key': secret };
   return { 'x-api-key': secret, 'anthropic-version': settings.anthropicVersion };
 }
@@ -141,7 +144,7 @@ export async function executeAnswer(
     });
     return finished(routed.answer, routed.payload, settings);
   }
-  const url = approvedEndpoint(request.transport_provider, credential.base_url, settings);
+  const url = requestUrl(request, credential.base_url, settings);
   const headers = authHeaders(request.transport_provider, credential.secret, settings);
   const signal = AbortSignal.any([
     AbortSignal.timeout(request.timeout_seconds * 1000),
@@ -176,19 +179,33 @@ export async function executeAnswer(
     throw new ProviderError(signal.aborted ? 'timeout' : 'parse_error', signal.aborted);
   }
   if (request.transport_provider === 'anthropic') assertNoAnthropicSearchError(payload);
-  let answer: Answer;
-  try {
-    answer = parsedAnswer(payload, request, Math.round(performance.now() - started));
-  } catch {
-    throw new ProviderError('parse_error');
-  }
+  const answer = parsedAnswer(payload, request, {
+    latencyMs: Math.round(performance.now() - started),
+    headers: response.headers,
+  });
   return finished(answer, payload, settings);
 }
 
-function parsedAnswer(payload: unknown, request: AnswerRequest, latencyMs: number) {
-  return request.transport_provider === 'xai'
-    ? parseGrok(payload, request, latencyMs)
-    : parseAnswer(payload, request, latencyMs);
+function requestUrl(request: AnswerRequest, baseUrl: string, settings: ProviderSettings) {
+  const base = approvedEndpoint(request.transport_provider, baseUrl, settings);
+  return request.transport_provider === 'cloro'
+    ? `${base}${cloroEndpoint(request.logical_engine).path}`
+    : base;
+}
+
+function parsedAnswer(
+  payload: unknown,
+  request: AnswerRequest,
+  response: { latencyMs: number; headers: Headers },
+) {
+  if (request.transport_provider === 'cloro') return parseCloro(payload, request, response);
+  try {
+    return request.transport_provider === 'xai'
+      ? parseGrok(payload, request, response.latencyMs)
+      : parseAnswer(payload, request, response.latencyMs);
+  } catch {
+    throw new ProviderError('parse_error');
+  }
 }
 
 function finished(answer: Answer, payload: unknown, settings: ProviderSettings) {

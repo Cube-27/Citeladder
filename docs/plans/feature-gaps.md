@@ -8,8 +8,7 @@ same day. PRs run from least to most effort. Only the last one is still gated.
 ## Owner decisions (owner, 2026-12-04)
 
 - Perplexity is collected through DataForSEO Live Perplexity LLM Responses, the
-  existing vendor. A consumer perplexity.ai scraper (cloro) and Copilot are in
-  the backlog.
+  existing vendor.
 - Grok is collected through the xAI Responses API with BYOK and platform
   credentials, like the existing API engines. DeepSeek is not built.
 - Alerts go by email and by a Slack incoming-webhook URL per workspace, with
@@ -18,11 +17,11 @@ same day. PRs run from least to most effort. Only the last one is still gated.
   `google-organic-serp` call, never Labs `ranked_keywords` estimates. Its schedule
   is off by default, with daily, weekly or monthly options, like probe schedules.
 - Commerce gets previous-period deltas, which lifts CM8.
-- Bulk title/meta generation follows the approved placement in PR 8. The free
+- Bulk title/meta generation follows the approved placement in PR 7. The free
   single-URL audit is discussed with the owner before it is built.
 - Not building: DeepSeek and the content coverage-score editor. In the backlog:
   white-label, share links, Looker Studio, the report builder and scheduled PDFs, MCP write
-  access, Copilot and the Perplexity consumer app.
+  access.
 
 ## PRs
 
@@ -45,22 +44,7 @@ Prompts already store their persona (`services/api/src/prompts/`). Add a persona
 filter to Insights, next to the existing filters. A prompt with no persona stays
 `not_applicable` and is never counted as zero.
 
-### 4. Perplexity engine (S–M)
-
-- A new `perplexity` logical engine (`packages/contracts/src/providers.ts`)
-  sends through the DataForSEO envelope client. It turns on the existing
-  `perplexity` catalog entry (`config/providers.json`).
-- It is labelled as an API answer, the same way as ChatGPT and Claude through
-  the API. A later consumer engine gets its own key.
-- Pass the market as a parameter, never in the prompt text, which can trigger
-  "personal search" errors. Strip unresolved `[cite ]` markers.
-- Citations, fan-out queries, perception, fact-checking and markets work
-  through the existing pipeline. PerplexityBot and Perplexity-User are already
-  in `config/crawlers.json`. Check that perplexity.ai is in the referral list.
-- Check with `legal-decisions.md` whether sending prompts on to Perplexity
-  through DataForSEO changes the subprocessor list.
-
-### 5. Grok engine (S–M)
+### 4. Grok engine (S–M)
 
 - A new `grok` logical engine on `https://api.x.ai/v1/responses`, using the
   OpenAI Responses request format, so the ChatGPT API transport mostly carries
@@ -77,7 +61,7 @@ filter to Insights, next to the existing filters. A prompt with no persona stays
 - BYOK and platform credentials follow the existing engines. Add xAI to the
   subprocessor list and the legal pages.
 
-### 6. Alerts (M)
+### 5. Alerts (M)
 
 - Triggers: a visibility or share-of-voice drop, a new competitor, a sentiment
   shift, a contradicted fact, a new objection, and ops failures (crawler
@@ -90,7 +74,7 @@ filter to Insights, next to the existing filters. A prompt with no persona stays
   records. Email uses the existing Resend sender. The Slack webhook URL is
   stored encrypted as a credential.
 
-### 7. Rank tracking (M)
+### 6. Rank tracking (M)
 
 - A tracked keyword list per project. The customer adds keywords by hand or
   by CSV, including keywords the site doesn't rank for yet.
@@ -111,7 +95,7 @@ filter to Insights, next to the existing filters. A prompt with no persona stays
 - Readable through the public API and MCP.
 - Pulls are charged the way runs are charged today (owner, 2026-12-04).
 
-### 8. Bulk title/meta generation (M)
+### 7. Bulk title/meta generation (M)
 
 The owner approved the placement on 2026-12-04.
 
@@ -132,7 +116,7 @@ The owner approved the placement on 2026-12-04.
   or handed to the Agent; it is never published. Bulk generation is one capped
   queued job, charged the way AI calls are charged today.
 
-### 9. Free single-URL AI-readiness audit (discussion gate)
+### 8. Free single-URL AI-readiness audit (discussion gate)
 
 A public, no-login audit of one URL, possibly on the landing page. **Gate:**
 discuss it with the owner before building.

@@ -37,6 +37,7 @@ describe('engine catalogue', () => {
     expect(engines.order.map((engine) => [engine, engines.label(engine)])).toEqual([
       ['chatgpt_search', 'ChatGPT Search'],
       ['gemini_consumer', 'Gemini'],
+      ['meta_ai', 'Meta AI'],
       ['chatgpt', 'ChatGPT API'],
       ['gemini', 'Gemini API'],
       ['claude', 'Claude API'],
@@ -167,6 +168,7 @@ describe('buildProviderGroups', () => {
         'basic',
         ['chatgpt_search', 'gemini_consumer', 'google_ai_overview', 'google_ai_mode'],
       ],
+      ['cloro', 'key', ['meta_ai']],
       ['openai', 'key', ['chatgpt']],
       ['google', 'key', ['gemini']],
       ['anthropic', 'key', ['claude']],

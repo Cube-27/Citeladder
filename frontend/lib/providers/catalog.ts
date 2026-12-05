@@ -14,6 +14,7 @@ export const TRANSPORT_LABELS: Record<TransportProvider, string> = {
   google: 'Google',
   xai: 'xAI',
   dataforseo: 'DataForSEO',
+  cloro: 'cloro',
 };
 
 export const TRANSPORT_DOMAINS: Record<TransportProvider, string> = {
@@ -22,6 +23,7 @@ export const TRANSPORT_DOMAINS: Record<TransportProvider, string> = {
   google: 'google.com',
   xai: 'x.ai',
   dataforseo: 'dataforseo.com',
+  cloro: 'cloro.dev',
 };
 
 export const ENGINE_LOGOS: Record<string, string> = {
