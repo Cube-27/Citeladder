@@ -261,10 +261,12 @@ describe('cards and strips', () => {
       'Gemini',
       'Perplexity',
       'Grok',
+      'Meta AI',
       'Google AI Overviews',
       'Google AI Mode',
     ]);
     expect(list.querySelectorAll('[data-engine-mark="google"]')).toHaveLength(2);
+    expect(list.querySelectorAll('[data-engine-mark="meta_ai"]')).toHaveLength(1);
   });
 
   it('names an engine by the source its answers come through when given one', () => {

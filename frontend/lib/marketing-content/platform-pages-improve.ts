@@ -353,7 +353,7 @@ export const IMPROVE_PAGES: readonly PlatformPage[] = [
     updated: '2026-11-11',
     title: 'Search, Analytics, Log & AI Integrations | CiteLadder',
     description:
-      'Connect Google Search Console, GA4, Bing Webmaster Tools, Cloudflare, Amazon CloudFront and Google Cloud logs, model providers, DataForSEO and MCP clients to CiteLadder.',
+      'Connect Google Search Console, GA4, Bing Webmaster Tools, Cloudflare, Amazon CloudFront and Google Cloud logs, model providers, DataForSEO, cloro and MCP clients to CiteLadder.',
     heading: 'Connect your search, analytics and research data',
     lead: 'Connect the search and analytics tools you already use for a fuller picture.',
     cta: 'setup',
@@ -369,7 +369,7 @@ export const IMPROVE_PAGES: readonly PlatformPage[] = [
       },
       {
         title: 'Models, research and assistants',
-        body: 'Model providers for the Agent, DataForSEO for optional research, and read-only MCP access.',
+        body: 'Model providers for the Agent, DataForSEO for optional research, cloro for Bing AI Mode, Meta AI and app answers, and read-only MCP access.',
       },
     ],
     features: [
@@ -427,7 +427,7 @@ export const IMPROVE_PAGES: readonly PlatformPage[] = [
       },
       {
         q: 'Which integrations are available?',
-        a: 'Google Search Console, GA4, Bing Webmaster Tools, AI crawler log sources (Cloudflare Worker, Cloudflare Logpush, Amazon CloudFront, Google Cloud, webhook and upload), DataForSEO, model providers and MCP clients.',
+        a: 'Google Search Console, GA4, Bing Webmaster Tools, AI crawler log sources (Cloudflare Worker, Cloudflare Logpush, Amazon CloudFront, Google Cloud, webhook and upload), DataForSEO, cloro, model providers and MCP clients.',
       },
       {
         q: 'Is there a native Shopify sync?',

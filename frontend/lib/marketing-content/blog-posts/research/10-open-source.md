@@ -20,12 +20,12 @@ publication_status: 'editorial_review'
 product:
   heading: 'Track your brand on hosted CiteLadder'
   href: '/platform/ai-visibility'
-  body: 'If you would rather not run servers, the hosted CiteLadder tracks brand mentions, position, sentiment and competitors across ChatGPT, Gemini, Claude, Perplexity, Grok, Google AI Overviews and Google AI Mode. It uses the same measurement approach as the open-source code, and every result is tied to its recorded answer.'
+  body: 'If you would rather not run servers, the hosted CiteLadder tracks brand mentions, position, sentiment and competitors across ChatGPT, Gemini, Claude, Perplexity, Grok, Bing AI Mode, Meta AI, Google AI Overviews and Google AI Mode. It uses the same measurement approach as the open-source code, and every result is tied to its recorded answer.'
 ---
 
 ## Is there an open-source AI visibility tool you can self-host?
 
-**Yes. CiteLadder is an [AI visibility](/platform/ai-visibility) tracker published under the AGPL-3.0 licence, and you can run the same code on your own machine or server.** It records which brands and pages ChatGPT, Claude, Gemini, Perplexity, Grok, Google AI Overviews and Google AI Mode name for a fixed set of prompts, stores every answer in your own PostgreSQL database, and uses provider API keys that you supply. The hosted version at citeladder.com adds accounts, team workspaces and a managed service around the same approach to measurement.
+**Yes. CiteLadder is an [AI visibility](/platform/ai-visibility) tracker published under the AGPL-3.0 licence, and you can run the same code on your own machine or server.** It records which brands and pages ChatGPT, Claude, Gemini, Perplexity, Grok, Bing AI Mode, Meta AI, Google AI Overviews and Google AI Mode name for a fixed set of prompts, stores every answer in your own PostgreSQL database, and uses provider API keys that you supply. The hosted version at citeladder.com adds accounts, team workspaces and a managed service around the same approach to measurement.
 
 This page explains what is open, how self-hosting differs from the hosted service, what the licence asks of you in plain language, how to start with Docker, and where other open-source trackers fit.
 
@@ -55,7 +55,7 @@ Because the scoring code is public, you can read how a metric is produced rather
 | Setup           | Docker Compose, or Node.js 26+, pnpm 12 and PostgreSQL 16                         | Sign in and create a project                                          |
 | Login and users | No login. Anyone who can reach the port can use the workspace                     | Accounts and team workspaces                                          |
 | Workspaces      | One workspace per installation                                                    | Workspace-scoped projects, prompts and history                        |
-| Provider keys   | Bring your own OpenAI, Anthropic, Google and DataForSEO keys                      | Set per workspace; see the pricing page for what plans include        |
+| Provider keys   | Bring your own OpenAI, Anthropic, Google, DataForSEO and cloro keys               | Set per workspace; see the pricing page for what plans include        |
 | Maintenance     | You run upgrades, backups and the reverse proxy                                   | Operated by CiteLadder                                                |
 | Cost            | Free software; you pay your providers for each call                               | Subscription; 7-day free trial on ChatGPT answers. Trial limits apply |
 | Who it suits    | Engineers, agencies with their own infrastructure, teams with data-locality rules | Marketing and SEO teams that want results without operating a server  |
@@ -90,6 +90,7 @@ Nothing is required to start the app, but three environment variables unlock the
 - Perplexity is queried through its API, reached through DataForSEO's LLM response endpoint.
 - Grok is queried through xAI's API with web search and X search on.
 - Google AI Overviews, Google AI Mode, ChatGPT Search and the Gemini app are collected through DataForSEO.
+- Bing AI Mode and Meta AI are collected through [cloro](https://cloro.dev/docs/api-reference/endpoint/monitor-bing-aimode), which can also collect ChatGPT, Gemini, Google AI Overviews and Google AI Mode under a cloro API key.
 
 Each surface is labelled by its collection method in the app. An API answer is not the same thing as what a signed-in user sees in a consumer app, and CiteLadder does not present it as such. For how that affects what you measure, read the guide to [brand mentions in ChatGPT](/track-brand-mentions-chatgpt).
 
@@ -151,8 +152,8 @@ CiteLadder is not the only open-source tracker, and the right choice depends on 
 
 Some notes for choosing:
 
-- **Engine coverage differs.** Several projects above list Copilot or Grok. CiteLadder covers ChatGPT, Claude, Gemini, Perplexity, Grok, Google AI Overviews and Google AI Mode. If you need an engine outside that set, pick accordingly.
-- **Collection method differs.** OneGlanse drives real product interfaces in a browser. CiteLadder, Elmo and Gego use provider APIs, and CiteLadder adds DataForSEO for the search surfaces. Neither approach is "the truth"; they measure different things, and the honest move is to label which one you used.
+- **Engine coverage differs.** Several projects above list Copilot or Grok. CiteLadder covers ChatGPT, Claude, Gemini, Perplexity, Grok, Bing AI Mode, Meta AI, Google AI Overviews and Google AI Mode. If you need an engine outside that set, pick accordingly.
+- **Collection method differs.** OneGlanse drives real product interfaces in a browser. CiteLadder, Elmo and Gego use provider APIs, and CiteLadder adds DataForSEO and cloro for the search and app surfaces. Neither approach is "the truth"; they measure different things, and the honest move is to label which one you used.
 - **Licence differs.** MIT and Apache-2.0 place no network-source obligation on you. GPL-3.0 and AGPL-3.0 do, in different ways, when you modify and distribute or serve the code. See the section above.
 - **Scope differs.** Most projects are answer trackers. CiteLadder also crawls your site for technical SEO and AI readiness, researches keywords and backlinks, keeps a ranked Actions list and exposes read and change tools over MCP.
 

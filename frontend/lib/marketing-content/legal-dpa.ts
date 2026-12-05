@@ -184,6 +184,12 @@ export const SUBPROCESSORS: LegalDocument = {
             'Estonia (provider’s registered office)',
           ],
           [
+            'cloro',
+            'ChatGPT, Gemini, Google AI Overview, Google AI Mode, Bing AI Mode and Meta AI answers when CiteLadder supplies the account',
+            'The prompts you run and the countries you measure',
+            'Malta (provider’s registered office)',
+          ],
+          [
             'Resend',
             'Sending account emails: sign-in and verification links, password resets and workspace invitations',
             'The recipient’s email address and the message',
@@ -225,6 +231,7 @@ export const SUBPROCESSORS: LegalDocument = {
       bullets: [
         'AI answer engines you set in Providers settings under your own API keys, such as OpenAI, Anthropic, Google Gemini and xAI. The Agent always uses the platform providers listed above.',
         'DataForSEO under your own credentials, for Google AI Overview, Perplexity answers and search intelligence data.',
+        'cloro under your own API key, for ChatGPT, Gemini, Google AI Overview, Google AI Mode, Bing AI Mode and Meta AI answers.',
         'Google Search Console, Google Analytics and Bing Webmaster Tools, for the properties you authorise.',
         'Google sign-in, when you choose it to sign in.',
         'MCP and API clients you authorise, such as an AI assistant, which receive the data they request under their own terms.',

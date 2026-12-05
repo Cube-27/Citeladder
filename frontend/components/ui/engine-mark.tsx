@@ -15,6 +15,7 @@ export function engineMarkKey(engine: string): EngineKey | null {
   if (engine === 'perplexity') return 'perplexity';
   if (engine === 'grok') return 'grok';
   if (engine.startsWith('google_ai')) return 'google';
+  if (engine === 'meta_ai') return 'meta_ai';
   return null;
 }
 

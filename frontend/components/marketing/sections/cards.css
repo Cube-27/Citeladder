@@ -197,7 +197,7 @@
   }
 }
 
-@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .cl-engines-track {
     display: flex;
     width: 100%;
@@ -209,12 +209,18 @@
     display: flex;
     flex: none;
     flex-wrap: nowrap;
-    padding-inline-end: var(--site-space-6);
+    padding-inline-end: var(--site-space-10);
     animation: cl-engines-loop var(--cl-engines-loop) linear infinite;
   }
 
   .cl-engines-track:is(:hover, :active) > .cl-engines-list {
     animation-play-state: paused;
+  }
+}
+
+@media (max-width: 767px) and (prefers-reduced-motion: no-preference) {
+  .cl-engines-track > .cl-engines-list {
+    padding-inline-end: var(--site-space-6);
   }
 }
 
