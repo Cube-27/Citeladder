@@ -3,6 +3,7 @@ import {
   commerceProductRowSchema,
 } from '@citeladder/contracts/commerce-suite';
 import type {
+  CommerceProductIssuesFilter,
   CommerceProductSort,
   CommerceProductSource,
 } from '@citeladder/contracts/commerce-suite';
@@ -18,6 +19,7 @@ import {
   encodeKeysetCursor,
   InvalidCursorError,
 } from '../http/keyset-cursor.ts';
+import { merchantIssueCounts } from './merchant-center.ts';
 import { UNCATEGORIZED_KEY } from './projection-facts.ts';
 import type { CommerceScope } from './reads.ts';
 
@@ -28,6 +30,7 @@ export type ProductQuery = {
   engine: string | null;
   promptSet: string | null;
   q: string | null;
+  issues?: CommerceProductIssuesFilter | null;
   sort: CommerceProductSort;
   cursor: string | null;
   limit: number;
@@ -88,6 +91,7 @@ const rowSchema = z.object({
   feed_image_count: z.number().int().nullable(),
   revenue_currency: z.string().nullable(),
   ai_revenue: z.number().nullable(),
+  merchant_issues: z.number().int().nullable(),
 });
 
 type FeedRow = Pick<
@@ -333,6 +337,7 @@ export async function productMetrics(db: Database, scope: CommerceScope, query: 
     ? sql`AND (h.name ILIKE ${search} OR h.brand ILIKE ${search} OR h.url ILIKE ${search})`
     : NOTHING;
   const holderFilter = query.holder ? sql`AND ${query.holder}::uuid = ANY(h.members)` : NOTHING;
+  const issuesFilter = query.issues === 'with_issues' ? sql`AND mi.issues > 0` : NOTHING;
   const merchantLimit = query.allMerchants ? null : policy.commerce.products.merchant_limit;
   const afterCursor = position
     ? sql`WHERE (k.sort_key, k.name_key, k.holder_id)
@@ -340,6 +345,7 @@ export async function productMetrics(db: Database, scope: CommerceScope, query: 
     : NOTHING;
   const result = await sql<unknown>`
     WITH ${slotsInScope},
+    ${merchantIssueCounts(scope)},
     slot_metrics AS (
       SELECT holder_id, count(*)::int AS appearances, count(best_rank)::int AS ordered,
              count(*) FILTER (WHERE best_rank = 1)::int AS wins,
@@ -365,10 +371,12 @@ export async function productMetrics(db: Database, scope: CommerceScope, query: 
              coalesce(m.ordered, 0) AS ordered_appearances,
              m.position,
              CASE WHEN e.n > 0 THEN coalesce(m.appearances, 0)::float8 / e.n END AS visibility,
-             CASE WHEN m.ordered > 0 THEN m.wins::float8 / m.ordered END AS win_rate
+             CASE WHEN m.ordered > 0 THEN m.wins::float8 / m.ordered END AS win_rate,
+             mi.issues AS merchant_issues
       FROM holders h CROSS JOIN executions e
       LEFT JOIN slot_metrics m ON m.holder_id = h.holder_id
-      WHERE true ${searchFilter} ${holderFilter}
+      LEFT JOIN merchant_issues mi ON mi.product_id = h.holder_id AND h.kind = 'owned'
+      WHERE true ${searchFilter} ${holderFilter} ${issuesFilter}
     ),
     keyed AS (SELECT f.*, ${SORT_KEYS[query.sort]} AS sort_key FROM filtered f)
     SELECT e.n AS executions, (SELECT count(*)::int FROM filtered) AS total,
@@ -384,7 +392,7 @@ export async function productMetrics(db: Database, scope: CommerceScope, query: 
              feed.gtin AS feed_gtin, feed.brand AS feed_brand,
              feed.description_chars AS feed_description_chars,
              feed.category_depth AS feed_category_depth, feed.image_count AS feed_image_count,
-             rev.ai_revenue
+             rev.ai_revenue, k.merchant_issues
       -- Cut the page first so the per-holder laterals below run only for its rows.
       FROM (SELECT * FROM keyed k ${afterCursor}
             ORDER BY k.sort_key, k.name_key, k.holder_id LIMIT ${query.limit + 1}) k
@@ -468,6 +476,7 @@ export async function productMetrics(db: Database, scope: CommerceScope, query: 
       merchants: row.merchants ?? [],
       feed: feedSignals(row),
       ai_revenue: row.ai_revenue,
+      merchant_issues: row.merchant_issues,
     })),
     next_cursor:
       present.length > query.limit && last

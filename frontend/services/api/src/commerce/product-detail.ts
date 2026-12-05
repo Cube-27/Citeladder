@@ -14,6 +14,7 @@ import {
   type ExecutionScope,
 } from './products.ts';
 import { commerceMissing, targetActions, type CommerceScope } from './reads.ts';
+import { merchantCenterPanel } from './merchant-center.ts';
 
 const count = z.number().int();
 const sectionsSchema = z.object({
@@ -240,9 +241,10 @@ export async function productDetail(
   if (!row) commerceMissing('Product not found');
   const detail = await sections(db, scope, executions, row.holder_id);
   const owned = row.kind === 'owned';
-  const [actions, record] = await Promise.all([
+  const [actions, record, merchantCenter] = await Promise.all([
     owned ? targetActions(db, scope, { kind: 'product', id: holder }) : [],
     owned ? catalogRecord(db, scope, holder) : null,
+    owned ? merchantCenterPanel(db, scope, holder) : null,
   ]);
   const { description, image_url, prompts, answers, ...lists } = detail;
   return commerceProductDetailSchema.parse({
@@ -255,6 +257,7 @@ export async function productDetail(
       image_url: record?.image_url || image_url,
       catalog: record,
     },
+    merchant_center: merchantCenter,
     ...lists,
     prompts: prompts.map(({ ordered, wins, appearances, executions: asked, ...prompt }) => ({
       ...prompt,

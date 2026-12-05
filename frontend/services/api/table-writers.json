@@ -224,6 +224,7 @@
     "mcp_authorization_requests": ["src/mcp/oauth-routes.ts", "src/mcp/oauth.ts"],
     "mcp_oauth_clients": ["src/mcp/registration.ts"],
     "mcp_oauth_grants": ["src/mcp/connections.ts", "src/mcp/oauth.ts"],
+    "merchant_center_product_statuses": ["src/integrations/merchant-center-sync.ts"],
     "metric_snapshots": ["src/analysis/finalization.ts"],
     "monitored_site_urls": ["src/site-health/admission-writes.ts", "src/site-health/frontier.ts"],
     "observed_entity_candidates": [

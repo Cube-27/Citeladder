@@ -13,6 +13,7 @@ import {
   commerceCatalogSchema,
   commerceMarketplacesSchema,
   commerceProductDetailSchema,
+  commerceProductIssuesFilterSchema,
   commerceProductPageSchema,
   commerceProductSchema,
   commerceProjectionSchema,
@@ -259,6 +260,7 @@ export const commerceRoutes = [
         engine: engineParam,
         prompt_set: promptSetParam,
         q: { scalar: { kind: 'str', maxLength: policy.commerce.products.search_max_chars } },
+        issues: { scalar: { kind: 'literal', values: commerceProductIssuesFilterSchema.options } },
         sort: {
           scalar: { kind: 'literal', values: ['visibility', 'win_rate', 'position', 'name'] },
           default: 'visibility',
@@ -279,6 +281,7 @@ export const commerceRoutes = [
         engine: query.engine,
         promptSet: query.prompt_set,
         q: query.q,
+        issues: query.issues,
         sort: query.sort,
         cursor: query.cursor,
         limit: query.limit,
