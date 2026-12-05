@@ -86,6 +86,7 @@ function ProductTable({ data }: Readonly<{ data: CustomerVoiceProducts }>) {
   ];
   return (
     <DataTable
+      paging={{ noun: 'products' }}
       title="Reviews by product"
       description="Review count per channel · rating across all"
       columns={columns}

@@ -130,6 +130,7 @@ function RankTable({ data }: Readonly<{ data: ProbeMarketValue }>) {
   const [open, setOpen] = useState<string | null>(null);
   return (
     <DataTable
+      paging={{ noun: 'themes' }}
       title="Your rank by theme"
       columns={RANK_COLUMNS}
       state={

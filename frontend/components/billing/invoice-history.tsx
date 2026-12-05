@@ -15,6 +15,7 @@ import { useActiveWorkspaceId } from '@/lib/project/project-context';
 import { saveBlob } from '@/lib/download';
 import { Notice } from '@/components/ui/notice';
 import { Value } from '@/components/ui/value';
+import { useTableSort } from '@/components/ui/table-sort';
 
 const COLUMNS: readonly DataTableColumn[] = [
   { key: 'document', label: 'Document', kind: 'identity' },
@@ -28,6 +29,12 @@ const TREATMENT_LABEL: Record<BillingInvoice['tax_treatment'], string> = {
   CGST_SGST: 'CGST + SGST',
   IGST: 'IGST',
   EXPORT_ZERO_RATED: 'Zero-rated export',
+};
+
+const SORT_BY = {
+  document: (invoice: BillingInvoice) => invoice.invoice_number,
+  paid: (invoice: BillingInvoice) => Date.parse(invoice.paid_at),
+  amount: (invoice: BillingInvoice) => invoice.amount_paid.amount_minor,
 };
 
 function taxBreakdown(invoice: BillingInvoice): string {
@@ -68,6 +75,7 @@ export function InvoiceHistory({
   const workspaceId = useActiveWorkspaceId();
   const [downloading, setDownloading] = useState<string | null>(null);
   const [downloadError, setDownloadError] = useState(false);
+  const sorted = useTableSort(invoices, SORT_BY);
   const download = async (invoice: BillingInvoice) => {
     setDownloading(invoice.invoice_id);
     setDownloadError(false);
@@ -86,8 +94,13 @@ export function InvoiceHistory({
       {downloadError ? (
         <Notice tone="negative">Receipt download failed. Please retry.</Notice>
       ) : null}
-      <DataTable label="Invoices" columns={COLUMNS} {...invoicesState(read, invoices.length)}>
-        {invoices.map((invoice) => (
+      <DataTable
+        paging={{ noun: 'invoices' }}
+        label="Invoices"
+        columns={sorted.columns(COLUMNS)}
+        {...invoicesState(read, invoices.length)}
+      >
+        {sorted.rows.map((invoice) => (
           <TableRow key={invoice.invoice_id}>
             <TableCell wrap="normal">
               {invoice.status === 'credited'

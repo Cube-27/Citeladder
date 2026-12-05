@@ -98,7 +98,7 @@ function HistoryView({
         you={false}
         empty={emptyTrend(data.checks)}
       />
-      <DataTable label="Checks" columns={COLUMNS}>
+      <DataTable paging={{ noun: 'checks' }} label="Checks" columns={COLUMNS}>
         {data.checks.map((check) => (
           <TableRow key={check.checked_at}>
             <TableCell>

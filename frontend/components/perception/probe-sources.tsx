@@ -34,6 +34,7 @@ export function SourcePagesRow({
     <TableRow>
       <TableCell nested colSpan={span}>
         <DataTable
+          paging={{ noun: 'pages' }}
           label={label}
           columns={standing ? PAGE_COLUMNS : PAGE_COLUMNS.filter(({ key }) => key !== 'mentions')}
           state={

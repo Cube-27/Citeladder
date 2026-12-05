@@ -64,6 +64,7 @@ export function SourcePrompts({
   return (
     <>
       <DataTable
+        paging={{ noun: 'prompts' }}
         title="Prompts"
         columns={COLUMNS}
         {...promptsState(query)}

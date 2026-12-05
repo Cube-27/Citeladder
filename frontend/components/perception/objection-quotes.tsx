@@ -23,7 +23,7 @@ export function ObjectionQuotesRow({
   return (
     <TableRow>
       <TableCell nested colSpan={span}>
-        <DataTable label={label} columns={QUOTE_COLUMNS}>
+        <DataTable paging={{ noun: 'quotes' }} label={label} columns={QUOTE_COLUMNS}>
           {quotes.map((quote, index) => (
             <TableRow key={`${quote.execution_id}:${index}`}>
               <TableCell wrap="normal">
