@@ -192,7 +192,14 @@ function ProductsContent({
     ? {
         kind: 'filtered',
         onClear: () =>
-          setUrlParams({ q: null, category: null, engine: null, prompt_set: null, window: null }),
+          setUrlParams({
+            q: null,
+            category: null,
+            engine: null,
+            prompt_set: null,
+            window: null,
+            issues: null,
+          }),
       }
     : { kind: 'empty', source: filters.source };
   const selectedCategory = catalog.data?.categories.find((row) => row.id === filters.category);

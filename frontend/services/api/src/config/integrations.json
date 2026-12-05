@@ -29,6 +29,11 @@
     "INTEGRATION_PROVIDER_SCOPES": {
       "merchant_center": ["https://www.googleapis.com/auth/content"]
     },
+    "INTEGRATION_PROVIDER_REQUIRED_SCOPES": {
+      "gsc": ["https://www.googleapis.com/auth/webmasters.readonly"],
+      "ga4": ["https://www.googleapis.com/auth/analytics.readonly"],
+      "merchant_center": ["https://www.googleapis.com/auth/content"]
+    },
     "INTEGRATION_OAUTH_CALLBACK_PATH": "/api/v1/integrations/oauth/{provider}/callback",
     "INTEGRATION_OAUTH_LANDING_PATH": "/settings?tab=integrations",
     "INTEGRATION_OAUTH_RETURN_PATHS": [

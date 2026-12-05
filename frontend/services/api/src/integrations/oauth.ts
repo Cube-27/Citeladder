@@ -36,12 +36,25 @@ function requestedScopes(provider: IntegrationProvider, transport: IntegrationTr
 
 const incrementalScopeSet = new Set(Object.values(incrementalScopes).flatMap((list) => list ?? []));
 
-function grantCovers(provider: string, transport: IntegrationTransport, scopes: readonly string[]) {
-  const own = incrementalScopes[provider];
-  if (own) return own.every((scope) => scopes.includes(scope));
-  return (
-    endpoints.INTEGRATION_OAUTH_SCOPES[transport].some((scope) => scopes.includes(scope)) ||
-    !scopes.some((scope) => incrementalScopeSet.has(scope))
+const requiredScopes: Partial<Record<string, readonly string[]>> =
+  endpoints.INTEGRATION_PROVIDER_REQUIRED_SCOPES;
+
+function grantCovers(provider: string, scopes: readonly string[]) {
+  return (requiredScopes[provider] ?? []).every((scope) => scopes.includes(scope));
+}
+
+const scopeList = z.array(z.string()).catch([]);
+
+function refuseNarrowedGrant(
+  provider: string,
+  existing: Readonly<{ status: string; granted_scopes: unknown }> | undefined,
+  scopes: readonly string[],
+) {
+  if (!incrementalScopes[provider] || existing?.status !== 'connected') return;
+  if (scopeList.parse(existing.granted_scopes).every((scope) => scopes.includes(scope))) return;
+  throw new IntegrationError(
+    'oauth_account_mismatch',
+    'The consent came from a different account than the connected grant',
   );
 }
 
@@ -52,10 +65,7 @@ async function holdsIncrementalScope(db: Database, workspaceId: string) {
     .where('workspace_id', '=', workspaceId)
     .where('transport', '=', 'google_oauth')
     .executeTakeFirst();
-  const scopes = z
-    .array(z.string())
-    .catch([])
-    .parse(grant?.granted_scopes ?? []);
+  const scopes = scopeList.parse(grant?.granted_scopes ?? []);
   return scopes.some((scope) => incrementalScopeSet.has(scope));
 }
 
@@ -223,6 +233,8 @@ export async function completeOAuth(
     { grant_type: 'authorization_code', code: input.code, redirect_uri: redirectUri },
     requestedScopes(input.provider, transport),
   );
+  if (incrementalScopes[input.provider] && !grantCovers(input.provider, bundle.scopes))
+    throw new IntegrationError('oauth_scope_missing', 'The consent did not grant this source');
   const connectedGrant = await db.transaction().execute(async (trx) => {
     await requireCredentialAuthority(trx, workspaceId, userId, true);
     const existing = await trx
@@ -243,6 +255,7 @@ export async function completeOAuth(
         'The previous connection is still being disconnected',
         true,
       );
+    refuseNarrowedGrant(input.provider, existing, bundle.scopes);
     const grantId = existing?.id ?? randomUUID();
     const createdAt = existing?.created_at ?? new Date();
     const scopes = bundle.scopes;
@@ -290,9 +303,7 @@ export async function completeOAuth(
         .execute();
     }
     const providers = Object.entries(endpoints.INTEGRATION_PROVIDER_TRANSPORT)
-      .filter(
-        ([provider, value]) => value === transport && grantCovers(provider, transport, scopes),
-      )
+      .filter(([provider, value]) => value === transport && grantCovers(provider, scopes))
       .map(([provider]) => provider);
     for (const provider of providers) {
       await trx // NOSONAR

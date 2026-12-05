@@ -184,6 +184,7 @@ export function refreshImportedReads(client: QueryClient) {
       queryKeys.aiTraffic.all,
       queryKeys.webAnalytics.all,
       queryKeys.searchIntelligence.all,
+      queryKeys.commerce.all,
     ].map((queryKey) => client.invalidateQueries({ queryKey })),
   );
 }

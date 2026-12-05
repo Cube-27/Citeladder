@@ -3,7 +3,7 @@ import type { Insertable } from 'kysely';
 import { z } from 'zod';
 
 import { policy } from '../config.ts';
-import type { Database } from '../db/database.ts';
+import { inTransaction, type Database } from '../db/database.ts';
 import { fitsIndexKey } from '../db/index-key.ts';
 import type { MerchantCenterProductStatuses } from '../generated/db-schema.ts';
 import { applyImport, stageImport } from '../commerce/import.ts';
@@ -95,7 +95,9 @@ async function persistPage(
       row_count: count,
       payload: encoded,
       extract_metadata: JSON.stringify({
-        capped: page.nextPageToken !== '' && fetched + count >= productLimit(),
+        capped:
+          fetched + count > productLimit() ||
+          (page.nextPageToken !== '' && fetched + count >= productLimit()),
       }),
       created_at: new Date(),
     });
@@ -163,7 +165,12 @@ async function importCatalog(sync: MerchantSync) {
     content: JSON.stringify({ products: entries }),
     label: `Merchant Center ${sync.run.property_ref}`,
   });
-  if (!staged.result) await applyImport(sync.db, scope, staged.import_id, []);
+  if (!staged.result)
+    await inTransaction(sync.db, async (trx) => {
+      await sync.fence(trx);
+      sync.signal.throwIfAborted();
+      await applyImport(trx, scope, staged.import_id, []);
+    });
   const observed = await sync.db
     .selectFrom('commerce_product_observations')
     .select(['csv_row_number', 'product_id'])
