@@ -18,7 +18,7 @@ import {
   integrationsMutations,
   integrationsQueries,
   refreshImportedReads,
-  type IntegrationConnection,
+  type AnalyticsConnection,
 } from '@/lib/api/integrations';
 import { humanizeApiError } from '@/lib/api/errors';
 import { useDisplayTimeZone } from '@/lib/display-timezone';
@@ -114,7 +114,7 @@ function ConnectionActions({
   onSync,
   onRemove,
 }: Readonly<{
-  connection: IntegrationConnection;
+  connection: AnalyticsConnection;
   label: string;
   busy: boolean;
   hasProperty: boolean;
@@ -296,7 +296,7 @@ function ConnectionRowView({
   runInFlight,
   busy,
 }: Readonly<{
-  connection: IntegrationConnection;
+  connection: AnalyticsConnection;
   grant: GrantModel;
   hasProperty: boolean;
   testMutation: ConnectionMutation;
@@ -361,7 +361,7 @@ const CaptionDot = () => (
   </span>
 );
 
-function SyncLine({ connection }: Readonly<{ connection: IntegrationConnection }>) {
+function SyncLine({ connection }: Readonly<{ connection: AnalyticsConnection }>) {
   const timeZone = useDisplayTimeZone();
   const lastSynced = connection.last_synced_at;
   return (
@@ -387,7 +387,7 @@ function SyncLine({ connection }: Readonly<{ connection: IntegrationConnection }
 export function ConnectionRow({
   connection,
   grant,
-}: Readonly<{ connection: IntegrationConnection; grant: GrantModel }>) {
+}: Readonly<{ connection: AnalyticsConnection; grant: GrantModel }>) {
   const [testState, setTestState] = useState<{ ok: boolean; message: string } | null>(null);
   const { activeProject } = useProjectContext();
   const client = useQueryClient();

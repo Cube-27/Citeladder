@@ -3,7 +3,7 @@ import { randomUUID } from 'node:crypto';
 import type { Database } from '../db/database.ts';
 import { ApiError } from '../errors.ts';
 import { IntegrationClient } from '../integrations/client.ts';
-import { endpoints, integrationSettings } from '../integrations/config.ts';
+import { ANALYTICS_PROVIDERS, endpoints, integrationSettings } from '../integrations/config.ts';
 import {
   claimRevocation,
   markGrantRevoked,
@@ -71,7 +71,7 @@ export class IntegrationDispatcher {
       .select('scheduled.last_scheduled')
       .where('mapping.status', '=', 'active')
       .where('grant.status', '=', 'connected')
-      .where('connection.provider', 'in', ['gsc', 'ga4', 'bing'])
+      .where('connection.provider', 'in', [...ANALYTICS_PROVIDERS, 'bigcommerce'])
       .execute();
     const now = Date.now();
     for (const target of targets) {
@@ -118,7 +118,10 @@ export class IntegrationDispatcher {
       } catch {
         token = null;
       }
-      if (token !== null) {
+      if (
+        token !== null &&
+        Object.hasOwn(endpoints.INTEGRATION_OAUTH_REVOKE_URLS, grant.transport)
+      ) {
         await client.revoke(
           grant.transport as keyof typeof endpoints.INTEGRATION_OAUTH_REVOKE_URLS,
           token,

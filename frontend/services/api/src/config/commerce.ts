@@ -165,6 +165,16 @@ export const commerce = {
       redirects: 3,
       content_types: ['application/json'],
     },
+    bigcommerce: {
+      api_base: 'https://api.bigcommerce.com/stores/',
+      page_size: 250,
+      max_pages: 40,
+      max_total_bytes: 20000000,
+      timeout_seconds: 15,
+      deadline_seconds: 120,
+      rate_limit_wait_max_seconds: 15,
+      rate_limit_retries: 2,
+    },
   },
   breadcrumb_index_names: [
     'catalog',

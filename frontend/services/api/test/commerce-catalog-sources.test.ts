@@ -1,13 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
-import {
-  catalogItems,
-  keptCategories,
-  parsePrice,
-  treeProposal,
-  type CatalogItem,
-} from '../src/commerce/catalog-sources.ts';
+import { parsePrice, type CatalogItem } from '../src/commerce/catalog-rows.ts';
+import { catalogItems, keptCategories, treeProposal } from '../src/commerce/catalog-sources.ts';
+import { catalogPayload, storeProducts } from './bigcommerce-fixtures.ts';
 
 const fixture = (name: string) =>
   readFileSync(new URL(`./fixtures/catalog-sources/${name}`, import.meta.url), 'utf8');
@@ -66,6 +62,78 @@ describe('the CSV template', () => {
     );
     expect(() => catalogItems('csv', 'title,brand\n')).toThrow('The file has no products');
     expect(() => catalogItems('csv', '  ')).toThrow('The file is empty');
+  });
+});
+
+describe('a BigCommerce catalog', () => {
+  it('maps products with their brand, category paths, variant price range, identifiers and lead image', () => {
+    const [trail, road] = items(catalogItems('bigcommerce', catalogPayload()));
+    expect(trail).toEqual({
+      kind: 'item',
+      row_number: 1,
+      values: {
+        name: 'Trail Runner',
+        brand: 'Acme',
+        description: 'Grippy, light trail shoe',
+        price: 120,
+        price_max: 125,
+        currency: 'USD',
+        canonical_url: 'https://shop.acme.example/trail-runner/',
+        image_url: 'https://cdn.example/trail.jpg',
+        image_count: 2,
+        sku: 'TR-1',
+        gtin: '0012345678905',
+        mpn: 'MPN-TR',
+      },
+      variants: [
+        { title: '9', sku: 'TR-1-9', gtin: '111', price: 120, url: '' },
+        { title: '10', sku: 'TR-1-10', gtin: '222', price: 125, url: '' },
+      ],
+      paths: [['Footwear', 'Running'], ['Sale']],
+    });
+    expect(road).toMatchObject({
+      values: {
+        price: 89.5,
+        gtin: '0099999999999',
+        canonical_url: 'https://shop.acme.example/road-runner/',
+        image_count: 0,
+      },
+      variants: [],
+      paths: [['Footwear', 'Running']],
+    });
+    expect(road).not.toHaveProperty('values.image_url');
+  });
+
+  it('takes a single variant’s price and identifiers when the product lacks them', () => {
+    const [only] = items(
+      catalogItems(
+        'bigcommerce',
+        catalogPayload([
+          {
+            ...storeProducts()[1]!,
+            sku: '',
+            gtin: '',
+            variants: [
+              { sku: 'RR-9', gtin: '777', price: 95, calculated_price: 92, option_values: [] },
+            ],
+          },
+        ]),
+      ),
+    );
+    expect(only).toMatchObject({ values: { price: 92, sku: 'RR-9', gtin: '777' }, variants: [] });
+  });
+
+  it('rejects a malformed product row and refuses an unreadable payload', () => {
+    const list = catalogItems('bigcommerce', catalogPayload([{ id: 3 }, ...storeProducts()]));
+    expect(list[0]).toEqual({
+      kind: 'rejected',
+      row_number: 1,
+      detail: 'Not a BigCommerce product',
+    });
+    expect(items(list)).toHaveLength(2);
+    expect(() => catalogItems('bigcommerce', '{"products": 1}')).toThrow(
+      'The store returned an unreadable catalog',
+    );
   });
 });
 

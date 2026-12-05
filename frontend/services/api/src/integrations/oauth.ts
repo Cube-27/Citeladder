@@ -340,3 +340,105 @@ async function requireCredentialAuthority(
     .executeTakeFirst();
   if (!user?.is_active) throw new IntegrationError('oauth_state_invalid', 'Invalid OAuth state');
 }
+
+export type TokenConnection = Readonly<{
+  workspaceId: string;
+  actorId: string;
+  transport: string;
+  provider: string;
+  accountRef: string;
+  label: string;
+  encrypted: string;
+}>;
+
+export function saveTokenConnection(db: Database, input: TokenConnection): Promise<string> {
+  const { workspaceId, actorId, transport, provider, accountRef, label, encrypted } = input;
+  return db.transaction().execute(async (trx) => {
+    await lockAuthorizedWorkspace(trx, workspaceId, actorId, 'manage_credentials');
+    const now = new Date();
+    const existing = await trx
+      .selectFrom('integration_connections')
+      .select(['id', 'grant_id'])
+      .where('workspace_id', '=', workspaceId)
+      .where('provider', '=', provider)
+      .where('account_ref', '=', accountRef)
+      .forUpdate()
+      .executeTakeFirst();
+    const grantId = existing?.grant_id ?? randomUUID();
+    const connectionId = existing?.id ?? randomUUID();
+    if (existing) {
+      const grant = await trx
+        .selectFrom('integration_oauth_grants')
+        .select('token_revision')
+        .where('id', '=', grantId)
+        .where('workspace_id', '=', workspaceId)
+        .forUpdate()
+        .executeTakeFirstOrThrow();
+      await trx
+        .updateTable('integration_oauth_grants')
+        .set({
+          access_token_encrypted: encrypted,
+          status: 'connected',
+          token_revision: grant.token_revision + 1,
+          refresh_claim_id: null,
+          refresh_claim_expires_at: null,
+          updated_at: now,
+        })
+        .where('id', '=', grantId)
+        .where('workspace_id', '=', workspaceId)
+        .execute();
+      await trx
+        .updateTable('integration_connections')
+        .set({ label, updated_at: now })
+        .where('id', '=', connectionId)
+        .where('workspace_id', '=', workspaceId)
+        .execute();
+    } else {
+      await trx
+        .insertInto('integration_oauth_grants')
+        .values({
+          id: grantId,
+          workspace_id: workspaceId,
+          transport: transport,
+          access_token_encrypted: encrypted,
+          refresh_token_encrypted: '',
+          token_expires_at: null,
+          token_revision: 0,
+          refresh_claim_id: null,
+          refresh_claim_expires_at: null,
+          granted_scopes: null,
+          status: 'connected',
+          created_at: now,
+          updated_at: now,
+        })
+        .execute();
+      await trx
+        .insertInto('integration_connections')
+        .values({
+          id: connectionId,
+          workspace_id: workspaceId,
+          grant_id: grantId,
+          provider: provider,
+          label,
+          account_ref: accountRef,
+          dataset_capabilities: '{}',
+          last_synced_at: null,
+          created_at: now,
+          updated_at: now,
+        })
+        .execute();
+    }
+    await recordIntegrationEvents(trx, [
+      {
+        workspaceId,
+        connectionId,
+        grantId,
+        type: 'integration.connected',
+        message: 'Integration connected',
+        payload: { provider: provider },
+        at: now,
+      },
+    ]);
+    return connectionId;
+  });
+}

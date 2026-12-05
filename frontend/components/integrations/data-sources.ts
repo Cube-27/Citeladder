@@ -2,7 +2,8 @@ import { useQueries, useQuery } from '@tanstack/react-query';
 
 import {
   integrationsQueries,
-  type IntegrationConnection,
+  isAnalyticsConnection,
+  type AnalyticsConnection,
   type IntegrationProperty,
   type IntegrationPropertyMapping,
   type IntegrationProvider,
@@ -11,13 +12,13 @@ import { isGrantGone } from '@/components/settings/grant-model';
 
 export type SourceStep =
   | { kind: 'connect' }
-  | { kind: 'reconnect'; connection: IntegrationConnection }
-  | { kind: 'choose'; connection: IntegrationConnection }
-  | { kind: 'ready'; connection: IntegrationConnection; mapping: IntegrationPropertyMapping };
+  | { kind: 'reconnect'; connection: AnalyticsConnection }
+  | { kind: 'choose'; connection: AnalyticsConnection }
+  | { kind: 'ready'; connection: AnalyticsConnection; mapping: IntegrationPropertyMapping };
 
 function sourceStep(
   provider: IntegrationProvider,
-  connections: readonly IntegrationConnection[],
+  connections: readonly AnalyticsConnection[],
   mappings: ReadonlyMap<string, readonly IntegrationPropertyMapping[]>,
   projectId: string,
 ): SourceStep {
@@ -68,7 +69,12 @@ export function useDataSources(
     providers.map((provider): [IntegrationProvider, SourceStep] => [
       provider,
       projectId
-        ? sourceStep(provider, connections.data ?? [], mappings, projectId)
+        ? sourceStep(
+            provider,
+            (connections.data ?? []).filter(isAnalyticsConnection),
+            mappings,
+            projectId,
+          )
         : { kind: 'connect' },
     ]),
   );

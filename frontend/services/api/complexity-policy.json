@@ -40,7 +40,6 @@
       "services/api/src/billing/settlement.ts::settlePeriod": 15,
       "services/api/src/billing/settlement.ts::settleSubscription": 15,
       "services/api/src/billing/webhooks.ts::receiveWebhook": 14,
-      "services/api/src/commerce/catalog-sources.ts::shopifyItem::<anonymous>": 14,
       "services/api/src/commerce/projection-facts.ts::localizedPrice": 13,
       "services/api/src/commerce/projection-facts.ts::productFacts": 19,
       "services/api/src/commerce/projection.ts::projectProduct": 13,

@@ -1,14 +1,14 @@
 import { BarChart3, Globe, Search, type IconGlyph } from '@/lib/icons';
-import type { IntegrationConnection, IntegrationProvider } from '@/lib/api/integrations';
+import type { AnalyticsConnection, IntegrationProvider } from '@/lib/api/integrations';
 
 export type GrantFamily = 'google' | 'microsoft';
 
 export type GrantModel = {
   grantId: string;
   family: GrantFamily;
-  status: IntegrationConnection['grant_status'];
+  status: AnalyticsConnection['grant_status'];
   scopes: string[];
-  connections: [IntegrationConnection, ...IntegrationConnection[]];
+  connections: [AnalyticsConnection, ...AnalyticsConnection[]];
 };
 
 export const GRANT_FAMILY: Record<IntegrationProvider, GrantFamily> = {
@@ -49,7 +49,7 @@ export function joinProviderLabels(providers: readonly IntegrationProvider[]): s
   return providers.map((provider) => PROVIDER_META[provider].label).join(' and ');
 }
 
-export function isGrantGone(status: IntegrationConnection['grant_status']): boolean {
+export function isGrantGone(status: AnalyticsConnection['grant_status']): boolean {
   return status === 'revoked' || status === 'pending_revocation';
 }
 

@@ -8,15 +8,16 @@ import { queryKeys } from './query-keys';
 import {
   integrationBackfillProgressSchema,
   integrationConnectionListSchema,
+  integrationConnectionSchema,
   integrationPropertyListSchema,
   integrationPropertyMappingListSchema,
   integrationPropertyMappingSchema,
   integrationSyncEnqueueSchema,
   integrationSyncRunSchema,
   integrationTestResultSchema,
-  type integrationConnectionSchema,
   type integrationPropertySchema,
   type integrationProviderSchema,
+  type BigCommerceConnectRequest,
   type IntegrationPropertyDiscoveryRequest,
   type IntegrationPropertyMappingRequest,
   type IntegrationSyncRequest,
@@ -25,6 +26,13 @@ import { strictValidate } from '@citeladder/contracts/validation';
 
 export type IntegrationProvider = z.infer<typeof integrationProviderSchema>;
 export type IntegrationConnection = z.infer<typeof integrationConnectionSchema>;
+export type AnalyticsConnection = IntegrationConnection & { provider: IntegrationProvider };
+
+export function isAnalyticsConnection(
+  connection: IntegrationConnection,
+): connection is AnalyticsConnection {
+  return connection.provider !== 'bigcommerce';
+}
 export type IntegrationTestResult = z.infer<typeof integrationTestResultSchema>;
 export type IntegrationSyncEnqueue = z.infer<typeof integrationSyncEnqueueSchema>;
 export type IntegrationSyncRun = z.infer<typeof integrationSyncRunSchema>;
@@ -36,6 +44,14 @@ export const integrationsApi = {
   list: async (options?: ApiRequestOptions) => {
     const res = await apiClient.get<IntegrationConnection[]>('/integrations', options);
     return strictValidate(integrationConnectionListSchema, res, 'integrations.list');
+  },
+  connectBigCommerce: async (input: BigCommerceConnectRequest, options?: ApiRequestOptions) => {
+    const res = await apiClient.post<IntegrationConnection>(
+      '/integrations/bigcommerce',
+      input,
+      options,
+    );
+    return strictValidate(integrationConnectionSchema, res, 'integrations.connectBigCommerce');
   },
   test: async (connectionId: string, options?: ApiRequestOptions) => {
     const res = await apiClient.post<IntegrationTestResult>(
@@ -199,6 +215,13 @@ export const integrationsMutations = {
       onSuccess: (_data, _connectionId, _result, { client }) => {
         void refreshImportedReads(client);
       },
+    }),
+  connectBigCommerce: (workspaceId: string | null) =>
+    mutationOptions({
+      mutationFn: (input: BigCommerceConnectRequest) =>
+        integrationsApi.connectBigCommerce(input, { workspaceId }),
+      // oxlint-disable-next-line max-params
+      onSuccess: (_connection, _input, _result, { client }) => refreshIntegrations(client),
     }),
   test: (workspaceId: string | null, connectionId: string) =>
     mutationOptions({ mutationFn: () => integrationsApi.test(connectionId, { workspaceId }) }),

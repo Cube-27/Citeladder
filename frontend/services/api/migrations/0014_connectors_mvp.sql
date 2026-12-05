@@ -44,3 +44,13 @@ ALTER TABLE ONLY public.ga4_item_revenue_daily
 
 ALTER TABLE ONLY public.ga4_item_revenue_daily
     ADD CONSTRAINT ga4_item_revenue_daily_day_fkey FOREIGN KEY (workspace_id, project_id, reporting_date) REFERENCES public.ga4_item_revenue_days(workspace_id, project_id, reporting_date) ON DELETE CASCADE;
+
+-- bigcommerce: catalog source and token connections
+ALTER TABLE public.commerce_csv_imports DROP CONSTRAINT ck_commerce_csv_imports_format;
+ALTER TABLE public.commerce_csv_imports
+    ADD CONSTRAINT ck_commerce_csv_imports_format CHECK ((source_format IN ('csv', 'merchant_center', 'shopify', 'bigcommerce')));
+
+ALTER TABLE public.integration_oauth_grants DROP CONSTRAINT uq_integration_grant_ws_transport;
+CREATE UNIQUE INDEX uq_integration_grant_ws_transport ON public.integration_oauth_grants USING btree (workspace_id, transport) WHERE ((transport)::text <> 'bigcommerce_token'::text);
+
+CREATE UNIQUE INDEX ix_integration_connections_store ON public.integration_connections USING btree (workspace_id, account_ref) WHERE ((provider)::text = 'bigcommerce'::text);

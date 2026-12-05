@@ -51,7 +51,30 @@ export const catalogImportSchema = z.strictObject({
     }),
   ),
 });
-const catalogImportFormatSchema = z.enum(['csv', 'merchant_center', 'shopify']);
+const catalogImportFormatSchema = z.enum(['csv', 'merchant_center', 'shopify', 'bigcommerce']);
+export const catalogStoreSyncSchema = z.strictObject({
+  connection_id: uuid,
+  store_hash: z.string(),
+  sync: z
+    .strictObject({
+      id: uuid,
+      status: z.enum([
+        'queued',
+        'leased',
+        'running',
+        'retry_wait',
+        'succeeded',
+        'failed',
+        'cancelled',
+      ]),
+      error_code: z.string(),
+      created_at: z.string(),
+      completed_at: z.string().nullable(),
+    })
+    .nullable(),
+  last_import: catalogImportSchema.extend({ applied_at: z.string() }).nullable(),
+});
+export type CatalogStoreSync = z.infer<typeof catalogStoreSyncSchema>;
 const catalogCategoryProposalSchema = z.strictObject({
   key: z.string(),
   name: z.string(),
