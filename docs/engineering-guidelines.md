@@ -430,11 +430,19 @@ duplicate-content loop (1.3 billion comparisons) held the event loop until the
 finalize lease expired. 2026-11-27: the Brand and Fact-checking reads copied
 `audit.configuration` (about 19 KB, up to 56 KB) onto every answer row, about
 2.4 MB per run per request, and the period trend loaded whole metric rows only
-to collect their ids.
+to collect their ids. 2026-12-05: `traffic_snapshot_refresh` fed every metric
+row of the range into one builder per window and granularity, each holding every
+row id, and ran the 1 GiB runner out of heap on a large Search Console property;
+its keyset ordered by columns no index covered, so each batch re-sorted the whole
+range and hit the statement timeout. Projections now hold output-sized state
+(per-key aggregates, provenance capped at the id limit), build one window at a
+time and read one indexed partition-day at a time.
 **Check:** A query without `LIMIT` or a keyset inside a locked transaction or
 a per-task hook. A per-row select of a per-run column (`audit.configuration`)
 instead of one read per run. A whole-row read used only for its ids. A per-task step that rereads a whole crawl. An array or map
-filled from every page, evaluation or issue of a crawl. A nested loop over a
+filled from every page, evaluation or issue of a crawl, or a projection whose
+retained state grows with metric rows instead of output keys. A keyset whose
+`ORDER BY` no index serves. A nested loop over a
 crawl's pages, or a lookup led by the growing side instead of the batch. A new entitlement
 ceiling without a matching `SITE_HEALTH_SCALE_PAGES` run.
 
