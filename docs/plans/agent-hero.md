@@ -45,7 +45,7 @@ prepare tool and `confirm_change`, with no prompt delete
 | 4 | Inline views: the app's existing charts and tables placed in the thread from a stored selection, read on render, each with an Open in app link | merged |
 | 5a | Skill quality pass and simple skills for features that have none | merged |
 | 5b | Skills that act and cross-feature playbooks | local testing, then the owner's go |
-| 6 | Integrations connected from the chat; curated outside connectors (Slack, Jira or Linear, Notion, Google Drive and Docs, WordPress), read and write behind a card | local testing, then the owner's go |
+| 6 | Integrations connected from the chat; outside connectors moved to [Agent connectors](agent-mcp-connectors.md) | local testing, then the owner's go |
 | 7 | Sign-in lands on the Agent | last, after testing |
 
 ## Open questions

@@ -13,9 +13,10 @@ knowledge store. It cannot publish, contact third parties, change a customer
 site or claim an improvement without new measured evidence, and it never changes
 anything itself: every project-data change, crawls included, is a
 [proposed change](#proposed-changes) the person confirms; billing, plan, members, API keys, credentials and settings stay
-button-only. Its one reach beyond
-CiteLadder data is the model provider's hosted [web search](#web-search),
-bounded per turn; it never fetches, submits to or changes a page it finds.
+button-only. It reaches beyond CiteLadder data through the model provider's
+hosted [web search](#web-search), bounded per turn, where it never fetches,
+submits to or changes a page it finds, and through the person's own
+[connectors](#connectors).
 
 Questions, discussion and clarification are replies; they never require a
 deliverable, and a question about a saved document leaves it unchanged. The
@@ -332,6 +333,45 @@ ask their owner for a smaller page and its exact cursor.
 Content differentiation reports compare an owned page with inspected organic
 results for one prompt, each figure with its inspected-page denominator; they
 never create Citation rows or affect Visibility scoring.
+
+## Connectors
+
+Connectors are outside tools (Notion first) reached through each vendor's
+official hosted MCP server, signed in per person
+([plan](plans/agent-mcp-connectors.md), [invariant 13](invariants.md#13-the-agent-is-bounded-orchestration)).
+The list is config ([`agent-connectors.json`](../frontend/services/api/src/config/agent-connectors.json)):
+id, name, server URL, the hosts every connector URL must stay on, and how the
+client registers. There are no custom server URLs.
+
+- **Enablement.** An Owner or Admin turns a connector on for the workspace in
+  Settings → Connectors (`manage_credentials`). Turning it off removes its
+  tools from every turn; members' grants stay until they disconnect.
+- **Sign-in** follows the MCP authorization spec: protected-resource metadata,
+  then authorization-server metadata (which must offer PKCE S256), Dynamic
+  Client Registration once per connector, issuer and redirect URI, then the
+  OAuth 2.1 code flow with PKCE and the `resource` parameter. The state is
+  single use, expires, and is bound to the starting browser by a cookie nonce;
+  the member must still hold `run` when it returns. Every URL is HTTPS on the
+  connector's approved hosts and redirects are refused.
+- **Grants** (`agent_connector_grants`) are keyed by workspace, member and
+  connector. Tokens are encrypted with the integration cipher and never
+  returned to the browser, logged or given to the model. A refresh runs under
+  a claim fenced by `token_revision`, so concurrent callers cause one vendor
+  refresh; `invalid_grant` marks the grant `needs_reauth`. Disconnect deletes
+  the grant, then revokes both tokens at the vendor's revocation endpoint when
+  it publishes one. Removing a member deletes their grants.
+- **Tools** are listed on connect and again at turn start once the cached list
+  is older than `tool_list_ttl_seconds`, capped at `max_tools_per_connector`
+  and named `<connector>__<tool>`. A tool is a read only when the server marks
+  it `readOnlyHint`; until write cards ship, only reads enter a turn, and only
+  from enabled connectors where the chat member's grant is connected.
+- **Calls** go through the MCP client (streamable HTTP, JSON or event-stream
+  answers, `max_response_bytes`) in the Agent worker, one session per
+  connector per turn. A 401 refreshes once and retries; a second marks the
+  grant for reconnection. Each call counts toward `max_tool_calls` and
+  `max_parallel_tool_calls`, records an `agent_tool_attempts` row, and its
+  text is cut at `tool_result_max_chars` with a marker. Results live only in
+  the run transcript: never sources, evidence or a read.
 
 ## Proposed changes
 

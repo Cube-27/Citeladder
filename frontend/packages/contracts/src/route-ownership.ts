@@ -1,6 +1,7 @@
 export const ROUTE_FAMILIES = [
   'actions',
   'agent',
+  'agent-connectors',
   'ai-traffic',
   'alerts',
   'crawl-logs',

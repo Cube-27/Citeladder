@@ -123,6 +123,9 @@ billing mutation commits, in a new transaction following the domain prefix.
 An alert evaluation enqueue runs last in its lifecycle transaction: a
 coalesced one takes its subject advisory lock after the transaction's domain
 rows, and nothing holding that lock takes a domain row.
+A connector token refresh locks only its `agent_connector_grants` row, in a
+transaction of its own, and calls the vendor after that transaction commits
+(`connectors/tokens.ts`).
 An issue landing takes the project's issue-states advisory lock before it
 upserts the crawl's issue catalog row; no path takes the catalog row and then
 the states lock.

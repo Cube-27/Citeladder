@@ -15,6 +15,7 @@ import {
   workspaceKeys,
   policyKeys,
   mcpConnectionKeys,
+  agentConnectorKeys,
   apiKeyKeys,
   alertKeys,
 } from './query-keys/core';
@@ -30,6 +31,7 @@ export const queryKeys = {
   alerts: alertKeys,
   policies: policyKeys,
   mcpConnections: mcpConnectionKeys,
+  agentConnectors: agentConnectorKeys,
   apiKeys: apiKeyKeys,
   billing: billingKeys,
   brandDiscovery: brandDiscoveryKeys,

@@ -6,6 +6,7 @@ import { ConfirmDialog } from '@/components/ui/dialog';
 import { IntegrationSettings } from '@/components/settings/integration-settings';
 import { WorkspacePanel } from '@/components/settings/workspace-panel';
 import { McpConnections } from '@/components/settings/mcp-connections';
+import { AgentConnectors } from '@/components/settings/agent-connectors';
 import { ApiKeys } from '@/components/settings/api-keys';
 import { ProviderSettings } from '@/components/settings/provider-settings';
 import { TimeZoneSetting } from '@/components/settings/time-zone-setting';
@@ -169,6 +170,11 @@ export function SettingsScreen() {
         <TabPanel value="integrations">
           <SectionStack>
             <IntegrationSettings />
+          </SectionStack>
+        </TabPanel>
+        <TabPanel value="connectors">
+          <SectionStack>
+            <AgentConnectors />
           </SectionStack>
         </TabPanel>
         <TabPanel value="connections">

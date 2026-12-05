@@ -200,10 +200,17 @@ runtime never confirms, never awaits a job it proposed and never continues a
 turn on its own. Billing, plan, members, API keys, credentials and settings are
 never proposed. The Agent has no direct write tool, arbitrary SQL, unrestricted
 URL access, provider impersonation, private data store, autonomous recursion,
-or unapproved external mutation. Its one reach
-outside CiteLadder data is the provider's hosted web search, within a
-config-owned per-turn budget that each call's funding hold covers; the Agent
-never fetches, submits to or changes a page it found. Persisted run transcripts
+or unapproved external mutation. It reaches outside CiteLadder data two ways.
+The provider's hosted web search runs within a config-owned per-turn budget
+that each call's funding hold covers; the Agent never fetches, submits to or
+changes a page it found. Connector tools run on the chat member's own signed-in
+account at a vendor-hosted MCP server from the config list that an Owner or
+Admin enabled for the workspace; they count toward the turn's tool budget, and
+their results stay in the run transcript, never as evidence or in a read, and
+replay only into runs the same member starts; other members' runs in the chat
+see them withheld. A connector write needs the person's explicit decision: a click on its card or
+their standing "always allow" for that tool. Connector tokens are encrypted per
+workspace and member and never reach the browser or the model. Persisted run transcripts
 are run records replayed to the model, never a knowledge store: no read returns
 them and they are never shown. Generating an output never declares
 implementation or claims an improvement without new measured evidence.

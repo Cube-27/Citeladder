@@ -133,10 +133,16 @@ how to add or change an entry.
 - **Agent uploads, inline views and connectors.** An uploaded file is chat
   material the Agent can convert into a CiteLadder import format and save
   through a card. The Agent shows the app's existing charts and tables in the
-  thread from persisted reads. Integrations are connected from the chat, and a
-  curated list of outside connectors (Slack, Jira or Linear, Notion, Google
-  Drive and Docs, WordPress) is read and written behind a card. Owner,
+  thread from persisted reads. Integrations are connected from the chat. Owner,
   2026-11-22.
+- **Agent connectors are official vendor-hosted MCP servers** on a list
+  CiteLadder ships (no custom URLs). An Owner or Admin turns one on for the
+  workspace; each person signs in with their own account and the Agent acts
+  with that person's permissions, only inside a turn they started. Reads run
+  freely; each write shows a card unless the person ticked "always allow" for
+  that tool. The roadmap's native chat connectors are dropped; data that feeds
+  metrics stays on native integrations. Owner, 2026-12-05
+  ([plan](plans/agent-mcp-connectors.md)).
 - **Agent skills.** Existing skills get a quality pass and simple skills are
   added for features that have none. Skills that act and cross-feature
   playbooks come after, tested locally before merge; how the harness runs a
