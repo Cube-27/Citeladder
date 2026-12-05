@@ -185,7 +185,7 @@ export const SUBPROCESSORS: LegalDocument = {
           ],
           [
             'cloro',
-            'ChatGPT, Gemini, Google AI Overview, Google AI Mode, Bing AI Mode and Meta AI answers',
+            'ChatGPT, Gemini, Google AI Overview, Google AI Mode, Bing AI Mode and Meta AI answers when CiteLadder supplies the account',
             'The prompts you run and the countries you measure',
             'Malta (provider’s registered office)',
           ],
