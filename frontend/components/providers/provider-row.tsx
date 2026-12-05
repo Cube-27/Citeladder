@@ -171,14 +171,13 @@ export function ProviderRow({
   return (
     <Stack as="li" gap="compact">
       <Inline gap="workspace" wrap stackBelowDesktop>
-        <Inline gap="compact" align="start" box="fill">
-          <Inline box="line">
-            <BrandMark
-              name={group.label}
-              logoUrl={TRANSPORT_LOGOS[group.transport]}
-              websiteUrl={TRANSPORT_DOMAINS[group.transport]}
-            />
-          </Inline>
+        <Inline gap="compact" box="fill">
+          <BrandMark
+            name={group.label}
+            logoUrl={TRANSPORT_LOGOS[group.transport]}
+            websiteUrl={TRANSPORT_DOMAINS[group.transport]}
+            placement="tile"
+          />
           <div className="grid min-w-0">
             <Text as="h3" variant="label">
               {group.label}
