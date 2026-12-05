@@ -87,8 +87,8 @@ export class NotionServer {
       return new Response(null, { status: 503 });
     if (message.method === 'tools/list')
       return json({ jsonrpc: '2.0', id: message.id, result: { tools: recorded.tools } });
-    const event = `event: message\ndata: ${JSON.stringify({ jsonrpc: '2.0', id: message.id, result: recorded.search_result })}\n\n`;
-    return new Response(`: keepalive\n\n${event}`, {
+    const event = `event: message\rdata: ${JSON.stringify({ jsonrpc: '2.0', id: message.id, result: recorded.search_result })}\r\r`;
+    return new Response(`: keepalive\r\r${event}`, {
       status: 200,
       headers: { 'content-type': 'Text/Event-Stream; charset=utf-8' },
     });

@@ -39,7 +39,7 @@ function parseMessage(raw: string, id: number): RpcResponse | null {
 
 function eventData(event: string) {
   return event
-    .split(/\r?\n/u)
+    .split(/\r\n|\r|\n/u)
     .filter((line) => line.startsWith('data:'))
     .map((line) => line.slice(5).trimStart())
     .join('\n');
@@ -53,7 +53,7 @@ async function readEventStream(response: Response, id: number, maxBytes: number)
     size += chunk.byteLength;
     if (size > maxBytes) throw new ConnectorError('connector_too_large');
     buffer += decoder.decode(chunk, { stream: true });
-    const events = buffer.split(/\r?\n\r?\n/u);
+    const events = buffer.split(/\r\n\r\n|\n\n|\r\r/u);
     buffer = events.pop() ?? '';
     for (const event of events) {
       const message = parseMessage(eventData(event), id);
@@ -120,9 +120,9 @@ export class McpSession {
       body: JSON.stringify(message),
       signal,
     });
-    if (response.status === 401) throw new ConnectorError('connector_unauthorized');
     if (!response.ok) {
       await response.body?.cancel().catch(() => undefined);
+      if (response.status === 401) throw new ConnectorError('connector_unauthorized');
       if (response.status === 404 && this.#sessionId)
         throw new ConnectorError('connector_session_expired');
       throw new ConnectorError('connector_unavailable', `MCP server answered ${response.status}`);

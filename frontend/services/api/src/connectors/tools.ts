@@ -93,12 +93,15 @@ const otherBlock = z.object({ type: z.string() });
 export function callText(result: unknown) {
   const parsed = callResult.safeParse(result);
   if (!parsed.success) throw new ConnectorError('connector_protocol', 'Invalid MCP tool result');
+  let hasText = false;
   const parts = parsed.data.content.map((block) => {
     const text = textBlock.safeParse(block);
-    if (text.success) return text.data.text;
-    return `[${otherBlock.safeParse(block).data?.type ?? 'unknown'} content omitted]`;
+    if (!text.success)
+      return `[${otherBlock.safeParse(block).data?.type ?? 'unknown'} content omitted]`;
+    hasText = true;
+    return text.data.text;
   });
-  if (!parts.length && parsed.data.structuredContent !== undefined)
+  if (!hasText && parsed.data.structuredContent !== undefined)
     parts.push(JSON.stringify(parsed.data.structuredContent));
   return { text: parts.join('\n\n'), isError: parsed.data.isError === true };
 }

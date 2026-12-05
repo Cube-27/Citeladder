@@ -123,7 +123,7 @@ export async function startSignIn(db: Database, input: SignInStart) {
     })
     .execute();
   const url = new URL(client.authorization_endpoint);
-  url.search = new URLSearchParams({
+  for (const [key, value] of Object.entries({
     response_type: 'code',
     client_id: client.client_id,
     redirect_uri: client.redirect_uri,
@@ -131,7 +131,8 @@ export async function startSignIn(db: Database, input: SignInStart) {
     code_challenge_method: 'S256',
     state,
     resource: client.resource,
-  }).toString();
+  }))
+    url.searchParams.set(key, value);
   return { url: url.href, nonce, maxAge: agentConnectors.state_ttl_seconds };
 }
 

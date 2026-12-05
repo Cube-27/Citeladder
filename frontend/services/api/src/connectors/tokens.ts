@@ -168,13 +168,16 @@ function claimRefresh(db: Database, ref: GrantRef, rejected: string | undefined)
   });
 }
 
-export function markReauth(db: Database, ref: GrantRef & { revision: number }) {
+export function markReauth(db: Database, ref: GrantRef & { revision: number; claimId?: string }) {
   return db
     .updateTable('agent_connector_grants')
     .set({ status: 'needs_reauth', refresh_claim_id: null, refresh_claim_expires_at: null })
     .where('id', '=', ref.grantId)
     .where('workspace_id', '=', ref.workspaceId)
     .where('token_revision', '=', ref.revision)
+    .$if(ref.claimId !== undefined, (query) =>
+      query.where('refresh_claim_id', '=', ref.claimId ?? null),
+    )
     .execute();
 }
 
@@ -192,7 +195,7 @@ async function rotate(
     });
   } catch (error) {
     if (error instanceof ConnectorError && error.code === 'connector_reauth')
-      await markReauth(db, { ...ref, revision: claim.revision });
+      await markReauth(db, { ...ref, revision: claim.revision, claimId: claim.claimId });
     else
       await db
         .updateTable('agent_connector_grants')
