@@ -249,6 +249,19 @@ files) and `vp lint` on staged Astro files, the design-system policy
 (`frontend/scripts/check-design-system.mjs`) when frontend CSS, TS/TSX or Astro
 files are staged, and the source token-size limit below.
 
+The pre-push check, `pnpm check:changed` (`scripts/check-changed.mjs`), selects
+CI owners with the CI classifier for the branch diff against `origin/main` plus
+staged, unstaged and untracked files, then runs those owners' static steps from
+the CI jobs, reusing their package scripts: `vp check` on the changed files
+only, the token-size limit, tsc for the frontend and the API (incremental),
+`check:policy`, both complexity policies against the merge base, the browser
+support matrix, the API generated-reference, route-ownership, schema-authority
+and table-writer checks, the classifier and design policy `node --test` suites
+when their scripts change, and whitespace and relative-link checks on changed
+Markdown. Tests, builds, E2E, jscpd, knip, the docs browser checks and the
+generated database types stay in CI. It shares `pnpm gate`'s worktree lock and
+machine slots and writes logs to `.git/check-changed-logs/`.
+
 #### Source file size
 
 An authored source file (`.ts .tsx .js .jsx .mjs .cjs .css`) stays within

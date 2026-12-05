@@ -22,6 +22,7 @@
     "lint": "pnpm --dir frontend lint",
     "format": "pnpm --dir frontend format",
     "format:check": "pnpm --dir frontend format:check",
-    "typecheck": "pnpm --dir frontend exec tsc --noEmit"
+    "typecheck": "pnpm --dir frontend exec tsc --noEmit",
+    "check:changed": "pnpm --dir frontend check:changed"
   }
 }
