@@ -17,6 +17,8 @@ export const ENGINE_NAMES: Readonly<Record<EngineKey, string>> = {
   perplexity: 'Perplexity',
   grok: 'Grok',
   google: 'Google AI Overviews',
+  copilot: 'Bing AI Mode',
+  meta_ai: 'Meta AI',
 };
 
 export const TREND = {

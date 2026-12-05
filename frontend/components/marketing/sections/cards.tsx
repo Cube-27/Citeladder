@@ -14,6 +14,8 @@ const ENGINE_NAMES: Readonly<Record<ListedEngine, string>> = {
   gemini: 'Gemini',
   perplexity: 'Perplexity',
   grok: 'Grok',
+  copilot: 'Bing AI Mode',
+  meta_ai: 'Meta AI',
   google: 'Google AI Overviews',
   google_ai_mode: 'Google AI Mode',
 };
@@ -102,7 +104,17 @@ export function LogoTile({
 
 export function EngineStrip({
   label = 'Answers collected from',
-  engines = ['chatgpt', 'claude', 'gemini', 'perplexity', 'grok', 'google', 'google_ai_mode'],
+  engines = [
+    'chatgpt',
+    'claude',
+    'gemini',
+    'perplexity',
+    'grok',
+    'copilot',
+    'meta_ai',
+    'google',
+    'google_ai_mode',
+  ],
   names = {},
 }: Readonly<{
   label?: string;
