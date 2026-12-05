@@ -77,6 +77,7 @@ const COLUMN_WIDTHS: Record<ProductColumnKey, DataTableColumn['width']> = {
   catalog_price: 'figure',
   merchants: 'category',
   ai_revenue: 'metric',
+  merchant_issues: 'shortMetric',
 };
 
 function MetricValue({ cell, text }: Readonly<{ cell: ProductCell; text: boolean }>) {

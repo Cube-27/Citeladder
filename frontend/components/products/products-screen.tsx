@@ -42,7 +42,7 @@ import { useWorkspaceCapability } from '@/lib/project/project-context';
 import { pageRange } from '@/lib/table/use-cursor-table';
 
 import { BulkActions } from './bulk-actions';
-import { categoryFilter, productScopeFilters } from './product-scope-filters';
+import { categoryFilter, issuesFilter, productScopeFilters } from './product-scope-filters';
 import { ConfirmBusinessModelLink, useCatalogHeader } from './catalog-header';
 import { ProductsTable, type ProductsEmpty } from './products-table';
 
@@ -114,6 +114,7 @@ function narrowed(filters: ProductFilters): boolean {
     filters.category ||
     filters.engine ||
     filters.promptSet ||
+    filters.issues ||
     filters.window !== DEFAULT_PRODUCT_FILTERS.window,
   );
 }
@@ -214,6 +215,7 @@ function ProductsContent({
         ),
         filters: [
           categoryFilter(filters.category, catalog.data, productFilters.setCategory),
+          issuesFilter(filters.issues, productFilters.setIssues),
           ...productScopeFilters({
             scope: productFilters,
             engines,

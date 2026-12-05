@@ -40,6 +40,7 @@ import { productScopeFilters } from './product-scope-filters';
 import { AddToTracking, ProductCatalogControls } from './product-catalog-controls';
 import { EngineOutcomes, ProductPrompts } from './product-prompts';
 import { CompetingProducts, FanOutQueries, Merchants, SeenIn, Sources } from './product-sections';
+import { MerchantCenterPanel } from './merchant-center-panel';
 import { MissingValue } from './products-table';
 import { SetupCompetitors } from './setup-competitors';
 import { SetupPrompts } from './setup-prompts';
@@ -207,6 +208,7 @@ function HolderDetail({
       {data.product.feed ? (
         <ProductKpis detail={data} keys={FEED_SIGNALS} label="Feed quality" />
       ) : null}
+      <MerchantCenterPanel detail={data} />
       {named ? (
         <>
           <AppGrid layout="pair">

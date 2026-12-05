@@ -9,6 +9,7 @@ import { ConnectionRow } from '@/components/settings/integration-connection-row'
 import { ConfirmDialog } from '@/components/ui/dialog';
 import {
   FAMILY_META,
+  connectLabel,
   isGrantGone,
   joinProviderLabels,
   type GrantFamily,
@@ -174,8 +175,22 @@ function ConnectedCard({
   grant,
 }: Readonly<{ workspaceId: string; family: GrantFamily; grant: GrantModel }>) {
   const canManage = useWorkspaceCapability('manage_credentials');
+  const merchantCenter =
+    family === 'google' &&
+    !isGrantGone(grant.status) &&
+    !grant.connections.some((connection) => connection.provider === 'merchant_center');
   const actions = canManage ? (
     <>
+      {merchantCenter ? (
+        <Button
+          variant="quiet"
+          onClick={() =>
+            hardNavigate(integrationsApi.oauthStartUrl('merchant_center', workspaceId))
+          }
+        >
+          {connectLabel('merchant_center')}
+        </Button>
+      ) : null}
       {grant.status === 'revoked' ? (
         <ConnectButton workspaceId={workspaceId} family={family} />
       ) : (

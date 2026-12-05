@@ -49,6 +49,7 @@ function row(overrides: Partial<CommerceProductRow>): CommerceProductRow {
     ],
     feed: { gtin: true, brand: true, description_chars: 1240, category_depth: 3, image_count: 0 },
     ai_revenue: 40,
+    merchant_issues: 2,
     ...overrides,
   };
 }
@@ -69,6 +70,7 @@ const ITEMS = [
     catalog_price: null,
     merchants: [],
     feed: null,
+    merchant_issues: null,
   }),
   row({
     holder_id: TRAIL,
@@ -82,6 +84,7 @@ const ITEMS = [
     catalog_price: null,
     merchants: [],
     ai_revenue: 0,
+    merchant_issues: null,
   }),
 ];
 

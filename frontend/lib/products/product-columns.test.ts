@@ -21,6 +21,7 @@ const road: CommerceProductRow = {
   merchants: [{ domain: 'runnerstore.com', count: 2 }],
   feed: { gtin: true, brand: false, description_chars: 1240, category_depth: 3, image_count: 0 },
   ai_revenue: null,
+  merchant_issues: null,
 };
 
 describe('productCsv', () => {
@@ -141,6 +142,24 @@ describe('productCell mentioned price', () => {
       state: 'unavailable',
       note: '+2 in other currencies',
     });
+  });
+
+  it('keeps zero Merchant Center issues apart from a product with no Merchant Center status', () => {
+    expect(
+      [0, 3, null].map((issues) =>
+        productCell({ ...road, merchant_issues: issues }, 'merchant_issues'),
+      ),
+    ).toEqual([
+      { kind: 'value', text: '0' },
+      { kind: 'value', text: '3' },
+      { kind: 'missing', state: 'unavailable' },
+    ]);
+    expect(
+      productCell(
+        { ...road, kind: 'approved_competitor', merchant_issues: null },
+        'merchant_issues',
+      ),
+    ).toEqual({ kind: 'missing', state: 'not_applicable' });
   });
 });
 
