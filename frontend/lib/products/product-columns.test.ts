@@ -89,7 +89,7 @@ describe('productCell feed signals', () => {
     const cells = (row: CommerceProductRow) =>
       (
         ['gtin', 'catalog_brand', 'description_chars', 'category_depth', 'image_count'] as const
-      ).map((key) => productCell(row, key));
+      ).map((key) => productCell(row, key, null));
     const value = (text: string) => ({ kind: 'value', text });
     expect(cells(road)).toEqual([
       value('Yes'),
@@ -99,7 +99,7 @@ describe('productCell feed signals', () => {
       value('0'),
     ]);
     expect(
-      productCell({ ...road, feed: { ...road.feed!, image_count: null } }, 'image_count'),
+      productCell({ ...road, feed: { ...road.feed!, image_count: null } }, 'image_count', null),
     ).toEqual({ kind: 'missing', state: 'unknown' });
     expect(cells({ ...road, kind: 'approved_competitor', feed: null })).toEqual(
       Array(5).fill({ kind: 'missing', state: 'not_applicable' }),
@@ -118,25 +118,25 @@ describe('productCell mentioned price', () => {
   });
 
   it('says a price no answer quoted is not mentioned, never $0.00, and keeps a real zero', () => {
-    expect(productCell(priced({ median: 0, quoted: 0 }), 'mentioned_price')).toEqual({
+    expect(productCell(priced({ median: 0, quoted: 0 }), 'mentioned_price', null)).toEqual({
       kind: 'missing',
       state: 'not_mentioned',
     });
-    expect(productCell(priced({ median: null, quoted: 0 }), 'mentioned_price')).toEqual({
+    expect(productCell(priced({ median: null, quoted: 0 }), 'mentioned_price', null)).toEqual({
       kind: 'missing',
       state: 'not_mentioned',
     });
-    expect(productCell(priced({ median: 0, quoted: 2 }), 'mentioned_price')).toEqual({
+    expect(productCell(priced({ median: 0, quoted: 2 }), 'mentioned_price', null)).toEqual({
       kind: 'value',
       text: '€0.00',
     });
-    expect(productCell(priced({ median: null, quoted: 0 }, 0), 'mentioned_price')).toEqual({
+    expect(productCell(priced({ median: null, quoted: 0 }, 0), 'mentioned_price', null)).toEqual({
       kind: 'missing',
       state: 'unavailable',
     });
     const abroad = { ...priced({ median: null, quoted: 0 }) };
     abroad.mentioned_price = { ...abroad.mentioned_price, other_currency: 2 };
-    expect(productCell(abroad, 'mentioned_price')).toEqual({
+    expect(productCell(abroad, 'mentioned_price', null)).toEqual({
       kind: 'missing',
       state: 'unavailable',
       note: '+2 in other currencies',

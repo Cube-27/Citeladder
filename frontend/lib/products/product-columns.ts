@@ -118,7 +118,7 @@ const isFeedColumn = (key: ProductColumnKey): key is FeedColumn => key in FEED_F
 export function productCell(
   row: CommerceProductRow,
   key: ProductColumnKey,
-  revenueCurrency: string | null = null,
+  revenueCurrency: string | null,
 ): ProductCell {
   return isFeedColumn(key)
     ? feedCell(row, FEED_FIELDS[key])
