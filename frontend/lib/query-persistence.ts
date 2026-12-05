@@ -13,8 +13,8 @@ import {
   PERSISTED_QUERY_CACHE_MAX_CHARS,
 } from '@/lib/config/operational';
 
-import { authQueries } from './auth';
-import { queryKeys } from './query-keys';
+import { authQueries } from '@/lib/api/auth';
+import { queryKeys } from '@/lib/api/query-keys';
 
 export const QUERY_CACHE_STORAGE_KEY = 'citeladder.query-cache';
 const FORMAT = 1;
@@ -57,7 +57,11 @@ export type PersistenceContext = Readonly<{
   activeWorkspaceId: () => string | null;
 }>;
 
-const restoredOwners = new WeakMap<QueryClient, string>();
+type CacheOwner = Readonly<{ userId: string; workspaceId: string }>;
+
+export type SignedInMember = Readonly<{ userId: string; workspaceIds: readonly string[] }>;
+
+const restoredOwners = new WeakMap<QueryClient, CacheOwner>();
 const discarded = new WeakSet<QueryClient>();
 
 function storage(): Storage | null {
@@ -163,13 +167,27 @@ export function restoreQueryCache(client: QueryClient, release: string): void {
     return;
   }
   hydrate(client, { queries: envelope.state.queries, mutations: [] });
-  restoredOwners.set(client, envelope.userId);
+  const restored = new Set(envelope.state.queries.map((query) => query.queryHash));
+  void client.invalidateQueries({
+    predicate: (query) => restored.has(query.queryHash),
+    refetchType: 'none',
+  });
+  restoredOwners.set(client, { userId: envelope.userId, workspaceId: envelope.workspaceId });
 }
 
-export function confirmQueryCacheOwner(client: QueryClient, userId: string | null): boolean {
+export function hasRestoredQueryCache(client: QueryClient): boolean {
+  return restoredOwners.has(client);
+}
+
+export function confirmQueryCacheOwner(
+  client: QueryClient,
+  signedIn: SignedInMember | null,
+): boolean {
   const owner = restoredOwners.get(client);
   restoredOwners.delete(client);
-  if (owner === undefined || owner === userId) return true;
+  if (owner === undefined) return true;
+  if (signedIn?.userId === owner.userId && signedIn.workspaceIds.includes(owner.workspaceId))
+    return true;
   forgetQueryCache();
   client.removeQueries({ predicate: (query) => query.queryKey[0] !== 'auth' });
   return false;

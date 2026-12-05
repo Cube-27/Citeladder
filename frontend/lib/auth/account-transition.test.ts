@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 
 import { restartAt } from '@/lib/auth/account-transition';
 import { queryKeys } from '@/lib/api/query-keys';
-import { QUERY_CACHE_STORAGE_KEY, persistQueryCache } from '@/lib/api/query-persistence';
+import { QUERY_CACHE_STORAGE_KEY, persistQueryCache } from '@/lib/query-persistence';
 import { hardNavigate } from '@/lib/navigation/hard-navigate';
 import {
   ACTIVE_PROJECT_STORAGE_KEY,

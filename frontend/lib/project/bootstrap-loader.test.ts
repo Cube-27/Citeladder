@@ -9,7 +9,7 @@ import {
   QUERY_CACHE_STORAGE_KEY,
   restoreQueryCache,
   saveQueryCache,
-} from '@/lib/api/query-persistence';
+} from '@/lib/query-persistence';
 import { mswServer } from '@/test/msw-server';
 import {
   ACTIVE_PROJECT_STORAGE_KEY,
@@ -561,18 +561,22 @@ describe('bootstrapPrivateRoutes', () => {
     expect(await run('/projects')).toBe(`/projects?project=${PROJECT}`);
   });
   describe('a reload with a saved cache', () => {
-    it('opens from the saved shell and only asks the server who is signed in', async () => {
+    it('opens from the saved shell before its reads answer and revalidates them', async () => {
       saveCacheFor(USER.id);
       restoreQueryCache(client, 'release-1');
+      window.localStorage.setItem(ACTIVE_WORKSPACE_STORAGE_KEY, WORKSPACE);
       stub({ projects: [PROJECT_SUMMARY] });
+      const projects = deferred();
+      mswServer.use(http.get('/api/v1/projects', () => projects.response));
       const requests = recordRequests();
 
       expect(await run(`/site?project=${PROJECT}`)).toBeNull();
 
       const started = requests.paths.map((path) => path.replace(/\?.*$/u, ''));
       expect(started).toContain('/api/v1/auth/me');
-      expect(started).not.toContain('/api/v1/workspaces');
-      expect(started).not.toContain('/api/v1/projects');
+      expect(started).toContain('/api/v1/workspaces');
+      expect(started).toContain('/api/v1/projects');
+      projects.answer(HttpResponse.json([PROJECT_SUMMARY]));
       requests.stop();
     });
 
@@ -580,6 +584,17 @@ describe('bootstrapPrivateRoutes', () => {
       saveCacheFor('00000000-0000-4000-8000-000000000099');
       restoreQueryCache(client, 'release-1');
       stub({ projects: [PROJECT_SUMMARY] });
+
+      expect(await run(`/site?project=${PROJECT}`)).toBe(`/site?project=${PROJECT}`);
+      expect(client.getQueryData(queryKeys.projects.summaries(WORKSPACE))).toBeUndefined();
+      expect(window.localStorage.getItem(QUERY_CACHE_STORAGE_KEY)).toBeNull();
+    });
+
+    it('drops a cache for a workspace the user has left and reruns the load', async () => {
+      saveCacheFor(USER.id);
+      restoreQueryCache(client, 'release-1');
+      stub({ projects: [PROJECT_SUMMARY] });
+      mswServer.use(http.get('/api/v1/workspaces', () => HttpResponse.json([])));
 
       expect(await run(`/site?project=${PROJECT}`)).toBe(`/site?project=${PROJECT}`);
       expect(client.getQueryData(queryKeys.projects.summaries(WORKSPACE))).toBeUndefined();

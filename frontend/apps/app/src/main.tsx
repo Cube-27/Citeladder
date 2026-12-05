@@ -6,7 +6,7 @@ import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 
 import './app.css';
 import { getAppQueryClient } from '@/lib/api/query-client';
-import { persistQueryCache, restoreQueryCache } from '@/lib/api/query-persistence';
+import { persistQueryCache, restoreQueryCache } from '@/lib/query-persistence';
 import { installClientErrorListeners, releaseId } from '@/lib/client-errors';
 import { installInteractionTiming } from '@/lib/interaction-timing';
 import { trackPendingLocation } from '@/lib/navigation/pending-location';

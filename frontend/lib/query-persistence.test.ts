@@ -89,7 +89,11 @@ describe('persisted query cache', () => {
     expect(window.localStorage.getItem(QUERY_CACHE_STORAGE_KEY)).not.toBeNull();
 
     writeStoredActiveWorkspaceId(WORKSPACE_B);
+    expect(window.localStorage.getItem(QUERY_CACHE_STORAGE_KEY)).toBeNull();
 
+    window.dispatchEvent(new Event('pagehide'));
+    expect(window.localStorage.getItem(QUERY_CACHE_STORAGE_KEY)).not.toBeNull();
+    writeStoredActiveWorkspaceId(null);
     expect(window.localStorage.getItem(QUERY_CACHE_STORAGE_KEY)).toBeNull();
   });
 
@@ -97,15 +101,27 @@ describe('persisted query cache', () => {
     saveQueryCache(seeded(), { release: RELEASE, activeWorkspaceId: () => WORKSPACE_A });
     const same = new QueryClient();
     restoreQueryCache(same, RELEASE);
-    expect(confirmQueryCacheOwner(same, USER)).toBe(true);
+    expect(confirmQueryCacheOwner(same, { userId: USER, workspaceIds: [WORKSPACE_A] })).toBe(true);
     expect(same.getQueryData(queryKeys.projects.summaries(WORKSPACE_A))).toEqual([
       { id: PROJECT_A },
     ]);
 
     const other = new QueryClient();
     restoreQueryCache(other, RELEASE);
-    expect(confirmQueryCacheOwner(other, OTHER_USER)).toBe(false);
+    expect(confirmQueryCacheOwner(other, { userId: OTHER_USER, workspaceIds: [WORKSPACE_A] })).toBe(
+      false,
+    );
     expect(other.getQueryData(queryKeys.projects.summaries(WORKSPACE_A))).toBeUndefined();
+    expect(window.localStorage.getItem(QUERY_CACHE_STORAGE_KEY)).toBeNull();
+  });
+
+  it('drops a restored cache whose workspace the user no longer belongs to', () => {
+    saveQueryCache(seeded(), { release: RELEASE, activeWorkspaceId: () => WORKSPACE_A });
+    const left = new QueryClient();
+    restoreQueryCache(left, RELEASE);
+
+    expect(confirmQueryCacheOwner(left, { userId: USER, workspaceIds: [WORKSPACE_B] })).toBe(false);
+    expect(left.getQueryData(queryKeys.projects.summaries(WORKSPACE_A))).toBeUndefined();
     expect(window.localStorage.getItem(QUERY_CACHE_STORAGE_KEY)).toBeNull();
   });
 

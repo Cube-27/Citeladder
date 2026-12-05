@@ -99,9 +99,10 @@ back-forward cache reloads.
 
 The browser saves the shell's and the open screen's reads in local storage when
 the page is hidden, so a reload or a new tab draws from them while they
-revalidate ([query-persistence.ts](../frontend/lib/api/query-persistence.ts)).
+revalidate ([query-persistence.ts](../frontend/lib/query-persistence.ts)).
 The copy holds one person and one workspace: the bootstrap loader drops it
-unless `/auth/me` names the person who saved it, switching workspace deletes it,
+unless `/auth/me` names the person who saved it and a fresh workspace list
+still holds its workspace, changing or clearing the workspace deletes it,
 it never holds auth, API-key or MCP reads, and a new release ignores it.
 
 TypeScript issues sessions and owns OAuth, abuse policy and Argon2 parameters.

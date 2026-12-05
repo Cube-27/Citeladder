@@ -1,4 +1,4 @@
-import { forgetQueryCache } from '@/lib/api/query-persistence';
+import { forgetQueryCache } from '@/lib/query-persistence';
 
 export const ACTIVE_PROJECT_STORAGE_KEY = 'citeladder.active-project-id';
 export const ACTIVE_WORKSPACE_STORAGE_KEY = 'citeladder.active-workspace-id';
@@ -35,7 +35,7 @@ export function readStoredActiveWorkspaceId(): string | null {
 
 export function writeStoredActiveWorkspaceId(workspaceId: string | null) {
   const previous = readStoredActiveWorkspaceId();
-  if (previous && workspaceId && previous !== workspaceId) forgetQueryCache();
+  if (previous !== workspaceId) forgetQueryCache();
   writeKey(ACTIVE_WORKSPACE_STORAGE_KEY, workspaceId);
 }
 

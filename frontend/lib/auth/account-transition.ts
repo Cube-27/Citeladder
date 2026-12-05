@@ -2,7 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { authApi } from '@/lib/api/auth';
 import { httpErrorStatus } from '@/lib/api/errors';
-import { discardQueryCache } from '@/lib/api/query-persistence';
+import { discardQueryCache } from '@/lib/query-persistence';
 import { hardNavigate } from '@/lib/navigation/hard-navigate';
 import { clearActiveProjectSelection } from '@/lib/project/active-project-storage';
 

@@ -9,7 +9,7 @@ import { policyQueries } from '@/lib/api/policies';
 import { projectQueries } from '@/lib/api/projects';
 import { workspaceQueries } from '@/lib/api/workspaces';
 import { getAppQueryClient } from '@/lib/api/query-client';
-import { confirmQueryCacheOwner } from '@/lib/api/query-persistence';
+import { confirmQueryCacheOwner, hasRestoredQueryCache } from '@/lib/query-persistence';
 import { queryKeys } from '@/lib/api/query-keys';
 import type { Project, ProjectSummary, Workspace } from '@citeladder/contracts';
 import { projectDestination, workspaceDestination } from '@/lib/navigation/project-destination';
@@ -42,9 +42,13 @@ async function settle<T>(work: Promise<T>): Promise<T | null> {
 }
 
 async function requireSession(client: QueryClient, url: URL): Promise<boolean> {
+  const memberships = hasRestoredQueryCache(client)
+    ? settle(client.fetchQuery({ ...workspaceQueries.list(), staleTime: 0 }))
+    : null;
   try {
     const user = await client.ensureQueryData(authQueries.me());
-    if (!confirmQueryCacheOwner(client, user.id))
+    const workspaceIds = (await memberships)?.map((workspace) => workspace.id) ?? [];
+    if (!confirmQueryCacheOwner(client, { userId: user.id, workspaceIds }))
       throw redirect(url.pathname + url.search + url.hash);
     return true;
   } catch (error) {
