@@ -400,6 +400,11 @@ server URLs.
   the run transcript: never sources, evidence or a read. An approved write's
   result, carried in the next run's opening message, is withheld from other
   members' replay like any connector result.
+- **Skills** that use connectors (`action_ticket`, `share_report`,
+  `cms_draft`) name the kind of tool (tracker, workspace page or channel, CMS)
+  rather than a vendor's tool name, so a connector added to the list serves
+  them without a skill change. The model tells vendors apart by the connector
+  name in each tool's description; CMS writes are drafts only.
 
 ## Proposed changes
 

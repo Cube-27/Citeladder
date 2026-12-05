@@ -75,7 +75,9 @@ Shopify, Cloudflare) stays on native integrations.
    vendor quirk, each tested against recorded fixtures.
 4. **Skills.** Agent skills that use connectors: an Action to a Jira, Linear or
    Asana ticket; a report to Slack or Notion; a content brief to a WordPress or
-   Webflow draft; a site fix to a GitHub pull request.
+   Webflow draft. Each names the kind of tool, not a vendor's tool, so a new
+   connector needs no skill change. A site fix to a GitHub pull request waits
+   for GitHub's connector.
 
 Docs change with PR 1: [Agent](../agents.md) gets the connectors section;
 [invariant 13](../invariants.md) names connector tools as the Agent's second

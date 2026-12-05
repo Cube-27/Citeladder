@@ -29,6 +29,7 @@ After a deliverable is ready, the chat suggests refinements and next steps. A ne
 | A new long-form piece                         | Content                       |
 | A social post, short script or forum answer   | Content                       |
 | A plan for your next prompt generation run    | A prompt plan                 |
+| A ticket, report or CMS draft in your tools   | A connected-tool skill        |
 
 Use the descriptions in the current catalog to choose the exact skill. Availability can change as the product evolves.
 
@@ -47,3 +48,5 @@ A chat can hold several documents, numbered Document 1, Document 2 and so on, an
 A skill helps structure the work; it does not make the result automatically correct. Check factual claims, sources, omissions and fit for your audience.
 
 A prompt plan writes no prompts: apply it on the Prompt builder page, which generates suggestions you accept or reject in its review step. A measurement plan is an explanation, not permission to add arbitrary checks to an Action. A content draft is ready for your review, not automatically published.
+
+Action to a ticket, Report to your workspace and Draft in your CMS work through the connectors you have connected in **Settings → Connectors**. Each ticket, page, message or draft is created only after you approve its card, or straight away for a tool you set to always allow; a CMS draft is never published.
