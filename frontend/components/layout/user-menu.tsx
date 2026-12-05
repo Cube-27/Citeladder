@@ -72,10 +72,7 @@ function UserMenuContent({
       <MenuSeparator />
       <MenuItem
         icon={<LogOut aria-hidden />}
-        onSelect={(event) => {
-          event.preventDefault();
-          logout.mutate();
-        }}
+        onSelect={() => logout.mutate()}
         disabled={logout.isPending}
       >
         {logout.isPending ? 'Signing out…' : 'Sign out'}

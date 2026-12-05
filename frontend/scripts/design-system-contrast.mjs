@@ -383,6 +383,29 @@ export function resolvePalette(source, selector) {
   return new Map([...values.keys()].map((token) => [token, resolve(token)]));
 }
 
+const LADDER = ['ink', 'ink-soft', 'ink-2', 'faint'].map(text);
+const LADDER_GAP = 0.06;
+
+function ladderViolations(palette, scope) {
+  const panel = palette.get(color('panel'));
+  const lightness = [color('panel'), ...LADDER].map((token) => {
+    const hex = composite(palette.get(token), panel);
+    return isHex(hex) ? channelsToOklch(channels(hex))[0] : undefined;
+  });
+  if (lightness.includes(undefined))
+    return [`${TOKEN_CSS}: ${scope} cannot resolve the ink ladder`];
+  const [ground, ...levels] = lightness;
+  const distance = levels.map((level) => Math.abs(level - ground));
+  return LADDER.slice(1).flatMap((token, index) => {
+    const step = distance[index] - distance[index + 1];
+    return step < LADDER_GAP
+      ? [
+          `${TOKEN_CSS}: ${scope} ${token} steps ${step.toFixed(3)} lightness from ${LADDER[index]}; needs ${LADDER_GAP}`,
+        ]
+      : [];
+  });
+}
+
 function rowViolations(palette, scope, { inks, surfaces, over = [color('panel')], minimum }) {
   return over.flatMap((groundToken) =>
     surfaces.flatMap((surfaceToken) => {
@@ -422,6 +445,7 @@ export function paletteViolations(source) {
     for (const row of rows.filter(holds)) {
       violations.push(...rowViolations(palette, name, row));
     }
+    if (kind === 'app') violations.push(...ladderViolations(palette, name));
   }
   return violations;
 }

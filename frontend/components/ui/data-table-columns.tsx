@@ -31,7 +31,7 @@ const COLUMN_WIDTH = {
 
 type DataTableColumnWidth = keyof typeof COLUMN_WIDTH;
 
-type ColumnKind = 'identity' | 'text' | 'number' | 'date' | 'status' | 'url' | 'actions';
+type ColumnKind = 'identity' | 'value' | 'text' | 'number' | 'date' | 'status' | 'url' | 'actions';
 
 type KindSpec = Readonly<{
   align: 'start' | 'end';
@@ -42,12 +42,13 @@ type KindSpec = Readonly<{
 
 const KIND = {
   identity: { align: 'start', tabular: false, width: 'flex', text: 'value' },
-  text: { align: 'start', tabular: false, width: 'flex', text: 'body' },
+  value: { align: 'start', tabular: true, width: 'flex', text: 'value' },
+  text: { align: 'start', tabular: false, width: 'flex', text: 'description' },
   number: { align: 'end', tabular: true, width: 'figure', text: 'value' },
   date: { align: 'start', tabular: true, width: 'date', text: 'description' },
-  status: { align: 'start', tabular: false, width: 'status', text: 'body' },
-  url: { align: 'start', tabular: false, width: 'flex', text: 'body' },
-  actions: { align: 'end', tabular: false, width: 'rowActions', text: 'body' },
+  status: { align: 'start', tabular: false, width: 'status', text: 'description' },
+  url: { align: 'start', tabular: false, width: 'flex', text: 'description' },
+  actions: { align: 'end', tabular: false, width: 'rowActions', text: 'description' },
 } as const satisfies Record<ColumnKind, KindSpec>;
 
 export type DataTableColumn = Readonly<{

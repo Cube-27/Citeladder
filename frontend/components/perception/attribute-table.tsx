@@ -96,7 +96,7 @@ function CategoryRow({
               {category.category}
             </ExpandToggle>
           ) : (
-            <Text variant="body" box="indent">
+            <Text variant="value" box="indent">
               {category.category}
             </Text>
           )}
