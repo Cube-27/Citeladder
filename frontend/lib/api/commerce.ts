@@ -4,6 +4,7 @@ import { z } from 'zod';
 import { apiClient, type ApiRequestOptions } from './client';
 import { startInteractiveWork } from './interactive-work';
 import { retainPreviousDataForScope } from './query-client';
+import { integrationsApi } from './integrations';
 import { queryKeys } from './query-keys';
 import type { ProjectScope } from './query-keys/scope';
 import {
@@ -26,6 +27,7 @@ import {
   buyerPromptSchema,
   catalogImportSchema,
   catalogImportStageSchema,
+  catalogStoreSyncSchema,
   commerceCatalogSchema,
   commerceMarketplacesSchema,
   commerceProductDetailSchema,
@@ -65,11 +67,17 @@ export const commerceApi = {
       await apiClient.post(
         path(projectId, 'catalog/imports'),
         input,
-        input.source === 'shopify'
+        input.source === 'shopify' || input.source === 'bigcommerce'
           ? { ...options, timeoutMs: COMMERCE_STORE_IMPORT_REQUEST_TIMEOUT_MS }
           : options,
       ),
       'commerce.stageImport',
+    ),
+  storeSync: async (projectId: string, options?: ApiRequestOptions) =>
+    strictValidate(
+      catalogStoreSyncSchema.nullable(),
+      await apiClient.get(path(projectId, 'catalog/store-sync'), options),
+      'commerce.storeSync',
     ),
   applyImport: async (
     projectId: string,
@@ -241,11 +249,23 @@ const scoped = (scope: ProjectScope, signal?: AbortSignal) => ({
   workspaceId: scope.workspaceId,
 });
 
+const STORE_SYNC_POLL_MS = 3_000;
+const STORE_SYNC_ACTIVE = new Set(['queued', 'leased', 'running', 'retry_wait']);
+
 export const commerceQueries = {
   catalog: (scope: ProjectScope) =>
     queryOptions({
       queryKey: queryKeys.commerce.catalog(scope),
       queryFn: ({ signal }) => commerceApi.catalog(scope.projectId, scoped(scope, signal)),
+    }),
+  storeSync: (scope: ProjectScope) =>
+    queryOptions({
+      queryKey: queryKeys.commerce.storeSync(scope),
+      queryFn: ({ signal }) => commerceApi.storeSync(scope.projectId, scoped(scope, signal)),
+      refetchInterval: (query) =>
+        STORE_SYNC_ACTIVE.has(query.state.data?.sync?.status ?? 'succeeded')
+          ? STORE_SYNC_POLL_MS
+          : false,
     }),
   catalogProjection: (scope: ProjectScope) =>
     queryOptions({
@@ -348,7 +368,7 @@ const refreshProducts = (client: QueryClient, projectId: string) =>
 const refreshProductDetails = (client: QueryClient, projectId: string) =>
   client.invalidateQueries({ queryKey: queryKeys.commerce.resource(projectId, 'product-detail') });
 
-const refreshCatalogProduct = (client: QueryClient, projectId: string) =>
+export const refreshCatalogProduct = (client: QueryClient, projectId: string) =>
   Promise.all([
     refreshCatalog(client, projectId),
     refreshProducts(client, projectId),
@@ -377,6 +397,17 @@ export const commerceMutations = {
           refreshProducts(client, scope.projectId),
           refreshProductDetails(client, scope.projectId),
         ]),
+    }),
+  resyncStore: (scope: ProjectScope) =>
+    mutationOptions({
+      mutationFn: (connectionId: string) =>
+        integrationsApi.sync(
+          connectionId,
+          { project_id: scope.projectId },
+          { workspaceId: scope.workspaceId },
+        ),
+      onSuccess: (_run, _connectionId, _context, { client }) =>
+        client.invalidateQueries({ queryKey: queryKeys.commerce.storeSync(scope) }),
     }),
   discoverCompetitors: (scope: ProjectScope) =>
     mutationOptions({

@@ -1,5 +1,7 @@
-import { useRef, useState } from 'react';
-import { useMutation } from '@tanstack/react-query';
+import { useRef, useState, type ReactNode } from 'react';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
+
+import { BigCommerceSource, useBigCommerceStores } from '@/components/products/bigcommerce-source';
 
 import { StatusMark } from '@/components/ui/status-mark';
 import { Tag } from '@/components/ui/tag';
@@ -16,7 +18,7 @@ import { TabPanel, Tabs } from '@/components/ui/tabs';
 import { Text } from '@/components/ui/typography';
 import { Section, SectionBleed, SectionHeader, SectionTitle } from '@/components/ui/section';
 import { X } from '@/lib/icons';
-import { commerceMutations } from '@/lib/api/commerce';
+import { commerceMutations, refreshCatalogProduct } from '@/lib/api/commerce';
 import { downloadCsv } from '@/lib/csv/download';
 import { READ_FAILED_MESSAGE, readCsvFileText } from '@/lib/csv/read-file-text';
 import { pluralCount } from '@/lib/format';
@@ -33,6 +35,7 @@ import { Notice } from '@/components/ui/notice';
 type Source = CatalogImportRequest['source'];
 const SOURCES = [
   { value: 'shopify', label: 'Shopify store' },
+  { value: 'bigcommerce', label: 'BigCommerce' },
   { value: 'merchant_center', label: 'Merchant Center feed' },
   { value: 'csv', label: 'CSV' },
 ] as const satisfies readonly { value: Source; label: string }[];
@@ -158,6 +161,7 @@ function ImportResults({
 function SourceStep({
   source,
   onSource,
+  bigcommerce,
   store,
   onStore,
   file,
@@ -167,6 +171,7 @@ function SourceStep({
 }: Readonly<{
   source: Source;
   onSource: (source: Source) => void;
+  bigcommerce: ReactNode;
   store: string;
   onStore: (store: string) => void;
   file: File | null;
@@ -189,6 +194,7 @@ function SourceStep({
             )}
           </Field>
         </TabPanel>
+        <TabPanel value="bigcommerce">{bigcommerce}</TabPanel>
         <TabPanel value="merchant_center">
           <FilePick
             label="Feed file (CSV, TSV, XML or JSON)"
@@ -233,8 +239,13 @@ export function AddProductsDialog({
   const scope = { workspaceId, projectId };
   const stage = useMutation(commerceMutations.stageImport(scope));
   const apply = useMutation(commerceMutations.applyImport(scope));
-  const [source, setSource] = useState<Source>('shopify');
   const [store, setStore] = useState('');
+  const [source, setSource] = useState<Source>('shopify');
+  const stores = useBigCommerceStores(workspaceId, source === 'bigcommerce');
+  const [storeChoice, setStoreChoice] = useState<string | null>(null);
+  const [resynced, setResynced] = useState(false);
+  const queryClient = useQueryClient();
+  const storeId = storeChoice ?? stores.stores[0]?.id ?? null;
   const [file, setFile] = useState<File | null>(null);
   const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
   const [readError, setReadError] = useState<string | null>(null);
@@ -251,18 +262,27 @@ export function AddProductsDialog({
     stage.reset();
     apply.reset();
     setStore('');
+    setStoreChoice(null);
+    setResynced(false);
     setFile(null);
     setUnticked(new Set());
     setReadError(null);
     release();
   };
   const close = (next: boolean) => {
+    if (!next && resynced) void refreshCatalogProduct(queryClient, projectId);
     if (!next) reset();
     onOpenChange(next);
   };
   const staged = stage.data;
   const result = apply.data ?? staged?.result ?? null;
-  const ready = source === 'shopify' ? store.trim().length > 0 : file !== null;
+  const readiness: Record<Source, boolean> = {
+    shopify: store.trim().length > 0,
+    bigcommerce: storeId !== null,
+    merchant_center: file !== null,
+    csv: file !== null,
+  };
+  const ready = readiness[source];
 
   const chooseFile = (next: File | null) => {
     setFile(next);
@@ -279,6 +299,11 @@ export function AddProductsDialog({
     if (source === 'shopify') {
       submitting.current = true;
       return stage.mutate({ source, store: store.trim() }, settled);
+    }
+    if (source === 'bigcommerce') {
+      if (!storeId) return;
+      submitting.current = true;
+      return stage.mutate({ source, connection_id: storeId }, settled);
     }
     if (!file) return;
     submitting.current = true;
@@ -350,6 +375,15 @@ export function AddProductsDialog({
           setSource(next);
           chooseFile(null);
         }}
+        bigcommerce={
+          <BigCommerceSource
+            scope={scope}
+            stores={stores}
+            storeId={storeId}
+            onStore={setStoreChoice}
+            onResync={() => setResynced(true)}
+          />
+        }
         store={store}
         onStore={setStore}
         file={file}

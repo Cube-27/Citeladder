@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { http, HttpResponse } from 'msw';
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vite-plus/test';
 
-import type { IntegrationConnection } from '@/lib/api/integrations';
+import type { AnalyticsConnection } from '@/lib/api/integrations';
 
 import { mswServer } from '@/test/msw-server';
 import { projectScope, renderWithProviders } from '@/test/render';
@@ -22,7 +22,7 @@ const activeProject = makeProject({
 
 import { SelectedPropertyMark, usePropertyPicker } from './property-picker';
 
-function Picker({ connection }: Readonly<{ connection: IntegrationConnection }>) {
+function Picker({ connection }: Readonly<{ connection: AnalyticsConnection }>) {
   const picker = usePropertyPicker(connection);
   return (
     <>
@@ -43,13 +43,13 @@ function Picker({ connection }: Readonly<{ connection: IntegrationConnection }>)
 }
 
 function renderPicker(
-  subject: IntegrationConnection,
+  subject: AnalyticsConnection,
   projectSelection: Partial<ProjectContextValue> = projectScope(activeProject),
 ) {
   return renderWithProviders(<Picker connection={subject} />, { projectSelection });
 }
 
-function connection(overrides: Partial<IntegrationConnection> = {}): IntegrationConnection {
+function connection(overrides: Partial<AnalyticsConnection> = {}): AnalyticsConnection {
   return {
     id: CONN,
     workspace_id: WS,
@@ -63,7 +63,7 @@ function connection(overrides: Partial<IntegrationConnection> = {}): Integration
     created_at: '2026-07-20T00:00:00Z',
     updated_at: '2026-07-20T00:00:00Z',
     ...overrides,
-  } as IntegrationConnection;
+  } as AnalyticsConnection;
 }
 
 const properties = [

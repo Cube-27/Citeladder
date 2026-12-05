@@ -315,6 +315,62 @@ describe('IntegrationSettings — grant cards', () => {
   });
 });
 
+describe('IntegrationSettings — BigCommerce', () => {
+  beforeEach(() => {
+    search = '';
+  });
+
+  it('connects a store with its hash and token, then lists it beside the analytics cards', async () => {
+    const ue = userEvent.setup();
+    const listed: Record<string, unknown>[] = [gscConnection];
+    const sent: unknown[] = [];
+    const store = connection({
+      id: CONN_BING,
+      grant_id: GRANT_MS,
+      provider: 'bigcommerce',
+      label: 'Acme Store',
+      account_ref: 'abc123',
+      granted_scopes: [],
+      last_synced_at: null,
+    });
+    mswServer.use(
+      http.get('/api/v1/integrations', () => HttpResponse.json(listed)),
+      http.post('/api/v1/integrations/bigcommerce', async ({ request }) => {
+        sent.push(await request.json());
+        listed.push(store);
+        return HttpResponse.json(store, { status: 201 });
+      }),
+    );
+    renderSettings();
+
+    const card = await screen.findByTestId('grant-card-bigcommerce');
+    expect(within(card).getByText('Not connected')).toBeInTheDocument();
+    await ue.click(within(card).getByRole('button', { name: 'Connect BigCommerce' }));
+    const dialog = await screen.findByRole('dialog', { name: 'Connect a BigCommerce store' });
+    await ue.type(within(dialog).getByLabelText('Store hash'), ' abc123 ');
+    await ue.type(within(dialog).getByLabelText('Access token'), 'secret-token');
+    await ue.click(within(dialog).getByRole('button', { name: 'Connect' }));
+
+    await waitFor(() =>
+      expect(sent).toEqual([{ store_hash: 'abc123', access_token: 'secret-token' }]),
+    );
+    const row = await within(card).findByTestId('connection-row-bigcommerce');
+    expect(row).toHaveTextContent('Acme Store');
+    expect(row).toHaveTextContent('abc123');
+    expect(row).not.toHaveTextContent('secret-token');
+    expect(screen.getByTestId('grant-card-google')).not.toHaveTextContent('Acme Store');
+  });
+
+  it('tells a Member to ask an admin instead of offering the token form', async () => {
+    mockList([]);
+    renderSettings('member');
+
+    const card = await screen.findByTestId('grant-card-bigcommerce');
+    expect(within(card).getByText('Ask a workspace owner or admin.')).toBeInTheDocument();
+    expect(within(card).queryByRole('button', { name: 'Connect BigCommerce' })).toBeNull();
+  });
+});
+
 describe('IntegrationSettings — disconnect and remove', () => {
   beforeEach(() => {
     search = '';
