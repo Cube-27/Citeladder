@@ -12,8 +12,7 @@ import {
 } from '../integrations/partitions.ts';
 import type { NonEmpty } from '../lists.ts';
 
-const { source_medium_daily, attributed_source_medium_daily } = policy.referrals.datasets;
-const SOURCE_MEDIUM_DATASETS = [source_medium_daily, attributed_source_medium_daily];
+const SOURCE_MEDIUM = policy.referrals.datasets.source_medium_daily;
 const BATCH_SIZE = 500;
 const arities: Record<string, number> = Object.fromEntries(
   Object.entries(policy.integrations.datasets).map(([name, dataset]) => [
@@ -65,8 +64,9 @@ export class ReferralClassifications {
 export async function readReferralClassifications(
   db: Database,
   scope: PartitionScope,
+  dataset = SOURCE_MEDIUM,
 ): Promise<ReferralClassifications> {
-  const partitions = await selectedPartitions(db, { ...scope, datasets: SOURCE_MEDIUM_DATASETS });
+  const partitions = await selectedPartitions(db, { ...scope, datasets: [dataset] });
   const fetch = (
     partition: SelectedPartition,
     after: { id: string; dimension_key: string } | null,

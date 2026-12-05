@@ -281,7 +281,8 @@ Whether sessions are AI referrals has one answer: the
 [persisted classification](../frontend/services/api/src/referrals/persisted.ts) of the
 same property, day, source and medium, classified from both the session and the
 attributed source/medium reports. GA4's `ai-assistant` medium counts as AI traffic;
-a known source keeps its own AI source and an unknown one is `other`. The
+a known source keeps its own AI source and an unknown one is `other`, counted in
+the headline but never a source row. The
 headline, landing pages, per-source measures and Performance's AI sessions all read it, so they agree after a rule
 change until reclassification writes new rows. An unclassified pair is not counted.
 

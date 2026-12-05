@@ -360,16 +360,40 @@ describe('A3 integration partition replacement', () => {
         attributed_purchase_revenue: 30,
       },
     ]);
-    expect(result.landing_pages.map((page) => [page.canonical_url, page.purchase_revenue])).toEqual(
-      [
-        ['https://example.test/priced', 12],
-        ['https://example.test/legacy', null],
-      ],
-    );
+    expect(
+      result.landing_pages
+        .map((page) => [page.canonical_url, page.purchase_revenue])
+        .sort(([a], [b]) => String(a).localeCompare(String(b))),
+    ).toEqual([
+      ['https://example.test/legacy', null],
+      ['https://example.test/priced', 12],
+    ]);
     expect(result.channel_comparison).toEqual([
       { channel: 'AI referrals', sessions: 4, key_events: 1, engagement_rate: 0.5 },
       { channel: 'Organic Search', sessions: 10, key_events: 2, engagement_rate: 0.5 },
       { channel: 'All other sessions', sessions: 6, key_events: 4, engagement_rate: 5 / 6 },
+    ]);
+  });
+  it('counts an unknown GA4 AI Assistant source in the headline but not as a named source row', async () => {
+    const source = await imported('ga4_source_medium_daily');
+    await row(source, ['chatgpt.com', 'referral', day], { sessions: 3 });
+    await row(source, ['newassistant.example', 'ai-assistant', day], { sessions: 2 });
+    await classify(source);
+    await refreshAiReferralsSnapshot(
+      await task(db, t, 'ai_referrals_snapshot_refresh', window),
+      context,
+    );
+    const result = await getAiReferrals(db, {
+      workspaceId: t.workspaceId,
+      projectId: t.projectId,
+      fromDate: day,
+      toDate: day,
+      rangeToken: null,
+      granularity: 'day',
+    });
+    expect([result.referral_volume, result.sources.map((s) => [s.ai_source, s.sessions])]).toEqual([
+      [{ date: day, value: 5 }],
+      [['chatgpt', 3]],
     ]);
   });
   it('counts the persisted classification in the headline, landing pages and Performance until reclassification', async () => {

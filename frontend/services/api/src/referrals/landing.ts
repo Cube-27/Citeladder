@@ -58,6 +58,7 @@ export async function referralEvidence(db: Database, scope: PartitionScope) {
     quality: Object.fromEntries(qualities),
     hosts: await projectHosts(db, scope.workspaceId, scope.projectId),
     classifications: await readReferralClassifications(db, scope),
+    attributed: await readReferralClassifications(db, scope, ATTRIBUTED),
   };
 }
 type Evidence = Awaited<ReturnType<typeof referralEvidence>>;
@@ -65,7 +66,12 @@ type EvidenceRow = Evidence['rows'][number];
 const count = (m: Record<string, unknown>, key: string) =>
   typeof m[key] === 'number' && Number.isFinite(m[key]) ? m[key] : 0;
 const aiSource = (evidence: Evidence, row: EvidenceRow, source = '', medium = '') =>
-  evidence.classifications.aiSource(row.property_ref, row.day, source, medium);
+  (row.dataset === ATTRIBUTED ? evidence.attributed : evidence.classifications).aiSource(
+    row.property_ref,
+    row.day,
+    source,
+    medium,
+  );
 type Counts = { sessions: number; engaged_sessions: number; key_events: number };
 const empty = (): Counts => ({ sessions: 0, engaged_sessions: 0, key_events: 0 });
 function add(target: Counts, m: Record<string, unknown>) {
@@ -211,7 +217,10 @@ export function referralExtras(evidence: Evidence, start: string, end: string) {
       ),
     ),
   ];
-  const money = (dataset: string) => currencies.length === 1 && usable(dataset);
+  const money = (dataset: string) =>
+    currencies.length === 1 &&
+    usable(dataset) &&
+    quality[dataset]!.every((q) => q.currency_code === currencies[0]);
   return {
     landing,
     unattributed_landing: usable('ga4_landing_daily') || unattributed > 0 ? unattributed : null,
