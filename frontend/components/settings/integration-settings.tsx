@@ -106,10 +106,11 @@ export function IntegrationSettings() {
     return <StateBlock kind="loading" label="Loading your workspace…" shape={{ kind: 'list' }} />;
 
   const settled = !connectionsQuery.isLoading && !connectionsQuery.isError;
+  const showCards = settled && connections.length > 0;
   return (
     <>
       <CallbackNotice notice={notice} />
-      {settled && connections.length > 0 ? null : (
+      {showCards ? null : (
         <SettingsGroup title="Search and analytics">
           {connectionsQuery.isError ? (
             <StateBlock
@@ -125,7 +126,7 @@ export function IntegrationSettings() {
           {settled ? <IntegrationsEmptyState workspaceId={workspaceId} /> : null}
         </SettingsGroup>
       )}
-      {settled && connections.length > 0
+      {showCards
         ? FAMILY_ORDER.map((family) => (
             <IntegrationCardView
               workspaceId={workspaceId}

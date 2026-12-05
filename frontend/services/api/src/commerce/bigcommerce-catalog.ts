@@ -97,6 +97,12 @@ function leadImage(product: Product): string | undefined {
   return first?.url_zoom || first?.url_standard || undefined;
 }
 
+function priceValues(product: Product, variants: readonly CatalogVariant[]) {
+  const prices = variants.flatMap((variant) => (variant.price === null ? [] : [variant.price]));
+  if (variants.length > 1 && prices.length) return priceSpan(prices);
+  return { price: priceOf(product) ?? undefined };
+}
+
 function variantsOf(product: Product): CatalogVariant[] {
   return (product.variants ?? []).map((variant) => ({
     title:
@@ -126,16 +132,12 @@ export function parseBigCommercePayload(content: string): CatalogItem[] {
       if (!parsed.success) throw new RowError('Not a BigCommerce product');
       const product = parsed.data;
       const variants = variantsOf(product);
-      const prices = variants.flatMap((variant) => (variant.price === null ? [] : [variant.price]));
-      const own = priceOf(product);
       return {
         values: validValues({
           name: product.name,
           brand: brands.get(product.brand_id ?? -1) ?? '',
           description: fragmentText(product.description ?? ''),
-          ...(variants.length > 1 && prices.length
-            ? priceSpan(prices)
-            : { price: own ?? undefined }),
+          ...priceValues(product, variants),
           currency,
           canonical_url: productUrl(store.url, product),
           image_url: leadImage(product),

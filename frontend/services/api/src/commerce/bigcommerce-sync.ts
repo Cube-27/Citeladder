@@ -11,12 +11,8 @@ import {
   fetchBigCommerceCatalog,
   type BigCommerceIO,
 } from '../integrations/bigcommerce.ts';
-import {
-  bigCommerceCredential,
-  linkCatalogStore,
-  refuseStoreOwnedElsewhere,
-  storeRefusal,
-} from '../integrations/catalog-connections.ts';
+import { bigCommerceCredential, storeRefusal } from '../integrations/catalog-connections.ts';
+import { linkCatalogStore, refuseStoreOwnedElsewhere } from '../integrations/grants.ts';
 import { applyImport, resultOf, stageImport } from './import.ts';
 import type { CommerceScope } from './reads.ts';
 

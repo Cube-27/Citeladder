@@ -67,6 +67,10 @@ type Run = {
 
 type Artifact = { dataset: string; query_snapshot: unknown; row_count: number };
 
+async function enqueueFailedProjections(trx: Database, run: Run) {
+  if (run.provider !== 'bigcommerce') await enqueuePostSyncProjections(trx, run, true);
+}
+
 export class IntegrationWorker {
   readonly #db: Database;
   readonly #owner = `integration-worker-ts-${randomUUID()}`;
@@ -618,7 +622,7 @@ export class IntegrationWorker {
       error: failure,
       code: 'provider_api_error',
     });
-    if (!retry && run.provider !== 'bigcommerce') await enqueuePostSyncProjections(trx, run, true);
+    if (!retry) await enqueueFailedProjections(trx, run);
   }
 
   #retryDelay(run: Run, failure: unknown): number {

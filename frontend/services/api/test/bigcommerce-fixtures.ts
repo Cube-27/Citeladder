@@ -10,7 +10,7 @@ const categories = [
 ];
 const brands = [{ id: 7, name: 'Acme' }];
 
-export function storeProducts() {
+export function storeProducts(): Record<string, unknown>[] {
   return [
     {
       id: 1,
