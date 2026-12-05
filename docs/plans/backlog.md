@@ -361,9 +361,9 @@ a fresh scope before work starts.
 | Code-taste open items | From [#1136](https://github.com/Cube-27/Citeladder/issues/1136), to discuss with the owner (2026-11-21): the remaining `useEffect` hits that sync outside systems (leave them, wrapper hooks plus an import ban, or a count that only goes down), and rewriting `A & {...}` intersections as `interface extends` (the audit recommended dropping it). |
 | Customer voice competitors | Run customer voice research on tracked competitors and compare their themes with the brand's. Backlogged by the owner (2026-11-29). |
 | Customer voice in the public API and MCP | Read-only customer voice results and run history through the public API and MCP tools, with their entitlements. |
-| Engines: Perplexity app and Copilot | Consumer-app answers from perplexity.ai and Microsoft Copilot through cloro's `/v1/monitor` API (one key covers both). Copilot shows shopping cards in about 11% of answers. Needs a new subprocessor. Backlogged by the owner (2026-12-04). |
-| Engines on demand | Meta AI (consumer only), Qwen, Mistral, Naver, ERNIE, built only when a client asks. DeepSeek was declined (owner, 2026-12-04). |
-| Ads beyond ChatGPT | Sponsored units from the Copilot or Perplexity consumer payloads, once those engines exist. |
+| Engines: Perplexity app and Copilot | cloro discontinued both (they now require a login), so the cloro integration ships Bing AI Mode and Meta AI instead. Revisit if a vendor serves logged-out Perplexity or Copilot answers again. |
+| Engines on demand | Qwen, Mistral, Naver, ERNIE, built only when a client asks. DeepSeek was declined (owner, 2026-12-04). |
+| Ads beyond ChatGPT | Sponsored units from the consumer payloads that carry them (cloro AI Mode, AI Overview and Bing AI Mode `ads`). |
 | White-label and share links | A workspace logo and colours on the PDF; tokenized read-only report links with expiry and revoke. Backlogged by the owner (2026-12-04). |
 | Looker Studio connector | A community connector over the public `/v1` visibility, Site Health and AI Traffic reads, authenticated with a workspace API key. First decide which Google account hosts and publishes it. Backlogged by the owner (2026-12-04). |
 | Report builder and scheduled PDFs | Choose cards and tables, then email the PDF weekly or monthly to recipients. |

@@ -8,8 +8,8 @@ same day. PRs run from least to most effort. Only the last one is still gated.
 ## Owner decisions (owner, 2026-12-04)
 
 - Perplexity is collected through DataForSEO Live Perplexity LLM Responses, the
-  existing vendor. A consumer perplexity.ai scraper (cloro) and Copilot are in
-  the backlog.
+  existing vendor. cloro has since discontinued its Perplexity and Copilot
+  scrapers; its other consumer-app engines ship as a BYOK provider.
 - Grok is collected through the xAI Responses API with BYOK and platform
   credentials, like the existing API engines. DeepSeek is not built.
 - Alerts go by email and by a Slack incoming-webhook URL per workspace, with
@@ -22,7 +22,7 @@ same day. PRs run from least to most effort. Only the last one is still gated.
   single-URL audit is discussed with the owner before it is built.
 - Not building: DeepSeek and the content coverage-score editor. In the backlog:
   white-label, share links, Looker Studio, the report builder and scheduled PDFs, MCP write
-  access, Copilot and the Perplexity consumer app.
+  access.
 
 ## PRs
 
