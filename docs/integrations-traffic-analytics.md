@@ -52,6 +52,16 @@ false). Only then does the dispatcher queue a `scheduled` sync for each active
 mapping once per `sync_cadence_seconds`; a catch-up run counts toward that
 cadence.
 
+A BigCommerce store connects with a store hash and an API account token
+([connection](../frontend/services/api/src/integrations/catalog-connections.ts)),
+`manage_credentials` only. The token is tested against the store, stored
+encrypted as a grant (transport `bigcommerce_token`, one per store) and never
+returned. It has no property discovery or metric rows: its mapping is created
+by applying a catalog import, and its sync runs import the catalog (see
+[Commerce catalog import](commerce-intelligence.md#catalog-import)). The same
+`scheduled_sync_enabled` flag governs its daily sync; disconnect retires the
+mapping and the grant is revoked locally only.
+
 Disconnect acts on the grant: it moves to `pending_revocation` (the dispatcher
 revokes it at the provider) and every mapping it serves is retired. Connections,
 sync runs, artifacts and metric rows are kept, as raw evidence is append-only;

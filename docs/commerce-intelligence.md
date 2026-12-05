@@ -17,7 +17,7 @@ Site Health's config-versioned extractor, analyzer and classifier emit generic
 category and PDP facts. The config-versioned Commerce projector creates catalog
 rows from crawled pages only for brands whose confirmed business model, primary
 or secondary, sells a catalog; unknown context fails closed. Any business can
-add products from a Shopify store, a Merchant Center feed or the CSV template
+add products from a Shopify or BigCommerce store, a Merchant Center feed or the CSV template
 ([catalog import](#catalog-import)). The catalog read reports whether crawl projection is applicable,
 not applicable (a recognized model that sells no catalog) or unknown (no
 recognized model confirmed); the header and the empty catalog say which instead
@@ -50,7 +50,7 @@ row-level outcomes.
 ### Catalog import
 
 Add products ([sources](../frontend/services/api/src/commerce/catalog-sources.ts),
-[admission](../frontend/services/api/src/commerce/import.ts)) takes three
+[admission](../frontend/services/api/src/commerce/import.ts)) takes four
 sources into one admission path (CM3):
 
 - **Shopify store**: a domain whose public `/products.json` is fetched page by
@@ -61,6 +61,19 @@ sources into one admission path (CM3):
   `price_max` the highest); the first image is the product image; the product
   type and the first configured number of tags become categories. The
   storefront list has no currency, so its prices carry none.
+- **BigCommerce store**: a connected store
+  ([fetch](../frontend/services/api/src/integrations/bigcommerce.ts),
+  [parser](../frontend/services/api/src/commerce/bigcommerce-catalog.ts)) read
+  through Catalog API v3 with the workspace's stored token, within configured
+  page, byte, deadline and rate-limit bounds. Visible products, their variants,
+  images, brand and the category tree are read; custom fields are not, as the
+  catalog has no place for them. A product URL resolves against the store URL,
+  or the project website when the token cannot read store settings (then prices
+  carry no currency). Applying a BigCommerce import links the store to the
+  project (one project per store); Re-sync and the daily sync then run on the
+  integration queue ([sync](../frontend/services/api/src/commerce/bigcommerce-sync.ts)),
+  apply with the categories the last import left out, and
+  `GET /commerce/catalog/store-sync` reads the latest run and result.
 - **Merchant Center feed**: CSV, TSV, XML (RSS or Atom) or Content API JSON with
   Google's field names. Items sharing `item_group_id` become one product with
   its variants and price range (variants priced in two currencies are
