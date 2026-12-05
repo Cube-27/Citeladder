@@ -138,7 +138,7 @@ describe('AreaChart', () => {
   it('shows project notes inside the span beside the automatic markers', () => {
     render(
       <TrendNotesContext
-        value={[
+        value={() => [
           { key: 'n1', timestamp: 150, kind: 'note', label: 'Note: Launched pricing' },
           { key: 'n2', timestamp: 900, kind: 'note', label: 'Note: Later' },
         ]}

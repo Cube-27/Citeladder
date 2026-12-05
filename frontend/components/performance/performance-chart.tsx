@@ -1,4 +1,3 @@
-import { useContext } from 'react';
 import { CartesianGrid, Line, LineChart, ReferenceLine, Tooltip, XAxis, YAxis } from 'recharts';
 
 import { CHART_HEIGHT_PX, chartTicks, useChartWidth } from '@/components/ui/chart';
@@ -13,7 +12,7 @@ import {
   type TrendPoint,
 } from '@/components/ui/series-data';
 import { EventLegend } from '@/components/ui/series-palette';
-import { TrendNotesContext } from '@/components/ui/trend-notes-context';
+import { useTrendNotes } from '@/components/ui/trend-notes-context';
 import { StateBlock } from '@/components/ui/state-block';
 import { formatShortDate, formatWindowDate, pluralCount } from '@/lib/format';
 import { formatWeekdayDate, isoDayTimestamp } from '@/lib/iso-day';
@@ -110,7 +109,7 @@ function tooltipDate(date: string | null | undefined, index: number): string {
 
 export function PerformanceChart({ series }: Readonly<{ series: readonly ChartSeries[] }>) {
   const plotted = series.filter((entry) => entry.selected.length > 0);
-  const notes = useContext(TrendNotesContext);
+  const notes = useTrendNotes();
   const [anchor] = plotted;
   const placed = anchor ? notesOnDays(anchor, notes) : [];
   if (!series.length)

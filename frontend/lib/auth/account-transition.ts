@@ -2,6 +2,7 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { authApi } from '@/lib/api/auth';
 import { httpErrorStatus } from '@/lib/api/errors';
+import { discardQueryCache } from '@/lib/api/query-persistence';
 import { hardNavigate } from '@/lib/navigation/hard-navigate';
 import { clearActiveProjectSelection } from '@/lib/project/active-project-storage';
 
@@ -26,6 +27,7 @@ export async function restartAt(queryClient: QueryClient, path: string): Promise
     await queryClient.cancelQueries();
   } catch {}
   clearActiveProjectSelection();
+  discardQueryCache(queryClient);
   discardWhenLeft(queryClient);
   hardNavigate(path);
   return new Promise<never>(() => {});

@@ -1,4 +1,4 @@
-import { useContext, useId, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import {
   Area,
   AreaChart as RechartsAreaChart,
@@ -58,7 +58,7 @@ import {
   type TrendSeries,
 } from '@/components/ui/series-data';
 import { StateBlock } from '@/components/ui/state-block';
-import { TrendNotesContext } from '@/components/ui/trend-notes-context';
+import { useTrendNotes } from '@/components/ui/trend-notes-context';
 import { isAbsent } from '@/lib/format';
 import {
   EventLegend,
@@ -124,7 +124,7 @@ export function AreaChart({
   breakNote?: 'caption' | 'hint';
   empty?: string;
 }>) {
-  const notes = useContext(TrendNotesContext);
+  const notes = useTrendNotes();
   const placed = eventsInSpan(data, [...events, ...notes]);
   const plotted = plottedLines({ data, name: name ?? label, mark, series });
   const tones = useSeriesTones(plotted, you);

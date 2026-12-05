@@ -22,8 +22,11 @@ function noteEvents(notes: readonly ProjectNote[]): TrendEvent[] {
 
 const selectEvents = (list: Readonly<{ items: readonly ProjectNote[] }>) => noteEvents(list.items);
 
-export function TrendNotesProvider({ children }: Readonly<{ children: ReactNode }>) {
+function useProjectNoteEvents(): readonly TrendEvent[] {
   const scope = useProjectScope();
-  const notes = useQuery({ ...projectNoteQueries.list(scope), select: selectEvents });
-  return <TrendNotesContext value={notes.data ?? NO_NOTES}>{children}</TrendNotesContext>;
+  return useQuery({ ...projectNoteQueries.list(scope), select: selectEvents }).data ?? NO_NOTES;
+}
+
+export function TrendNotesProvider({ children }: Readonly<{ children: ReactNode }>) {
+  return <TrendNotesContext value={useProjectNoteEvents}>{children}</TrendNotesContext>;
 }
