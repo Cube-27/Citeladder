@@ -4,6 +4,7 @@ import { ApiError } from './errors';
 import {
   createAppQueryClient,
   retainPreviousDataForScope,
+  retainSameShapeData,
   shouldRetryQuery,
   warmQuery,
 } from './query-client';
@@ -104,6 +105,28 @@ describe('retainPreviousDataForScope', () => {
     );
     expect(
       retainPreviousDataForScope('project-b', previousData, { queryKey: key }),
+    ).toBeUndefined();
+  });
+});
+
+describe('retainSameShapeData', () => {
+  const domains = { items: [{ key: 'harborandpine.com' }] };
+  const domainKey = [
+    'visibility',
+    'sources',
+    'w1',
+    'project-a',
+    { dimension: 'domain', limit: 10 },
+  ];
+
+  it('keeps rows across a page or filter change and drops them when the row shape changes', () => {
+    const shape = (dimension: string) => ({ scopeId: 'project-a', shape: { dimension } });
+    expect(retainSameShapeData(shape('domain'), domains, { queryKey: domainKey })).toBe(domains);
+    expect(retainSameShapeData(shape('url'), domains, { queryKey: domainKey })).toBeUndefined();
+    expect(
+      retainSameShapeData({ scopeId: 'project-b', shape: { dimension: 'domain' } }, domains, {
+        queryKey: domainKey,
+      }),
     ).toBeUndefined();
   });
 });
