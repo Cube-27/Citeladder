@@ -1,22 +1,31 @@
 import { Children, type ReactNode } from 'react';
 
 import { pageNumberControls, useResizableTablePage } from '@/components/ui/pager';
+import type { DataTablePager } from '@/components/ui/data-table';
 
 export type DataTablePaging = Readonly<{ noun: string; resetKey?: string }>;
 
-export function useRowPaging(children: ReactNode, paging: DataTablePaging | undefined) {
+export function useRowPaging({
+  children,
+  paging,
+  pager,
+  pageSize,
+}: Readonly<{
+  children: ReactNode;
+  paging: DataTablePaging | undefined;
+  pager: DataTablePager | undefined;
+  pageSize: number | undefined;
+}>): Readonly<{ rows: ReactNode; pager?: DataTablePager; pageSize?: number }> {
   const rows = paging ? Children.toArray(children) : [];
-  const { page, setPage, pageCount, from, to, pageSize, pageSizeControl } = useResizableTablePage(
-    rows.length,
-    { resetKey: paging?.resetKey },
-  );
-  if (!paging) return null;
+  const client = useResizableTablePage(rows.length, { resetKey: paging?.resetKey });
+  if (!paging) return { rows: children, pager, pageSize };
+  const { page, setPage, pageCount, from, to } = client;
   return {
     rows: rows.slice(Math.max(0, from - 1), to),
-    pageSize: pageCount > 1 ? pageSize : undefined,
+    pageSize: pageCount > 1 ? client.pageSize : undefined,
     pager: {
       range: { from, to, total: rows.length, noun: paging.noun },
-      pageSize: pageSizeControl,
+      pageSize: client.pageSizeControl,
       onFirst: () => setPage(1),
       ...pageNumberControls(page, pageCount, setPage),
     },

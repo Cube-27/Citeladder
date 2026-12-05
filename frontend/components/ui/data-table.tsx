@@ -92,8 +92,8 @@ export function DataTable({
     scope: headingId,
     widths,
   });
-  const rowPaging = useRowPaging(children, paging);
-  const paged = pagingLayout(rowPaging?.pager ?? pager, rowPaging ? rowPaging.pageSize : pageSize);
+  const rowPaging = useRowPaging({ children, paging, pager, pageSize });
+  const paged = pagingLayout(rowPaging.pager, rowPaging.pageSize);
   const scroll = useScrollFrame({ label: parts.regionLabel, start: false });
   const replacing = replacingState(state);
   const tray = headerShown({
@@ -149,7 +149,7 @@ export function DataTable({
             pageSize={state?.kind === 'loading' ? pageSize : paged.pageSize}
           >
             <ShownColumnsContext value={shownKeys}>
-              {state === undefined ? (rowPaging?.rows ?? children) : null}
+              {state === undefined ? rowPaging.rows : null}
             </ShownColumnsContext>
           </DataTableBody>
         </DataTableFrame>
