@@ -89,6 +89,11 @@
       "default": 480,
       "exclusive_minimum": 0
     },
+    "scheduled_sync_enabled": {
+      "env": ["INTEGRATION_SCHEDULED_SYNC_ENABLED"],
+      "type": "bool",
+      "default": false
+    },
     "sync_cadence_seconds": {
       "env": ["INTEGRATION_SYNC_CADENCE_SECONDS"],
       "type": "float",
