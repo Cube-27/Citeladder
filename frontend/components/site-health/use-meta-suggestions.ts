@@ -10,6 +10,7 @@ import { useToast } from '@/components/ui/toast';
 import { mutationNoticeForError } from '@/lib/api/mutation-notice';
 import { siteHealthMutations, siteHealthQueries } from '@/lib/api/site-health-queries';
 import { formatCount, pluralCount } from '@/lib/format';
+import { META_SUGGESTION_POLL_MS } from '@/lib/config/site-health';
 import { useWorkspaceCapability } from '@/lib/project/project-context';
 
 function queuedMessage(result: MetaSuggestionRequestResponse) {
@@ -33,12 +34,14 @@ export function useMetaSuggestions({
   rule: MetaSuggestionRule;
   siteUrlIds: readonly string[];
 }>) {
-  const read = useQuery(
-    siteHealthQueries.metaSuggestions(workspaceId, crawlId, { groupId, siteUrlIds }),
-  );
   const mutation = useMutation(
     siteHealthMutations.requestMetaSuggestions(workspaceId, crawlId, groupId),
   );
+  const options = siteHealthQueries.metaSuggestions(workspaceId, crawlId, { groupId, siteUrlIds });
+  const read = useQuery({
+    ...options,
+    refetchInterval: mutation.isPending ? META_SUGGESTION_POLL_MS : options.refetchInterval,
+  });
   const toast = useToast();
   const allowed = useWorkspaceCapability('run');
   const asked = mutation.isPending ? mutation.variables : undefined;

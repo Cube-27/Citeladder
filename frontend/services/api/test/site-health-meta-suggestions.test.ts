@@ -10,6 +10,9 @@ import { createApp } from '../src/app.ts';
 import { policy } from '../src/config.ts';
 import { createModelGateway, gatewaySettings } from '../src/models/gateway.ts';
 import { metaSuggestionTask } from '../src/site-health/meta-suggestion-task.ts';
+import { generateMetaSuggestions } from '../src/site-health/meta-suggestion-execution.ts';
+import { interactiveSlots } from '../src/http/interactive-slots.ts';
+import { interactiveCapacity } from '../src/config/execution.ts';
 import { billingAccount, grant } from './prompt-fixtures.ts';
 import { asOwner, sessionToken, testConfig, testDatabase } from './support.ts';
 import { landFinalRevisions } from './site-health-finalize-fixtures.ts';
@@ -235,13 +238,14 @@ describe('Bulk title and meta suggestions', () => {
       .where('task_kind', '=', 'meta_suggestions')
       .execute();
     const later = [...ids].sort()[1]!;
-    let calls = 0;
+    let takeover: Promise<Response> | undefined;
     const model = fakeModel([SUGGESTED]);
     await metaSuggestionTask(model.gateway)(first!, {
       db,
       maxAttempts: 3,
       checkCancelled: async () => {
-        if (calls++ === 0) await generate(seed, groupId, { kind: 'pages', site_url_ids: [later] });
+        takeover ??= generate(seed, groupId, { kind: 'pages', site_url_ids: [later] });
+        await takeover;
       },
     });
     expect(model.io.fetch).toHaveBeenCalledTimes(1);
@@ -345,5 +349,61 @@ describe('Bulk title and meta suggestions', () => {
       { status: 'failed', error_code: 'ai_credits_exhausted' },
     ]);
     expect(model.io.fetch).not.toHaveBeenCalled();
+  });
+  it('drafts the pages of one batch at the same time', async () => {
+    const { seed, ids, groupId } = await siteWith(['/a', '/b', '/c']);
+    await generate(seed, groupId, { kind: 'all' });
+    let inFlight = 0;
+    const { promise: together, resolve: allIn } = Promise.withResolvers<void>();
+    const model = fakeModel([SUGGESTED]);
+    const send = model.io.fetch.getMockImplementation()!;
+    model.io.fetch.mockImplementation(async (...args) => {
+      if (++inFlight === ids.length) allIn();
+      await together;
+      return send(...args);
+    });
+    await runTasks(seed, model.gateway);
+    expect(inFlight).toBe(3);
+    const read = await suggestions(seed, groupId, ids);
+    expect(read.items.map((item) => item.suggestion?.status)).toEqual(['ready', 'ready', 'ready']);
+  });
+
+  it('drafts in the request while a slot is free and leaves the job queued when none is', async () => {
+    const { seed, ids, groupId } = await siteWith(['/a', '/b']);
+    const [a, b] = ids as [string, string];
+    const model = fakeModel([SUGGESTED]);
+    const ask = (siteUrlId: string) =>
+      generateMetaSuggestions(db, {
+        workspaceId: seed.workspaceId,
+        crawlId: seed.crawlId,
+        groupId,
+        userId: seed.userId,
+        request: { kind: 'pages', site_url_ids: [siteUrlId] },
+        config,
+        signal: new AbortController().signal,
+        gateway: model.gateway,
+      });
+    expect(await ask(a)).toEqual({ rule_id: TITLE, queued_count: 1, remaining_count: 0 });
+    const held = Array.from({ length: interactiveCapacity.slots }, () =>
+      interactiveSlots.acquire(),
+    );
+    try {
+      await ask(b);
+    } finally {
+      for (const slot of held) slot.release();
+    }
+    const read = await suggestions(seed, groupId, [a, b]);
+    expect(read.items.map((item) => [item.site_url_id, item.suggestion?.status])).toEqual([
+      [a, 'ready'],
+      [b, 'pending'],
+    ]);
+    const tasks = await db
+      .selectFrom('analytics_tasks')
+      .select('status')
+      .where('workspace_id', '=', seed.workspaceId)
+      .where('task_kind', '=', 'meta_suggestions')
+      .orderBy('created_at')
+      .execute();
+    expect(tasks.map((task) => task.status)).toEqual(['succeeded', 'queued']);
   });
 });

@@ -12,6 +12,7 @@ import { policy } from '../config.ts';
 import { metaSuggestionSystem } from '../config/meta-suggestions.ts';
 import type { Database } from '../db/database.ts';
 import { ApiError } from '../errors.ts';
+import { pooled } from '../lists.ts';
 import type { ModelGateway } from '../models/gateway.ts';
 import { ModelError } from '../models/http.ts';
 import { configuredGateway } from '../perception/model-call.ts';
@@ -135,28 +136,31 @@ export function metaSuggestionTask(
     );
     const brand = await projectBrand(db, task, projectId);
     const gateway = meterFor(db, task.workspace_id).gateway(raw, 'meta_suggestions');
-    for (const row of pending) {
-      await checkCancelled('meta_suggestion_call'); // NOSONAR
-      if (!(await stillPending(db, task, row.id))) continue; // NOSONAR
+    const halt: { stop: string | null; failure: { error: unknown } | null } = {
+      stop: null,
+      failure: null,
+    };
+    const draftRow = async (row: (typeof pending)[number]) => {
+      await checkCancelled('meta_suggestion_call');
+      if (!(await stillPending(db, task, row.id))) return;
       const evidence = pages.get(row.site_url_id);
-      if (!evidence) {
-        await settleSuggestion(db, task, {
-          row,
-          draft: { kind: 'failed', code: 'page_unavailable' },
-        }); // NOSONAR
-        continue;
-      }
-      try {
-        await settleSuggestion(db, task, {
-          row,
-          draft: await draft(gateway, { rule, evidence, brand }),
-        }); // NOSONAR
-      } catch (error) {
-        if (error instanceof ApiError && error.code && BATCH_STOPS.has(error.code))
-          return failPendingSuggestions(db, task, error.code);
-        throw error;
-      }
-    }
+      const result: SuggestionDraft = evidence
+        ? await draft(gateway, { rule, evidence, brand })
+        : { kind: 'failed', code: 'page_unavailable' };
+      await settleSuggestion(db, task, { row, draft: result });
+    };
+    await pooled(
+      pending,
+      (row) =>
+        draftRow(row).catch((error: unknown) => {
+          if (error instanceof ApiError && error.code && BATCH_STOPS.has(error.code))
+            halt.stop ??= error.code;
+          else halt.failure ??= { error };
+        }),
+      { concurrency: P.draft_concurrency, done: () => halt.stop !== null || halt.failure !== null },
+    );
+    if (halt.failure) throw halt.failure.error;
+    if (halt.stop) await failPendingSuggestions(db, task, halt.stop);
   };
 }
 

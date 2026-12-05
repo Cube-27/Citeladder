@@ -11,6 +11,7 @@ import { hash } from '../crypto-text.ts';
 import { getLogger } from '../logging.ts';
 import type { ModelGateway } from '../models/gateway.ts';
 import type { ResearchClient } from '../projects/research-evidence.ts';
+import { pooled } from '../lists.ts';
 import { publicUrl } from '../safe-fetch.ts';
 import { askModel, type Spend } from './model.ts';
 import { covers, hostOf, tableType, type PlannedQuery } from './plan.ts';
@@ -32,34 +33,6 @@ type Typed = Candidate & {
   classification: 'domain_table' | 'model';
 };
 export type ReadPage = Typed & { text: string; key: string; charCount: number };
-
-function settled<Result>(work: Promise<Result>): Promise<PromiseSettledResult<Result>> {
-  return work.then(
-    (value) => ({ status: 'fulfilled' as const, value }),
-    (reason: unknown) => ({ status: 'rejected' as const, reason }),
-  );
-}
-
-export async function pooled<Item, Result>(
-  items: readonly Item[],
-  work: (item: Item) => Promise<Result>,
-  done: () => boolean = () => false,
-): Promise<(PromiseSettledResult<Result> | undefined)[]> {
-  const results: (PromiseSettledResult<Result> | undefined)[] = Array.from({
-    length: items.length,
-  });
-  const queue = items.entries();
-  const lane = async () => {
-    while (!done()) {
-      const next = queue.next();
-      if (next.done) return;
-      const [index, item] = next.value;
-      results[index] = await settled(work(item)); // NOSONAR
-    }
-  };
-  await Promise.all(Array.from({ length: Math.min(cv.research_concurrency, items.length) }, lane));
-  return results;
-}
 
 type SearchHit = Awaited<ReturnType<ResearchClient['search']>>[number];
 
@@ -100,8 +73,10 @@ export async function searchCandidates(
   },
 ) {
   const limits = { maximum: input.perSearch, publishedAfter: input.since.toISOString() };
-  const outcomes = await pooled(input.queries, (planned) =>
-    client.search(planned.query, planned.site, limits),
+  const outcomes = await pooled(
+    input.queries,
+    (planned) => client.search(planned.query, planned.site, limits),
+    { concurrency: cv.research_concurrency },
   );
   const succeeded = outcomes.filter((outcome) => outcome?.status === 'fulfilled');
   input.spend.microusd += succeeded.length * KEENABLE_FEE;
@@ -197,7 +172,7 @@ export async function readPages(
         throw error;
       }
     },
-    () => claimed >= input.limit,
+    { concurrency: cv.research_concurrency, done: () => claimed >= input.limit },
   );
   return input.pages.flatMap((page, index) => {
     const outcome = outcomes[index];

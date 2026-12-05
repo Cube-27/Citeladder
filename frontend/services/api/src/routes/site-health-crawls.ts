@@ -30,7 +30,8 @@ import { crawlProjection } from '../site-health/reads/crawl-projection.ts';
 import { requireAdmitted } from '../site-health/reads/pages.ts';
 import { monitoredSet, rerunPage } from '../site-health/selection.ts';
 import { issueFixes, markIssueGroupFixed, rerunIssueGroup } from '../site-health/issue-fixes.ts';
-import { metaSuggestions, requestMetaSuggestions } from '../site-health/meta-suggestions.ts';
+import { metaSuggestions } from '../site-health/meta-suggestions.ts';
+import { generateMetaSuggestions } from '../site-health/meta-suggestion-execution.ts';
 import { defineGetRoute, definePostRoute, definePutRoute } from './define.ts';
 
 const family = 'site-health-crawls';
@@ -227,14 +228,16 @@ export const siteHealthCrawlRoutes = [
     response: metaSuggestionRequestResponseSchema,
     status: 202,
     capability: 'run',
-    async handle({ c, db }, { path }) {
+    async handle({ c, db, config }, { path }) {
       const request = await readBody(c, metaSuggestionGenerateRequestSchema);
-      return requestMetaSuggestions(db, {
+      return generateMetaSuggestions(db, {
         workspaceId: c.get('workspace').workspaceId,
         crawlId: path.crawl_id,
         groupId: path.group_id,
         userId: c.get('user').id,
         request,
+        config,
+        signal: c.req.raw.signal,
       });
     },
   }),

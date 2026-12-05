@@ -877,7 +877,10 @@ suggestion is saved once per project, page and rule in
 show the same row; a later request overwrites it. Reads never call a model.
 Generation is one queued `meta_suggestions` task of at most
 `META_SUGGESTION_BATCH_MAX` pages, each a metered gateway call charged in AI
-credits; running out of credits fails the task's remaining rows with that code.
+credits, drafted `draft_concurrency` at a time; running out of credits fails
+the task's remaining rows with that code. The generate request runs the task
+itself on an interactive slot; with no free slot or no configured model it
+leaves the task to the runner.
 A draft outside the rule's length range is not saved as ready. A suggestion is
 a draft: CiteLadder never publishes it.
 
