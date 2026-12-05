@@ -1,19 +1,22 @@
+import type { ReactNode } from 'react';
+
 import { TableHead } from '@/components/ui/table';
 import { Tooltip } from '@/components/ui/tooltip';
 
 import { ArrowDown } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
-type HeadOptions = { numeric?: boolean; desktopOnly?: boolean };
+type HeadOptions = { numeric?: boolean; desktopOnly?: boolean; resizer?: ReactNode };
 
 export function HintedTableHead({
   label,
   hint,
   numeric,
   desktopOnly,
+  resizer,
 }: Readonly<{ label: string; hint: string } & HeadOptions>) {
   return (
-    <TableHead numeric={numeric} desktopOnly={desktopOnly}>
+    <TableHead numeric={numeric} desktopOnly={desktopOnly} resizer={resizer}>
       <Tooltip content={hint} reach="tap">
         <button
           type="button"
@@ -41,8 +44,10 @@ export function SortableTableHead({
   hint,
   desktopOnly,
   className,
+  resizer,
 }: Readonly<{
   desktopOnly?: boolean;
+  resizer?: ReactNode;
   label: string;
   active: boolean;
   descending: boolean;
@@ -89,6 +94,7 @@ export function SortableTableHead({
       desktopOnly={desktopOnly}
       aria-sort={ariaSort}
       className={cn('group', className)}
+      resizer={resizer}
     >
       {hint ? (
         <Tooltip content={hint} reach="tap">

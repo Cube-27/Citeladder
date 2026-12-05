@@ -153,10 +153,11 @@ export function TableHead({
   stackOnPhone = false,
   scope = 'col',
   ground,
+  resizer,
   ...props
 }: Readonly<
   ThHTMLAttributes<HTMLTableCellElement> &
-    CellOptions & { stackOnPhone?: boolean; ground?: 'draft' }
+    CellOptions & { stackOnPhone?: boolean; ground?: 'draft'; resizer?: ReactNode }
 >) {
   return (
     <th
@@ -175,6 +176,7 @@ export function TableHead({
       )}
     >
       {children}
+      {resizer}
     </th>
   );
 }

@@ -48,6 +48,36 @@ function SelectablePrompts() {
 }
 
 describe('DataTable', () => {
+  it('resizes a column from the keyboard, writes its width into the column rules, and resets on Escape', () => {
+    render(
+      <DataTable
+        title="Prompts"
+        columns={[
+          { key: 'prompt', label: 'Prompt' },
+          { key: 'runs', label: 'Runs', kind: 'number' },
+        ]}
+      >
+        <TableRow>
+          <TableCell>{PROMPTS[0]}</TableCell>
+          <TableCell>3</TableCell>
+        </TableRow>
+      </DataTable>,
+    );
+    expect(screen.queryByRole('button', { name: /^Resize Runs/ })).not.toBeInTheDocument();
+    const handle = screen.getByRole('button', { name: 'Resize Prompt' });
+    fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    fireEvent.keyDown(handle, { key: 'ArrowRight' });
+    expect(handle).toHaveAccessibleName('Resize Prompt, 80 pixels');
+    const rules = () =>
+      document.adoptedStyleSheets
+        .flatMap((sheet) => [...sheet.cssRules].map((rule) => rule.cssText))
+        .join('\n');
+    expect(rules()).toContain('width: 80px');
+    fireEvent.keyDown(handle, { key: 'Escape' });
+    expect(handle).toHaveAccessibleName('Resize Prompt');
+    expect(rules()).not.toContain('width: 80px');
+  });
+
   it('pins the selection column together with the first', () => {
     const { container } = render(
       <DataTable
