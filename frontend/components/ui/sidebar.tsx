@@ -48,7 +48,7 @@ export function SidebarFrame({
         </div>
         {mode}
         {nav}
-        <div className="labelled:gap-0.5 flex shrink-0 flex-col">
+        <div className="labelled:gap-0.5 border-rule flex shrink-0 flex-col border-t pt-2">
           <div className="labelled:flex-row labelled:items-center flex min-w-0 flex-col gap-0.5">
             <div className="labelled:flex-1 min-w-0">{foot}</div>
             <SidebarCollapseToggle />
@@ -310,7 +310,7 @@ export function SidebarIdentButton({
       data-sidebar-ident=""
       aria-current={current ? 'page' : undefined}
       className={cn(
-        'focus-ring text-ink not-data-[state=open]:hover:overlay-hover data-[state=open]:overlay-pressed disabled:text-ink-2 labelled:w-full labelled:h-control-lg labelled:justify-start labelled:px-(--spacing-nav-row-x) rounded-control flex h-rail-button w-rail-button min-w-0 items-center justify-center gap-(--spacing-nav-gap) text-left transition-colors disabled:pointer-events-none',
+        'focus-ring text-ink not-data-[state=open]:hover:overlay-hover data-[state=open]:overlay-pressed disabled:text-ink-2 labelled:w-full labelled:h-control-lg labelled:justify-start labelled:gap-3 labelled:px-(--spacing-nav-row-x) rounded-control flex h-rail-button w-rail-button min-w-0 items-center justify-center gap-(--spacing-nav-gap) text-left transition-colors disabled:pointer-events-none',
         current && CURRENT_FILL,
         className,
       )}
@@ -318,7 +318,7 @@ export function SidebarIdentButton({
     >
       <span
         data-sidebar-lead=""
-        className="flex w-(--spacing-nav-icon) shrink-0 justify-center *:shrink-0"
+        className="flex min-w-(--spacing-nav-icon) shrink-0 justify-center *:shrink-0"
       >
         {lead}
       </span>
@@ -334,7 +334,7 @@ export function SidebarIdentButton({
               {title}
             </span>
             {meta ? (
-              <span data-sidebar-text="meta" className="text-caption text-ink-2 truncate">
+              <span data-sidebar-text="meta" className="text-caption text-ink-2 -mt-0.5 truncate">
                 {meta}
               </span>
             ) : null}
