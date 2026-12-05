@@ -355,7 +355,14 @@ export function TableRowHeader({
   className,
 }: Readonly<{ children: ReactNode; className?: string }>) {
   return (
-    <th scope="row" className={cn(cellClasses({ numeric: true }), 'text-left', className)}>
+    <th
+      scope="row"
+      className={cn(
+        textRoleClass('value'),
+        'px-cell-x py-cell-y text-left align-middle',
+        className,
+      )}
+    >
       {isPlainText(children) ? <ClampText rowTitle>{children}</ClampText> : children}
     </th>
   );

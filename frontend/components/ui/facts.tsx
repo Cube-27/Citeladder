@@ -47,7 +47,7 @@ const TERM = {
 const VALUE = textRoleClass('value');
 
 const DETAIL = {
-  ruled: cn(VALUE, 'min-w-0'),
+  ruled: cn(VALUE, 'min-w-0 site:text-body'),
   inline: cn(VALUE, 'min-w-0'),
   spread: VALUE,
   columns: cn(
