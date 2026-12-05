@@ -31,7 +31,6 @@ export const INTEGRATIONS: readonly Integration[] = [
     mark: { kind: 'image', src: '/brand/integrations/google.png' },
   },
   { title: 'DataForSEO', mark: { kind: 'image', src: '/brand/integrations/dataforseo.png' } },
-  { title: 'cloro', mark: { kind: 'image', src: '/brand/integrations/cloro.png' } },
   { title: 'MCP clients', mark: { kind: 'mcp' } },
   { title: 'Shopify', mark: { kind: 'image', src: '/brand/integrations/shopify.png' } },
   { title: 'Anthropic', mark: { kind: 'engine', engine: 'claude' } },
