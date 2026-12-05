@@ -4,7 +4,6 @@
 :root:not([data-public-surface]) [data-sidebar-state='expanded'] [data-sidebar-ident-cell] {
   margin: calc(-2 * var(--spacing)) calc(-1 * var(--spacing-sidebar-pad)) 0;
   padding-inline: var(--spacing-sidebar-pad);
-  border-bottom: var(--rule-width) solid var(--color-rule);
 }
 :root:not([data-public-surface])
   [data-sidebar-frame]

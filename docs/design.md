@@ -335,17 +335,20 @@ Pages are placed into these layouts, never arranged by hand (AR-10).
 
 - **Shell.** Sidebar 240 (owner, 2026-11-28, D15) on `ground` (200 below
   1280), 12 padding, a `rule` hairline on its inner edge: header row as tall
-  as the page header (workspace switcher, settings icon) over a hairline, the
-  Dashboard | Agent segmented control, 32-high nav rows with 16px icons in
+  as the page header (workspace switcher, settings icon) with no hairline
+  under it (owner, 2026-12-05), the Dashboard | Agent segmented control (a
+  `control-edge` outline on the tray and on the current segment, no shadow), 32-high nav rows with 16px icons in
   `ink-2` (`ink` on hover; the current row `ink` at 500 on a grey
   `nav-current` fill with no shadow), 12px group labels, foot with
-  Integrations (the collapse toggle at its end) and the account (AR-8). The
+  Integrations (the collapse toggle at its end) and the account (AR-8): an
+  accent avatar with the name's initial, then "Name · Workspace" on one line
+  and a down chevron (owner, 2026-12-05). The
   main column sits flush beside the sidebar (owner, 2026-11-28, #1304): no
   inset, radius or edge, `page` fill, the page's only scroller: the window never scrolls and nothing
   shows below the panel (owner, 2026-11-23). Scrollbars are the browser's thin
   bar, shown on hover. Dragging the sidebar's edge draws no line. Below 900 the column fills the
   window and the header's menu button opens the sidebar in a drawer.
-- **Page header**, 56 high (52 below 900 or under a coarse pointer), on `page` with a `rule` hairline under it across
+- **Page header**, 52 high (owner, 2026-12-05), on `page` with a `rule` hairline under it across
   the panel, its two ends padded 24 from the panel edges on every page
   whatever the page width (owner, 2026-11-22): the page title as a breadcrumb
   (section › page; a record adds its collection, and its name
