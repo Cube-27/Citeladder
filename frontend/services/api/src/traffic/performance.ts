@@ -16,7 +16,7 @@ import { addDays, inclusiveDays } from '../calendar-days.ts';
 import { numberOrNull } from './accumulators.ts';
 import { hash } from '../crypto-text.ts';
 import { record } from '../db/json.ts';
-import { compareText } from '../text-order.ts';
+import { generationStart, lastSynced } from './last-synced.ts';
 
 const p = policy.traffic;
 const integer = (value: unknown) => {
@@ -100,15 +100,13 @@ async function selectedDates(
     return row ? [row.start, row.end] : null;
   }
   if (range === p.PERFORMANCE_RANGE_LAST_SYNCED) {
-    const row = await new WorkspaceScope(scope.workspaceId)
-      .selectFrom(db, 'integration_metric_rows')
-      .select([isoDateText(sql`min(date)`).as('start'), isoDateText(sql`max(date)`).as('end')])
-      .where('project_id', '=', scope.projectId)
-      .where('dataset', 'in', p.TRAFFIC_CONSUMED_DATASETS)
+    const wanted = await lastSynced(db, scope);
+    if (!wanted) return null;
+    const built = await query
+      .where('window_start', '=', generationStart(wanted.earliest))
+      .where('window_end', '<=', sql<Date>`${wanted.window[1]}::date`)
       .executeTakeFirst();
-    if (!row?.start || !row.end) return null;
-    const floor = addDays(row.end, -(p.TRAFFIC_MAX_WINDOW_DAYS - 1));
-    return [compareText(row.start, floor) > 0 ? row.start : floor, row.end];
+    return built ? [built.start, built.end] : wanted.window;
   }
   if (range in extended) {
     const anchor = await query

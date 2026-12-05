@@ -239,10 +239,14 @@ decided per day: a total, series bucket or table row keeps its zeros when any
 of its days has a partition that can observe one, and only a range with no
 such day reads null. Unreported, missing or flagged days otherwise leave the
 range partial, as its per-day quality records, without nulling it.
-Refresh writes under a per-project advisory lock and also re-projects every
-persisted non-preset window (earlier sync windows, Demand windows and custom
-ranges) overlapping its trigger window, so a revised day never leaves a custom
-range stale. A separate performance_range_projection task creates a custom/comparison
+Refresh writes under a per-project advisory lock. It also builds the
+last-synced window (the default range: earliest imported day, capped at the
+maximum window, to the latest), replacing that window's earlier generations,
+and re-projects every other persisted non-preset window (earlier sync windows,
+Demand windows and custom ranges) overlapping its trigger window, so a revised
+day never leaves a custom range stale. The last-synced read renders the newest
+built generation, so new imports show after their refresh and never start a
+display build. A separate performance_range_projection task creates a custom/comparison
 display snapshot from stored evidence only; it does not sync providers, refresh
 Demand or enqueue verification. Exact windows cannot fall back to an unrelated
 snapshot. A custom end after the latest imported date is clamped to it, a range

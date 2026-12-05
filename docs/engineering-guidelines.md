@@ -467,6 +467,23 @@ retained state grows with metric rows instead of output keys. A keyset whose
 crawl's pages, or a lookup led by the growing side instead of the batch. A new entitlement
 ceiling without a matching `SITE_HEALTH_SCALE_PAGES` run.
 
+### The default view is built by the refresh, never by its first read
+
+**Rule:** Whatever a screen shows by default is a target of the refresh that
+follows the import, and the read renders the newest built version until the
+next one lands. On-demand builds are only for windows a person picked. A
+refresh's re-projection set stays bounded: a window it replaces is deleted,
+not rebuilt again on every later refresh.
+**Why:** 2026-12-05: Performance's default "last synced" window ended on the
+latest GA4 day, which no refresh built, so every page load after a sync started
+a whole-history display build inside the request. Each build passed the 30 s
+read timeout, retried, and collided with the post-sync refresh, which also
+rebuilt every earlier last-synced generation it overlapped. Database CPU hit
+84%, every screen timed out, and the page showed its skeleton for an hour.
+**Check:** A default range or selection whose window no refresh target
+produces. A read that turns "not built yet" into an enqueue. A refresh target
+list that grows with the number of past syncs or page views.
+
 ### A tool result is sized for the model that reads it
 
 **Rule:** An Agent or MCP read returns rows at the grain its question needs

@@ -28,6 +28,12 @@ import { subjectXactLock } from '../db/advisory-lock.ts';
 import { fitsIndexKey } from '../db/index-key.ts';
 import { projectHosts } from '../integrations/host-scope.ts';
 import { readReferralClassifications } from '../referrals/persisted.ts';
+import {
+  generationStart,
+  lastSynced as readLastSynced,
+  lastSyncedStart,
+  type LastSynced,
+} from './last-synced.ts';
 
 const p = policy.traffic;
 type TargetWindow = {
@@ -188,11 +194,27 @@ function presetTargets(anchor: string): TargetWindow[] {
   );
 }
 
+function lastSyncedTargets(
+  planned: readonly TargetWindow[],
+  lastSynced: LastSynced | null,
+): TargetWindow[] {
+  if (!lastSynced) return [];
+  const [start, end] = lastSynced.window;
+  return p.TRAFFIC_SNAPSHOT_GRANULARITIES.filter(
+    (grain) => !planned.some((t) => t.start === start && t.end === end && t.grain === grain),
+  ).map((grain) => ({ start, end, grain, preset: null, verifies: false }));
+}
+
+function isGeneration(lastSynced: LastSynced | null, window: PersistedWindow) {
+  return lastSynced !== null && window.start === lastSyncedStart(lastSynced.earliest, window.end);
+}
+
 function planTargets(input: {
   displayOnly: boolean;
   windowStart: string;
   windowEnd: string;
   anchor: string | null;
+  lastSynced: LastSynced | null;
   existing: readonly string[];
   overlapping: readonly PersistedWindow[];
 }) {
@@ -206,6 +228,7 @@ function planTargets(input: {
     verifies: !input.displayOnly && grain === p.TRAFFIC_DEFAULT_GRANULARITY,
   }));
   if (!input.displayOnly && input.anchor) targets.push(...presetTargets(input.anchor));
+  targets.push(...lastSyncedTargets(targets, input.lastSynced));
   const add = (
     start: string,
     end: string,
@@ -228,7 +251,10 @@ function planTargets(input: {
     add(...demandWindow, p.TRAFFIC_DEFAULT_GRANULARITY, null, false);
   const planned = new Set(targets.map((t) => `${t.start}|${t.end}|${t.grain}`));
   for (const window of input.overlapping)
-    if (!planned.has(`${window.start}|${window.end}|${window.granularity}`))
+    if (
+      !isGeneration(input.lastSynced, window) &&
+      !planned.has(`${window.start}|${window.end}|${window.granularity}`)
+    )
       add(window.start, window.end, window.granularity, null, false);
   return { targets, demandWindow };
 }
@@ -308,6 +334,7 @@ function executor(displayOnly: boolean): Executor {
       .where('project_id', '=', projectId)
       .executeTakeFirst();
     const anchor = await searchConsoleAnchor(db, task.workspace_id, projectId);
+    const lastSynced = displayOnly ? null : await readLastSynced(db, partitionScope);
     const existing = displayOnly
       ? await scope
           .selectFrom(db, 'traffic_snapshots')
@@ -337,6 +364,7 @@ function executor(displayOnly: boolean): Executor {
       windowStart,
       windowEnd,
       anchor,
+      lastSynced,
       existing: existing.map((row) => row.granularity),
       overlapping,
     });
@@ -369,6 +397,15 @@ function executor(displayOnly: boolean): Executor {
     await checkCancelled('snapshot write');
     await db.transaction().execute(async (trx) => {
       await subjectXactLock(trx, `traffic_snapshot:${projectId}`);
+      if (lastSynced)
+        await trx
+          .deleteFrom('traffic_snapshots')
+          .where('workspace_id', '=', task.workspace_id)
+          .where('project_id', '=', projectId)
+          .where('preset_window_days', 'is', null)
+          .where('window_start', '=', generationStart(lastSynced.earliest))
+          .where('window_end', '<', sql<Date>`${lastSynced.window[1]}::date`)
+          .execute();
       const allQuality: Quality = {};
       const qualityScope = { workspaceId: task.workspace_id, projectId, ...textSpan(targets) };
       const mapped = await mappedProviders(trx, partitionScope);
