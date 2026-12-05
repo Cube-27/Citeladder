@@ -101,7 +101,7 @@ export const AI_INSTRUCTIONS: readonly ReferenceSection[] = [
     ],
     sources: [
       { label: 'Current pricing', href: '/pricing' },
-      { label: 'Visibility guide', href: docsHref('/visibility/') },
+      { label: 'Visibility guide', href: docsHref('/insights/') },
       { label: 'Enterprise enquiries', href: '/enterprise' },
     ],
   },
@@ -185,7 +185,7 @@ export const REFERENCE_ENTITIES: readonly ReferenceEntity[] = [
       name: 'AI Visibility',
       description:
         'Observed brand mentions, citations, and competitor presence in tracked AI answers, with the underlying responses available for inspection.',
-      guide: 'visibility',
+      guide: 'insights',
       relation: {
         label: 'Observes',
         target: entity('Mentions and citations', 'mentions-and-citations'),
@@ -208,7 +208,7 @@ export const REFERENCE_ENTITIES: readonly ReferenceEntity[] = [
       name: 'Search Demand',
       description:
         'Connected Google Search Console and GA4 evidence that helps teams investigate demand alongside owned pages.',
-      guide: 'demand',
+      guide: 'keyword-research',
     },
     {
       name: 'Agent',

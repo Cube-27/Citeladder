@@ -12,6 +12,19 @@ const root = process.argv[2]
   ? pathToFileURL(`${resolve(process.argv[2])}${sep}`)
   : new URL('../apps/marketing/dist/', import.meta.url);
 const files = await readdir(new URL('client/', root), { recursive: true });
+const docsRedirects = new Set(
+  (await readFile(new URL('../apps/docs/public/_redirects', import.meta.url), 'utf8'))
+    .split('\n')
+    .map((line) => line.trim().split(/\s+/u)[0])
+    .filter((path) => path?.startsWith('/')),
+);
+function parsedUrl(value) {
+  try {
+    return new URL(value);
+  } catch {
+    return null;
+  }
+}
 const localEnvs = await Promise.all(
   ['.env', '.env.local', '.env.production', '.env.production.local'].map((name) =>
     readFile(new URL(`../${name}`, import.meta.url), 'utf8').then(
@@ -33,14 +46,14 @@ const privateNames = new Set([
 for (const file of files) {
   if (/\.(js|html)$/.test(file)) {
     const content = await readFile(new URL(`client/${file}`, root), 'utf8'); // NOSONAR
-    const urls = content.match(/https?:\/\/[^\s"'`<>\\]+/gu) ?? [];
-    const hasMailEndpoint = urls.some((value) => {
-      try {
-        return new URL(value).hostname === 'api.resend.com';
-      } catch {
-        return false;
-      }
-    });
+    const urls = (content.match(/https?:\/\/[^\s"'`<>\\]+/gu) ?? []).map(parsedUrl);
+    const hasMailEndpoint = urls.some((url) => url?.hostname === 'api.resend.com');
+    const redirected = urls.find(
+      (url) => url?.hostname.startsWith('docs.') && docsRedirects.has(url.pathname),
+    );
+    if (file.endsWith('.html') && redirected) {
+      throw new Error(`${file} links to the redirected docs URL ${redirected}; link its target.`);
+    }
     if (content.includes('RESEND_API_KEY') || hasMailEndpoint) {
       throw new Error(`Server-only contact email code in marketing client output: ${file}`);
     }

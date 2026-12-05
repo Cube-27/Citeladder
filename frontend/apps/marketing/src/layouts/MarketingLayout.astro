@@ -5,6 +5,7 @@ import '@/apps/marketing/src/site-backdrop.css';
 import '@/apps/marketing/src/site-grid.css';
 import GoogleAnalytics from '@/components/analytics/GoogleAnalytics.astro';
 import CookieBanner from '@/components/marketing/chrome/CookieBanner.astro';
+import SocialMeta from '@/components/content/SocialMeta.astro';
 import SpeculationRules from '@/components/content/SpeculationRules.astro';
 import PublicFonts from '@/components/marketing/chrome/PublicFonts.astro';
 import SiteNav from '@/components/marketing/chrome/SiteNav.astro';
@@ -16,13 +17,7 @@ import {
   websiteJsonLd,
   type JsonLdObject,
 } from '@/lib/seo/json-ld';
-import {
-  absoluteUrl,
-  DEFAULT_SOCIAL_IMAGE,
-  SITE_DESCRIPTION,
-  SITE_NAME,
-  SITE_TAGLINE,
-} from '@/lib/seo/site';
+import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from '@/lib/seo/site';
 
 interface Props {
   title?: string;
@@ -62,9 +57,7 @@ const socialTitle = [` · ${SITE_NAME}`, ` | ${SITE_NAME}`].reduce(
   (value, suffix) => (value.endsWith(suffix) ? value.slice(0, -suffix.length) : value),
   title,
 );
-const socialImage = image ? { path: image, alt: imageAlt || socialTitle } : DEFAULT_SOCIAL_IMAGE;
-const imageUrl = absoluteUrl(socialImage.path) ?? undefined;
-const resolvedTwitterCard = twitterCard ?? (imageUrl ? 'summary_large_image' : 'summary');
+const socialImage = image ? { path: image, alt: imageAlt || socialTitle } : undefined;
 const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 const sharedJsonLd = [organizationJsonLd(), websiteJsonLd(), softwareApplicationJsonLd()].filter(
   (data): data is JsonLdObject => data !== null,
@@ -87,23 +80,18 @@ const sharedJsonLd = [organizationJsonLd(), websiteJsonLd(), softwareApplication
     <PublicFonts />
     <SpeculationRules />
     <title>{title}</title>
-    <meta property="og:title" content={socialTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:type" content={openGraphType} />
-    <meta property="og:site_name" content={SITE_NAME} />
-    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
-    {imageUrl && <meta property="og:image" content={imageUrl} />}
-    {imageUrl && <meta property="og:image:width" content="1080" />}
-    {imageUrl && <meta property="og:image:height" content="630" />}
-    {imageUrl && <meta property="og:image:alt" content={socialImage.alt} />}
+    <SocialMeta
+      title={socialTitle}
+      description={description}
+      type={openGraphType}
+      url={canonicalUrl}
+      image={socialImage}
+      twitterCard={twitterCard}
+    />
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}
     {modifiedTime && <meta property="article:modified_time" content={modifiedTime} />}
     {author && <meta property="article:author" content={author} />}
     {tags.map((tag) => <meta property="article:tag" content={tag} />)}
-    <meta name="twitter:card" content={resolvedTwitterCard} />
-    <meta name="twitter:title" content={socialTitle} />
-    <meta name="twitter:description" content={description} />
-    {imageUrl && <meta name="twitter:image" content={imageUrl} />}
     {robots && <meta name="robots" content={robots} />}
     {sharedJsonLd.map((data) => (
       <script type="application/ld+json" set:html={serializeJsonLd(data)} />
