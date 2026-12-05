@@ -21,6 +21,19 @@ export const PRODUCT_COLUMNS = [
     label: 'Position',
     hint: 'Its mean rank in the prompt runs that ranked it; a carousel rank counts first.',
   },
+  { key: 'gtin', label: 'GTIN', hint: 'Whether the catalog lists a GTIN for it or a variant.' },
+  { key: 'catalog_brand', label: 'Catalog brand', hint: 'Whether the catalog names its brand.' },
+  {
+    key: 'description_chars',
+    label: 'Description length',
+    hint: 'Characters in the catalog description.',
+  },
+  {
+    key: 'category_depth',
+    label: 'Category depth',
+    hint: 'Levels in its deepest catalog category path.',
+  },
+  { key: 'image_count', label: 'Images', hint: 'Images its catalog source lists.' },
   {
     key: 'mentioned_price',
     label: 'Mentioned price',
@@ -63,6 +76,16 @@ function catalogPrice(row: CommerceProductRow): ProductCell {
   return { kind: 'value', text: `${min}–${formatAmount(price.max, price.currency)}` };
 }
 
+type FeedKey = keyof NonNullable<CommerceProductRow['feed']>;
+
+function feedCell(row: CommerceProductRow, key: FeedKey): ProductCell {
+  if (row.feed === null) return missing('not_applicable');
+  const value = row.feed[key];
+  if (value === null) return missing('unknown');
+  if (typeof value === 'boolean') return { kind: 'value', text: value ? 'Yes' : 'No' };
+  return { kind: 'value', text: formatCount(value) };
+}
+
 function merchantList(row: CommerceProductRow): ProductCell {
   if (!row.merchants.length) return missing('none');
   const text = row.merchants
@@ -71,7 +94,24 @@ function merchantList(row: CommerceProductRow): ProductCell {
   return { kind: 'value', text };
 }
 
+const FEED_FIELDS = {
+  gtin: 'gtin',
+  catalog_brand: 'brand',
+  description_chars: 'description_chars',
+  category_depth: 'category_depth',
+  image_count: 'image_count',
+} as const satisfies Partial<Record<ProductColumnKey, FeedKey>>;
+type FeedColumn = keyof typeof FEED_FIELDS;
+const isFeedColumn = (key: ProductColumnKey): key is FeedColumn => key in FEED_FIELDS;
+
 export function productCell(row: CommerceProductRow, key: ProductColumnKey): ProductCell {
+  return isFeedColumn(key) ? feedCell(row, FEED_FIELDS[key]) : metricCell(row, key);
+}
+
+function metricCell(
+  row: CommerceProductRow,
+  key: Exclude<ProductColumnKey, FeedColumn>,
+): ProductCell {
   switch (key) {
     case 'visibility':
       return figureCell(row.visibility, formatPercent);

@@ -41,15 +41,20 @@ Choose **Edit product** on a product's page or row to change its name, brand, de
 
 **Export** downloads the rows on screen. Check catalog products and choose **Find competitors** to start competitor discovery for up to 10 at once. On a product seen only in AI answers, **Add to tracking** approves it as a competitor.
 
-| Metric          | Meaning                                                                                      |
-| --------------- | -------------------------------------------------------------------------------------------- |
-| Visibility      | Answers in scope that named the product, divided by all answers in scope                     |
-| Appearances     | Answers that named the product; 0 is a real zero                                             |
-| Win rate        | Ordered appearances at first place, divided by ordered appearances                           |
-| Position        | Mean best place over ordered appearances                                                     |
-| Mentioned price | Median price the answers quoted, in the catalog currency; other currencies are counted apart |
-| Catalog price   | Your catalog price, or its range across variants                                             |
-| Merchants       | The merchant sites the answers send shoppers to                                              |
+| Metric             | Meaning                                                                                      |
+| ------------------ | -------------------------------------------------------------------------------------------- |
+| Visibility         | Answers in scope that named the product, divided by all answers in scope                     |
+| Appearances        | Answers that named the product; 0 is a real zero                                             |
+| Win rate           | Ordered appearances at first place, divided by ordered appearances                           |
+| Position           | Mean best place over ordered appearances                                                     |
+| Mentioned price    | Median price the answers quoted, in the catalog currency; other currencies are counted apart |
+| Catalog price      | Your catalog price, or its range across variants                                             |
+| Merchants          | The merchant sites the answers send shoppers to                                              |
+| GTIN               | Whether your catalog lists a GTIN for the product or one of its variants                     |
+| Catalog brand      | Whether your catalog names the product's brand                                               |
+| Description length | Characters in the catalog description                                                        |
+| Category depth     | Levels in the product's deepest catalog category path                                        |
+| Images             | Images the catalog source lists; unknown when the source doesn't say                         |
 
 A product counts once per answer, at its best place. Win rate only counts answers the product appears in, so a product named in 3% of answers can still win a third of those. A recommendation in prose or an unordered list has no place, so position and win rate can be unavailable even when a product appears. With no answer in scope, visibility is unavailable rather than zero. Branded comparison prompts stay out of these numbers, because they name your brand by design.
 

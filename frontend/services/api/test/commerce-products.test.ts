@@ -161,6 +161,13 @@ describe('Products table read', () => {
       { domain: 'runnerstore.com', count: 2 },
       { domain: 'shoes.example.eu', count: 1 },
     ]);
+    expect(road!.feed).toEqual({
+      gtin: false,
+      brand: true,
+      description_chars: 0,
+      category_depth: 1,
+      image_count: null,
+    });
     expect(trail).toMatchObject({
       category_ids: [trailCategory],
       catalog_price: null,
@@ -176,6 +183,32 @@ describe('Products table read', () => {
       ['Rival Pacer', 'approved_competitor', 2, 0.5, 0.5, 1.5],
       ['Acme Trail Climber', 'owned', 1, 0.25, 0, 3],
       ['Zoom Glide', 'ai_observed_competitor', 0, 0, null, null],
+    ]);
+    expect(body.items.map((row) => row.feed === null)).toEqual([false, true, false, true]);
+  });
+
+  it('reads feed signals from the catalog record: a variant GTIN, the deepest path and a real zero image count', async () => {
+    const shop = await auditTenant(db, fixtures);
+    await importCatalog(
+      db,
+      { workspaceId: shop.workspaceId, projectId: shop.projectId },
+      [
+        'id,item_group_id,title,brand,description,price,link,image_link,additional_image_link,gtin,product_type',
+        'R-9,R,Road Runner,Acme,Light road shoe,120 USD,https://shop.example/products/road,https://cdn.example/r.png,https://cdn.example/r2.png,0012345678905,Footwear > Running > Road',
+        'S-1,,Wool Sock,,,12 USD,https://shop.example/products/sock,,,,',
+      ].join('\n'),
+      'merchant_center',
+    );
+    const { body } = await read(shop, 'window=90');
+    expect(body.items.map((row) => [row.name, row.feed])).toEqual([
+      [
+        'Road Runner',
+        { gtin: true, brand: true, description_chars: 15, category_depth: 3, image_count: 2 },
+      ],
+      [
+        'Wool Sock',
+        { gtin: false, brand: false, description_chars: 0, category_depth: 0, image_count: 0 },
+      ],
     ]);
   });
 

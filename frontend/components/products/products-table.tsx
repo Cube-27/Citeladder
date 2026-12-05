@@ -53,6 +53,11 @@ const SORTABLE: Partial<Record<ProductColumnKey, CommerceProductSort>> = {
 };
 
 const LOW_PRIORITY: ReadonlySet<ProductColumnKey> = new Set([
+  'gtin',
+  'catalog_brand',
+  'description_chars',
+  'category_depth',
+  'image_count',
   'mentioned_price',
   'catalog_price',
   'merchants',
@@ -62,6 +67,11 @@ const COLUMN_WIDTHS: Record<ProductColumnKey, DataTableColumn['width']> = {
   appearances: 'shortMetric',
   win_rate: 'shortMetric',
   position: 'shortMetric',
+  gtin: 'shortMetric',
+  catalog_brand: 'shortMetric',
+  description_chars: 'figure',
+  category_depth: 'figure',
+  image_count: 'shortMetric',
   mentioned_price: 'figure',
   catalog_price: 'figure',
   merchants: 'category',

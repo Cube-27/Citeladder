@@ -81,7 +81,68 @@ const rowSchema = z.object({
   price_other: z.number().int().nullable(),
   merchants: z.array(z.object({ domain: z.string(), count: z.number().int() })).nullable(),
   category_ids: z.array(z.uuid()).nullable(),
+  feed_gtin: z.boolean().nullable(),
+  feed_brand: z.boolean().nullable(),
+  feed_description_chars: z.number().int().nullable(),
+  feed_category_depth: z.number().int().nullable(),
+  feed_image_count: z.number().int().nullable(),
 });
+
+type FeedRow = Pick<
+  z.infer<typeof rowSchema>,
+  | 'kind'
+  | 'feed_gtin'
+  | 'feed_brand'
+  | 'feed_description_chars'
+  | 'feed_category_depth'
+  | 'feed_image_count'
+>;
+
+function feedSignals(row: FeedRow) {
+  if (
+    row.kind !== 'owned' ||
+    row.feed_gtin === null ||
+    row.feed_brand === null ||
+    row.feed_description_chars === null ||
+    row.feed_category_depth === null
+  )
+    return null;
+  return {
+    gtin: row.feed_gtin,
+    brand: row.feed_brand,
+    description_chars: row.feed_description_chars,
+    category_depth: row.feed_category_depth,
+    image_count: row.feed_image_count,
+  };
+}
+
+function feedLateral(scope: CommerceScope) {
+  const ws = scope.workspaceId,
+    project = scope.projectId;
+  return sql`
+      LEFT JOIN LATERAL (
+        SELECT (coalesce(p.gtin, '') <> ''
+                  OR jsonb_path_exists(p.variants, '$[*].gtin ? (@ != "")')) AS gtin,
+               p.brand <> '' AS brand,
+               char_length(p.description)::int AS description_chars,
+               p.image_count,
+               (WITH RECURSIVE up(id, depth) AS (
+                  SELECT m.category_id, 1
+                  FROM commerce_product_categories m
+                  JOIN commerce_categories c ON c.id = m.category_id AND c.workspace_id = m.workspace_id
+                  WHERE m.workspace_id = ${ws} AND m.project_id = ${project}
+                    AND m.product_id = p.id AND c.normalized_name <> ${UNCATEGORIZED_KEY}
+                  UNION ALL
+                  SELECT c.parent_category_id, up.depth + 1
+                  FROM up JOIN commerce_categories c ON c.id = up.id
+                  WHERE c.workspace_id = ${ws} AND c.parent_category_id IS NOT NULL
+                ) CYCLE id SET looped USING trail
+                SELECT coalesce(max(depth), 0)::int FROM up WHERE NOT looped) AS category_depth
+        FROM commerce_products p
+        WHERE k.kind = 'owned' AND p.id = k.holder_id
+          AND p.workspace_id = ${ws} AND p.project_id = ${project}
+      ) feed ON true`;
+}
 
 const ESCAPED_MATCH = String.raw`\$&`;
 const likePattern = (text: string) => `%${text.replaceAll(/[\\%_]/gu, ESCAPED_MATCH)}%`;
@@ -280,7 +341,10 @@ export async function productMetrics(db: Database, scope: CommerceScope, query: 
              k.catalog_price, k.catalog_price_max, k.catalog_currency,
              cur.currency AS price_currency, price.median AS price_median,
              price.quoted AS price_quoted, price.other AS price_other,
-             merch.merchants, cats.category_ids
+             merch.merchants, cats.category_ids,
+             feed.gtin AS feed_gtin, feed.brand AS feed_brand,
+             feed.description_chars AS feed_description_chars,
+             feed.category_depth AS feed_category_depth, feed.image_count AS feed_image_count
       -- Cut the page first so the per-holder laterals below run only for its rows.
       FROM (SELECT * FROM keyed k ${afterCursor}
             ORDER BY k.sort_key, k.name_key, k.holder_id LIMIT ${query.limit + 1}) k
@@ -310,6 +374,7 @@ export async function productMetrics(db: Database, scope: CommerceScope, query: 
         WHERE m.workspace_id = ${ws} AND m.project_id = ${project}
           AND m.product_id = k.holder_id AND c.normalized_name <> ${UNCATEGORIZED_KEY}
       ) cats ON true
+      ${feedLateral(scope)}
       ORDER BY k.sort_key, k.name_key, k.holder_id
     ) page ON true
     ORDER BY page.sort_key, page.name_key, page.holder_id
@@ -351,6 +416,7 @@ export async function productMetrics(db: Database, scope: CommerceScope, query: 
               currency: row.catalog_currency ?? '',
             },
       merchants: row.merchants ?? [],
+      feed: feedSignals(row),
     })),
     next_cursor:
       present.length > query.limit && last

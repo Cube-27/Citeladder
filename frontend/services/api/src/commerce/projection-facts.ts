@@ -140,6 +140,7 @@ export const PRODUCT_FIELDS = [
   'mpn',
   'variants',
   'attributes',
+  'image_count',
 ] as const;
 type ProductField = (typeof PRODUCT_FIELDS)[number];
 
@@ -169,6 +170,7 @@ export function productFacts(facts: CatalogFacts, url: string) {
     mpn: p.mpn[0] || '',
     variants: p.variants,
     attributes: p.availability.length ? { availability: p.availability } : {},
+    image_count: p.image_count,
   } satisfies Record<ProductField, unknown>;
   return {
     values,

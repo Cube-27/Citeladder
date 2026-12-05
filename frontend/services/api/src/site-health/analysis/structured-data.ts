@@ -30,7 +30,11 @@ const PRODUCT_KEYS = [
   'category',
 ] as const;
 type ProductValues = Record<(typeof PRODUCT_KEYS)[number], string[]>;
-type SchemaProduct = Partial<ProductValues> & { shipping?: boolean; returns?: boolean };
+type SchemaProduct = Partial<ProductValues> & {
+  shipping?: boolean;
+  returns?: boolean;
+  image_count?: number;
+};
 export type SchemaBlock = {
   type: string;
   syntax: 'json-ld' | 'microdata';
@@ -169,10 +173,20 @@ function firstObject(value: unknown): JsonObject {
   return isObject(value) ? value : {};
 }
 
+function imageCount(value: unknown): number | undefined {
+  if (isEmpty(value)) return undefined;
+  const urls = (Array.isArray(value) ? value : [value]).map((image) =>
+    isObject(image) ? firstString(image.contentUrl) || relationshipUrl(image) : firstString(image),
+  );
+  return new Set(urls.filter(Boolean)).size;
+}
+
 function productEnrichment(object: JsonObject): SchemaProduct {
   const offer = firstObject(pathValue(object, 'offers'));
   const source = Object.keys(offer).length ? offer : object;
+  const images = imageCount(object.image);
   return {
+    ...(images === undefined ? {} : { image_count: images }),
     sku: values(object.sku),
     gtin: values(['gtin', 'gtin8', 'gtin12', 'gtin13', 'gtin14'].map((key) => object[key])),
     brand: values(object.brand),
@@ -362,6 +376,11 @@ function microdataBlocks(root: HtmlNode, maxBlocks: number, baseUrl: string): Sc
   return blocks;
 }
 
+function largestImageCount(blocks: readonly SchemaBlock[]): number | null {
+  const counts = blocks.flatMap((block) => block.product.image_count ?? []);
+  return counts.length ? Math.max(...counts) : null;
+}
+
 function productFacts(blocks: SchemaBlock[]) {
   const all = blocks.filter((block) => block.type === 'Product');
   const preferred = all.filter(
@@ -389,7 +408,13 @@ function productFacts(blocks: SchemaBlock[]) {
     shipping ||= Boolean(product.shipping);
     returns ||= Boolean(product.returns);
   }
-  return { schema_product_count: chosen.length, ...merged, shipping, returns };
+  return {
+    schema_product_count: chosen.length,
+    ...merged,
+    shipping,
+    returns,
+    image_count: largestImageCount(chosen),
+  };
 }
 
 export function structuredDataFacts(root: HtmlNode, maxBlocks: number, baseUrl: string) {

@@ -1388,6 +1388,7 @@ export interface CommerceProducts {
   field_sources: Json;
   gtin: string | null;
   id: string;
+  image_count: number | null;
   image_url: string;
   lifecycle_state: string;
   mpn: string | null;

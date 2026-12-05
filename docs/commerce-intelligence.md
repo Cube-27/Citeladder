@@ -171,6 +171,14 @@ wins over a text-list rank). Per holder (formula version 1):
   the variant range an import recorded; equal without one); null is unknown.
 - Merchants: distinct merchant domains the answers name, by executions, up to
   `merchant_limit`.
+- Feed signals (catalog products only, raw values with no thresholds, owner
+  2026-12-05): GTIN present on the product or a variant, brand present,
+  description characters, category depth (levels of the deepest category the
+  product belongs to, 0 without one) and image count. Image count is recorded
+  at import: a Merchant Center feed's distinct `image_link` and
+  `additional_image_link` URLs across the item group, a CSV's `image_link`
+  as 0 or 1, a Shopify product's images, a crawled page's Product structured
+  data images. A source that does not say stays null (unknown), never 0.
 
 Sorts are visibility, win rate, position (each best first) or name; the cursor
 is bound to the filters and a cursor from other filters is refused (422).

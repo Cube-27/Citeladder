@@ -14,6 +14,7 @@ import {
   shelfLinks,
 } from '../src/commerce/projection-facts.ts';
 import { catalog } from '../src/commerce/reads.ts';
+import { extractPageFacts } from '../src/site-health/analysis/facts.ts';
 import { record } from '../src/db/json.ts';
 import { drainWorkspace } from './analytics-drain.ts';
 import { commerceFixture, importCatalog } from './commerce-support.ts';
@@ -405,6 +406,23 @@ describe('catalog projection outcomes', () => {
 });
 
 const stored = (override: Record<string, unknown>) => readFacts(storedFacts(override));
+const crawledImages = (head: string, body = '') => {
+  const url = 'https://shop.example.com/products/trail-shoe';
+  const html = `<html><head><title>Trail Shoe</title>${head}</head><body><main><h1>Trail Shoe</h1>${body}</main></body></html>`;
+  const page = extractPageFacts(Buffer.from(html), {
+    finalUrl: url,
+    contentType: 'text/html',
+    statusCode: 200,
+  });
+  return productFacts(readFacts(JSON.parse(JSON.stringify(page))), url).values.image_count;
+};
+const productJsonLd = (image?: unknown) =>
+  `<script type="application/ld+json">${JSON.stringify({
+    '@type': 'Product',
+    name: 'Trail Shoe',
+    sku: 'TS-1',
+    ...(image === undefined ? {} : { image }),
+  })}</script>`;
 
 describe('projection decisions over stored facts', () => {
   it('trusts canonical declarations only on the delivered site and resolves relative declarations after redirects', () => {
@@ -478,7 +496,12 @@ describe('projection decisions over stored facts', () => {
       }),
       'https://shop.example.com/p',
     );
-    expect(projected.values).toMatchObject({ price: 12.5, currency: 'USD', attributes: {} });
+    expect(projected.values).toMatchObject({
+      price: 12.5,
+      currency: 'USD',
+      attributes: {},
+      image_count: null,
+    });
     expect(
       productFacts(
         stored({ title: 'Widget', commerce: { visible_price: '€1.299,50' } }),
@@ -495,6 +518,25 @@ describe('projection decisions over stored facts', () => {
       ).identified,
     ).toBe(false);
     expect(() => readFacts({ commerce: [] })).toThrow();
+  });
+  it('projects the distinct images a crawled Product lists, and unknown when it lists none', () => {
+    expect(
+      crawledImages(
+        productJsonLd([
+          'https://shop.example.com/a.jpg',
+          { '@type': 'ImageObject', contentUrl: 'https://shop.example.com/b.jpg' },
+          { '@type': 'ImageObject', url: 'https://shop.example.com/a.jpg' },
+        ]),
+      ),
+    ).toBe(2);
+    expect(
+      crawledImages(
+        '',
+        '<div itemscope itemtype="https://schema.org/Product"><span itemprop="name">Trail Shoe</span><meta itemprop="sku" content="TS-1"><img itemprop="image" src="/a.jpg"><img itemprop="image" src="/b.jpg"></div>',
+      ),
+    ).toBe(2);
+    expect(crawledImages(productJsonLd([]))).toBeNull();
+    expect(crawledImages(productJsonLd())).toBeNull();
   });
   it.each([
     ['a misshapen price', { commerce: { visible_price: 12.5 } }],

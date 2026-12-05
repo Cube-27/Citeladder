@@ -136,6 +136,15 @@ export const commerceProductRowSchema = z.strictObject({
     .strictObject({ min: z.number(), max: z.number(), currency: z.string() })
     .nullable(),
   merchants: z.array(z.strictObject({ domain: z.string(), count: z.number().int() })),
+  feed: z
+    .strictObject({
+      gtin: z.boolean(),
+      brand: z.boolean(),
+      description_chars: z.number().int(),
+      category_depth: z.number().int(),
+      image_count: z.number().int().nullable(),
+    })
+    .nullable(),
 });
 export const commerceProductPageSchema = z.strictObject({
   window_days: z.number().int(),
