@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 import { EngineFrame, type EngineKey } from '@/components/ui/engine-svg';
 import { brandInitials } from '@/lib/brand/initials';
@@ -31,7 +31,12 @@ const PLACEMENT = {
 export type BrandMarkPlacement = keyof typeof PLACEMENT;
 
 const FAILURE_RETRY_MS = 5 * 60 * 1000;
+const RETRY_DELAYS_MS = [2_000, 15_000, 45_000] as const;
 const failedSources = new Map<string, number>();
+
+function markFailed(src: string) {
+  failedSources.set(src, Date.now());
+}
 
 function recentlyFailed(src: string) {
   const failedAt = failedSources.get(src);
@@ -74,33 +79,59 @@ export function BrandMark(
   );
 }
 
+type Retry = Readonly<{ src: string; failures: number; wait: number }>;
+
 function LogoImage({
   source: { name, logoUrl, websiteUrl, entity = 'brand' },
   placement,
 }: Readonly<{ source: LogoSource; placement: BrandMarkPlacement }>) {
   const [failedHere, setFailedHere] = useState<readonly string[]>([]);
+  const [retry, setRetry] = useState<Retry | null>(null);
+  const [loadedHere, setLoadedHere] = useState<string | null>(null);
+  useEffect(() => {
+    if (!retry?.wait) return;
+    const timer = setTimeout(() => setRetry({ ...retry, wait: 0 }), retry.wait);
+    return () => clearTimeout(timer);
+  }, [retry]);
   const spec = PLACEMENT[placement];
-  const src = brandMarkSources({ logoUrl, websiteUrl, pixels: spec.pixels }).find(
+  const sources = brandMarkSources({ logoUrl, websiteUrl });
+  const src = sources.find(
     (candidate) => !failedHere.includes(candidate) && !recentlyFailed(candidate),
   );
-  const [letter = '?'] = brandInitials(name.replace(/^www\./u, ''));
-  if (src)
+  const current = retry?.src === src ? retry : null;
+  const shape = cn('block', spec.image, placement !== 'header' && 'rounded-mark');
+  const placeholder = <span className={cn('bg-well', shape)} />;
+  if (src && current?.wait) return placeholder;
+  if (src) {
+    const loaded = loadedHere === src || loadedSources.has(src);
     return (
       <img
-        key={src}
+        key={`${src}#${current?.failures ?? 0}`}
         src={src}
         alt=""
         width={spec.pixels}
         height={spec.pixels}
-        decoding={loadedSources.has(src) ? 'sync' : 'async'}
-        className={cn('block object-contain', spec.image, placement !== 'header' && 'rounded-mark')}
-        onLoad={() => loadedSources.add(src)}
+        decoding={loaded ? 'sync' : 'async'}
+        className={cn('object-contain', shape, !loaded && 'bg-well')}
+        onLoad={() => {
+          loadedSources.add(src);
+          setLoadedHere(src);
+        }}
         onError={() => {
-          failedSources.set(src, Date.now());
-          setFailedHere((current) => [...current, src]);
+          const failures = current?.failures ?? 0;
+          const wait = RETRY_DELAYS_MS[failures];
+          if (wait !== undefined) {
+            setRetry({ src, failures: failures + 1, wait });
+            return;
+          }
+          markFailed(src);
+          setFailedHere((failed) => [...failed, src]);
         }}
       />
     );
+  }
+  if (sources.some((candidate) => loadedSources.has(candidate))) return placeholder;
+  const [letter = '?'] = brandInitials(name.replace(/^www\./u, ''));
   return (
     <span
       className={cn(

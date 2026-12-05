@@ -56,23 +56,22 @@ describe('logoDevUrl', () => {
     const { brandMarkSources } = await import('./mark-sources');
     const cdn = (sources: string[]) => sources.map((src) => new URL(src, 'https://app').host);
 
-    expect(
-      cdn(brandMarkSources({ logoUrl: null, websiteUrl: 'wise.example', pixels: 20 })),
-    ).toEqual(['img.logo.dev']);
+    expect(cdn(brandMarkSources({ logoUrl: null, websiteUrl: 'wise.example' }))).toEqual([
+      'img.logo.dev',
+    ]);
     expect(
       cdn(
         brandMarkSources({
           logoUrl: '/api/v1/projects/p/logo',
           websiteUrl: 'acme.com',
-          pixels: 20,
         }),
       ),
     ).toEqual(['app', 'img.logo.dev']);
-    expect(brandMarkSources({ logoUrl: '/api/v1/projects/p/logo', pixels: 20 })).toEqual([
+    expect(brandMarkSources({ logoUrl: '/api/v1/projects/p/logo' })).toEqual([
       '/api/v1/projects/p/logo',
     ]);
-    expect(brandMarkSources({ logoUrl: null, websiteUrl: null, pixels: 20 })).toEqual([]);
-    expect(brandMarkSources({ logoUrl: '', websiteUrl: 'not a url', pixels: 20 })).toEqual([]);
+    expect(brandMarkSources({ logoUrl: null, websiteUrl: null })).toEqual([]);
+    expect(brandMarkSources({ logoUrl: '', websiteUrl: 'not a url' })).toEqual([]);
   });
 
   it('clamps the size to the CDN maximum', async () => {

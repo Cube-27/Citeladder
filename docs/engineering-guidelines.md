@@ -223,6 +223,19 @@ had to retrofit `QueryState` screen by screen.
 **Check:** `data?.items ?? []`, `!data` or `.length === 0` driving an empty
 state without checking `isSuccess`. `isError` ignored whenever `data` exists.
 
+### An image error is not a missing logo
+
+**Rule:** `BrandMark` shows a neutral placeholder while a logo loads or
+retries, the letter only after every retry failed, and never the letter for a
+logo that already loaded this session. Every logo goes through it, one CDN
+size per domain.
+**Why:** logo.dev's Community plan answers over 100 requests a minute per IP
+with `429`, which an `<img>` reports as a plain error. #1242, #1255 and #1380
+treated that error as final, so a data-heavy screen or the Sources tab switch
+after one showed every row as a letter.
+**Check:** an `onError` that swaps to a fallback without a retry, or a logo
+`<img>` outside `components/ui/brand-mark.tsx`.
+
 ### App restyles of shared primitives stay off the website
 
 **Rule:** A look change to a `components/ui` primitive the website also
