@@ -67,7 +67,11 @@ function NoteRows({
 }: Readonly<{ notes: readonly ProjectNote[]; onDelete: ((note: ProjectNote) => void) | null }>) {
   if (!notes.length) return null;
   return (
-    <DataTable label="Notes" columns={onDelete ? COLUMNS : COLUMNS.slice(0, -1)}>
+    <DataTable
+      paging={{ noun: 'notes' }}
+      label="Notes"
+      columns={onDelete ? COLUMNS : COLUMNS.slice(0, -1)}
+    >
       {[...notes].reverse().map((note) => (
         <TableRow key={note.id}>
           <TableCell>{formatWindowDate(note.noted_on)}</TableCell>

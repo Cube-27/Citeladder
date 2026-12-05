@@ -139,7 +139,7 @@ export function CsvPreviewTable<R extends PreviewRow>({
     { key: 'status', label: 'Status', width: 'category' },
   ];
   return (
-    <DataTable label={label} columns={columns}>
+    <DataTable paging={{ noun: 'rows' }} label={label} columns={columns}>
       {rows.map((row) => (
         <TableRow key={row.line} dimmed={row.errors.length > 0}>
           <TableCell numeric tone="ink-2">

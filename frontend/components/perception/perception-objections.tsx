@@ -110,6 +110,7 @@ function ObjectionTable({
   return (
     <TitledSection title={<QuestionTitle brand={data.brand} question={data.question} />}>
       <DataTable
+        paging={{ noun: 'objections' }}
         label="Objections"
         columns={COLUMNS}
         state={

@@ -36,6 +36,7 @@ function RankCell({ prompt, domain }: Readonly<{ prompt: Prompt; domain: string 
 function RankTable({ data }: Readonly<{ data: CommerceMarketplaces }>) {
   return (
     <DataTable
+      paging={{ noun: 'queries' }}
       title="Rank by query"
       description="Best rank of your products in AI answers · — means not named"
       columns={[

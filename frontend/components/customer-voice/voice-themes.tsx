@@ -78,6 +78,7 @@ export function ThemeTable({
   ];
   return (
     <DataTable
+      paging={{ noun: 'themes' }}
       title={copy.title}
       columns={columns}
       actions={<ShareLegend label="Source types" items={LEGEND} />}
@@ -185,6 +186,7 @@ function QuotesRow({
     <TableRow>
       <TableCell nested colSpan={span}>
         <DataTable
+          paging={{ noun: 'quotes' }}
           label={label}
           columns={QUOTE_COLUMNS}
           state={

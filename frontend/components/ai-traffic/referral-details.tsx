@@ -51,6 +51,7 @@ export function ReferralComparison({ data }: Readonly<{ data: AiReferrals }>) {
 export function ReferralLandingPages({ data }: Readonly<{ data: AiReferrals }>) {
   return (
     <DataTable
+      paging={{ noun: 'landing pages' }}
       title="AI referral landing pages"
       description={
         <>

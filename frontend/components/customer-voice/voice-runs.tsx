@@ -63,6 +63,7 @@ export function RunsTable({
   const { schedule } = runs.data;
   return (
     <DataTable
+      paging={{ noun: 'runs' }}
       title="Research runs"
       columns={COLUMNS}
       actions={

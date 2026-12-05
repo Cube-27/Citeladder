@@ -74,6 +74,7 @@ const PRESENCE_COLUMNS: readonly DataTableColumn[] = [
 function PresenceTable({ entities }: Readonly<{ entities: readonly SurfaceEntity[] }>) {
   return (
     <DataTable
+      paging={{ noun: 'entities' }}
       title="Who appeared, and how"
       columns={PRESENCE_COLUMNS}
       state={

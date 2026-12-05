@@ -25,6 +25,7 @@ import {
 } from '@/components/ui/data-table-body';
 import { HeadControls, hasHeadControls, type TableToolbarProps } from '@/components/ui/filter-bar';
 import { Pager } from '@/components/ui/pager';
+import { useRowPaging, type DataTablePaging } from '@/components/ui/data-table-paging';
 import {
   Section,
   SectionBleed,
@@ -57,6 +58,7 @@ export function DataTable({
   state,
   refreshError,
   pager,
+  paging,
   busy,
   selection,
   footer,
@@ -73,6 +75,7 @@ export function DataTable({
   state?: DataTableState | DataTableInlineEmpty;
   refreshError?: RefreshError;
   pager?: DataTablePager;
+  paging?: DataTablePaging;
   busy?: Readonly<{ active: boolean; label: string }>;
   selection?: DataTableSelection;
   footer?: ReactNode;
@@ -89,7 +92,8 @@ export function DataTable({
     scope: headingId,
     widths,
   });
-  const paging = pagingLayout(pager, pageSize);
+  const rowPaging = useRowPaging(children, paging);
+  const paged = pagingLayout(rowPaging?.pager ?? pager, rowPaging ? rowPaging.pageSize : pageSize);
   const scroll = useScrollFrame({ label: parts.regionLabel, start: false });
   const replacing = replacingState(state);
   const tray = headerShown({
@@ -125,7 +129,7 @@ export function DataTable({
           scope={headingId}
           layout={layout}
           probe={probe}
-          foot={<DataTableFoot footer={footer} pager={paging.pager} />}
+          foot={<DataTableFoot footer={footer} pager={paged.pager} />}
         >
           <DataTableColumns
             columns={columns}
@@ -142,10 +146,10 @@ export function DataTable({
             cells={parts.colSpan}
             colSpan={shown.length + (selection ? 1 : 0)}
             state={replacing ? undefined : state}
-            pageSize={state?.kind === 'loading' ? pageSize : paging.pageSize}
+            pageSize={state?.kind === 'loading' ? pageSize : paged.pageSize}
           >
             <ShownColumnsContext value={shownKeys}>
-              {state === undefined ? children : null}
+              {state === undefined ? (rowPaging?.rows ?? children) : null}
             </ShownColumnsContext>
           </DataTableBody>
         </DataTableFrame>

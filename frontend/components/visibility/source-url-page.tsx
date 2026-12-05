@@ -45,6 +45,7 @@ export function SourceUrlPageCard({
   const rows = pageRows(page?.entities, Boolean(page?.read_at));
   return (
     <DataTable
+      paging={{ noun: 'brands' }}
       title="On this page"
       description={unreadReason(standing) ?? pageMeta(page)}
       actions={

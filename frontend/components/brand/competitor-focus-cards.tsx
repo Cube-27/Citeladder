@@ -23,6 +23,7 @@ export function CompetitorSources({ focus }: Readonly<{ focus: CompetitorFocus }
   const name = focus.competitor.name;
   return (
     <DataTable
+      paging={{ noun: 'sources' }}
       title={`Sources when ${name} is named`}
       description={cappedCount(focus.sources.length, focus.sources_total)}
       label={`Sources when ${name} is named`}
@@ -67,6 +68,7 @@ const PROMPT_COLUMNS: readonly DataTableColumn[] = [
 export function NamedInsteadOfYou({ focus }: Readonly<{ focus: CompetitorFocus }>) {
   return (
     <DataTable
+      paging={{ noun: 'prompts' }}
       title="Named instead of you"
       description={cappedCount(focus.named_instead.length, focus.named_instead_total)}
       label="Named instead of you"

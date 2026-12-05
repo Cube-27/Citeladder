@@ -150,6 +150,7 @@ function RankingTable({
   const empty = brands ? emptyTable('No brand ranked yet') : emptyTable('No product ranked yet');
   return (
     <DataTable
+      paging={{ noun: 'rows' }}
       title="Ranking"
       actions={
         <FilterChoice label="Rank" value={ranking} options={RANKINGS} onChange={setRanking} />
@@ -209,6 +210,7 @@ function ProductList({
 }>) {
   return (
     <DataTable
+      paging={{ noun: 'rows' }}
       title={title}
       columns={[
         { key: 'name', label: 'Product', kind: 'identity' },
@@ -242,6 +244,7 @@ function ProductList({
 function MerchantTable({ rows }: Readonly<{ rows: Overview['merchants'] }>) {
   return (
     <DataTable
+      paging={{ noun: 'rows' }}
       title="Top merchants"
       columns={[
         { key: 'domain', label: 'Merchant', kind: 'identity' },
@@ -282,6 +285,7 @@ function FanoutTable({ fanout }: Readonly<{ fanout: Overview['fanout'] }>) {
   const empty = emptyTable('No fan-out queries yet');
   return (
     <DataTable
+      paging={{ noun: 'queries' }}
       title="Top fan-out queries"
       description={fanout.answers ? fanoutCoverage(fanout) : undefined}
       columns={[

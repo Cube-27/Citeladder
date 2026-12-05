@@ -88,6 +88,7 @@ export function BreakdownTable({
   const maxVisits = Math.max(0, ...breakdown.rows.map((row) => row.visits));
   return (
     <DataTable
+      paging={{ noun: 'rows' }}
       title={title}
       label={label}
       actions={actions}

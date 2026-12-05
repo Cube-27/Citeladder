@@ -50,7 +50,12 @@ export function VisibilityByTopic({
   onSelectTopic: (topic: string) => void;
 }>) {
   return (
-    <DataTable title="By topic" columns={COLUMNS} {...topicsState(query)}>
+    <DataTable
+      paging={{ noun: 'topics' }}
+      title="By topic"
+      columns={COLUMNS}
+      {...topicsState(query)}
+    >
       {(query.data?.items ?? []).map((row) => (
         <TableRow key={row.topic_id}>
           <TableCell>

@@ -8,6 +8,7 @@ import { Button } from './button';
 import { DataTable } from './data-table';
 import { FilterBar } from './filter-bar';
 import { queryTableState } from './state-block';
+import { useTableSort } from './table-sort';
 
 type DataTableProps = ComponentProps<typeof DataTable>;
 import { TableActionsCell, TableCell, TableRow, TableSelectCell } from './table';
@@ -47,6 +48,31 @@ function SelectablePrompts() {
   );
 }
 
+function SortedRuns() {
+  const rows = [
+    ...Array.from({ length: 11 }, (_, index) => ({ name: `Prompt ${index}`, runs: index })),
+    { name: 'Prompt unmeasured', runs: null },
+  ];
+  const sorted = useTableSort(rows, { runs: (row) => row.runs });
+  return (
+    <DataTable
+      title="Runs"
+      paging={{ noun: 'prompts', resetKey: sorted.key }}
+      columns={sorted.columns([
+        { key: 'prompt', label: 'Prompt' },
+        { key: 'runs', label: 'Runs', kind: 'number' },
+      ])}
+    >
+      {sorted.rows.map((row) => (
+        <TableRow key={row.name}>
+          <TableCell>{row.name}</TableCell>
+          <TableCell>{row.runs ?? 'none'}</TableCell>
+        </TableRow>
+      ))}
+    </DataTable>
+  );
+}
+
 describe('DataTable', () => {
   it('resizes a column by dragging its head edge, writes the width into the column rules, and resets on double-click', () => {
     const { container } = render(
@@ -79,6 +105,24 @@ describe('DataTable', () => {
     expect(rules()).toContain('width: 200px');
     fireEvent.doubleClick(handle);
     expect(rules()).not.toContain('width: 200px');
+  });
+
+  it('pages its rows ten at a time and sorts across pages with missing values last', () => {
+    render(<SortedRuns />);
+    const firstCells = () =>
+      within(screen.getAllByRole('rowgroup')[1]!)
+        .getAllByRole('row')
+        .map((row) => within(row).getAllByRole('cell')[0]!.textContent);
+    expect(firstCells()).toHaveLength(10);
+    expect(screen.getByRole('status', { name: '' }).textContent).toBe('1–10 of 12 prompts');
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(firstCells()).toEqual(['Prompt 10', 'Prompt unmeasured']);
+    fireEvent.click(screen.getByRole('button', { name: /Runs/ }));
+    expect(firstCells().slice(0, 2)).toEqual(['Prompt 10', 'Prompt 9']);
+    fireEvent.click(screen.getByRole('button', { name: /Runs/ }));
+    expect(firstCells().slice(0, 2)).toEqual(['Prompt 0', 'Prompt 1']);
+    fireEvent.click(screen.getByRole('button', { name: 'Next page' }));
+    expect(firstCells()).toEqual(['Prompt 10', 'Prompt unmeasured']);
   });
 
   it('pins the selection column together with the first', () => {
