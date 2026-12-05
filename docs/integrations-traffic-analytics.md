@@ -276,9 +276,11 @@ it unavailable), quality and exact metric-row provenance. It also replaces
 with a purchase) and `ga4_item_revenue_daily` (AI-referral item revenue per
 `itemId`, AI by the persisted session source/medium classification). Commerce
 matches `itemId` to exactly one catalog product's SKU or variant SKU at read
-time; an unmatched or shared SKU is attributed to no product. Product revenue
-is unavailable unless every day of the window is complete in one currency and
-the property recorded at least one item purchase; the channel-group item
+time; an unmatched or shared SKU is attributed to no product, and a product with
+no SKU of its own reads unavailable. A day with a purchase row whose session
+source is not yet classified is incomplete. Product revenue is unavailable
+unless every day of the window is complete in one currency and the property
+recorded at least one item purchase; the channel-group item
 fallback has no session source, so it never yields product revenue. It also persists
 per-source engagement, key events, transactions and purchase revenue (last
 click on the session source) and attributed key events and purchase revenue

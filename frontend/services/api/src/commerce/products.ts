@@ -416,7 +416,7 @@ export async function productMetrics(db: Database, scope: CommerceScope, query: 
       ) cats ON true
       ${feedLateral(scope)}
       LEFT JOIN LATERAL (
-        SELECT CASE WHEN k.kind = 'owned' AND rd.currency IS NOT NULL
+        SELECT CASE WHEN k.kind = 'owned' AND rd.currency IS NOT NULL AND bool_or(so.sku IS NOT NULL)
                     THEN coalesce(sum(r.ai_item_revenue), 0) END AS ai_revenue
         FROM revenue_days rd CROSS JOIN revenue_window w
         LEFT JOIN sku_owners so ON so.product_id = k.holder_id

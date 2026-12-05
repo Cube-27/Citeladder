@@ -46,7 +46,7 @@ export function itemRevenueProjection({
 }: Readonly<{
   rows: readonly ItemRow[];
   quality: readonly (DayQuality & { currency_code: string | null })[];
-  classifications: Pick<ReferralClassifications, 'aiSource'>;
+  classifications: Pick<ReferralClassifications, 'aiSource' | 'classified'>;
 }>) {
   const days = new Map<string, ItemDay>(
     quality.map((q) => [
@@ -70,6 +70,12 @@ export function itemRevenueProjection({
     day.item_rows += 1;
     const [itemId, source = '', medium = ''] = dimensionParts(row.dataset, row.dimension_key);
     if (!itemId || !fitsIndexKey(itemId)) continue;
+    if (
+      !classifications.classified({ propertyRef: row.property_ref, day: row.day, source, medium })
+    ) {
+      day.complete = false;
+      continue;
+    }
     if (classifications.aiSource(row.property_ref, row.day, source, medium) === null) continue;
     const key = JSON.stringify([row.day, itemId]);
     const item = items.get(key) ?? {

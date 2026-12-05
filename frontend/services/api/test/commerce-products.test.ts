@@ -529,7 +529,7 @@ describe('AI referral item revenue', () => {
       'USD',
       [
         ['Acme Road Runner', 1000],
-        ['Acme Trail Climber', 0],
+        ['Acme Trail Climber', null],
       ],
     ]);
 
