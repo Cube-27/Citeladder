@@ -365,8 +365,7 @@ function outcomeText(events: readonly Event[]) {
 
 function connectorText(events: readonly Event[]) {
   const decided = events.find((event) => event.state !== 'refused')?.state;
-  if (decided === 'executed')
-    return 'approved; the turn that followed tried it and reported whether it ran';
+  if (decided === 'executed') return 'approved; the turn the approval started says whether it ran';
   if (decided) return 'dismissed; it did not run';
   return 'still open; not approved yet';
 }
