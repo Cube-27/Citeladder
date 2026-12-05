@@ -61,7 +61,7 @@ export function Table({
         aria-label={ariaLabel}
         aria-labelledby={ariaLabelledBy}
         className={cn(
-          textRoleClass('body'),
+          textRoleClass('description'),
           'w-full border-separate border-spacing-0',
           fixed && 'table-fixed',
           className,

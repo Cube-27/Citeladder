@@ -8,8 +8,10 @@ export function Avatar({
     <span
       aria-hidden
       className={cn(
-        'text-caption font-emphasis grid shrink-0 place-items-center overflow-hidden rounded-full border border-transparent uppercase',
-        tone === 'self' ? 'bg-primary text-on-primary size-6' : 'bg-well text-ink size-7',
+        'font-emphasis grid shrink-0 place-items-center overflow-hidden border border-transparent uppercase',
+        tone === 'self'
+          ? 'bg-primary text-on-primary text-label rounded-control size-(--spacing-ident-lead)'
+          : 'bg-well text-ink text-caption size-7 rounded-full',
       )}
     >
       {tone === 'self' ? emailDisplayName(name).charAt(0) : emailInitials(name)}

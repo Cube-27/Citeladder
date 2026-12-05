@@ -126,13 +126,17 @@ describe('UserMenu', () => {
       `/settings?tab=connections&workspace=${WORKSPACE}`,
     );
     expect(items[connectIndex]).not.toHaveAttribute('target');
+
+    await user.click(items[settingsIndex]!);
+    await vi.waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
   });
 
-  it('switches mode and color theme from the Appearance submenu and stays open', async () => {
+  it('switches mode and color theme from the Appearance submenu and closes the menu on each choice', async () => {
     const user = userEvent.setup();
     renderMenu();
 
-    await user.click(screen.getByRole('button', { name: /test\.user@example\.test/i }));
+    const account = screen.getByRole('button', { name: /test\.user@example\.test/i });
+    await user.click(account);
     const open = async (name: string | RegExp) => {
       act(() => screen.getByRole('menuitem', { name }).focus());
       await user.keyboard('{ArrowRight}');
@@ -148,18 +152,20 @@ describe('UserMenu', () => {
     await open('Appearance');
     await screen.findByRole('menuitem', { name: 'Color theme: Default' });
     await open('Color theme: Default');
-    const catppuccin = await choose('Catppuccin');
-
-    expect(document.documentElement).toHaveAttribute('data-color-theme', 'catppuccin');
-    expect(catppuccin).toHaveAttribute('aria-checked', 'true');
-
-    await user.keyboard('{ArrowDown}');
+    act(() => screen.getByRole('menuitemradio', { name: 'Dracula' }).focus());
     expect(document.documentElement).toHaveAttribute('data-color-theme', 'dracula');
+    await choose('Catppuccin');
+
+    await vi.waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
+    expect(document.documentElement).toHaveAttribute('data-color-theme', 'catppuccin');
     expect(document.cookie).toContain('citeladder_color_theme=catppuccin');
 
-    await user.keyboard('{ArrowLeft}');
+    await user.click(account);
+    await screen.findByRole('menuitem', { name: 'Appearance' });
+    await open('Appearance');
     await open(/^Mode: /);
     await choose('Dark');
+    await vi.waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
     expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
     expect(document.documentElement).toHaveAttribute('data-color-theme', 'catppuccin');
   });
@@ -223,7 +229,9 @@ describe('UserMenu', () => {
 
     await user.click(screen.getByRole('button', { name: /test\.user@example\.test/i }));
     await user.click(await screen.findByRole('menuitem', { name: /sign out/i }));
+    await vi.waitFor(() => expect(screen.queryByRole('menu')).not.toBeInTheDocument());
 
+    await user.click(screen.getByRole('button', { name: /test\.user@example\.test/i }));
     expect((await screen.findByRole('alert')).textContent).toMatch(/session is still active/i);
     expect(clearSession).not.toHaveBeenCalled();
     expect(screen.getAllByText('test.user@example.test')).not.toHaveLength(0);

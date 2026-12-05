@@ -503,8 +503,10 @@ how to add or change an entry.
   buttons.
 - **AR-41 Text ladder** (2026-12-05): four text inks across the app, darkest
   first: `ink` at 500 for values, numbers, a row's main label and titles;
-  `ink-soft` for plain body and cell text; `ink-2` for heads, labels,
-  captions, units and metadata; `faint` for the absence dash and `·`. A
+  `ink-soft` for plain body prose outside tables; `ink-2` for heads, labels,
+  captions, units, metadata and descriptive table cells. In a table a row's
+  name and its values are `ink` and every descriptive column is exactly the
+  head's `ink-2`; `ink-soft` colours no cell; `faint` for the absence dash and `·`. A
   cell's second line is the 13px caption everywhere. No screen picks an ink or
   weight; components carry the role ([design](design.md#type)).
 

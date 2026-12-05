@@ -47,7 +47,8 @@
   --color-edge-control: var(--ramp-grey-30_1);
   --color-control: var(--ramp-grey-22_2);
   --color-tray: var(--ramp-grey-23_9);
-  --text-color-ink-soft: var(--ramp-grey-77);
+  --text-color-ink-soft: var(--ramp-grey-78_6);
+  --text-color-faint: var(--ramp-grey-56_6);
 }
 
 :root:not([data-public-surface]) {
@@ -136,7 +137,8 @@
   --color-edge-control: var(--ramp-grey-89_4);
   --color-control: var(--ramp-white);
   --color-tray: var(--ramp-grey-97_3);
-  --text-color-ink-soft: var(--ramp-grey-36);
+  --text-color-ink-soft: var(--ramp-grey-38_7);
+  --text-color-faint: var(--ramp-grey-60);
   --shadow-field-look: 0 0 0 var(--rule-width) var(--color-edge-field);
   --shadow-well: 0 0 0 var(--rule-width) var(--color-edge-cell);
   --shadow-raised-primary: 0 0 0 0 var(--ramp-black-a4);
@@ -145,6 +147,8 @@
   --spacing-sidebar-pad: 12px;
   --spacing-nav-icon: 16px;
   --spacing-nav-gap: 8px;
+  --spacing-ident-lead: 28px;
+  --spacing-ident-gap: 12px;
   --spacing-nav-row-x: calc((var(--spacing-nav-row) - var(--spacing-nav-icon)) / 2);
   --spacing-cell-x: 14px;
   --spacing-tray-frame: 5px;
@@ -204,6 +208,4 @@
   --color-control-edge: oklch(
     from var(--ramp-neutral-61_7) calc(1 - (1 - l) * var(--grey-dim)) c h
   );
-  --text-color-ink-2: oklch(from var(--ramp-neutral-43_9) calc(1 - (1 - l) * var(--grey-dim)) c h);
-  --text-color-ink-soft: oklch(from var(--ramp-grey-36) calc(1 - (1 - l) * var(--grey-dim)) c h);
 }

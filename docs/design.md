@@ -161,7 +161,7 @@ hues stay. The website keeps its own dark.
 | `rule`                   | every hairline                                          |
 | `control-line`           | draft edge, chart strokes, link underlines              |
 | `control-edge`           | checkbox, radio and off-switch edge, 3:1 on its fill    |
-| `ink`, `ink-soft`        | values and titles; plain body and cell text             |
+| `ink`, `ink-soft`        | values, titles, row names; plain body prose             |
 | `ink-2`, `faint`         | heads, labels and metadata, icons; absence and `·`     |
 | `ink-placeholder`        | field placeholders, 4.5:1 on `well` and `well-hover`    |
 | `mark-ink`, `mark-ink-2` | a fill, edge or shadow drawn in the ink colour          |
@@ -231,9 +231,12 @@ default weight, leading and tracking scales are switched off.
 **The text ladder** (owner, 2026-12-05): four inks, darkest first, and every
 screen follows it. `ink` at 500 for values and numbers, a row's main label
 and titles (`value`, `label`, `heading`, `figure`); `ink-soft` for plain
-descriptive body and cell text (`body`); `ink-2` for column heads, metric
-labels, captions, units and qualifiers and metadata (`table-head`,
-`description`, `caption`); `faint` only for the absence dash and the `·`
+body prose outside tables (`body`); `ink-2` for column heads, descriptive
+table cells, metric labels, captions, units and qualifiers and metadata
+(`table-head`, `description`, `caption`). In a table a row's name and its
+values are `ink` (column kinds `identity`, `value`, `number`) and every
+descriptive column is exactly the head's `ink-2` (`text`, `date`, `url`);
+`ink-soft` colours no cell (owner, 2026-12-05). `faint` only for the absence dash and the `·`
 separator (`Absence`, `Joined`). `faint` holds 3:1 rather than 4.5:1:
 it marks, it never carries words. Each role is a bundle of size, weight and
 ink in `text-role.ts`; components read it, and `Text`, `ClampText`,

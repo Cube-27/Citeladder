@@ -28,7 +28,7 @@ function columns(brand: string): readonly DataTableColumn[] {
   return [
     { key: 'channel', label: 'Channel', kind: 'identity' },
     { key: 'measure', label: 'Measure', width: 'category', priority: 'low' },
-    { key: 'brand', label: brand, width: 'category' },
+    { key: 'brand', label: brand, kind: 'value', width: 'category' },
     { key: 'state', label: 'State', width: 'button' },
   ];
 }
