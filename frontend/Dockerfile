@@ -46,6 +46,7 @@ RUN npm install --global --ignore-scripts pnpm@12.23.0
 COPY --from=dependencies /app/node_modules ./node_modules
 COPY frontend/package.json frontend/pnpm-lock.yaml frontend/pnpm-workspace.yaml ./
 COPY frontend/apps/marketing ./apps/marketing
+COPY frontend/apps/docs/public/_redirects ./apps/docs/public/_redirects
 COPY frontend/apps/app/src/*.css ./apps/app/src/
 COPY frontend/components ./components
 COPY frontend/lib ./lib
