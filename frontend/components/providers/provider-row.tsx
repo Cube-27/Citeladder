@@ -177,7 +177,6 @@ export function ProviderRow({
               name={group.label}
               logoUrl={TRANSPORT_LOGOS[group.transport]}
               websiteUrl={TRANSPORT_DOMAINS[group.transport]}
-              placement="inline"
             />
           </Inline>
           <div className="grid min-w-0">

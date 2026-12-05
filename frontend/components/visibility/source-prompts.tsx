@@ -116,7 +116,7 @@ function PromptRow({
     <TableRow>
       <TableCell>
         <Inline as="span">
-          <EngineBrandMark placement="row" engine={item.logical_engine} />
+          <EngineBrandMark engine={item.logical_engine} />
           <TableCellLines
             primary={item.prompt_text || 'Untitled prompt'}
             secondary={engines.label(item.logical_engine)}

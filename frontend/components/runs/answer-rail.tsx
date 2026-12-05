@@ -48,7 +48,6 @@ export function BrandsRail({ brands }: Readonly<{ brands: readonly AnswerBrand[]
                   name={brand.name}
                   logoUrl={brand.logoUrl}
                   websiteUrl={brand.websiteUrl}
-                  placement="row"
                 />
                 <Text variant="body" box="shrink" wrap="truncate">
                   {brand.name}

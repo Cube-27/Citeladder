@@ -135,7 +135,7 @@ export function PromptEngineCoverage({ latest }: Readonly<{ latest: PromptMetric
           <TableRow key={outcome.logical_engine}>
             <TableCell>
               <Inline gap="item">
-                <EngineBrandMark engine={outcome.logical_engine} placement="row" />
+                <EngineBrandMark engine={outcome.logical_engine} />
                 {engines.label(outcome.logical_engine)}
               </Inline>
             </TableCell>

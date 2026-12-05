@@ -52,7 +52,7 @@ type GlyphSource = Readonly<{ kind: 'glyph'; glyph: EngineKey; children: ReactNo
 export function BrandMark(
   props: Readonly<(LogoSource | GlyphSource) & { placement?: BrandMarkPlacement }>,
 ) {
-  const placement = props.placement ?? 'row';
+  const placement = props.placement ?? 'inline';
   const spec = PLACEMENT[placement];
   return (
     <span
