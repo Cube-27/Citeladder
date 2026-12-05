@@ -139,7 +139,15 @@ type SyncRun = Readonly<{
 export async function syncBigCommerceCatalog(
   db: Database,
   run: SyncRun,
-  { signal, io = bigCommerceIO }: Readonly<{ signal: AbortSignal; io?: BigCommerceIO }>,
+  {
+    signal,
+    held,
+    io = bigCommerceIO,
+  }: Readonly<{
+    signal: AbortSignal;
+    held: (trx: Database) => Promise<unknown>;
+    io?: BigCommerceIO;
+  }>,
 ) {
   const scope = { workspaceId: run.workspace_id, projectId: run.project_id };
   await requireFlag(db, scope.workspaceId, 'commerce');
@@ -152,6 +160,8 @@ export async function syncBigCommerceCatalog(
   const previous = await storeImports(db, scope, storeHash).executeTakeFirst();
   signal.throwIfAborted();
   return inTransaction(db, async (trx) => {
+    if (!(await held(trx)))
+      throw new IntegrationError('provider_api_error', 'Integration sync lease was lost');
     if (!(await lockLiveMapping(trx, run)))
       throw new IntegrationError('unmapped_property', 'The store was disconnected during the sync');
     signal.throwIfAborted();

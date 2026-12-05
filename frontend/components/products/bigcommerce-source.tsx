@@ -1,4 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
+import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -25,7 +26,7 @@ const SYNC_LABEL: Record<SyncStatus, string> = {
 };
 const ACTIVE: ReadonlySet<SyncStatus> = new Set(['queued', 'leased', 'running', 'retry_wait']);
 
-export function useBigCommerceStores(workspaceId: string, enabled: boolean) {
+function useBigCommerceStores(workspaceId: string, enabled: boolean) {
   const connections = useQuery({ ...integrationsQueries.connections(workspaceId), enabled });
   return {
     query: connections,
@@ -33,6 +34,24 @@ export function useBigCommerceStores(workspaceId: string, enabled: boolean) {
       (connection) =>
         connection.provider === 'bigcommerce' && connection.grant_status === 'connected',
     ),
+  };
+}
+
+export function useBigCommerceChoice(
+  scope: Readonly<{ workspaceId: string; projectId: string }>,
+  enabled: boolean,
+) {
+  const stores = useBigCommerceStores(scope.workspaceId, enabled);
+  const [choice, setChoice] = useState<string | null>(null);
+  const [resynced, setResynced] = useState(false);
+  const linked = useQuery({ ...commerceQueries.storeSync(scope), enabled: enabled || resynced });
+  const linkedStore = stores.stores.find((item) => item.id === linked.data?.connection_id);
+  const fallback = linked.isSuccess ? (linkedStore?.id ?? stores.stores[0]?.id) : undefined;
+  return {
+    stores,
+    storeId: choice ?? fallback ?? null,
+    choose: setChoice,
+    resynced: () => setResynced(true),
   };
 }
 

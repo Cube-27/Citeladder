@@ -1,7 +1,7 @@
 import { useRef, useState, type ReactNode } from 'react';
-import { useMutation, useQuery } from '@tanstack/react-query';
+import { useMutation } from '@tanstack/react-query';
 
-import { BigCommerceSource, useBigCommerceStores } from '@/components/products/bigcommerce-source';
+import { BigCommerceSource, useBigCommerceChoice } from '@/components/products/bigcommerce-source';
 
 import { StatusMark } from '@/components/ui/status-mark';
 import { Tag } from '@/components/ui/tag';
@@ -18,7 +18,7 @@ import { TabPanel, Tabs } from '@/components/ui/tabs';
 import { Text } from '@/components/ui/typography';
 import { Section, SectionBleed, SectionHeader, SectionTitle } from '@/components/ui/section';
 import { X } from '@/lib/icons';
-import { commerceMutations, commerceQueries } from '@/lib/api/commerce';
+import { commerceMutations } from '@/lib/api/commerce';
 import { downloadCsv } from '@/lib/csv/download';
 import { READ_FAILED_MESSAGE, readCsvFileText } from '@/lib/csv/read-file-text';
 import { pluralCount } from '@/lib/format';
@@ -241,15 +241,8 @@ export function AddProductsDialog({
   const apply = useMutation(commerceMutations.applyImport(scope));
   const [store, setStore] = useState('');
   const [source, setSource] = useState<Source>('shopify');
-  const stores = useBigCommerceStores(workspaceId, source === 'bigcommerce');
-  const [storeChoice, setStoreChoice] = useState<string | null>(null);
-  const [resynced, setResynced] = useState(false);
-  const linked = useQuery({
-    ...commerceQueries.storeSync(scope),
-    enabled: source === 'bigcommerce' || resynced,
-  });
-  const linkedStore = stores.stores.find((item) => item.id === linked.data?.connection_id);
-  const storeId = storeChoice ?? linkedStore?.id ?? stores.stores[0]?.id ?? null;
+  const bigcommerce = useBigCommerceChoice(scope, source === 'bigcommerce');
+  const { storeId } = bigcommerce;
   const [file, setFile] = useState<File | null>(null);
   const [unticked, setUnticked] = useState<ReadonlySet<string>>(new Set());
   const [readError, setReadError] = useState<string | null>(null);
@@ -266,7 +259,7 @@ export function AddProductsDialog({
     stage.reset();
     apply.reset();
     setStore('');
-    setStoreChoice(null);
+    bigcommerce.choose(null);
     setFile(null);
     setUnticked(new Set());
     setReadError(null);
@@ -380,10 +373,10 @@ export function AddProductsDialog({
         bigcommerce={
           <BigCommerceSource
             scope={scope}
-            stores={stores}
+            stores={bigcommerce.stores}
             storeId={storeId}
-            onStore={setStoreChoice}
-            onResync={() => setResynced(true)}
+            onStore={bigcommerce.choose}
+            onResync={bigcommerce.resynced}
           />
         }
         store={store}

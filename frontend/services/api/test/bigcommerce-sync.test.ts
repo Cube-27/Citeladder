@@ -236,6 +236,46 @@ describe('the BigCommerce store connection and catalog sync', () => {
     }
   });
 
+  it('applies nothing when the worker loses its lease while fetching the store', async () => {
+    await db
+      .updateTable('integration_sync_runs')
+      .set({ status: 'cancelled' })
+      .where('connection_id', '=', connectionId)
+      .where('status', '=', 'retry_wait')
+      .execute();
+    const appliedImports = () =>
+      db
+        .selectFrom('commerce_csv_imports')
+        .select('id')
+        .where('workspace_id', '=', tenant.workspaceId)
+        .where('applied_at', 'is not', null)
+        .execute();
+    const before = await appliedImports();
+    vi.stubGlobal('fetch', async (...args: Parameters<typeof fetch>) => {
+      if (String(args[0]).includes('v3/catalog/products'))
+        await db
+          .updateTable('integration_sync_runs')
+          .set({ lease_owner: 'another-worker' })
+          .where('connection_id', '=', connectionId)
+          .where('status', '=', 'running')
+          .execute();
+      return api.fetch(...args);
+    });
+    try {
+      const run = await syncRun(connectionId);
+      expect(run.status).toBe('running');
+      expect(await appliedImports()).toEqual(before);
+    } finally {
+      vi.stubGlobal('fetch', api.fetch);
+      await db
+        .updateTable('integration_sync_runs')
+        .set({ status: 'cancelled' })
+        .where('connection_id', '=', connectionId)
+        .where('status', '=', 'running')
+        .execute();
+    }
+  });
+
   it('disconnects the store, stopping its project link and refusing a staged import', async () => {
     await db
       .updateTable('integration_sync_runs')
