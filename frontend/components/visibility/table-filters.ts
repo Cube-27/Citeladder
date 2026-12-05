@@ -49,6 +49,11 @@ export function useTableFilters({
     dimension,
     type: { value: sourceType, options: types, onChange: setSourceType },
     standing: { gapOnly: standing === 'gap', onChange: setStanding },
-    domain: { value: picked, options: domainOptions, onChange: setPicked },
+    domain: {
+      value: picked,
+      options:
+        picked && !domainOptions.includes(picked) ? [picked, ...domainOptions] : domainOptions,
+      onChange: setPicked,
+    },
   });
 }
