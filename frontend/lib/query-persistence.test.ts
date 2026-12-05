@@ -70,6 +70,14 @@ function restoredKeys() {
 describe('persisted query cache', () => {
   it('keeps only the active workspace and the user lists when the page is left', () => {
     const client = signedInClient(WORKSPACE_A);
+    const policies = queryKeys.policies.workspace(WORKSPACE_A);
+    client.setQueryData(policies, { accepted: true });
+    const policyObserver = new QueryObserver(client, {
+      queryKey: policies,
+      enabled: false,
+      staleTime: Number.POSITIVE_INFINITY,
+    });
+    disposers.push(policyObserver.subscribe(() => {}));
     seedTwoWorkspaces(client);
 
     window.dispatchEvent(new Event('pagehide'));

@@ -92,9 +92,15 @@ function inWorkspace(query: Query, workspaceId: string): boolean {
   );
 }
 
+function neverStale(query: Query): boolean {
+  const { staleTime } = query.options;
+  return staleTime === 'static' || staleTime === Number.POSITIVE_INFINITY;
+}
+
 function persistable(query: Query, workspaceId: string): boolean {
   return (
     query.state.status === 'success' &&
+    !neverStale(query) &&
     query.getObserversCount() > 0 &&
     !PRIVATE_DOMAINS.has(query.queryKey[0]) &&
     inWorkspace(query, workspaceId) &&

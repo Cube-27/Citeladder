@@ -3,13 +3,14 @@ import type { ReactNode } from 'react';
 
 import type { ProjectNote } from '@citeladder/contracts/project-notes';
 import type { TrendEvent } from '@/components/ui/series-data';
-import { TrendNotesContext } from '@/components/ui/trend-notes-context';
+import { TrendNotesContext, type TrendNotes } from '@/components/ui/trend-notes-context';
 import { projectNoteQueries } from '@/lib/api/project-notes';
 import { formatShortDate } from '@/lib/format';
 import { isoDayTimestamp } from '@/lib/iso-day';
 import { useProjectScope } from '@/lib/project/active-project-scope';
 
-const NO_NOTES: readonly TrendEvent[] = [];
+const LOADING: TrendNotes = { kind: 'loading' };
+const UNAVAILABLE: TrendNotes = { kind: 'unavailable' };
 
 function noteEvents(notes: readonly ProjectNote[]): TrendEvent[] {
   return notes.map((note) => ({
@@ -22,11 +23,13 @@ function noteEvents(notes: readonly ProjectNote[]): TrendEvent[] {
 
 const selectEvents = (list: Readonly<{ items: readonly ProjectNote[] }>) => noteEvents(list.items);
 
-function useProjectNoteEvents(): readonly TrendEvent[] {
+function useProjectNotes(): TrendNotes {
   const scope = useProjectScope();
-  return useQuery({ ...projectNoteQueries.list(scope), select: selectEvents }).data ?? NO_NOTES;
+  const notes = useQuery({ ...projectNoteQueries.list(scope), select: selectEvents });
+  if (notes.data) return { kind: 'ready', events: notes.data };
+  return notes.isError ? UNAVAILABLE : LOADING;
 }
 
 export function TrendNotesProvider({ children }: Readonly<{ children: ReactNode }>) {
-  return <TrendNotesContext value={useProjectNoteEvents}>{children}</TrendNotesContext>;
+  return <TrendNotesContext value={useProjectNotes}>{children}</TrendNotesContext>;
 }
