@@ -33,14 +33,19 @@ const visibilitySelection = () =>
     import('@/lib/api/projects'),
   ]);
 
-const warmVisibilitySelection: Warm<Awaited<ReturnType<typeof visibilitySelection>>> = (
-  [{ warmBrandRuns }, { INITIAL_VISIBILITY_PARAMS }, { visibilityQueries }, { projectQueries }],
-  { client, scope },
-) => {
+function warmVisibilitySelection(
+  [
+    { warmBrandRuns },
+    { INITIAL_VISIBILITY_PARAMS },
+    { visibilityQueries },
+    { projectQueries },
+  ]: Awaited<ReturnType<typeof visibilitySelection>>,
+  { client, scope }: WarmContext,
+): void {
   warmBrandRuns(client, scope);
   warmQuery(client, projectQueries.markets(scope));
   warmQuery(client, visibilityQueries.project(scope, INITIAL_VISIBILITY_PARAMS));
-};
+}
 
 const visibilityReads = routeReads(
   () => Promise.all([visibilitySelection(), import('@/lib/visibility/source-reads')]),

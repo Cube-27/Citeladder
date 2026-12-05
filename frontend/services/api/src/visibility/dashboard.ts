@@ -99,7 +99,7 @@ export async function getVisibility(
   const scope = { ...requested, marketId: run.marketId };
   const view = await runView(db, scope, run, query);
   const [comparison, gaps] = await Promise.all([
-    compareRun(db, scope, run, view.metrics, query),
+    compareRun(db, { scope, run, metrics: view.metrics, query }),
     competitorGaps(db, {
       workspaceId: scope.workspaceId,
       auditIds: [run.auditId],
@@ -133,7 +133,7 @@ export async function getRunComparison(
   const run = await selectedRun(db, scope, auditId);
   const runScope = { ...scope, marketId: run.marketId };
   const query = { logicalEngine: null, cohort, baselineId: null };
-  return compareRun(db, runScope, run, selectedMetrics(run, query), query);
+  return compareRun(db, { scope: runScope, run, metrics: selectedMetrics(run, query), query });
 }
 
 export type ResolvedRuns = {
@@ -162,17 +162,26 @@ export async function resolvedRuns(
   const run = await selectedRun(db, requested, query.auditId);
   const scope = { ...requested, marketId: run.marketId };
   const baselineAuditIds = query.compare
-    ? comparableRuns(await compareRun(db, scope, run, selectedMetrics(run, query), query))
+    ? comparableRuns(
+        await compareRun(db, { scope, run, metrics: selectedMetrics(run, query), query }),
+      )
     : null;
   return { auditId: run.auditId, auditIds: null, baselineAuditIds };
 }
 
 function compareRun(
   db: Database,
-  scope: RunScope,
-  run: SelectedRun,
-  metrics: Metrics,
-  query: Pick<DashboardQuery, 'cohort' | 'logicalEngine' | 'baselineId'>,
+  {
+    scope,
+    run,
+    metrics,
+    query,
+  }: Readonly<{
+    scope: RunScope;
+    run: SelectedRun;
+    metrics: Metrics;
+    query: Pick<DashboardQuery, 'cohort' | 'logicalEngine' | 'baselineId'>;
+  }>,
 ): Promise<VisibilityComparison> {
   return compareSelection(
     db,
