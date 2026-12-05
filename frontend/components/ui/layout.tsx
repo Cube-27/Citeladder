@@ -210,8 +210,9 @@ const COLUMN_TEMPLATE = {
   'halves-desktop': 'desktop:grid-cols-2',
   two: 'grid-cols-2',
   thirds: 'grid-cols-3 phone:grid-cols-1',
-  'engine-key': 'grid-cols-[minmax(0,13rem)_minmax(0,1fr)_7.5rem] phone:grid-cols-1 items-center',
-  'pair-action': 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_7.5rem] phone:grid-cols-1 items-center',
+  'engine-key': 'grid-cols-[minmax(0,13rem)_minmax(0,1fr)_8.5rem] phone:grid-cols-1 items-center',
+  'field-action': 'grid-cols-[minmax(0,1fr)_8.5rem] phone:grid-cols-1 items-center',
+  'pair-action': 'grid-cols-[minmax(0,1fr)_minmax(0,1fr)_8.5rem] phone:grid-cols-1 items-center',
 } as const;
 
 type ColumnTemplate = keyof typeof COLUMN_TEMPLATE;

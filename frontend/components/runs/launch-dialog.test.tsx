@@ -349,6 +349,51 @@ describe('Inline provider setup', () => {
   });
 });
 
+describe('Verified key without engine routes', () => {
+  afterEach(() => vi.restoreAllMocks());
+
+  it('offers to enable a verified DataForSEO key that routes no engines yet', async () => {
+    stubApis();
+    vi.mocked(providersApi.listConnections).mockResolvedValue([
+      {
+        id: 'dfs',
+        transport_provider: 'dataforseo',
+        api_key_set: true,
+        active: true,
+        last_test_status: 'ok',
+        routes: [],
+      },
+    ] as never);
+    const update = vi
+      .spyOn(providersApi, 'updateConnection')
+      .mockResolvedValue({ id: 'dfs' } as never);
+    vi.spyOn(providersApi, 'getConnectionStates').mockResolvedValue({
+      workspace_id: WORKSPACE_ID,
+      providers: [],
+    } as never);
+    renderWithProviders(
+      <RoutedLaunchDialog
+        open
+        onOpenChange={() => undefined}
+        projectId={PROJECT_ID}
+        fixedPromptIds={PROMPT_IDS}
+      />,
+    );
+
+    await screen.findByRole('tab', { name: /^DataForSEO/ });
+    openTab(/^DataForSEO/);
+    expect(await screen.findByRole('checkbox', { name: 'Gemini' })).toBeDisabled();
+    expect(screen.queryByText('Not working')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Enable' }));
+    await waitFor(() => expect(update).toHaveBeenCalled());
+    const [id, body] = update.mock.calls[0] ?? [];
+    expect([id, body?.routes?.map((route) => route.logical_engine)]).toEqual([
+      'dfs',
+      ['chatgpt_search', 'gemini_consumer', 'google_ai_overview', 'google_ai_mode'],
+    ]);
+  });
+});
+
 describe('Engine availability changes', () => {
   afterEach(() => vi.restoreAllMocks());
 

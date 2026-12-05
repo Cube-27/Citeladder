@@ -23,7 +23,7 @@ const PLACEMENT = {
   },
   tile: {
     pixels: 16,
-    box: 'bg-raised-2 size-10 rounded-control text-caption-strong',
+    box: 'bg-raised-2 size-8 rounded-control text-caption-strong',
     image: 'size-4',
   },
   header: {

@@ -3,7 +3,7 @@ import { useQuery } from '@tanstack/react-query';
 
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Columns, Stack } from '@/components/ui/layout';
+import { Columns, Inline, Stack } from '@/components/ui/layout';
 import { Notice } from '@/components/ui/notice';
 import { StatusMark } from '@/components/ui/status-mark';
 import { Text } from '@/components/ui/typography';
@@ -12,6 +12,7 @@ import type { LogicalEngine, ProviderConnection } from '@citeladder/contracts';
 import {
   buildEngineCards,
   buildProviderGroups,
+  isVerified,
   transportForEngine,
   type ProviderGroup,
 } from '@/lib/providers/catalog';
@@ -70,11 +71,16 @@ export function ProviderKeyRow({ engine, ready, lead }: RowProps) {
 
 function RowFrame({ lead, children }: Readonly<{ lead?: ReactNode; children: ReactNode }>) {
   return (
-    <Columns template={lead ? 'engine-key' : 'pair-action'} gap="item">
-      {lead ?? <span />}
+    <Columns template={lead ? 'engine-key' : 'field-action'} gap="item" align="center">
+      {lead}
       {children}
     </Columns>
   );
+}
+
+function rowTemplate(lead: ReactNode, basic: boolean) {
+  if (lead) return 'engine-key';
+  return basic ? 'pair-action' : 'field-action';
 }
 
 function KeyForm({
@@ -94,7 +100,7 @@ function KeyForm({
   const basic = state.credentialShape === 'basic';
   return (
     <Stack gap="item">
-      <Columns template={lead ? 'engine-key' : 'pair-action'} gap="item">
+      <Columns template={rowTemplate(lead, basic)} gap="item" align="center">
         {lead}
         {canManage ? (
           <KeyFields state={state} label={group.label} basic={basic} />
@@ -103,18 +109,7 @@ function KeyForm({
             Ask a workspace owner to connect {group.label}.
           </Text>
         )}
-        {state.hasCredentialInput || saveMutation.isPending ? (
-          <Button
-            pending={saveMutation.isPending}
-            pendingLabel="Testing…"
-            disabled={state.busy || state.hasPartialCredentialInput}
-            onClick={() => saveMutation.mutate()}
-          >
-            Save & test
-          </Button>
-        ) : (
-          <KeyStatus ready={ready} configured={state.configured} />
-        )}
+        <KeyAction state={state} ready={ready} canManage={canManage} />
       </Columns>
       <Notice kind="mutation" error={saveMutation.error} act="save the connection" />
       {testResult?.status === 'failed' ? (
@@ -166,7 +161,39 @@ function KeyFields({
   );
 }
 
+function KeyAction({
+  state,
+  ready,
+  canManage,
+}: Readonly<{ state: ConnectionState; ready: boolean; canManage: boolean }>) {
+  const { saveMutation } = state;
+  if (state.hasCredentialInput || saveMutation.isPending)
+    return (
+      <Button
+        pending={saveMutation.isPending}
+        pendingLabel="Testing…"
+        disabled={state.busy || state.hasPartialCredentialInput}
+        onClick={() => saveMutation.mutate()}
+      >
+        Save & test
+      </Button>
+    );
+  if (canManage && !ready && isVerified(state.connection))
+    return (
+      <Inline>
+        <Button disabled={state.busy} onClick={() => saveMutation.mutate()}>
+          Enable
+        </Button>
+      </Inline>
+    );
+  return <KeyStatus ready={ready} configured={state.configured} />;
+}
+
 function KeyStatus({ ready, configured }: Readonly<{ ready: boolean; configured: boolean }>) {
+  return <Inline>{statusMark({ ready, configured })}</Inline>;
+}
+
+function statusMark({ ready, configured }: Readonly<{ ready: boolean; configured: boolean }>) {
   if (ready) return <StatusMark tone="positive">Connected</StatusMark>;
   if (configured) return <StatusMark tone="negative">Not working</StatusMark>;
   return <StatusMark tone="neutral">Not connected</StatusMark>;

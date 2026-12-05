@@ -23,7 +23,12 @@ type CheckboxProps = AccessibleCheckbox & {
   'aria-describedby'?: string;
 };
 
-const BOX = { wide: 'desktop:col-span-2', shrink: 'min-w-0', fill: 'min-w-0 flex-1' } as const;
+const BOX = {
+  wide: 'desktop:col-span-2',
+  shrink: 'min-w-0',
+  flush: 'min-w-0 -ms-1',
+  fill: 'min-w-0 flex-1',
+} as const;
 
 const CHECK_BOX =
   'check-box press press-check isolate focus-ring bg-panel border-control-edge text-on-primary data-[state=checked]:border-primary data-[state=indeterminate]:border-primary hit-area grid size-check shrink-0 place-items-center rounded-mark border disabled:cursor-not-allowed';

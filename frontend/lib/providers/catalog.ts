@@ -26,6 +26,15 @@ export const TRANSPORT_DOMAINS: Record<TransportProvider, string> = {
   cloro: 'cloro.dev',
 };
 
+export const TRANSPORT_LOGOS: Record<TransportProvider, string> = {
+  openai: '/brand/chatgpt.webp',
+  anthropic: '/brand/claude.webp',
+  google: '/brand/integrations/google.png',
+  xai: '/brand/grok.webp',
+  dataforseo: '/brand/integrations/dataforseo.png',
+  cloro: '/brand/integrations/cloro.png',
+};
+
 export const ENGINE_LOGOS: Record<string, string> = {
   claude: '/brand/claude.webp',
   copilot: '/brand/copilot.webp',

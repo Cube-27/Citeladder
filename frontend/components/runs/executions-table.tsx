@@ -71,7 +71,10 @@ export function ExecutionsTable({
               <ClampText>{prompt}</ClampText>
             </TableCell>
             <TableCell>
-              <TableCellLines primary={engines.label(execution.logical_engine)} />
+              <TableCellLines
+                primary={engines.label(execution.logical_engine)}
+                secondary={engines.provider(execution.logical_engine)}
+              />
             </TableCell>
             <TableCell>
               <Inline as="span">

@@ -253,7 +253,7 @@ export function ChoiceOptions({ filter }: Readonly<{ filter: ChoiceFilter }>) {
               >
                 <span className="flex min-w-0 items-center">
                   {option.mark ? (
-                    <OptionText mark={option.mark} label={option.label} />
+                    <OptionText mark={option.mark} label={option.label} detail={option.detail} />
                   ) : (
                     <span className="min-w-0 truncate">{option.label}</span>
                   )}

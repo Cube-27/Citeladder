@@ -2,8 +2,8 @@ import { useState, type Dispatch, type SetStateAction } from 'react';
 
 import { ProviderKeyRow } from '@/components/providers/provider-key-row';
 import { Checkbox } from '@/components/ui/checkbox';
-import { EngineLabel } from '@/components/ui/engine-mark';
-import { Columns, Stack } from '@/components/ui/layout';
+import { EngineBrandMark } from '@/components/ui/engine-mark';
+import { Columns, Inline, Stack } from '@/components/ui/layout';
 import { PillTabRow, TabPanel, TabStack, TabsRoot } from '@/components/ui/tabs';
 import type { LogicalEngine } from '@citeladder/contracts';
 import { TRANSPORT_LABELS } from '@/lib/providers/catalog';
@@ -62,12 +62,18 @@ function EnginePanel({
   engines,
   setEngines,
 }: EngineSelection & Readonly<{ tab: EngineTab }>) {
+  const { label } = useEngineCatalog();
   const ready = (engine: LogicalEngine) => configuredEngines.includes(engine);
   const check = (engine: LogicalEngine) => (
     <Checkbox
       key={engine}
-      box="shrink"
-      label={<EngineLabel engine={engine} />}
+      box="flush"
+      label={
+        <Inline as="span" inline>
+          <EngineBrandMark engine={engine} />
+          {label(engine)}
+        </Inline>
+      }
       checked={engines.includes(engine)}
       disabled={!ready(engine)}
       onCheckedChange={() => setEngines((current) => toggleEngine(current, engine))}

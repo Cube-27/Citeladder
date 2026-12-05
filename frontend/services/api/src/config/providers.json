@@ -622,7 +622,7 @@
     },
     {
       "key": "chatgpt_full_cloro",
-      "label": "ChatGPT full (cloro)",
+      "label": "ChatGPT full",
       "availability": "available",
       "unavailable_reason": null,
       "adapter_shipped": true,
@@ -631,7 +631,7 @@
     },
     {
       "key": "chatgpt_search_cloro",
-      "label": "ChatGPT web search (cloro)",
+      "label": "ChatGPT web search",
       "availability": "available",
       "unavailable_reason": null,
       "adapter_shipped": true,
@@ -640,7 +640,7 @@
     },
     {
       "key": "google_ai_overview_cloro",
-      "label": "Google AI Overview (cloro)",
+      "label": "Google AI Overview",
       "availability": "available",
       "unavailable_reason": null,
       "adapter_shipped": true,
@@ -649,7 +649,7 @@
     },
     {
       "key": "google_ai_mode_cloro",
-      "label": "Google AI Mode (cloro)",
+      "label": "Google AI Mode",
       "availability": "available",
       "unavailable_reason": null,
       "adapter_shipped": true,
@@ -658,7 +658,7 @@
     },
     {
       "key": "gemini_cloro",
-      "label": "Gemini (cloro)",
+      "label": "Gemini",
       "availability": "available",
       "unavailable_reason": null,
       "adapter_shipped": true,
