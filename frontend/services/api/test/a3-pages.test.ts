@@ -384,17 +384,19 @@ describe('A3 persisted Pages join', () => {
   it('streams an export of exactly the CSV that walking every page cursor yields', async () => {
     const paged: Awaited<ReturnType<typeof pagesRead>>['items'] = [];
     let cursor: string | null = null,
+      currency: string | null = null,
       pages = 0;
     do {
       const page = await pagesRead(db, scope(), { ...filters, limit: 1, cursor });
       paged.push(...page.items);
+      currency = page.currency_code;
       cursor = page.next_cursor;
       pages++;
     } while (cursor);
     expect(pages).toBeGreaterThan(1);
     const leg = (l: { state: string; value: number | null }) => [l.state, l.value];
     const expected = [
-      'canonical_url,url_hash,folder,resource_class,search_state,search_clicks,search_impressions,search_position,organic_state,organic_sessions,crawl_state,requests,last_crawl,errors_4xx,errors_5xx,referral_state,sessions,key_events,citation_state,tracked_citations,findings_state,open_findings',
+      'canonical_url,url_hash,folder,resource_class,search_state,search_clicks,search_impressions,search_position,organic_state,organic_sessions,crawl_state,requests,last_crawl,errors_4xx,errors_5xx,referral_state,sessions,key_events,purchase_revenue,currency_code,citation_state,tracked_citations,findings_state,open_findings',
       ...paged.map((r) =>
         [
           r.canonical_url,
@@ -411,6 +413,8 @@ describe('A3 persisted Pages join', () => {
           r.errors_5xx,
           ...leg(r.referrals),
           r.key_events,
+          r.purchase_revenue,
+          currency,
           ...leg(r.citations),
           ...leg(r.findings),
         ]
