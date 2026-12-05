@@ -10,6 +10,7 @@ import { applyImport, stageImport } from '../commerce/import.ts';
 import type { IntegrationClient } from './client.ts';
 import { IntegrationError } from './client.ts';
 import { integrationPolicy, type integrationSettings } from './config.ts';
+import { insertImportArtifact } from './import-artifacts.ts';
 import {
   feedEntry,
   feedGroupKey,
@@ -78,29 +79,26 @@ async function persistPage(
   const count = merchantPageSize(page.payload);
   await sync.db.transaction().execute(async (trx) => {
     await sync.fence(trx);
-    await trx
-      .insertInto('integration_import_artifacts')
-      .values({
-        id: randomUUID(),
-        sync_run_id: sync.run.id,
-        connection_id: sync.run.connection_id,
-        workspace_id: sync.run.workspace_id,
-        provider: PROVIDER,
-        dataset: DATASET,
-        query_snapshot: JSON.stringify({
-          page_token: page.pageToken,
-          next_page_token: page.nextPageToken,
-        }),
-        payload_hash: createHash('sha256').update(encoded).digest('hex'),
-        fetched_at: new Date(),
-        row_count: count,
-        payload: encoded,
-        extract_metadata: JSON.stringify({
-          capped: page.nextPageToken !== '' && fetched + count >= productLimit(),
-        }),
-        created_at: new Date(),
-      })
-      .execute();
+    await insertImportArtifact(trx, {
+      id: randomUUID(),
+      sync_run_id: sync.run.id,
+      connection_id: sync.run.connection_id,
+      workspace_id: sync.run.workspace_id,
+      provider: PROVIDER,
+      dataset: DATASET,
+      query_snapshot: JSON.stringify({
+        page_token: page.pageToken,
+        next_page_token: page.nextPageToken,
+      }),
+      payload_hash: createHash('sha256').update(encoded).digest('hex'),
+      fetched_at: new Date(),
+      row_count: count,
+      payload: encoded,
+      extract_metadata: JSON.stringify({
+        capped: page.nextPageToken !== '' && fetched + count >= productLimit(),
+      }),
+      created_at: new Date(),
+    });
   });
   sync.committed();
   return count;

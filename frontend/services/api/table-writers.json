@@ -204,7 +204,7 @@
       "src/workers/integration-worker.ts"
     ],
     "integration_events": ["src/integrations/events.ts"],
-    "integration_import_artifacts": ["src/workers/integration-worker.ts"],
+    "integration_import_artifacts": ["src/integrations/import-artifacts.ts"],
     "integration_metric_rows": ["src/workers/integration-metric-rows.ts"],
     "integration_oauth_grants": [
       "src/integrations/grants.ts",

@@ -20,6 +20,7 @@ import {
 import { freshAccessToken } from '../integrations/tokens.ts';
 import { normalizedRows } from '../integrations/normalize.ts';
 import { syncMerchantCenter } from '../integrations/merchant-center-sync.ts';
+import { insertImportArtifact } from '../integrations/import-artifacts.ts';
 import { extractMetadata } from '../integrations/partitions.ts';
 import { projectHosts } from '../integrations/host-scope.ts';
 import { recordIntegrationEvents } from '../integrations/events.ts';
@@ -448,31 +449,28 @@ export class IntegrationWorker {
       const excludedByDate: Record<string, number> = {};
       for (const row of excludedRows)
         excludedByDate[row.date] = (excludedByDate[row.date] ?? 0) + 1;
-      await trx
-        .insertInto('integration_import_artifacts')
-        .values({
-          id,
-          sync_run_id: run.id,
-          connection_id: run.connection_id,
-          workspace_id: run.workspace_id,
-          provider,
-          dataset: template.dataset,
-          query_snapshot: JSON.stringify(snapshot),
-          payload_hash: payloadHash,
-          fetched_at: new Date(),
-          row_count: page.rawRowCount,
-          payload: encoded,
-          extract_metadata: JSON.stringify({
-            ...metadata,
-            capped:
-              page.rawRowCount >= pageRows(this.#settings, template) &&
-              offset + pageRows(this.#settings, template) >= rowCap(this.#settings, template),
-            excluded_host_rows: excludedRows.length,
-            excluded_host_rows_by_date: excludedByDate,
-          }),
-          created_at: new Date(),
-        })
-        .execute();
+      await insertImportArtifact(trx, {
+        id,
+        sync_run_id: run.id,
+        connection_id: run.connection_id,
+        workspace_id: run.workspace_id,
+        provider,
+        dataset: template.dataset,
+        query_snapshot: JSON.stringify(snapshot),
+        payload_hash: payloadHash,
+        fetched_at: new Date(),
+        row_count: page.rawRowCount,
+        payload: encoded,
+        extract_metadata: JSON.stringify({
+          ...metadata,
+          capped:
+            page.rawRowCount >= pageRows(this.#settings, template) &&
+            offset + pageRows(this.#settings, template) >= rowCap(this.#settings, template),
+          excluded_host_rows: excludedRows.length,
+          excluded_host_rows_by_date: excludedByDate,
+        }),
+        created_at: new Date(),
+      });
       await insertMetricRows(trx, {
         run,
         provider,
