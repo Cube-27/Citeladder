@@ -79,7 +79,13 @@ async function draft(
     rule,
     evidence,
     brand,
-  }: Readonly<{ rule: MetaSuggestionRule; evidence: PageEvidence; brand: Brand }>,
+    signal,
+  }: Readonly<{
+    rule: MetaSuggestionRule;
+    evidence: PageEvidence;
+    brand: Brand;
+    signal?: AbortSignal;
+  }>,
 ): Promise<SuggestionDraft> {
   const field = metaSuggestionField(rule);
   const system = metaSuggestionSystem(field, lengthRange(rule));
@@ -93,7 +99,7 @@ async function draft(
   let code = 'invalid_output';
   for (let attempt = 1; attempt <= P.model_max_attempts; attempt++) {
     try {
-      const { value, result } = await gateway.structured(system, user, RESPONSE); // NOSONAR
+      const { value, result } = await gateway.structured(system, user, RESPONSE, signal); // NOSONAR
       const text = cleanText(value.text.replace(/^["'“”]+|["'“”]+$/gu, ''), 1000);
       if (text && fits(text, rule))
         return { kind: 'ready', text, model: result.returned_model, inputHash };
@@ -118,6 +124,7 @@ async function projectBrand(db: Database, task: QueueTask, projectId: string): P
 
 export function metaSuggestionTask(
   gatewayFactory: () => ModelGateway | null = configuredGateway,
+  signal?: AbortSignal,
 ): Executor {
   return async (task, { db, checkCancelled }) => {
     const projectId = await taskProject(db, task);
@@ -145,20 +152,31 @@ export function metaSuggestionTask(
       if (!(await stillPending(db, task, row.id))) return;
       const evidence = pages.get(row.site_url_id);
       const result: SuggestionDraft = evidence
-        ? await draft(gateway, { rule, evidence, brand })
+        ? await draft(gateway, { rule, evidence, brand, signal })
         : { kind: 'failed', code: 'page_unavailable' };
+      signal?.throwIfAborted();
       await settleSuggestion(db, task, { row, draft: result });
     };
-    await pooled(
-      pending,
-      (row) =>
-        draftRow(row).catch((error: unknown) => {
-          if (error instanceof ApiError && error.code && BATCH_STOPS.has(error.code))
-            halt.stop ??= error.code;
-          else halt.failure ??= { error };
-        }),
-      { concurrency: P.draft_concurrency, done: () => halt.stop !== null || halt.failure !== null },
-    );
+    const drafted = (concurrency: number) =>
+      pooled(
+        pending,
+        (row) =>
+          draftRow(row).catch((error: unknown) => {
+            if (error instanceof ApiError && error.code && BATCH_STOPS.has(error.code))
+              halt.stop ??= error.code;
+            else halt.failure ??= { error };
+          }),
+        {
+          concurrency,
+          done: () => signal?.aborted === true || halt.stop !== null || halt.failure !== null,
+        },
+      );
+    await drafted(P.draft_concurrency);
+    if (halt.stop && !halt.failure && P.draft_concurrency > 1) {
+      halt.stop = null;
+      await drafted(1);
+    }
+    signal?.throwIfAborted();
     if (halt.failure) throw halt.failure.error;
     if (halt.stop) await failPendingSuggestions(db, task, halt.stop);
   };

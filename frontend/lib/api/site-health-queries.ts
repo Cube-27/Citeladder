@@ -6,6 +6,7 @@ import {
   META_SUGGESTION_POLL_MS,
   RERUN_POLL_INTERVAL_MS,
 } from '@/lib/config/site-health';
+import { INTERACTIVE_EXECUTION_REQUEST_TIMEOUT_MS } from '@/lib/config/operational';
 import type { MetaSuggestions } from '@citeladder/contracts/site-health';
 import type { MetaSuggestionGenerateRequest } from '@citeladder/contracts/site-health-requests';
 import { queryKeys } from './query-keys';
@@ -328,7 +329,11 @@ export const siteHealthMutations = {
   requestMetaSuggestions: (workspaceId: string | null, crawlId: string, groupId: string) =>
     mutationOptions({
       mutationFn: (body: MetaSuggestionGenerateRequest) =>
-        siteHealthApi.requestMetaSuggestions(crawlId, { groupId, body }, { workspaceId }),
+        siteHealthApi.requestMetaSuggestions(
+          crawlId,
+          { groupId, body },
+          { workspaceId, timeoutMs: INTERACTIVE_EXECUTION_REQUEST_TIMEOUT_MS },
+        ),
       onSuccess: (_result, _body, _context, { client }) =>
         client.invalidateQueries({ queryKey: queryKeys.siteHealth.allMetaSuggestions() }),
     }),

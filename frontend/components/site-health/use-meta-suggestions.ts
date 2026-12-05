@@ -44,7 +44,10 @@ export function useMetaSuggestions({
   });
   const toast = useToast();
   const allowed = useWorkspaceCapability('run');
-  const asked = mutation.isPending ? mutation.variables : undefined;
+  const asked =
+    mutation.isPending && read.dataUpdatedAt <= mutation.submittedAt
+      ? mutation.variables
+      : undefined;
   const items = new Map((read.data?.items ?? []).map((item) => [item.site_url_id, item]));
   return {
     field: metaSuggestionField(rule),
