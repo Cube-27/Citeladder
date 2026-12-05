@@ -1777,6 +1777,14 @@
                 },
                 "purchase_revenue": {
                   "type": ["number", "null"]
+                },
+                "attributed_key_events": {
+                  "default": null,
+                  "type": ["number", "null"]
+                },
+                "attributed_purchase_revenue": {
+                  "default": null,
+                  "type": ["number", "null"]
                 }
               },
               "required": [
@@ -1785,7 +1793,9 @@
                 "key_events",
                 "engagement_rate",
                 "transactions",
-                "purchase_revenue"
+                "purchase_revenue",
+                "attributed_key_events",
+                "attributed_purchase_revenue"
               ],
               "additionalProperties": false
             }
@@ -1834,6 +1844,10 @@
                 "key_events": {
                   "type": ["number", "null"]
                 },
+                "purchase_revenue": {
+                  "default": null,
+                  "type": ["number", "null"]
+                },
                 "analytics_quality": {
                   "type": "array",
                   "items": {
@@ -1847,6 +1861,7 @@
                 "ai_source",
                 "sessions",
                 "key_events",
+                "purchase_revenue",
                 "analytics_quality"
               ],
               "additionalProperties": false

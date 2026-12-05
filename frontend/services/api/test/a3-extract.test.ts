@@ -325,6 +325,23 @@ describe('A3 integration partition replacement', () => {
       transactions: 2,
       purchaseRevenue: 15.5,
     });
+    const attributed = await imported('ga4_attributed_source_medium_daily');
+    await row(attributed, ['chatgpt.com', 'referral', day], { purchaseRevenue: 30, keyEvents: 3 });
+    await row(attributed, ['ordinary.example', 'referral', day], {
+      purchaseRevenue: 99,
+      keyEvents: 9,
+    });
+    await classify(attributed);
+    const landing = await imported('ga4_landing_daily');
+    await row(landing, ['/priced', 'chatgpt.com', 'referral', 'example.test', day], {
+      sessions: 3,
+      keyEvents: 1,
+      purchaseRevenue: 12,
+    });
+    await row(landing, ['/legacy', 'chatgpt.com', 'referral', 'example.test', day], {
+      sessions: 1,
+      keyEvents: 0,
+    });
     await refreshAiReferralsSnapshot(
       await task(db, t, 'ai_referrals_snapshot_refresh', window),
       context,
@@ -339,8 +356,16 @@ describe('A3 integration partition replacement', () => {
         engagement_rate: 0.5,
         transactions: 2,
         purchase_revenue: 15.5,
+        attributed_key_events: 3,
+        attributed_purchase_revenue: 30,
       },
     ]);
+    expect(result.landing_pages.map((page) => [page.canonical_url, page.purchase_revenue])).toEqual(
+      [
+        ['https://example.test/priced', 12],
+        ['https://example.test/legacy', null],
+      ],
+    );
     expect(result.channel_comparison).toEqual([
       { channel: 'AI referrals', sessions: 4, key_events: 1, engagement_rate: 0.5 },
       { channel: 'Organic Search', sessions: 10, key_events: 2, engagement_rate: 0.5 },

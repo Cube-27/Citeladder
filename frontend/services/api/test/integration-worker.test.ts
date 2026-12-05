@@ -398,7 +398,7 @@ describe('integration worker paging and resume', () => {
                 dimensionValues: ['/guide', 'chatgpt.com', 'referral', host, '20260720'].map(
                   (value) => ({ value }),
                 ),
-                metricValues: ['4', '2', '0'].map((value) => ({ value })),
+                metricValues: ['4', '2', '0', '0'].map((value) => ({ value })),
               }))
             : [];
         return {

@@ -318,7 +318,7 @@
       "provider": "ga4",
       "api_method": "runReport",
       "dimensions": ["landingPage", "sessionSource", "sessionMedium", "hostName", "date"],
-      "metrics": ["sessions", "engagedSessions", "keyEvents"]
+      "metrics": ["sessions", "engagedSessions", "keyEvents", "purchaseRevenue"]
     },
     "ga4_site_daily": {
       "dataset": "ga4_site_daily",
@@ -531,6 +531,13 @@
       "api_method": "runReport",
       "dimensions": ["sessionSource", "sessionMedium", "date"],
       "metrics": ["transactions", "purchaseRevenue", "sessions"]
+    },
+    "ga4_attributed_source_medium_daily": {
+      "dataset": "ga4_attributed_source_medium_daily",
+      "provider": "ga4",
+      "api_method": "runReport",
+      "dimensions": ["source", "medium", "date"],
+      "metrics": ["purchaseRevenue", "keyEvents"]
     },
     "ga4_item_source_medium_daily": {
       "dataset": "ga4_item_source_medium_daily",

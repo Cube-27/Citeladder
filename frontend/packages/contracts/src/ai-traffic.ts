@@ -61,6 +61,8 @@ export const aiReferralsSchema = responseObject({
         engagement_rate: z.number().nullable(),
         transactions: z.number().nullable(),
         purchase_revenue: z.number().nullable(),
+        attributed_key_events: z.number().nullable().default(null),
+        attributed_purchase_revenue: z.number().nullable().default(null),
       }),
     )
     .default([]),
@@ -82,6 +84,7 @@ export const aiReferralsSchema = responseObject({
         ai_source: aiSourceSchema,
         sessions: z.number().nullable(),
         key_events: z.number().nullable(),
+        purchase_revenue: z.number().nullable().default(null),
         analytics_quality: z.array(z.string()),
       }),
     )
