@@ -220,7 +220,7 @@ export function referralExtras(evidence: Evidence, start: string, end: string) {
   const money = (dataset: string) =>
     currencies.length === 1 &&
     usable(dataset) &&
-    quality[dataset]!.every((q) => q.currency_code === currencies[0]);
+    (quality[dataset] ?? []).every((q) => q.currency_code === currencies[0]);
   return {
     landing,
     unattributed_landing: usable('ga4_landing_daily') || unattributed > 0 ? unattributed : null,
