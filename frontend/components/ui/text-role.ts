@@ -44,7 +44,7 @@ const TEXT_ROLE = {
 
 export type TextRole = keyof typeof TEXT_ROLE;
 
-export const roleTone = (name: TextRole): TextTone => TEXT_ROLE[name].tone;
+const roleTone = (name: TextRole): TextTone => TEXT_ROLE[name].tone;
 
 export const textRoleClass = (name: TextRole, tone: TextTone = roleTone(name)) =>
   cn(TEXT_ROLE[name].type, TEXT_TONE_CLASS[tone]);
