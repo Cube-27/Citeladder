@@ -243,11 +243,11 @@ describe('the measurement menu', () => {
 });
 
 describe('VisibilityActions', () => {
-  it('links the metrics help to the Visibility guide and offers no export', () => {
+  it('links the metrics help to the Insights guide and offers no export', () => {
     render(<VisibilityActions />);
     expect(screen.getByRole('link', { name: 'About these metrics' })).toHaveAttribute(
       'href',
-      expect.stringMatching(/^https?:\/\/[^/]+\/visibility\/$/u),
+      expect.stringMatching(/^https?:\/\/[^/]+\/insights\/$/u),
     );
     expect(screen.queryByRole('button', { name: /export/iu })).toBeNull();
   });

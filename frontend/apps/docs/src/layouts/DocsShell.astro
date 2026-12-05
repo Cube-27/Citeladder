@@ -3,6 +3,7 @@ import { websiteHref } from '@/lib/config/app-link';
 import { docsHref } from '@/lib/config/docs';
 import { brandFontHead } from '@/lib/fonts/brand-fonts';
 import { serializeJsonLd } from '@/lib/seo/json-ld';
+import { DEFAULT_SOCIAL_IMAGE } from '@/lib/seo/site';
 import { ArrowUpRight } from '@/lib/icons';
 import ArticlePager from '@/components/content/ArticlePager.astro';
 import DocLayout from '@/components/content/DocLayout.astro';
@@ -56,6 +57,7 @@ const contact = websiteHref('/contact');
       description={description}
       type="article"
       url={docsHref(path)}
+      image={{ url: websiteHref(DEFAULT_SOCIAL_IMAGE.path), alt: DEFAULT_SOCIAL_IMAGE.alt }}
     />
     {updated && <meta property="article:modified_time" content={updated} />}
     {noindex && <meta name="robots" content="noindex" />}

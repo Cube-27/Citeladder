@@ -17,7 +17,13 @@ import {
   websiteJsonLd,
   type JsonLdObject,
 } from '@/lib/seo/json-ld';
-import { absoluteUrl, SITE_DESCRIPTION, SITE_NAME, SITE_TAGLINE } from '@/lib/seo/site';
+import {
+  absoluteUrl,
+  DEFAULT_SOCIAL_IMAGE,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TAGLINE,
+} from '@/lib/seo/site';
 
 interface Props {
   title?: string;
@@ -57,7 +63,8 @@ const socialTitle = [` · ${SITE_NAME}`, ` | ${SITE_NAME}`].reduce(
   (value, suffix) => (value.endsWith(suffix) ? value.slice(0, -suffix.length) : value),
   title,
 );
-const socialImage = image ? { path: image, alt: imageAlt || socialTitle } : undefined;
+const socialImage = image ? { path: image, alt: imageAlt || socialTitle } : DEFAULT_SOCIAL_IMAGE;
+const imageUrl = absoluteUrl(socialImage.path);
 const gaMeasurementId = process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID;
 const sharedJsonLd = [organizationJsonLd(), websiteJsonLd(), softwareApplicationJsonLd()].filter(
   (data): data is JsonLdObject => data !== null,
@@ -85,7 +92,7 @@ const sharedJsonLd = [organizationJsonLd(), websiteJsonLd(), softwareApplication
       description={description}
       type={openGraphType}
       url={canonicalUrl}
-      image={socialImage}
+      image={imageUrl ? { url: imageUrl, alt: socialImage.alt } : undefined}
       twitterCard={twitterCard}
     />
     {publishedTime && <meta property="article:published_time" content={publishedTime} />}

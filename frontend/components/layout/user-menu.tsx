@@ -110,7 +110,6 @@ export function UserMenuTrigger({ presenter }: Readonly<{ presenter: UserMenuPre
               aria-label={label}
               title={emailDisplayName(email)}
               meta={activeWorkspace?.name}
-              variant="account"
               current={isAccountCurrent(pathname, searchParams)}
               lead={<Avatar name={email} tone="self" />}
             />
