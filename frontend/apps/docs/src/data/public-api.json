@@ -14532,6 +14532,50 @@
             }
           },
           {
+            "name": "selection_mode",
+            "in": "query",
+            "required": false,
+            "description": "`latest`: the market's newest finished run. `run`: the run named by `audit_id`. `range`: the runs of one configuration between `from` and `to`. The read resolves the runs, and the comparison baseline, as `GET /visibility` does with the same parameters. Omitted: the runs named by `audit_id` or `audit_ids`.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": ["latest", "run", "range"]
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
+            "name": "configuration_key",
+            "in": "query",
+            "required": false,
+            "description": "With `range`: which measurement configuration to read when the period mixes several. Omitted: the one measured most recently, preferring whole prompt sets.",
+            "schema": {
+              "type": ["string", "null"]
+            }
+          },
+          {
+            "name": "baseline_id",
+            "in": "query",
+            "required": false,
+            "description": "An earlier run to compare against. Omitted: the previous run with the same measurement context.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "format": "uuid",
+                  "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          },
+          {
             "name": "topic",
             "in": "query",
             "required": false,

@@ -387,10 +387,13 @@ a `queryFn` param or a prefetcher.
 **Rule:** A change to `bootstrap-loader`, `route-prefetch`, `router.tsx`,
 `index.html` or a gate keeps every screen's reads in round 1 beside the gates
 and adds no read that waits on another it doesn't need. A read never waits on a
-payload it does not render, and a tab not shown mounts no reads.
+payload it does not render, and a tab not shown mounts no reads. A read scoped
+to the visibility selection sends the selection params (`selection_mode`) and
+lets the server resolve the runs, never the `audit_id` another read returned.
 **Why:** #523, #525, #541 and #549 brought page loads to one round and
 removed duplicate reads. Later changes (#727's slim project list, #551's
-selection clear) pushed screen reads back to rounds 3 to 6. A prefetcher's
+selection clear) pushed screen reads back to rounds 3 to 6. Sources, series and
+URL reads waited on `GET /visibility` for its audit id until 2026-12-05. A prefetcher's
 dynamic `import()` of its API module is required, not a regression
 (`route-prefetch.ts` says why).
 **Check:** An `await` before an independent request, or a read enabled only

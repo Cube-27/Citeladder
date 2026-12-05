@@ -21,10 +21,10 @@ type Mover = Movers['risers'][number];
 
 const MOVER_ROWS = 5;
 
-export function useSourceMovers(
+export function sourceMoversRead(
   filters: SourceFilters,
   queries: SourceQueries,
-  { dimension, enabled }: Readonly<{ dimension: 'domain' | 'url'; enabled: boolean }>,
+  dimension: 'domain' | 'url',
 ) {
   const comparison = queries.visibilityQuery.data?.comparison;
   const baseline = comparison?.status === 'comparable' ? comparison.baseline_audit_ids : undefined;
@@ -34,13 +34,22 @@ export function useSourceMovers(
     dimension,
     limit: MOVER_ROWS,
   };
-  return useQuery({
-    ...visibilityQueries.sourceMovers(
+  return {
+    options: visibilityQueries.sourceMovers(
       { workspaceId: queries.workspaceId, projectId: queries.projectId },
       params,
     ),
-    enabled: enabled && Boolean(queries.activeRunId && baseline?.length),
-  });
+    ready: Boolean(queries.activeRunId && baseline?.length),
+  };
+}
+
+export function useSourceMovers(
+  filters: SourceFilters,
+  queries: SourceQueries,
+  { dimension, enabled }: Readonly<{ dimension: 'domain' | 'url'; enabled: boolean }>,
+) {
+  const { options, ready } = sourceMoversRead(filters, queries, dimension);
+  return useQuery({ ...options, enabled: enabled && ready });
 }
 
 const NO_BASELINE = 'No earlier run to compare';

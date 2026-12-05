@@ -1,12 +1,21 @@
 import { useCallback, useSyncExternalStore } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { retainSameShapeData } from '@/lib/api/query-client';
+import { retainSameShapeData, warmQuery } from '@/lib/api/query-client';
 import type { ProjectScope } from '@/lib/api/query-keys/scope';
 import { visibilityQueries } from '@/lib/api/visibility-queries';
 import { TABLE_DEFAULT_PAGE_SIZE } from '@/lib/config/tables';
 import type { SourceFilters } from '@/components/visibility/source-rows';
 import type { useVisibilityQueries } from '@/lib/visibility/use-visibility-dashboard';
+import {
+  firstSourcesPage,
+  SOURCE_DOMAIN_OPTIONS,
+  sourceSeriesParams,
+  sourcesParams,
+  unfilteredSourcesMatch,
+  type SeriesScope,
+  type SourceScope,
+} from '@/lib/visibility/source-reads';
 import { availableTypes, type SourcesData } from '@/lib/visibility/sources';
 
 export type SourceQueries = ReturnType<typeof useVisibilityQueries>;
@@ -14,18 +23,6 @@ export type SourceQueries = ReturnType<typeof useVisibilityQueries>;
 function set<T>(value: T | null | undefined): T | undefined {
   return value ?? undefined;
 }
-
-const SOURCE_DOMAIN_OPTIONS = 50;
-
-export type SourceScope = {
-  dimension: 'domain' | 'url';
-  domain: string | null;
-  cursor: string | null;
-  asOf: string | null;
-  sourceType: string | null;
-  gapOnly: boolean;
-  pageSize: number;
-};
 
 function selectionParams(
   filters: Pick<SourceFilters, 'engine' | 'cohort'>,
@@ -68,43 +65,15 @@ export function selectionEnabled(queries: SourceQueries): boolean {
   return Boolean(queries.activeRunId && queries.selectedRunIds?.length !== 0);
 }
 
-function sourceParams(filters: SourceFilters, queries: SourceQueries, scope: SourceScope) {
-  const comparison = queries.visibilityQuery.data?.comparison;
-  return {
-    ...topicSelectionParams(filters, queries),
-    baseline_audit_ids:
-      comparison?.status === 'comparable' ? comparison.baseline_audit_ids : undefined,
-    domain: set(scope.domain),
-    source_type: set(scope.sourceType),
-    standing: scope.gapOnly ? ('gap' as const) : undefined,
-    dimension: scope.dimension,
-    cursor: set(scope.cursor),
-    as_of: set(scope.asOf),
-    limit: scope.pageSize,
-  };
-}
-
 function projectScope(queries: SourceQueries): ProjectScope {
   return { workspaceId: queries.workspaceId, projectId: queries.projectId };
 }
 
-function selectionSettled(queries: SourceQueries): boolean {
-  return (
-    queries.selectionReady &&
-    Boolean(queries.activeRunId) &&
-    !queries.visibilityQuery.isPlaceholderData
-  );
-}
-
-export function useSourceAnalysis(
-  filters: SourceFilters,
-  queries: SourceQueries,
-  scope: SourceScope,
-) {
-  const params = sourceParams(filters, queries, scope);
+export function useSourceAnalysis(queries: SourceQueries, scope: SourceScope) {
+  const params = sourcesParams(queries.sourceSelection, scope);
   const sourceQuery = useQuery({
     ...visibilityQueries.sources(projectScope(queries), params),
-    enabled: selectionSettled(queries),
+    enabled: queries.selectionKnown,
     placeholderData: (data, query) =>
       retainSameShapeData(
         { scopeId: queries.projectId, shape: { dimension: scope.dimension } },
@@ -118,22 +87,12 @@ export function useSourceAnalysis(
 export function useSourceSeries(
   filters: SourceFilters,
   queries: SourceQueries,
-  scope: Pick<SourceScope, 'dimension' | 'domain' | 'sourceType'> & {
-    url?: string | null;
-    enabled?: boolean;
-  },
+  scope: SeriesScope & { enabled?: boolean },
 ) {
-  const params = {
-    ...topicSelectionParams(filters, queries),
-    dimension: scope.dimension,
-    granularity: filters.granularity === 'run' ? 'day' : filters.granularity,
-    domain: set(scope.domain),
-    url: set(scope.url),
-    source_type: set(scope.sourceType),
-  };
+  const params = sourceSeriesParams(queries.sourceSelection, scope, filters.granularity);
   return useQuery({
     ...visibilityQueries.sourceSeries(projectScope(queries), params),
-    enabled: Boolean(queries.activeRunId) && scope.enabled !== false,
+    enabled: queries.selectionKnown && scope.enabled !== false,
     placeholderData: (data, query) =>
       retainSameShapeData(
         { scopeId: queries.projectId, shape: { dimension: scope.dimension } },
@@ -143,18 +102,44 @@ export function useSourceSeries(
   });
 }
 
-export function useSourceUrl(filters: SourceFilters, queries: SourceQueries, url: string | null) {
-  const params = { ...topicSelectionParams(filters, queries), url: url ?? '' };
+export function useSourceUrl(queries: SourceQueries, url: string | null) {
   return useQuery({
-    ...visibilityQueries.sourceUrl(
-      { workspaceId: queries.workspaceId, projectId: queries.projectId },
-      params,
-    ),
-    enabled: Boolean(queries.activeRunId && url),
+    ...visibilityQueries.sourceUrl(projectScope(queries), {
+      ...queries.sourceSelection,
+      url: url ?? '',
+    }),
+    enabled: queries.selectionKnown && Boolean(url),
   });
 }
 
-type SourceParams = ReturnType<typeof sourceParams>;
+export function useSourceIntent(filters: SourceFilters, queries: SourceQueries) {
+  const client = useQueryClient();
+  const scope = projectScope(queries);
+  const selection = queries.sourceSelection;
+  const series = (target: SeriesScope) =>
+    warmQuery(
+      client,
+      visibilityQueries.sourceSeries(
+        scope,
+        sourceSeriesParams(selection, target, filters.granularity),
+      ),
+    );
+  return {
+    domain: (domain: string) => {
+      warmQuery(
+        client,
+        visibilityQueries.sources(scope, sourcesParams(selection, firstSourcesPage('url', domain))),
+      );
+      series({ dimension: 'url', domain, sourceType: null });
+    },
+    url: (url: string) => {
+      warmQuery(client, visibilityQueries.sourceUrl(scope, { ...selection, url }));
+      series({ dimension: 'url', domain: null, sourceType: null, url });
+    },
+  };
+}
+
+type SourceParams = ReturnType<typeof sourcesParams>;
 
 function useCachedSources(
   queries: SourceQueries,
@@ -176,43 +161,23 @@ function useCachedSources(
   return useSyncExternalStore(subscribe, widest);
 }
 
-function unfilteredMatch(filters: SourceFilters, queries: SourceQueries, scope: OptionScope) {
-  return {
-    ...topicSelectionParams(filters, queries),
-    dimension: scope.dimension,
-    domain: set(scope.domain),
-    source_type: undefined,
-    standing: undefined,
-  };
-}
-
 type OptionScope = Pick<SourceScope, 'dimension' | 'domain'> & {
   enabled: boolean;
   fetchMissing: boolean;
 };
 
-function useSourceOptions(
-  filters: SourceFilters,
-  queries: SourceQueries,
-  scope: OptionScope & { limit: number },
-) {
-  const match = unfilteredMatch(filters, queries, scope);
+function useSourceOptions(queries: SourceQueries, scope: OptionScope & { limit: number }) {
+  const match = unfilteredSourcesMatch(queries.sourceSelection, scope);
   const cached = useCachedSources(queries, match);
-  const comparison = queries.visibilityQuery.data?.comparison;
   const fallback = useQuery({
-    ...visibilityQueries.sources(projectScope(queries), {
-      ...match,
-      baseline_audit_ids:
-        comparison?.status === 'comparable' ? comparison.baseline_audit_ids : undefined,
-      limit: scope.limit,
-    }),
-    enabled: scope.enabled && scope.fetchMissing && !cached && selectionSettled(queries),
+    ...visibilityQueries.sources(projectScope(queries), { ...match, limit: scope.limit }),
+    enabled: scope.enabled && scope.fetchMissing && !cached && queries.selectionKnown,
   });
   return cached ?? fallback.data;
 }
 
-export function useSourceDomains(filters: SourceFilters, queries: SourceQueries, enabled: boolean) {
-  const data = useSourceOptions(filters, queries, {
+export function useSourceDomains(queries: SourceQueries, enabled: boolean) {
+  const data = useSourceOptions(queries, {
     dimension: 'domain',
     domain: null,
     enabled,
@@ -222,7 +187,7 @@ export function useSourceDomains(filters: SourceFilters, queries: SourceQueries,
   return (data?.items ?? []).map((item) => item.key).filter(Boolean);
 }
 
-export function useSourceTypes(filters: SourceFilters, queries: SourceQueries, scope: OptionScope) {
-  const data = useSourceOptions(filters, queries, { ...scope, limit: TABLE_DEFAULT_PAGE_SIZE });
+export function useSourceTypes(queries: SourceQueries, scope: OptionScope) {
+  const data = useSourceOptions(queries, { ...scope, limit: TABLE_DEFAULT_PAGE_SIZE });
   return availableTypes(data?.category_totals, scope.dimension);
 }
