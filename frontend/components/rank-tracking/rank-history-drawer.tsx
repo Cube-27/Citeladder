@@ -23,7 +23,7 @@ const COLUMNS = [
   { key: 'checked', label: 'Checked', kind: 'date' },
   { key: 'position', label: 'Position', kind: 'number', width: 'metric' },
   { key: 'aio', label: 'AI Overview', kind: 'status', width: 'category' },
-  { key: 'leader', label: 'Top competitor', width: 'name', kind: 'value' },
+  { key: 'leader', label: 'Top competitor', width: 'name' },
 ] as const satisfies readonly DataTableColumn[];
 
 export function RankHistoryDrawer({

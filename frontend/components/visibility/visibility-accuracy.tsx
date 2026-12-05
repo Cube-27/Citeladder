@@ -216,7 +216,7 @@ function BreakdownTable({
       paging={{ noun: 'rows' }}
       title={title}
       columns={[
-        { key: 'key', label: column, kind: 'identity' },
+        { key: 'key', label: column },
         { key: 'claims', label: 'Claims', width: 'figure', kind: 'number' },
         { key: 'supported', label: VERDICT_LABELS.supported, width: 'figure', kind: 'number' },
         {
@@ -247,7 +247,7 @@ function CitedTable({ cited }: Readonly<{ cited: AccuracyResponse['cited_alongsi
       paging={{ noun: 'sources' }}
       title="Sources cited alongside contradictions"
       columns={[
-        { key: 'domain', label: 'Domain', kind: 'identity' },
+        { key: 'domain', label: 'Domain' },
         { key: 'answers', label: 'Answers', width: 'figure', kind: 'number' },
       ]}
       state={

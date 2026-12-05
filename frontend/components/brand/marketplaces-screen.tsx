@@ -47,7 +47,7 @@ function RankTable({ data }: Readonly<{ data: CommerceMarketplaces }>) {
           label: domain.replace(/^www\./u, ''),
           kind: 'number' as const,
         })),
-        { key: 'leader', label: 'Top slot held by', kind: 'value', width: 'name' },
+        { key: 'leader', label: 'Top slot held by', kind: 'text', width: 'name' },
       ]}
     >
       {data.prompts.map((prompt) => (

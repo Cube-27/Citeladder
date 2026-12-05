@@ -183,18 +183,17 @@ const ADVERTISER_COLUMNS: readonly DataTableColumn[] = [
   { key: 'appearances', label: 'Appearances', width: 'figure', kind: 'number' },
   { key: 'prompts', label: 'Prompts', width: 'figure', kind: 'number' },
   { key: 'share', label: 'Share', width: 'figure', kind: 'number' },
-  { key: 'seen', label: 'Seen', width: 'date', kind: 'date' },
+  { key: 'seen', label: 'Seen', width: 'date' },
 ];
 
 const PROMPT_COLUMNS: readonly DataTableColumn[] = [
   { key: 'prompt', kind: 'identity', label: 'Prompt' },
   { key: 'ads', label: 'Ads seen', width: 'figure', kind: 'number' },
-  { key: 'top', label: 'Top advertiser', width: 'status', kind: 'value' },
+  { key: 'top', label: 'Top advertiser', width: 'status' },
   {
     key: 'beside',
     label: 'Mentioned you',
     width: 'category',
-    kind: 'value',
     hint: 'Of the answers that showed a competitor ad, how many also mentioned you organically.',
   },
 ];
