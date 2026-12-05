@@ -9,6 +9,7 @@ export const transportProviderSchema = z.enum([
   'google',
   'xai',
   'dataforseo',
+  'cloro',
 ]);
 export const logicalEngineSchema = z.enum([
   'chatgpt',
@@ -20,6 +21,13 @@ export const logicalEngineSchema = z.enum([
   'google_ai_mode',
   'chatgpt_search',
   'gemini_consumer',
+  'chatgpt_full_cloro',
+  'chatgpt_search_cloro',
+  'google_ai_overview_cloro',
+  'google_ai_mode_cloro',
+  'gemini_cloro',
+  'bing_ai_mode',
+  'meta_ai',
 ]);
 export const surfaceKindSchema = z.enum(['llm', 'search_ai', 'llm_scraper']);
 

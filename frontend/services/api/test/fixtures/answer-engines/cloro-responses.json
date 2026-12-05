@@ -1,0 +1,117 @@
+{
+  "bing_ai_mode": {
+    "success": true,
+    "result": {
+      "text": "The ASICS Novablast 6 is the strongest all-around beginner pick thanks to its excellent cushioning.",
+      "sources": [
+        {
+          "position": 1,
+          "label": "7 Best Running Shoes For Beginners in 2026 - RunRepeat",
+          "url": "https://runrepeat.com/guides/best-for-beginners-running-shoes",
+          "description": "Top picks for beginner-friendly running shoes."
+        },
+        {
+          "position": 2,
+          "label": "The 5 Best Running Shoes For Beginners of 2026 - RTINGS.com",
+          "url": "https://www.rtings.com/running-shoes/reviews/best/beginners",
+          "description": "We've tested over 310 running shoes."
+        },
+        {
+          "position": 3,
+          "label": "10 Best Running Shoes For Beginners - RunToTheFinish",
+          "url": "https://runtothefinish.com/running-shoes-for-beginners/",
+          "description": "You've decided to start running."
+        }
+      ],
+      "citationPills": [
+        {
+          "position": 2,
+          "label": "The 5 Best Running Shoes For Beginners of 2026 - RTINGS.com",
+          "url": "https://www.rtings.com/running-shoes/reviews/best/beginners",
+          "domain": "rtings.com",
+          "citationPillId": 1
+        },
+        {
+          "position": 2,
+          "label": "The 5 Best Running Shoes For Beginners of 2026 - RTINGS.com",
+          "url": "https://www.rtings.com/running-shoes/reviews/best/beginners",
+          "domain": "rtings.com",
+          "citationPillId": 2
+        }
+      ],
+      "markdown": "The **ASICS Novablast 6** is the strongest all-around beginner pick thanks to its excellent cushioning [The 5 Best Running Shoes For Beginners of 2026 - RTINGS.com](https://www.rtings.com/running-shoes/reviews/best/beginners)."
+    }
+  },
+  "chatgpt": {
+    "success": true,
+    "result": {
+      "text": "For flat feet, look for stability shoes such as the Brooks Adrenaline.",
+      "markdown": "For flat feet, look for **stability shoes** such as the Brooks Adrenaline.",
+      "model": "gpt-5-3",
+      "sources": [
+        {
+          "position": 1,
+          "label": "Best Running Shoes for Flat Feet",
+          "url": "https://www.runnersworld.com/gear/flat-feet",
+          "description": "Tested picks.",
+          "footnote": true
+        },
+        {
+          "position": 2,
+          "label": "Brooks Adrenaline GTS review",
+          "url": "https://www.brooksrunning.com/adrenaline",
+          "description": "Stability shoe.",
+          "footnote": false
+        },
+        {
+          "position": 3,
+          "label": "Best Running Shoes for Flat Feet",
+          "url": "https://www.runnersworld.com/gear/flat-feet",
+          "description": "Tested picks.",
+          "footnote": false
+        }
+      ],
+      "citationPills": [],
+      "searchQueries": ["best running shoes for flat feet 2026", " "]
+    }
+  },
+  "google_ai_overview": {
+    "success": true,
+    "result": {
+      "aioverview": {
+        "text": "For programming, look for laptops with at least 16GB of RAM, a fast SSD, and a comfortable keyboard.",
+        "markdown": "For programming, look for laptops with at least **16GB of RAM**, a fast SSD, and a comfortable keyboard.",
+        "sources": [
+          {
+            "position": 1,
+            "url": "https://example.com/best-dev-laptops",
+            "label": "Best laptops for developers",
+            "description": "Guide to laptops for software development."
+          }
+        ],
+        "citationPills": [
+          {
+            "label": "Best laptops for developers",
+            "citationPillId": 1,
+            "url": "https://example.com/best-dev-laptops",
+            "domain": "example.com",
+            "description": "Guide to development laptops",
+            "position": 1
+          }
+        ]
+      }
+    }
+  },
+  "google_without_ai_overview": {
+    "success": true,
+    "result": {
+      "organicResults": [
+        {
+          "position": 1,
+          "title": "Best laptops",
+          "link": "https://example.com/laptops"
+        }
+      ]
+    }
+  }
+}

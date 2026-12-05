@@ -48,6 +48,7 @@ function platformSecret(
     const password = String(resolveSettingSpec(spec.api_password, env));
     return login && password ? JSON.stringify({ login, password }) : null;
   }
+  if (transport === 'cloro') return null;
   const spec = providerPolicy.platform_credentials[transport];
   const secret = String(resolveSettingSpec(spec.secret, env));
   if (!reference || reference !== String(resolveSettingSpec(spec.reference, env)).trim() || !secret)

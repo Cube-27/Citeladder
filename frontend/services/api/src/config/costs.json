@@ -40,7 +40,14 @@
     "claude": 2,
     "gemini": 1,
     "perplexity": 1,
-    "grok": 2
+    "grok": 2,
+    "chatgpt_full_cloro": 1,
+    "chatgpt_search_cloro": 1,
+    "google_ai_overview_cloro": 1,
+    "google_ai_mode_cloro": 1,
+    "gemini_cloro": 1,
+    "bing_ai_mode": 1,
+    "meta_ai": 1
   },
   "unverified_pricing": {
     "uncached_input_microusd_per_million": null,
