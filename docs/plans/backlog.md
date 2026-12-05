@@ -368,6 +368,7 @@ a fresh scope before work starts.
 | MCP write access | Bring back `prepare_change` and `confirm_change` behind explicit consent; MCP has been read-only since 2026-11-23. |
 | Agency credit allocation | A credit budget per client workspace under one billing account. |
 | Server-side table paging and sorting | Tables that page and sort loaded rows in the browser (the DataTable `paging` prop and `useTableSort`) move to server pages and server sort keys, and the "Show more" lists (claims, ad creatives, Agent actions) move to the shared pager. Sorting covers every table column a user would order by. Backlogged by the owner (2026-12-05) as future performance work. |
+| cloro Bing sources | The cloro Bing AI Mode parser's fallback stores every listed source, cited or not; keep only cited pages once a real Bing answer shows which field marks them. |
 | Engines multi-select | Pick several engines at once. Needs an engines list parameter on about 15 visibility and perception routes and a code-computed merge of per-engine aggregates: positions, sentiment and win rate are not count-additive. Owner undecided (2026-11-18). |
 
 ## Removed

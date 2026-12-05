@@ -224,10 +224,13 @@ how to add or change an entry.
   09:12"), not as the chip's value. Owner, 2026-11-18.
 - **Engine logos in the app are in their brand colours**, not the text ink, in
   filters and everywhere else an engine is named. Owner, 2026-11-24.
-- **Perplexity is named "Perplexity"** everywhere in the app; it is collected
-  through DataForSEO, not a direct API. The launch dialog groups the
-  DataForSEO engines under one connect, shows no scrollbar, and connects a
-  provider in a sheet inside the dialog. Owner, 2026-12-05.
+- **Answer-engine providers.** Perplexity is named "Perplexity" everywhere in
+  the app and collected through DataForSEO, not a direct API. cloro serves only
+  its AI answer endpoints, listed below DataForSEO in Providers and the launch
+  dialog, by the user's API key or the managed platform key; an engine a
+  provider has discontinued (cloro's Perplexity and Copilot) gets no engine or
+  logo. The launch dialog shows the providers as pill tabs, each with its key
+  input always open: no scrollbar, sheet or animation. Owner, 2026-12-05.
 - **DataForSEO audit surfaces use the priority queue.** Google AI Overview,
   Google AI Mode and the ChatGPT and Gemini scrapers submit `priority` 2 tasks:
   double the per-task price for answers in minutes instead of about ten.
