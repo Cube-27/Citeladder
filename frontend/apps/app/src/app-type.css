@@ -19,8 +19,8 @@
   --text-code: var(--text-caption);
   --text-code--line-height: var(--text-caption--line-height);
   --text-code--font-weight: var(--weight-regular);
-  --text-body: 1rem;
-  --text-body--line-height: 1.5rem;
+  --text-body: 0.875rem;
+  --text-body--line-height: 1.25rem;
   --text-body--font-weight: var(--weight-regular);
   --text-body--letter-spacing: 0;
   --text-label: var(--text-body);
