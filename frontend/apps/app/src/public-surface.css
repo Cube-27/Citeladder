@@ -114,6 +114,10 @@
   --text-color-site-footer-ink-2: var(--ramp-stone-74);
   --color-site-footer-rule: var(--ramp-white-a10);
   --color-site-footer-hover: var(--ramp-white-a6);
+  --site-shadow-cta:
+    0 1px 2px var(--ramp-orange-63_4-a32), 0 8px 20px -8px var(--ramp-orange-63_4-a32);
+  --site-shadow-cta-hover:
+    0 2px 4px var(--ramp-orange-63_4-a32), 0 14px 32px -10px var(--ramp-orange-70_3-a38);
   --color-site-mark: var(--ramp-neutral-55_6);
   --color-site-chip: var(--ramp-neutral-94_6);
   --text-color-site-chip-ink: var(--ramp-neutral-26_9);

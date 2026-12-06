@@ -2,6 +2,7 @@ import type { MouseEventHandler, ReactNode } from 'react';
 
 import { buttonClasses } from '@/components/ui/button';
 import { appHref } from '@/lib/config/app-link';
+import { ArrowRight } from '@/lib/icons';
 import { selfServeSignupOpen } from '@/lib/config/self-serve-signup';
 import { DEMO_CTA, DEMO_EXTERNAL, DEMO_HREF } from '@/lib/marketing-content/nav';
 import { cn } from '@/lib/utils';
@@ -58,6 +59,7 @@ export function ButtonLink({
       {...buttonLinkAttributes({ variant, box })}
     >
       {children}
+      {variant !== 'soft' && <ArrowRight aria-hidden className="cl-cta-arrow" />}
     </a>
   );
 }
