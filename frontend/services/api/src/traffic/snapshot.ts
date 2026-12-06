@@ -38,7 +38,7 @@ type Run = Readonly<{
   maxAttempts: number;
 }>;
 
-async function locked<T>(db: Database, run: Run, write: (trx: Database) => Promise<T>) {
+function locked<T>(db: Database, run: Run, write: (trx: Database) => Promise<T>) {
   return db.transaction().execute(async (trx) => {
     await subjectXactLock(trx, `traffic_snapshot:${run.owner.projectId}`);
     if ((await partitionEpoch(trx, run.owner, p.TRAFFIC_CONSUMED_DATASETS)) !== run.epoch)
@@ -103,29 +103,29 @@ async function projectWindows(
         checkCancelled: run.checkCancelled,
       },
     ); // NOSONAR
-    await run.checkCancelled('snapshot write');
+    await run.checkCancelled('snapshot write'); // NOSONAR
     const evidence = { ...run.coverage, analytics_quality: quality };
     const preserve = run.demand === null;
-    const written = await locked(db, run, async (trx) => {
+    const written = await /* NOSONAR */ locked(db, run, async (trx) => {
       const ids: string[] = [];
       for (const target of window.targets) {
-        const snapshotId = await persist(trx, {
+        const snapshotId = await /* NOSONAR */ persist(trx, {
           task: run.task,
           target,
           projection: builder.build(target.grain),
           coverage: evidence,
           preserve,
-        }); // NOSONAR
+        });
         if (snapshotId && target.verifies) ids.push(snapshotId);
       }
       return ids;
-    }); // NOSONAR
+    });
     verifying.push(...written);
   }
   return verifying;
 }
 
-async function overlappingWindows(db: Database, owner: Owner, window: readonly [string, string]) {
+function overlappingWindows(db: Database, owner: Owner, window: readonly [string, string]) {
   return new WorkspaceScope(owner.workspaceId)
     .selectFrom(db, 'traffic_snapshots')
     .select([

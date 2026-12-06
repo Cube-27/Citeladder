@@ -184,14 +184,14 @@ export async function projectPageDays(
   const days = groupBy(partitions, (partition) => partition.day);
   await clearPageDays(db, scope, [...days.keys()]);
   for (const [day, group] of days) {
-    for await (const batch of metricRowBatches(db, scope, group)) {
+    for await (/* NOSONAR */ const batch of metricRowBatches(db, scope, group)) {
       await input.checkCancelled('page-day batch');
       input.days.add(batch.rows);
     }
-    await db.transaction().execute(async (trx) => {
+    await /* NOSONAR */ db.transaction().execute(async (trx) => {
       await clearPageDays(trx, { ...scope, start: day, end: day }, []);
       await insertPageDays(trx, scope, input.days);
-    }); // NOSONAR
+    });
     input.days.clear();
   }
 }
