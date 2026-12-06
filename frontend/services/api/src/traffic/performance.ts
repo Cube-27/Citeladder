@@ -68,8 +68,8 @@ function snapshots(db: Database, scope: Scope) {
 }
 type Snapshot = NonNullable<Awaited<ReturnType<ReturnType<typeof snapshots>['executeTakeFirst']>>>;
 async function statsSnapshotId(db: Database, scope: Scope, snapshotId: string) {
-  const row = await new WorkspaceScope(scope.workspaceId)
-    .selectFrom(db, 'traffic_snapshots as day')
+  const row = await db
+    .selectFrom('traffic_snapshots as day')
     .innerJoin('traffic_snapshots as shown', (join) =>
       join
         .onRef('shown.workspace_id', '=', 'day.workspace_id')
@@ -78,6 +78,7 @@ async function statsSnapshotId(db: Database, scope: Scope, snapshotId: string) {
         .onRef('shown.window_end', '=', 'day.window_end'),
     )
     .select('day.id')
+    .where('day.workspace_id', '=', scope.workspaceId)
     .where('day.project_id', '=', scope.projectId)
     .where('day.granularity', '=', p.TRAFFIC_DEFAULT_GRANULARITY)
     .where('shown.id', '=', snapshotId)

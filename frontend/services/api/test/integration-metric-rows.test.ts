@@ -47,12 +47,12 @@ describe('superseded metric row pruning', () => {
     const seed = await importSeed(db, t);
     await metric(db, seed, { revision: 0 });
     const selected = await metric(db, seed, { revision: 1 });
-    const truncated = await metric(db, seed, { revision: 2 });
+    const running = await metric(db, seed, { revision: 2 });
     const newest = await syncRun(seed, 2);
     await db
-      .updateTable('integration_import_artifacts')
-      .set({ extract_metadata: JSON.stringify({ truncated: true }) })
-      .where('sync_run_id', '=', newest.id)
+      .updateTable('integration_sync_runs')
+      .set({ status: 'running' })
+      .where('id', '=', newest.id)
       .execute();
     const other = await tenant(db, fixtures);
     const otherSeed = await importSeed(db, other);
@@ -62,7 +62,7 @@ describe('superseded metric row pruning', () => {
     ].sort();
 
     expect(await pruneSupersededMetricRows(db, newest)).toBe(1);
-    expect(await rowIds(t)).toEqual([selected, truncated].sort());
+    expect(await rowIds(t)).toEqual([selected, running].sort());
     expect(await rowIds(other)).toEqual(untouched);
     expect(await pruneSupersededMetricRows(db, newest)).toBe(0);
   });
