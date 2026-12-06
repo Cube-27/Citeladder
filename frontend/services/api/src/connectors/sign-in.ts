@@ -158,6 +158,7 @@ export async function startSignIn(db: Database, input: SignInStart) {
     state,
     resource: client.resource,
     ...scopeParam(connector),
+    ...connector.authorize_params,
   });
   return { url, nonce, maxAge: agentConnectors.state_ttl_seconds };
 }
