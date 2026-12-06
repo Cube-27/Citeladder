@@ -24,6 +24,12 @@ how to add or change an entry.
   (`0002_drop_research_evidence`) with the Site Health advisory removal, which
   takes `finding_class` off `site_issues` and `site_issue_catalogs` (owner,
   2026-11-23). Forward migrations from `0002` apply again after each. A reset is owner-run, never agent-run.
+- **Superseded integration metric rows are deleted.** Once a newer complete
+  resync of the same partition day is selected, the older revision's
+  `integration_metric_rows` are deleted in batches; the raw payload stays in
+  `integration_import_artifacts`. This is the one exception to append-only
+  evidence ([invariant 4](invariants.md#4-evidence-is-immutable-and-is-not-truth)).
+  Owner, 2026-12-06.
 - **An app route change deletes the old route.** The signed-in app keeps no
   redirect, alias, tab-key remap or URL rewrite for a renamed or removed path or
   tab: an unknown path gets the not-found page, an unknown tab the page's

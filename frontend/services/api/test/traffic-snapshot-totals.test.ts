@@ -19,7 +19,7 @@ afterAll(async () => {
 });
 
 describe('traffic snapshot totals', () => {
-  it('projects literal totals, series and stats for shared windows, grains and page days', async () => {
+  it('projects literal totals and series per grain, and stats once per window on the day grain', async () => {
     const seed = await importSeed(db, t);
     for (const [date, clicks, impressions, position] of [
       ['2026-07-01', 4, 40, 2],
@@ -99,10 +99,12 @@ describe('traffic snapshot totals', () => {
     };
     const month = { clicks: 19, impressions: 200, position: 4.1, sessions: 11 };
     const stats = { pages: [['https://example.test/guide', 5]], queries: [['best shoes', 3]] };
-    expect(await view('2026-07-01', 'month', 28)).toEqual({ ...month, ...stats, series: [19] });
+    const shared = { pages: [], queries: [] };
+    expect(await view('2026-07-01', 'day', 28)).toMatchObject({ ...month, ...stats });
+    expect(await view('2026-07-01', 'month', 28)).toEqual({ ...month, ...shared, series: [19] });
     expect(await view('2026-07-01', 'week', 28)).toEqual({
       ...month,
-      ...stats,
+      ...shared,
       series: [4, 0, 9, 0, 6],
     });
     expect(await view('2026-07-22', 'day', 7)).toMatchObject({

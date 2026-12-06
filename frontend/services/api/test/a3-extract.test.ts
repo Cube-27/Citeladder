@@ -680,7 +680,7 @@ describe('A3 integration partition replacement', () => {
             .selectFrom('integration_metric_rows')
             .select('resync_seq')
             .where('project_id', '=', t.projectId)
-            .where(selectedPartition())
+            .where(selectedPartition(t))
             .execute()
         ).map((r) => r.resync_seq),
       ).toEqual([0]);

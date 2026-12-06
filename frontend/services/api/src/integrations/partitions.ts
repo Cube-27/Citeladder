@@ -33,10 +33,14 @@ const selection = (scope = sql<boolean>`true`) => sql`
     where d.day::date between p.window_start and p.window_end
     group by p.workspace_id,p.project_id,p.property_ref,p.provider,p.dataset,d.day::date`;
 
-export function selectedPartition(alias = 'integration_metric_rows') {
+type ProjectScope = Readonly<{ workspaceId: string; projectId: string }>;
+const ownedRuns = (scope: ProjectScope) =>
+  sql<boolean>`r.workspace_id=${scope.workspaceId}::uuid and r.project_id=${scope.projectId}::uuid`;
+
+export function selectedPartition(scope: ProjectScope, alias = 'integration_metric_rows') {
   const col = (name: string) => aliased(alias, name);
   return sql<boolean>`(${col('workspace_id')},${col('project_id')},${col('property_ref')},${col('provider')},
-      ${col('dataset')},${col('date')},${col('resync_seq')}) in (${selection()})`;
+      ${col('dataset')},${col('date')},${col('resync_seq')}) in (${selection(ownedRuns(scope))})`;
 }
 
 export type SelectedPartition = {
@@ -55,8 +59,7 @@ export async function selectedPartitions(
     : sql`property_ref,provider,dataset,day`;
   const result = await sql<SelectedPartition>`select property_ref,provider,dataset,
       to_char(day,'YYYY-MM-DD') as day,resync_seq
-    from (${selection(sql`r.workspace_id=${scope.workspaceId}::uuid and r.project_id=${scope.projectId}::uuid
-      and a.dataset = any(${[...scope.datasets]}::text[])`)}) s
+    from (${selection(sql`${ownedRuns(scope)} and a.dataset = any(${[...scope.datasets]}::text[])`)}) s
     where day between ${scope.start}::date and ${scope.end}::date
     order by ${order}`.execute(db);
   return result.rows;
@@ -149,7 +152,7 @@ const searchConsoleDay = policy.traffic.DATASET_GSC_DAY_DAILY;
 const latestSearchConsoleRow = (workspaceId: string, projectId: string) =>
   sql<string | null>`(select max(m.date) from integration_metric_rows m
     where m.workspace_id=${workspaceId}::uuid and m.project_id=${projectId}::uuid
-      and m.dataset=${searchConsoleDay} and ${selectedPartition('m')})`;
+      and m.dataset=${searchConsoleDay} and ${selectedPartition({ workspaceId, projectId }, 'm')})`;
 
 export async function searchConsoleAnchor(db: Database, workspaceId: string, projectId: string) {
   const result = await sql<{

@@ -60,7 +60,10 @@ both, so PostgreSQL refuses a row whose project belongs to another workspace.
 
 Raw crawl, integration, answer-engine, generation, and external-source
 artifacts are written once. Attempts and observations are append-only.
-Persistence means observed, not automatically true.
+Persistence means observed, not automatically true. One owner exception:
+integration metric rows superseded by a newer selected revision of the same
+partition day are deleted, while their import artifacts stay
+([decision](decisions.md#platform-and-schema)).
 
 ## 5. Derived artifacts record provenance
 

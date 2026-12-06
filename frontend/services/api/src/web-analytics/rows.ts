@@ -239,7 +239,7 @@ export async function importState(db: Database, scope: Scope, datasets: readonly
     .where('row.dataset', 'in', datasets)
     .where('row.date', '>=', sql<Date>`${scope.start}::date`)
     .where('row.date', '<=', sql<Date>`${scope.end}::date`)
-    .where(selectedPartition('row'))
+    .where(selectedPartition(scope, 'row'))
     .executeTakeFirstOrThrow();
   return { capped: state.capped, syncedAt: state.synced_at };
 }

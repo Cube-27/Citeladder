@@ -478,6 +478,18 @@ describe('traffic projections and Performance', () => {
         (await request(`performance/table?snapshot_id=${id}&${invalid}`)).response.status,
       ).toBe(422);
     expect(first.body.items[0]?.comparison_metrics).toBeNull();
+    const weekly = await request(
+      'performance?range=custom&from=2026-07-01&to=2026-07-28&granularity=week',
+    );
+    expect(weekly.body.selected.snapshot_id).not.toBe(id);
+    const fromWeek = await request(
+      `performance/table?snapshot_id=${weekly.body.selected.snapshot_id}&compare_snapshot_id=${id}`,
+    );
+    expect([fromWeek.body.total_count, fromWeek.body.items.map((r) => r.metrics.clicks)]).toEqual([
+      12,
+      [11, 10, 9, 8, 7, 6, 5, 4, 3, 2],
+    ]);
+    expect(fromWeek.body.items[0]?.comparison_metrics?.clicks).toBe(11);
   });
 
   it('range requests dedupe, project all missing grains and preserve existing rows without downstream effects', async () => {
@@ -525,9 +537,11 @@ describe('traffic projections and Performance', () => {
     ).toBe(422);
   });
 
-  it('clamps a custom range to the latest imported date and admits a retry after failure', async () => {
+  it('clamps a custom range to the latest projected date and admits a retry after failure', async () => {
     const seed = await importSeed(db, t);
     await metric(db, seed, {});
+    await refreshTrafficSnapshot(await task(db, t, 'traffic_snapshot_refresh'), context);
+    await metric(db, seed, { date: '2026-08-10' });
     const url = 'performance/range?from=2026-07-01&to=2026-08-15';
     const first = await request(url, { method: 'POST' });
     expect([first.body.window_start, first.body.window_end]).toEqual(['2026-07-01', WINDOW[1]]);
@@ -568,37 +582,28 @@ describe('traffic projections and Performance', () => {
     ]);
   });
 
-  it('runs an authorized custom range once while leaving sibling tasks queued', async () => {
+  it('queues a custom range for the runner instead of projecting it in the request', async () => {
     const seed = await importSeed(db, t);
     await metric(db, seed, {});
-    const admitted = await request('performance/range?from=2026-07-01&to=2026-07-28', {
+    await refreshTrafficSnapshot(await task(db, t, 'traffic_snapshot_refresh'), context);
+    const admitted = await request('performance/range?from=2026-07-02&to=2026-07-28', {
       method: 'POST',
     });
-    const sibling = await task(db, t, 'performance_range_projection', ['2026-07-02', '2026-07-28']);
-    const route = `performance/range/${admitted.body.task_id}/run`;
-    const other = await tenant(db, fixtures);
+    expect(admitted.body.status).toBe('queued');
     expect(
-      (await request(route, { method: 'POST', workspace: other.workspaceId })).response.status,
+      (await request(`performance/range/${admitted.body.task_id}/run`, { method: 'POST' })).response
+        .status,
     ).toBe(404);
-    const responses = await Promise.all([
-      request(route, { method: 'POST' }),
-      request(route, { method: 'POST' }),
-    ]);
-    expect(responses.map(({ response }) => response.status)).toEqual([200, 200]);
-    expect((await request(`performance/range/${admitted.body.task_id}`)).body.status).toBe(
-      'succeeded',
-    );
-    expect(
-      (await request('performance?range=custom&from=2026-07-01&to=2026-07-28')).body.selected
-        .snapshot_id,
-    ).not.toBeNull();
-    expect(
-      await db
-        .selectFrom('analytics_tasks')
-        .select(['status', 'attempt_count'])
-        .where('id', '=', sibling.id)
-        .executeTakeFirstOrThrow(),
-    ).toEqual({ status: 'queued', attempt_count: 0 });
+    const row = await db
+      .selectFrom('analytics_tasks')
+      .selectAll()
+      .where('id', '=', admitted.body.task_id)
+      .executeTakeFirstOrThrow();
+    expect([row.status, row.attempt_count]).toEqual(['queued', 0]);
+    const read = () => request('performance?range=custom&from=2026-07-02&to=2026-07-28');
+    expect((await read()).body.selected.snapshot_id).toBeNull();
+    await projectPerformanceRange(row, context);
+    expect((await read()).body.selected.totals.clicks).toBe(1);
   });
 
   it('rejects foreign workspace/project/task IDs and viewer writes', async () => {
@@ -682,6 +687,45 @@ describe('traffic projections and Performance', () => {
     );
   });
 
+  it('commits each window whole, so a cancelled refresh keeps finished windows and the retry completes', async () => {
+    const seed = await importSeed(db, t);
+    await metric(db, seed, { metrics: { impressions: 50, clicks: 5 } });
+    const row = await task(db, t, 'traffic_snapshot_refresh');
+    let writes = 0;
+    await expect(
+      refreshTrafficSnapshot(row, {
+        ...context,
+        checkCancelled: async (boundary) => {
+          if (boundary === 'snapshot write' && ++writes === 2) throw new TaskCancelledError();
+        },
+      }),
+    ).rejects.toBeInstanceOf(TaskCancelledError);
+    const windows = async () =>
+      (
+        await db
+          .selectFrom('traffic_snapshots')
+          .select([sql<string>`window_start::text`.as('start'), 'granularity'])
+          .where('project_id', '=', t.projectId)
+          .execute()
+      )
+        .map((r) => `${r.start}/${r.granularity}`)
+        .sort();
+    expect(await windows()).toEqual(['2026-07-01/day', '2026-07-01/month', '2026-07-01/week']);
+    await refreshTrafficSnapshot(row, context);
+    expect(await windows()).toEqual([
+      '2026-07-01/day',
+      '2026-07-01/month',
+      '2026-07-01/week',
+      '2026-07-22/day',
+      '2026-07-22/month',
+      '2026-07-22/week',
+      '2026-07-28/day',
+      '2026-07-28/month',
+      '2026-07-28/week',
+    ]);
+    expect((await request('performance?range=week')).body.selected.totals.clicks).toBe(5);
+  });
+
   it('samples provenance separately by source and keeps exact stat counts above the limit', () => {
     const limit = policy.traffic.TRAFFIC_PROVENANCE_ID_LIMIT;
     const rows = Array.from({ length: limit + 1 }, (_, i) => ({
@@ -714,7 +758,7 @@ describe('traffic projections and Performance', () => {
       sessions: 2 * (limit + 1),
     });
     expect(projection.metrics.provenance).toMatchObject({
-      metric_row_total: 2 * limit,
+      metric_row_total: 2 * (limit + 1),
       metric_rows_sampled: true,
       sampled_stat_rows: 1,
     });

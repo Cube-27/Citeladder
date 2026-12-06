@@ -36,13 +36,21 @@ export function numberOrNull(value: unknown): number | null {
   return typeof value === 'number' && Number.isFinite(value) ? value : null;
 }
 
-class IdSample {
+export type Tracking = 'none' | 'counted' | 'sampled';
+
+export class IdSample {
   private kept: string[] = [];
   private ceiling: string | null = null;
+  private readonly keep: boolean;
   total = 0;
+
+  constructor(keep = true) {
+    this.keep = keep;
+  }
 
   add(id: string) {
     this.total += 1;
+    if (!this.keep) return;
     if (this.ceiling !== null && compareText(id, this.ceiling) >= 0) return;
     this.kept.push(id);
     if (this.kept.length >= 2 * policy.traffic.TRAFFIC_PROVENANCE_ID_LIMIT) this.trim();
@@ -69,14 +77,29 @@ export function provenance(ids: Iterable<string>) {
   return { ids: all.slice(0, policy.traffic.TRAFFIC_PROVENANCE_ID_LIMIT), total: all.length };
 }
 
+function track(
+  accum: { tracking: Tracking; rowIds: IdSample; artifactIds: Set<string> },
+  row: MetricRow,
+) {
+  if (accum.tracking === 'none') return;
+  accum.rowIds.add(row.id);
+  accum.artifactIds.add(row.source_artifact_id);
+}
+
 export class GscAccum {
   impressions = 0;
   clicks = 0;
   weighted = 0;
   positionImpressions = 0;
   hasRows = false;
-  rowIds = new IdSample();
-  artifactIds = new Set<string>();
+  readonly rowIds: IdSample;
+  readonly artifactIds = new Set<string>();
+  readonly tracking: Tracking;
+
+  constructor(tracking: Tracking = 'sampled') {
+    this.tracking = tracking;
+    this.rowIds = new IdSample(tracking === 'sampled');
+  }
 
   add(row: MetricRow) {
     this.hasRows = true;
@@ -88,8 +111,7 @@ export class GscAccum {
       this.weighted += position * impressions;
       this.positionImpressions += impressions;
     }
-    this.rowIds.add(row.id);
-    this.artifactIds.add(row.source_artifact_id);
+    track(this, row);
   }
 
   measures(observed = false) {
@@ -107,16 +129,21 @@ export class Ga4Accum {
   engaged = 0;
   events = 0;
   hasRows = false;
-  rowIds = new IdSample();
-  artifactIds = new Set<string>();
+  readonly rowIds: IdSample;
+  readonly artifactIds = new Set<string>();
+  readonly tracking: Tracking;
+
+  constructor(tracking: Tracking = 'sampled') {
+    this.tracking = tracking;
+    this.rowIds = new IdSample(tracking === 'sampled');
+  }
 
   add(row: MetricRow) {
     this.hasRows = true;
     this.sessions += metricCount(row, 'sessions');
     this.engaged += metricCount(row, 'engagedSessions');
     this.events += numberOrNull(row.metrics?.keyEvents) ?? 0;
-    this.rowIds.add(row.id);
-    this.artifactIds.add(row.source_artifact_id);
+    track(this, row);
   }
 
   measures() {
