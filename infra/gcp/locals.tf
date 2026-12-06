@@ -35,6 +35,8 @@ locals {
     INTEGRATION_MICROSOFT_CLIENT_SECRET      = "citeladder-bing-oauth-client-secret"
     SLACK_CLIENT_ID                          = "citeladder-slack-client-id"
     SLACK_CLIENT_SECRET                      = "citeladder-slack-client-secret"
+    GOOGLE_WORKSPACE_CLIENT_ID               = "citeladder-google-workspace-client-id"
+    GOOGLE_WORKSPACE_CLIENT_SECRET           = "citeladder-google-workspace-client-secret"
     DATAFORSEO_API_LOGIN                     = "citeladder-dataforseo-login"
     DATAFORSEO_API_PASSWORD                  = "citeladder-dataforseo-password"
     BILLING_RAZORPAY_KEY_SECRET              = "citeladder-razorpay-key-secret"

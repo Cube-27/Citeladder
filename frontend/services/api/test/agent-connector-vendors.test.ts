@@ -7,6 +7,7 @@ import atlassian from './fixtures/connectors/atlassian-mcp.json' with { type: 'j
 import wordpress from './fixtures/connectors/wordpress-mcp.json' with { type: 'json' };
 import webflow from './fixtures/connectors/webflow-mcp.json' with { type: 'json' };
 import slack from './fixtures/connectors/slack-mcp.json' with { type: 'json' };
+import googledocs from './fixtures/connectors/googledocs-mcp.json' with { type: 'json' };
 import { TurnConnectors } from '../src/agent/connector-tools.ts';
 import {
   disconnectConnector,
@@ -74,6 +75,7 @@ describe('Agent connector vendors against recorded servers', () => {
   const clientIds = [
     ...vendors.map((vendor) => vendor.recorded.registration.client_id),
     slack.registration.client_id,
+    googledocs.registration.client_id,
   ];
   const dropClients = async () => {
     const recorded = db
@@ -187,6 +189,53 @@ describe('Agent connector vendors against recorded servers', () => {
           io: server.fetch,
         }),
       ).toEqual({ token: 'access-2', revision: row.token_revision + 1 });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it('signs a member in to Google Docs with the workspace client, offline access and a revocable refresh token', async () => {
+    const member = await fixtures.scope();
+    const server = new RecordedServer(googledocs);
+    await setConnectorEnabled(db, { ...member, connectorId: 'googledocs', enabled: true });
+    vi.stubEnv('GOOGLE_WORKSPACE_CLIENT_ID', googledocs.registration.client_id);
+    vi.stubEnv('GOOGLE_WORKSPACE_CLIENT_SECRET', googledocs.registration.client_secret);
+    try {
+      const started = await startSignIn(db, {
+        ...member,
+        connectorId: 'googledocs',
+        returnTo: null,
+        io: server.fetch,
+      });
+      const authorize = new URL(started.url);
+      expect(authorize.origin + authorize.pathname).toBe(
+        'https://accounts.google.com/o/oauth2/v2/auth',
+      );
+      expect(authorize.searchParams.get('access_type')).toBe('offline');
+      expect(authorize.searchParams.get('prompt')).toBe('consent');
+      await completeSignIn(db, {
+        ...server.authorize(started.url),
+        nonce: started.nonce,
+        io: server.fetch,
+      });
+      expect(server.registrations).toEqual([]);
+      const turn = await TurnConnectors.open(db, { scope: member, io: server.fetch });
+      expect(turn.definitions().map((tool) => tool.name)).toEqual([
+        'googledocs__get_document',
+        'googledocs__create_document',
+      ]);
+      const outcome = await turn.call(
+        'googledocs__get_document',
+        { document_id: '1abc' },
+        { signal: AbortSignal.timeout(5000), maxChars: 4000 },
+      );
+      await turn.close();
+      expect(outcome).toMatchObject({
+        status: 'completed',
+        text: 'Q1 AI visibility brief: publish the pricing FAQ',
+      });
+      await disconnectConnector(db, { ...member, connectorId: 'googledocs', io: server.fetch });
+      expect(server.revoked).toEqual(['refresh-1', 'access-1']);
     } finally {
       vi.unstubAllEnvs();
     }

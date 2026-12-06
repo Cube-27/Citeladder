@@ -23,14 +23,18 @@
       "name": "Notion",
       "server_url": "https://mcp.notion.com/mcp",
       "hosts": ["mcp.notion.com"],
-      "registration": { "kind": "dynamic" }
+      "registration": {
+        "kind": "dynamic"
+      }
     },
     {
       "id": "linear",
       "name": "Linear",
       "server_url": "https://mcp.linear.app/mcp",
       "hosts": ["mcp.linear.app"],
-      "registration": { "kind": "dynamic" },
+      "registration": {
+        "kind": "dynamic"
+      },
       "scopes": ["read", "write"]
     },
     {
@@ -38,7 +42,9 @@
       "name": "Jira and Confluence",
       "server_url": "https://mcp.atlassian.com/v2/mcp",
       "hosts": ["mcp.atlassian.com", "auth.atlassian.com"],
-      "registration": { "kind": "dynamic" },
+      "registration": {
+        "kind": "dynamic"
+      },
       "scopes": [
         "read:me",
         "read:account",
@@ -56,7 +62,9 @@
       "name": "WordPress.com",
       "server_url": "https://public-api.wordpress.com/wpcom/v2/mcp/v1",
       "hosts": ["public-api.wordpress.com"],
-      "registration": { "kind": "dynamic" },
+      "registration": {
+        "kind": "dynamic"
+      },
       "scopes": ["auth"],
       "only_tools": [
         "wpcom-user-sites",
@@ -73,7 +81,9 @@
       "name": "Webflow",
       "server_url": "https://mcp.webflow.com/mcp",
       "hosts": ["mcp.webflow.com"],
-      "registration": { "kind": "dynamic" }
+      "registration": {
+        "kind": "dynamic"
+      }
     },
     {
       "id": "slack",
@@ -82,8 +92,16 @@
       "hosts": ["mcp.slack.com", "slack.com"],
       "registration": {
         "kind": "static",
-        "client_id": { "env": ["SLACK_CLIENT_ID"], "type": "str", "default": "" },
-        "client_secret": { "env": ["SLACK_CLIENT_SECRET"], "type": "str", "default": "" }
+        "client_id": {
+          "env": ["SLACK_CLIENT_ID"],
+          "type": "str",
+          "default": ""
+        },
+        "client_secret": {
+          "env": ["SLACK_CLIENT_SECRET"],
+          "type": "str",
+          "default": ""
+        }
       },
       "token_types": ["user", "bearer"],
       "scopes": [
@@ -105,6 +123,62 @@
         "canvases:read",
         "canvases:write"
       ]
+    },
+    {
+      "id": "googledrive",
+      "name": "Google Drive",
+      "server_url": "https://drivemcp.googleapis.com/mcp/v1",
+      "hosts": ["drivemcp.googleapis.com", "accounts.google.com", "oauth2.googleapis.com"],
+      "registration": {
+        "kind": "static",
+        "client_id": {
+          "env": ["GOOGLE_WORKSPACE_CLIENT_ID"],
+          "type": "str",
+          "default": ""
+        },
+        "client_secret": {
+          "env": ["GOOGLE_WORKSPACE_CLIENT_SECRET"],
+          "type": "str",
+          "default": ""
+        }
+      },
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/drive.file"
+      ],
+      "authorize_params": {
+        "access_type": "offline",
+        "prompt": "consent"
+      }
+    },
+    {
+      "id": "googledocs",
+      "name": "Google Docs",
+      "server_url": "https://docsmcp.googleapis.com/mcp/v1",
+      "hosts": ["docsmcp.googleapis.com", "accounts.google.com", "oauth2.googleapis.com"],
+      "registration": {
+        "kind": "static",
+        "client_id": {
+          "env": ["GOOGLE_WORKSPACE_CLIENT_ID"],
+          "type": "str",
+          "default": ""
+        },
+        "client_secret": {
+          "env": ["GOOGLE_WORKSPACE_CLIENT_SECRET"],
+          "type": "str",
+          "default": ""
+        }
+      },
+      "scopes": [
+        "https://www.googleapis.com/auth/drive.readonly",
+        "https://www.googleapis.com/auth/drive.file",
+        "https://www.googleapis.com/auth/documents.readonly",
+        "https://www.googleapis.com/auth/documents"
+      ],
+      "authorize_params": {
+        "access_type": "offline",
+        "prompt": "consent"
+      }
     }
   ]
 }

@@ -27,6 +27,7 @@ const connector = z.strictObject({
     .min(1)
     .optional(),
   only_tools: z.array(z.string().min(1)).min(1).optional(),
+  authorize_params: z.record(z.string().regex(/^[a-z_]+$/u), z.string().min(1)).optional(),
 });
 
 const schema = z.strictObject({
