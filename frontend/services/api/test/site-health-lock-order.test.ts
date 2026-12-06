@@ -13,7 +13,7 @@ import { reconcileCrawl } from '../src/site-health/lifecycle.ts';
 import { refreshRuntime } from '../src/site-health/plan-runtime.ts';
 import { createCrawl } from '../src/site-health/planner.ts';
 import { rerunPage } from '../src/site-health/selection.ts';
-import { commitTask } from '../src/site-health/site-task.ts';
+import { cancelTask, commitTask } from '../src/site-health/site-task.ts';
 import { canonicalIdentity } from '../src/site-health/url-identity.ts';
 import { billingAccount, grant } from './prompt-fixtures.ts';
 import { SiteFixtures, type SiteSeed } from './site-health-fixtures.ts';
@@ -309,6 +309,24 @@ describe('Site Health lock order', () => {
       renewed.push(await queue.heartbeat(task.id, owner, task.workspace_id, task.attempt_count));
     });
     expect([committed, ...renewed]).toEqual([true, true]);
+  });
+
+  it('ignores a cancel from an earlier attempt by the same owner while the current attempt commits', async () => {
+    const seed = await fixtures.crawl('running');
+    const owner = 'stale-cancel';
+    const task = await leased(await fixtures.analyzable(seed, '/a'), owner);
+    const status = async () =>
+      (
+        await db
+          .selectFrom('site_crawl_tasks')
+          .select('status')
+          .where('id', '=', task.id)
+          .executeTakeFirstOrThrow()
+      ).status;
+    await cancelTask(db, { ...task, attempt_count: task.attempt_count - 1 }, owner);
+    const afterStale = await status();
+    await cancelTask(db, task, owner);
+    expect([afterStale, await status()]).toEqual(['leased', 'cancelled']);
   });
 
   it('assesses a crawl again under its lock when a crawl write lands after the reconcile read it', async () => {
