@@ -245,7 +245,7 @@ Not necessarily. All answers came from the Anthropic API at low effort. The Clau
 
 ### How can I see which brands Claude names in my category?
 
-CiteLadder runs buyer questions like these against ChatGPT, Claude and Gemini, repeats them across runs, and reports which brands each answer named and which sites its searches returned.
+CiteLadder runs buyer questions like these against ChatGPT, Claude, Gemini, Perplexity, Grok, Bing AI Mode, Meta AI, Google AI Overviews and Google AI Mode, repeats them across runs, and reports which brands each answer named and which sites its searches returned.
 
 ## Sources
 

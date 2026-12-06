@@ -3,7 +3,7 @@ title: 'Performance and integrations'
 description: 'Connect the right properties and interpret saved search and analytics reports.'
 group: 'Measure and understand'
 order: 140
-updated: '2026-11-18'
+updated: '2026-12-06'
 ---
 
 Performance brings imported provider evidence into your project. Connecting an account and choosing a project property are separate steps. The account grants access, and the mapping selects which property this project reads.
@@ -18,7 +18,7 @@ Search Console and Bing Webmaster Tools supply search performance evidence. Goog
 
 Inspect integration status and history progress after connecting. Importing historical reports can take time, and provider availability may be partial.
 
-If data is missing, check the property, credentials, date range and import status. Reloading the dashboard reads the saved state; it does not force a provider sync.
+If data is missing, check the property, credentials, date range and import status. Reloading the dashboard reads the saved state; it does not force a provider sync. Imports run when you map a property and when you choose **Sync now**.
 
 ## Read Performance
 

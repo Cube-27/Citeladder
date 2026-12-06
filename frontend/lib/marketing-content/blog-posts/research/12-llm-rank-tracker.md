@@ -125,6 +125,8 @@ Each recorded answer shows whether your brand was mentioned, where it ranked amo
 
 Competitors sit side by side with visibility, average position, [share of voice](/ai-search-share-of-voice) and citations for every brand you track. Perception classifies how each answer describes each brand, with net sentiment and the quotes behind each theme. Sponsored placements that ChatGPT Search shows beside an answer are recorded apart from citations and never change a visibility score.[\[15\]](#source-15)
 
+For classic search, its rank tracking checks the Google position of keywords you choose, by market and device, and whether an AI Overview showed and cited you.
+
 What CiteLadder reports is observed change under the same prompts and engines. It does not tell you why an answer changed.
 
 ## Hosted or self-hosted

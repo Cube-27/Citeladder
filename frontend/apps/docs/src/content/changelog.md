@@ -3,10 +3,62 @@ title: 'Changelog'
 description: 'Product changes and what they mean for your workflow.'
 group: 'Updates'
 order: 400
-updated: '2026-12-05'
+updated: '2026-12-06'
 ---
 
 These notes describe implemented changes in the codebase. Dates are the recorded commit dates; availability in your workspace depends on deployment, access and configuration.
+
+## December 6, 2026: The Agent works in your connected tools
+
+**Settings → Connectors** connects the Agent to **Notion**, **Linear**, **Jira**, **Confluence**, **WordPress.com** and **Webflow** through each vendor's official MCP server. A workspace owner or admin turns a connector on, then each person signs in with their own account. The Agent reads from a connected tool when a task needs it. Anything that creates or changes something there stops at a card with the tool and its inputs, which only the person whose account it runs on can **Approve** or **Dismiss**; **Always allow** on the card lets that tool run without a card, and Settings lists those tools with **Revoke**. The composer's **+ → Connectors** switches each connected tool on or off for a chat. Three new skills use them: **Action to a ticket** (Jira, Linear), **Report to your workspace** (Notion, Confluence) and **Draft in your CMS** (WordPress.com, Webflow), which saves drafts and never publishes.
+
+**For your team:** an owner or admin turns on the connectors you use; then each person connects their own account.
+
+[Agent](/agent/#use-your-connected-tools) · [Skills](/agent/skills/)
+
+## December 5, 2026: Merchant Center and BigCommerce catalogs
+
+**Add products** gains two connected sources. **Merchant Center**: choose **Connect Merchant Center** in the Google card in **Settings → Integrations** and map an account; each sync imports its products and reads each product's status and item issues by country. Product pages show a **Merchant Center** panel and the Products table an **Issues** column and filter. **BigCommerce**: an owner or admin connects a store with its store hash and an API account token, stored encrypted; the BigCommerce tab imports the store's products, variants, images, brands and categories, links the store to the project and offers **Re-sync**.
+
+**For your team:** connect the source your catalog already lives in, then re-sync after large catalog changes.
+
+[Commerce](/commerce/#add-your-catalog)
+
+## December 5, 2026: Revenue from AI visits
+
+**AI Traffic → Referrals** adds **Attributed revenue** and **Attributed key events** to Sources, following your GA4 property's attribution model, so an AI visit that converted later through another channel still counts, and **Purchase revenue** to Landing pages. GA4's `ai-assistant` medium now counts as AI traffic. **Page explorer** gains a **Purchase revenue** column and CSV field, and **Commerce → Products** a **Purchase revenue** column and product figure: GA4 item revenue from AI-referral visits, matched to the product by SKU. Revenue reads unavailable, not zero, until the data can answer; days imported before this change stay unavailable.
+
+**For your team:** connect GA4 with ecommerce tracking and give catalog products their SKUs.
+
+[AI Traffic](/ai-traffic/) · [Commerce](/commerce/#read-the-products-table)
+
+## December 5, 2026: Feed quality beside AI visibility
+
+**Commerce → Products** adds **GTIN**, **Catalog brand**, **Description length**, **Category depth** and **Images** columns, and a catalog product's page shows the same five figures under **Feed quality**. Competitors read **Not applicable**, and an image count no source reported reads **Unknown**, never 0. The columns are included in **Export**.
+
+**For your team:** compare weakly described products with their AI visibility before rewriting feeds.
+
+[Commerce](/commerce/#read-the-products-table)
+
+## December 5, 2026: Common-word brands in tables and lists
+
+A brand whose name is a common word, such as Target, now counts when an answer lists it as the first cell of a table row or the label of a list item, and another row or item of that table or list names a tracked brand, a category term or an offering. The same name in an unrelated table still does not count. Stored runs keep their results until they are analysed again.
+
+**For your team:** nothing to change.
+
+## December 5, 2026: Engine tabs in the run launcher
+
+The run launcher groups engines in tabs, **DataForSEO**, **cloro** and **Direct APIs**, each showing how many of its engines are selected. Each tab keeps its provider's key fields open with **Save & test**, so you connect a provider without leaving the launcher, and the dialog no longer scrolls. **Repetitions** is a single minus and plus stepper.
+
+**For your team:** nothing to change.
+
+[Runs](/runs/)
+
+## December 5, 2026: Resizable and paged tables
+
+Drag a column's edge in any table to resize it, or double-click the edge to reset it; widths reset when you leave the page. Tables that grow, such as keywords, rank checks, products, invoices, objections and chart notes, page their rows with a rows-per-page choice of 10, 25, 50 or 100 once they pass 10 rows. **Keywords** and **Invoices** sort by their headers.
+
+**For your team:** nothing to change.
 
 ## December 5, 2026: Bing AI Mode, Meta AI and more app answers through cloro
 

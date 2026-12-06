@@ -198,18 +198,20 @@ citations = [overview, ...answerElements].flatMap((e) => e.references).uniqueBy(
 
 [cloro](https://cloro.dev/docs/api-reference/introduction) returns parsed answers from ChatGPT, Gemini, Google AI Mode, Google AI Overview, Bing AI Mode and Meta AI. CiteLadder uses it for Bing AI Mode and Meta AI, which DataForSEO does not collect, and as a second route to the other four. Each is stored as its own engine, so engine views keep a cloro ChatGPT answer apart from a DataForSEO one.[\[1\]](#source-1)
 
-| Surface            | Endpoint                                                                                            | Settings CiteLadder sends                         |
-| ------------------ | --------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| ChatGPT            | `POST /v1/monitor/chatgpt`                                                                          | `prompt`, `country`, `include.markdown`           |
-| Google AI Overview | `POST /v1/monitor/google`                                                                           | `query`, `country`, `include.aioverview.markdown` |
-| Google AI Mode     | `POST /v1/monitor/aimode`                                                                           | `prompt`, `country`, `include.markdown`           |
-| Gemini             | `POST /v1/monitor/gemini`                                                                           | `prompt`, `country`, `include.markdown`           |
-| Bing AI Mode       | [`POST /v1/monitor/bing/aimode`](https://cloro.dev/docs/api-reference/endpoint/monitor-bing-aimode) | `prompt`, `country`, `include.markdown`           |
-| Meta AI            | [`POST /v1/monitor/meta-ai`](https://cloro.dev/docs/api-reference/endpoint/monitor-meta-ai)         | `prompt`, `country`, `include.markdown`           |
+CiteLadder submits each answer as a task to `POST /v1/async/task` with the engine's task type, then polls `GET /v1/async/task/{id}` until cloro marks it finished.[\[1\]](#source-1)
+
+| Surface            | Task type     | Settings CiteLadder sends                                                    |
+| ------------------ | ------------- | ---------------------------------------------------------------------------- |
+| ChatGPT            | `CHATGPT`     | `prompt`, `country`, `include.markdown` (plus `include.searchQueries` for fan-out) |
+| Google AI Overview | `GOOGLE`      | `query`, `country`, `include.aioverview.markdown`                            |
+| Google AI Mode     | `AIMODE`      | `prompt`, `country`, `include.markdown`                                      |
+| Gemini             | `GEMINI`      | `prompt`, `country`, `include.markdown`                                      |
+| Bing AI Mode       | `BING_AIMODE` | `prompt`, `country`, `include.markdown`                                      |
+| Meta AI            | `META_AI`     | `prompt`, `country`, `include.markdown`                                      |
 
 How it differs from DataForSEO:
 
-- **One synchronous call.** The answer comes back in the response, so there is no task ID to poll. Sync calls carry a surcharge; cloro's async task API avoids it for large batches.[\[11\]](#source-11)
+- **Submit, then poll.** cloro also has a synchronous endpoint per engine, such as [`POST /v1/monitor/bing/aimode`](https://cloro.dev/docs/api-reference/endpoint/monitor-bing-aimode), that returns the answer in the response. Sync calls carry a surcharge, and on a small plan the requests beyond its concurrency limit are refused.[\[11\]](#source-11) Async tasks avoid both: cloro queues them and runs them at your plan's limit. CiteLadder waits 20 seconds before the first poll and then polls every 10 seconds. If a submission's outcome is unknown, it resubmits under the same idempotency key, and cloro answers with the task it already holds, so nothing is paid twice.[\[1\]](#source-1)
 - **API key and credits.** Requests use an API key and draw credits from a monthly plan. The cost per request differs by engine and add-on, listed on cloro's [providers page](https://cloro.dev/docs/guides/providers).[\[11\]](#source-11)
 - **Country lists differ by engine.** Bing AI Mode answers in every country except China, South Korea and Russia; Meta AI is not offered in several more. Check `GET /v1/countries` for each engine before you submit.[\[12\]](#source-12)[\[13\]](#source-13)
 - **Some prompts get no answer.** Logged out, Meta AI ends many English "best X" prompts without an answer, and a retry does not help.[\[13\]](#source-13) Bing AI Mode rejects prompts that contain `site:` or `url:`.[\[12\]](#source-12) Record those as failed attempts, not as answers without your brand.

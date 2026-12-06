@@ -134,7 +134,7 @@ Sites that allow GPTBot were far more likely to publish llms.txt. Sites that blo
 - **Check what `/llms.txt` returns today.** 822 sites returned an HTML page at that path. If you do not publish a file, the path should return a normal not-found response.
 - **Keep robots.txt and llms.txt consistent.** llms.txt does not grant or block crawler access. If you block AI crawlers in robots.txt, a llms.txt file will not change that.
 
-CiteLadder checks whether AI crawlers can reach your site and measures how your brand appears in answers from ChatGPT, Claude and Gemini. That lets you compare your visibility before and after you publish a file.
+CiteLadder checks whether AI crawlers can reach your site and measures how your brand appears in answers from ChatGPT, Claude, Gemini, Perplexity, Grok, Bing AI Mode, Meta AI, Google AI Overviews and Google AI Mode. That lets you compare your visibility before and after you publish a file.
 
 ## Frequently asked questions
 

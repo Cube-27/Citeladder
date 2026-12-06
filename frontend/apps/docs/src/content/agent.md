@@ -3,7 +3,7 @@ title: 'Meet the Agent'
 description: "Work through a question or Action and turn your project's saved evidence into a reviewable deliverable."
 group: 'Improve with Agent'
 order: 200
-updated: '2026-11-22'
+updated: '2026-12-06'
 ---
 
 The Agent is CiteLadder's in-app assistant. It can investigate saved project evidence, apply a skill and help you refine a plan, diagnosis, page edit or content draft.
@@ -62,6 +62,14 @@ The Agent reads saved CiteLadder evidence and can run a limited number of web se
 It never changes your project by itself. When you ask for a change to project data, such as prompts, topics, competitors, brand details or products, or for work such as an audit, a crawl, a probe or a keyword research run, it proposes the change as a card under its reply. The card shows what will change and what it can spend; nothing happens until you choose **Confirm**, and **Dismiss** drops it. Billing, plan, members, API keys, credentials and settings change only in CiteLadder's own screens.
 
 It also cannot declare an Action implemented on your behalf. You make the external change and then explicitly record implementation.
+
+## Use your connected tools
+
+**Settings → Connectors** lets the Agent use Notion, Linear, Jira, Confluence, WordPress.com and Webflow through each vendor's official MCP server. A workspace owner or admin turns a connector on, then each person connects their own account, so the Agent sees only what that account can see. A connector reads **Off**, **Not connected**, **Connected** or **Reconnect needed**; **Disconnect** removes your sign-in.
+
+The Agent reads from a connected tool when a task needs it, and the activity line names the tool, such as **Read Notion**. A call that creates or changes something there, such as a page, a ticket or a draft, stops at a card under the reply with the tool and its inputs. Only the person whose account it runs on can **Approve** or **Dismiss** it. Ticking **Always allow** on the card lets that tool run without a card from then on; **Settings → Connectors** lists those tools with **Revoke**, and disconnecting revokes them. What a connected tool returns stays in the chat; it never becomes CiteLadder evidence.
+
+In a chat, the composer's **+** menu has **Connectors**: switch a connected tool off to keep it out of that chat's turns, or connect one without leaving the chat. The [connected-tool skills](/agent/skills/) send an Action to a ticket, a report to a workspace page or a draft to your CMS.
 
 ## If a turn stops
 
