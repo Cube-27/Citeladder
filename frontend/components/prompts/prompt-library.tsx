@@ -26,6 +26,7 @@ import { PROMPT_BUILDER_HREF } from '@/lib/prompts/routes';
 import { useRowSelection } from '@/lib/prompts/selection';
 import { usePromptSet } from '@/lib/prompts/use-prompt-set';
 
+import { ActiveRunProgress } from './active-run-progress';
 import { PendingReviewNotice, usePendingReview } from './candidate-review';
 import { PromptEmptyState } from './prompt-empty-state';
 import type { PendingDelete } from './confirm-delete-dialog';
@@ -428,6 +429,7 @@ export function PromptLibrary() {
         tabs={libraryTabs(hasPrompts, statusCounts)}
       >
         <>
+          <ActiveRunProgress scope={scope} />
           {error && !failedEmpty ? (
             <Notice
               kind="read"
