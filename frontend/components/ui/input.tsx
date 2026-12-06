@@ -34,8 +34,8 @@ function fieldKind(search: boolean, type: string | undefined) {
 
 const INPUT_ROOM = {
   none: undefined,
-  end: 'pe-9',
-  both: 'pe-9 pl-10',
+  end: 'pe-9 app:pe-9',
+  both: 'pe-9 pl-10 app:pe-9 app:pl-10',
 } as const;
 
 export function Input({

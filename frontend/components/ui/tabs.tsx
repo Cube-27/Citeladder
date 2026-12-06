@@ -79,11 +79,9 @@ export function tabFace({
 
 export const TAB_BASELINE = 'shadow-[inset_0_-1px_0_var(--color-rule)]';
 
-const PILL_TRACK = SEGMENT_TRACK;
-
 const STRIP_ROW = {
   page: 'min-h-page-tabs',
-  section: PILL_TRACK,
+  section: SEGMENT_TRACK,
 } as const;
 
 export function ControlCount({ count, upTo }: Readonly<{ count: number; upTo?: number }>) {
@@ -172,8 +170,6 @@ export function TabRow<T extends string>({ items, ariaLabel, onIntent }: TabRowP
   return <TabStrip kind="page" items={items} ariaLabel={ariaLabel} onIntent={onIntent} />;
 }
 
-const railRow = (current: boolean) => sidebarNavRowClasses(current, 'w-full');
-
 const RAIL_LIST = 'flex min-w-0 flex-col gap-0.5';
 
 export function TabRail<T extends string>({ items, ariaLabel, onIntent }: TabRowProps<T>) {
@@ -190,7 +186,7 @@ export function TabRail<T extends string>({ items, ariaLabel, onIntent }: TabRow
           onMouseEnter={() => onIntent?.(item.value)}
           onFocus={() => onIntent?.(item.value)}
           onKeyDown={pageKeyScrollsPage}
-          className={railRow(item.value === active)}
+          className={sidebarNavRowClasses(item.value === active)}
         >
           <span className="truncate">{item.label}</span>
           {item.count === undefined ? null : <ControlCount count={item.count} />}
@@ -212,7 +208,7 @@ export function HeldTabRail({
         <span
           key={label}
           data-selected={label === current || undefined}
-          className={railRow(label === current)}
+          className={sidebarNavRowClasses(label === current)}
         >
           <span className="truncate">{label}</span>
         </span>
@@ -448,7 +444,7 @@ export function SegmentedControl<T extends string>({
             strip.current = node;
           }}
           data-segmented-track=""
-          className={cn(TAB_STRIP, PILL_TRACK)}
+          className={cn(TAB_STRIP, SEGMENT_TRACK)}
         >
           <div
             id={id}

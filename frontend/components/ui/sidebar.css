@@ -23,3 +23,10 @@
   width: var(--spacing-nav-icon);
   height: var(--spacing-nav-icon);
 }
+:root:not([data-public-surface])
+  [data-sidebar-state='expanded']
+  [data-sidebar-frame]
+  [data-button-shape='icon'] {
+  width: var(--spacing-nav-row);
+  height: var(--spacing-nav-row);
+}

@@ -99,7 +99,7 @@ export function Dialog({
               'dialog-panel z-modal fixed left-1/2 flex w-dialog-fit -translate-x-1/2 flex-col overflow-hidden',
               answer
                 ? 'max-w-270 top-16 h-full max-h-dialog-max'
-                : 'top-1/2 max-h-[80vh] -translate-y-1/2',
+                : 'top-1/2 max-h-[80dvh] -translate-y-1/2',
               !answer && overlayWidth(danger || width === 'answer' ? 'narrow' : width),
             )}
           >

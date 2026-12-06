@@ -19,6 +19,8 @@
 }
 
 :root[data-color-theme]:not([data-public-surface]) {
+  --color-primary-hover: var(--color-primary-to);
+  --color-primary-pressed: var(--color-primary-to);
   --color-edge-control: var(--color-edge-field);
   --text-color-nav-section-ink: var(--text-color-ink-2);
   --color-state-hover: oklch(from var(--text-color-ink) l c h / 5%);

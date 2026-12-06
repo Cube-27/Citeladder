@@ -22,6 +22,7 @@
   --color-positive-wash: var(--ramp-green-27);
   --color-negative: var(--ramp-red-74_8);
   --color-negative-wash: var(--ramp-red-28);
+  --color-negative-wash-strong: oklch(from var(--color-negative) l c h / 24%);
   --color-warning: var(--ramp-amber-81_4);
   --color-warning-wash: var(--ramp-amber-27);
   --color-info: var(--ramp-blue-76_6);
@@ -47,7 +48,7 @@
   --color-field-hover: var(--ramp-grey-23_5);
   --color-link: var(--ramp-bd-primary-30);
   --scrollbar-thumb: var(--ramp-neutral-52_1);
-  --shadow-thumb: none;
+  --shadow-thumb: 0 0 transparent;
   --color-field: var(--ramp-grey-18_2);
   --color-edge-field: var(--ramp-grey-28_5);
   --color-edge-control: var(--ramp-grey-30_1);
@@ -157,13 +158,10 @@
   --color-negative-hover: var(--ramp-bd-danger-60);
   --color-primary-from: var(--ramp-bd-primary-40);
   --color-primary-to: var(--ramp-bd-primary-40);
-  --color-primary-edge: var(--ramp-bd-primary-40);
   --color-primary-hover: var(--ramp-bd-primary-50);
-  --color-button-edge: var(--ramp-bd-secondary-30);
   --shadow-pop: 0 2px 12px var(--ramp-bd-secondary-70-a20);
   --shadow-thumb: 0 1px 6px var(--ramp-bd-secondary-70-a20);
   --spacing-check: 20px;
-  --focus-width: 2px;
   --focus-offset: 0px;
   --table-head-height: var(--spacing-table-head);
   --spacing-table-head: 44px;

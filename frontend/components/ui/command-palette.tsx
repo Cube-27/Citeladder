@@ -296,7 +296,7 @@ export function CommandPalette({
                           onMouseMove={() => highlight(index)}
                           onClick={() => runCommand(command)}
                           className={cn(
-                            'text-body text-ink flex min-h-9 w-full items-center gap-2 rounded-popup-item px-4 py-1 text-left transition-[background-color,color]',
+                            'text-body text-ink flex min-h-control-md w-full items-center gap-2 rounded-popup-item px-4 py-1 text-left transition-[background-color,color]',
                             isActive && 'bg-accent-wash text-accent-text',
                           )}
                         >

@@ -18,7 +18,6 @@
   --color-state-fill-hover: oklch(from var(--color-mark-ink) l c h / 11%);
   --color-field-hover: var(--color-well);
   --color-field-disabled: var(--ramp-bd-secondary-20);
-  --color-chip: var(--ramp-bd-secondary-30);
   --color-switch-track: var(--ramp-bd-secondary-30);
   --color-switch-track-on: var(--ramp-bd-primary-30);
   --color-switch-halo: var(--ramp-bd-secondary-50-a20);
@@ -36,6 +35,7 @@
   --text-color-ink-soft: var(--text-color-ink);
   --text-color-faint: color-mix(in oklch, var(--text-color-ink-2) 78%, var(--color-panel));
   --text-color-on-ink: var(--ramp-white);
+  --text-color-on-tooltip: var(--ramp-white);
   --color-accent: var(--ramp-orange-63_4-h38);
   --text-color-accent-text: var(--ramp-orange-52_3);
   --text-color-accent-hover: var(--text-color-accent-text);
@@ -111,7 +111,7 @@
   --color-nav-active: var(--ramp-bd-primary-20);
   --color-nav-pressed: var(--ramp-bd-primary-20);
   --color-nav-bar: var(--ramp-bd-primary-40);
-  --color-step-next: var(--ramp-bd-secondary-50);
+  --color-step-next: var(--ramp-bd-secondary-60);
   --color-progress-track: var(--ramp-bd-secondary-20);
 
   --text-*: initial;

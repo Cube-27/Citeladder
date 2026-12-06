@@ -46,12 +46,13 @@
 }
 
 @media (hover: hover) {
-  :root:not([data-public-surface]) [data-button-variant='primary']:hover:not(:disabled, :active) {
+  :root:not([data-public-surface])
+    [data-button-variant='primary']:hover:not(:disabled, [aria-disabled='true'], :active) {
     background-color: var(--color-primary-hover);
     border-color: var(--color-primary-hover);
   }
   :root:not([data-public-surface])
-    [data-button-variant='danger-confirm']:hover:not(:disabled, :active) {
+    [data-button-variant='danger-confirm']:hover:not(:disabled, [aria-disabled='true'], :active) {
     background-color: var(--color-negative-hover);
     border-color: var(--color-negative-hover);
   }
@@ -59,21 +60,27 @@
     [data-button-variant]:is(
       [data-button-variant='secondary'],
       [data-button-variant='quiet']
-    ):hover:not(:disabled, :active) {
+    ):hover:not(:disabled, [aria-disabled='true'], :active) {
     background-color: var(--color-accent-wash);
   }
   :root:not([data-public-surface])
-    [data-button-variant='quiet'][data-button-shape]:hover:not(:disabled, :active) {
+    [data-button-variant='quiet'][data-button-shape]:hover:not(
+      :disabled,
+      [aria-disabled='true'],
+      :active
+    ) {
     color: var(--text-color-ink);
   }
-  :root:not([data-public-surface]) [data-button-variant='danger']:hover:not(:disabled, :active) {
+  :root:not([data-public-surface])
+    [data-button-variant='danger']:hover:not(:disabled, [aria-disabled='true'], :active) {
     background-color: var(--color-negative-wash);
   }
 }
 
 :root:not([data-public-surface])
   [data-button-variant='primary']:is(:active, [aria-pressed='true'], [data-state='open']):not(
-    :disabled
+    :disabled,
+    [aria-disabled='true']
   ) {
   background-color: var(--color-primary-pressed);
   border-color: var(--color-primary-pressed);
@@ -83,7 +90,7 @@
     :active,
     [aria-pressed='true'],
     [data-state='open']
-  ):not(:disabled) {
+  ):not(:disabled, [aria-disabled='true']) {
   background-color: var(--color-negative-pressed);
   border-color: var(--color-negative-pressed);
 }
@@ -92,7 +99,7 @@
     :active,
     [aria-pressed='true'],
     [data-state='open']
-  ):not(:disabled) {
+  ):not(:disabled, [aria-disabled='true']) {
   background-color: var(--color-accent-wash-strong);
 }
 :root:not([data-public-surface])
@@ -100,12 +107,13 @@
     :active,
     [aria-pressed='true'],
     [data-state='open']
-  ):not(:disabled) {
+  ):not(:disabled, [aria-disabled='true']) {
   color: var(--color-primary-pressed);
 }
 :root:not([data-public-surface])
   [data-button-variant='danger']:is(:active, [aria-pressed='true'], [data-state='open']):not(
-    :disabled
+    :disabled,
+    [aria-disabled='true']
   ) {
   background-color: var(--color-negative-wash-strong);
 }

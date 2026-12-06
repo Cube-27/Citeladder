@@ -468,7 +468,7 @@ how to add or change an entry.
   stretching to a neighbour.
 - **AR-30 Phone header** (2026-11-27, C18): below 900 the header shows the page
   title and the h1 stays for screen readers only.
-- **AR-31 Control height 32** (2026-11-27): every control is 32 high with 12
+- **AR-31 Control height 36** (2026-11-27; BigDesign medium 36, 2026-12-06): every control is 36 high with 12
   side padding, page tabs included; an icon inside another control (close ×,
   chip or tag remove, field end, date trigger, info hint) is 24
   (2026-11-29); large 40 only on flow pages; 44 on phones and coarse pointers
@@ -500,8 +500,8 @@ how to add or change an entry.
   padding around it (2026-11-28, D7 amending B6).
 - **AR-38 Tables** (2026-11-28): every paged table shows range, total, arrows
   and Rows per page, the total omitted only where the API cannot count (D8);
-  every table and grid head is 12px at 500 in `ink-2`, a sorted head `ink`
-  (2026-12-05, replacing D9's 13px); a table is as tall as
+  every table and grid head is 14px at 500 in `ink-2`, a sorted head `ink`
+  (2026-12-06, BigDesign table head); a table is as tall as
   its rows, and fill space goes after a page's last card, never inside a table
   card (B9).
 - **AR-39 Shared looks** (2026-11-28): dialog footers match drawers' (hairline
@@ -525,7 +525,7 @@ how to add or change an entry.
   captions, units, metadata and descriptive table cells. In a table a row's
   name and its values are `ink` and every descriptive column is exactly the
   head's `ink-2`; `ink-soft` colours no cell; `faint` for the absence dash and `·`. A
-  cell's second line is the 13px caption everywhere. No screen picks an ink or
+  cell's second line is the 12px caption everywhere. No screen picks an ink or
   weight; components carry the role ([design](design.md#type)).
 
 ## Audit remediation (owner 2026-11-12)

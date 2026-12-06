@@ -41,9 +41,6 @@
       0 0 0 var(--spacing) var(--color-switch-halo-on);
   }
 }
-:root:not([data-public-surface]) [data-switch]:focus-visible {
-  outline: none;
-}
 :root:not([data-public-surface]) [data-switch]:focus-visible > span {
   box-shadow:
     var(--shadow-thumb),

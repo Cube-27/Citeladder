@@ -106,3 +106,6 @@
 :root:not([data-public-surface]) .prose-content a:hover {
   color: var(--text-color-accent-hover);
 }
+:root:not([data-public-surface]) .prose-content a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+}

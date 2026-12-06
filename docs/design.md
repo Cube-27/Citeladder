@@ -286,8 +286,8 @@ marketing).
   reveal, pulse, sweep and the stagger steps), `ease-<role>`, `z-<role>` (base, raised, sticky, float, overlay,
   modal, toast) and `opacity-<role>` (disabled 50, muted 80, dim 70, ghost, hover).
   `cn` knows every role, so a caller can still override one.
-- **Controls** (owner, 2026-11-27: "control height 32 for all"): every
-  control reads `control-md`, 32 high (buttons, fields, selects, chips, menu
+- **Controls** (owner, 2026-11-27; BigDesign medium, owner 2026-12-06): every
+  control reads `control-md`, 36 high (buttons, fields, selects, chips, menu
   items, page tabs and the pills sized from them), with 12 side padding; large
   40 (`control-lg`) only on flow pages (sign-in, account and setup); 44 below
   900px or under a coarse pointer. Button heights by placement are under
@@ -429,8 +429,8 @@ Pages are placed into these layouts, never arranged by hand (AR-10).
   a surface) whose rows bleed to the card's edges; a table card with a head is a tray
   like any headed card (D1), and there is no inner card.
   Head band 40 on `panel` with a hairline under it; every table and grid head
-  reads 12px at 500 in `ink-2` (`table-head`), smaller and lighter than the
-  body; a sorted head is `ink` (owner, 2026-12-05).
+  reads 14px at 500 in `ink-2` (`table-head`), lighter than the
+  body; a sorted head is `ink` (owner, 2026-12-06).
   A column's `kind` names its cells' role in `data-table-columns.tsx`:
   `identity` (the row's main label) and `number` are `value`, `date` is
   `description`, the rest `body`; a cell never picks its own ink.

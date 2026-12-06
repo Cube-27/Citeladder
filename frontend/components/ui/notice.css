@@ -13,11 +13,10 @@
 :root:not([data-public-surface]) [data-notice-tone] {
   padding: calc(var(--spacing) * 2);
   border: var(--rule-width) solid var(--color-rule);
-  border-inline-start: calc(var(--spacing) * 1) solid var(--notice-edge);
   border-radius: var(--radius-card);
   background-color: var(--color-panel);
 }
-:root:not([data-public-surface]) [data-toast-tone] {
+:root:not([data-public-surface]) :is([data-notice-tone], [data-toast-tone]) {
   border-inline-start: calc(var(--spacing) * 1) solid var(--notice-edge);
 }
 :root:not([data-public-surface]) :is([data-notice-tone], [data-toast-tone]) [data-notice-glyph] {
