@@ -89,7 +89,7 @@ export const INTEGRATION_GROUPS: readonly IntegrationGroup[] = [
   {
     id: 'agent',
     title: 'Agent connectors',
-    lead: 'Each person signs in with their own account. Writes wait for their approval.',
+    lead: 'Each person signs in with their own account. Writes wait for their approval unless they allow a tool.',
     link: { href: '/platform/agents', label: 'AI Agent' },
     items: AGENT_CONNECTORS,
   },

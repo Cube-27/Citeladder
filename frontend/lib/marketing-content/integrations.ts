@@ -24,7 +24,7 @@ export const INTEGRATIONS_PAGE: IntegrationPageRecord = {
     },
     {
       q: 'Can the Agent change things in my tools?',
-      a: 'Only after you approve. Every write, such as a Slack message, a Linear issue or a Notion page, stops at a card showing the tool and its inputs. CMS writes are drafts, and the Agent never publishes.',
+      a: 'Every write, such as a Slack message, a Linear issue or a Notion page, stops at a card showing the tool and its inputs, and runs only after you approve it. If you tick always allow on a card, later calls to that one tool run without asking. You can revoke it in Settings → Connectors.',
     },
     {
       q: 'Is there a native Shopify sync?',
@@ -102,7 +102,7 @@ export const SLACK_PAGE: Omit<IntegrationPageRecord, 'related'> &
     },
     {
       title: 'Ask the Agent',
-      body: 'Ask about a thread, or have a skill post a report. Writes wait for your approval.',
+      body: 'Ask about a thread, or have a skill post a report. Writes wait for your approval unless you allowed that tool.',
     },
   ],
   safeguards: [
@@ -111,16 +111,16 @@ export const SLACK_PAGE: Omit<IntegrationPageRecord, 'related'> &
       body: 'The Agent signs in as you and sees only the channels, messages and files your Slack account can see.',
     },
     {
-      title: 'Approval before every write',
-      body: 'A message or canvas waits on a card with its channel and text until you approve it. Only you can approve writes made with your account.',
+      title: 'Approval before writes',
+      body: 'A message or canvas waits on a card with its channel and text until you approve it, unless you ticked always allow for that Slack tool. Only you can approve writes made with your account.',
     },
     {
       title: 'Tokens stay on the server',
       body: 'Slack tokens are encrypted, never sent to the browser and never given to the model.',
     },
     {
-      title: 'Results stay in the chat',
-      body: 'What the Agent reads from Slack stays in that chat. It is never saved as evidence or shown to other members.',
+      title: 'Not saved as evidence',
+      body: 'What the Agent reads from Slack is never saved as evidence. Its replies are part of the chat, so members who can open the chat can read them.',
     },
   ],
   faqs: [

@@ -158,7 +158,7 @@ export const IMPROVE_PAGES: readonly PlatformPage[] = [
       },
       {
         title: 'Writes wait for you',
-        body: 'A change to your project or a write to a connected tool stops at a card until you approve it. It never publishes.',
+        body: 'A change to your project or a write to a connected tool stops at a card until you approve it or allow that tool.',
       },
     ],
     features: [
@@ -206,7 +206,7 @@ export const IMPROVE_PAGES: readonly PlatformPage[] = [
       },
       {
         title: 'Every write stops at your approval',
-        body: 'The Agent reads on its own, inside limits set for each run. A crawl, a data purchase, a prompt change or a write to a connected tool is staged as a card showing what will run, and nothing happens until you approve it. CMS writes are drafts, and it never declares that a change worked without new evidence.',
+        body: 'The Agent reads on its own, inside limits set for each run. A crawl, a data purchase, a prompt change or a write to a connected tool is staged as a card showing what will run, and nothing happens until you approve it. It never declares that a change worked without new evidence.',
         points: [
           'Only the person whose account a write uses can approve it',
           'Tick always allow to let one connected tool run without a card',
@@ -259,7 +259,7 @@ export const IMPROVE_PAGES: readonly PlatformPage[] = [
       },
       {
         q: 'Can it take actions on my behalf?',
-        a: 'Only when you approve. It proposes changes to your project, such as activating prompts, starting a crawl or buying data, and writes to connected tools, such as a Linear issue or a Slack message. Each one waits on a card until you approve it, unless you ticked always allow for that tool. It never publishes: CMS writes are drafts.',
+        a: 'Only when you approve. It proposes changes to your project, such as activating prompts, starting a crawl or buying data, and writes to connected tools, such as a Linear issue or a Slack message. Each one waits on a card until you approve it, unless you ticked always allow for that tool.',
       },
       {
         q: 'Is the Agent in the free trial?',
