@@ -148,7 +148,6 @@ for (const additionalAllowed of [false, true]) {
     await page.getByLabel(/^Website/).fill('theasianschool.net');
     await page.getByRole('button', { name: 'Continue' }).click();
     await page.getByRole('button', { name: 'Review', exact: true }).click();
-    await page.getByRole('radio', { name: 'Other', exact: true }).click();
     await page.getByLabel(/describe what you sell/i).fill('boarding school');
     await page.getByRole('button', { name: 'Create project' }).click();
     await expect(page).toHaveURL(`/projects?project=${FIXTURE_PROJECT.id}`);

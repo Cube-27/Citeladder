@@ -160,7 +160,7 @@ describe('OnboardingScreen', () => {
         competitors: [],
         warnings: ['research_degraded', 'competitors_not_found'],
       },
-      message: 'No competitors were confirmed.',
+      message: 'Some details could not be found. Add them in the next step.',
     },
     {
       label: 'failed research',
@@ -617,7 +617,6 @@ describe('OnboardingScreen', () => {
     const createProject = await screen.findByRole('button', { name: 'Create project' });
     expect(createProject).toBeDisabled();
 
-    await user.click(screen.getByRole('radio', { name: 'Other' }));
     await user.type(screen.getByLabelText(/describe what you sell/i), 'mattress brand');
     expect(createProject).toBeEnabled();
   });

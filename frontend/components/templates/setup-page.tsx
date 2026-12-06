@@ -90,6 +90,7 @@ export function SetupStep({
   back,
   next,
   width = 'wide',
+  framed = true,
   children,
 }: Readonly<{
   title: ReactNode;
@@ -98,6 +99,7 @@ export function SetupStep({
   back?: ReactNode;
   next?: ReactNode;
   width?: StepWidth;
+  framed?: boolean;
   children: ReactNode;
 }>) {
   const generatedId = useId();
@@ -106,7 +108,11 @@ export function SetupStep({
     <div className="flex flex-1 flex-col">
       <StepBody width={width}>
         <FlowHead id={headingId} title={title} sub={help} />
-        <Section aria-labelledby={headingId}>{children}</Section>
+        {framed ? (
+          <Section aria-labelledby={headingId}>{children}</Section>
+        ) : (
+          <Stack gap="workspace">{children}</Stack>
+        )}
       </StepBody>
       {back || next ? (
         <EdgeFootBar width={width}>

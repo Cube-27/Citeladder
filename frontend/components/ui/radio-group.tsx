@@ -24,14 +24,12 @@ export function RadioGroup<T extends string>({
   options,
   ariaLabel,
   variant = 'list',
-  columns = 1,
 }: Readonly<{
   value: T;
   onValueChange: (value: T) => void;
   options: readonly RadioOption<T>[];
   ariaLabel: string;
-  variant?: 'list' | 'inline' | 'cards';
-  columns?: 1 | 2 | 3;
+  variant?: 'list' | 'inline';
 }>) {
   return (
     <RadioGroupPrimitive.Root
@@ -42,36 +40,24 @@ export function RadioGroup<T extends string>({
       }}
       aria-label={ariaLabel}
       data-radio-variant={variant}
-      className={cn(
-        variant === 'cards'
-          ? cn(
-              'grid gap-3',
-              columns === 2 && 'column-split:grid-cols-2',
-              columns === 3 && 'column-split:grid-cols-3',
-            )
-          : LIST_LAYOUT[variant],
-      )}
+      className={LIST_LAYOUT[variant]}
     >
-      {options.map((option) =>
-        variant === 'cards' ? (
-          <RadioCard key={option.value} option={option} selected={option.value === value} />
-        ) : (
-          <label
-            key={option.value}
-            className={cn(
-              'text-ink inline-flex cursor-pointer items-start gap-2',
-              option.disabled && 'cursor-not-allowed opacity-disabled',
-            )}
-          >
-            <RadioGroupPrimitive.Item
-              value={option.value}
-              disabled={option.disabled}
-              className={cn(RADIO, 'mt-0.5')}
-            />
-            {radioText(option)}
-          </label>
-        ),
-      )}
+      {options.map((option) => (
+        <label
+          key={option.value}
+          className={cn(
+            'text-ink inline-flex cursor-pointer items-start gap-2',
+            option.disabled && 'cursor-not-allowed opacity-disabled',
+          )}
+        >
+          <RadioGroupPrimitive.Item
+            value={option.value}
+            disabled={option.disabled}
+            className={cn(RADIO, 'mt-0.5')}
+          />
+          {radioText(option)}
+        </label>
+      ))}
     </RadioGroupPrimitive.Root>
   );
 }
@@ -84,28 +70,5 @@ function radioText<T extends string>(option: RadioOption<T>) {
         <span className="text-body text-ink-2">{option.description}</span>
       ) : null}
     </span>
-  );
-}
-
-function RadioCard<T extends string>({
-  option,
-  selected,
-}: Readonly<{ option: RadioOption<T>; selected: boolean }>) {
-  return (
-    <label
-      className={cn(
-        'text-ink bg-panel flex cursor-pointer items-start gap-2 rounded-control border border-transparent p-4',
-        selected && 'bg-state-fill',
-        !selected && !option.disabled && 'hover:bg-state-fill-hover',
-        option.disabled && 'cursor-not-allowed opacity-disabled',
-      )}
-    >
-      <RadioGroupPrimitive.Item
-        value={option.value}
-        disabled={option.disabled}
-        className={cn(RADIO, 'mt-0.5')}
-      />
-      {radioText(option)}
-    </label>
   );
 }
