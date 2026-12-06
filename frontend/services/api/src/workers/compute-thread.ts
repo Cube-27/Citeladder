@@ -22,8 +22,8 @@ export function computeOffThread<T>(
   });
   const stop = () => void worker.terminate();
   limits.signal.addEventListener('abort', stop, { once: true });
-  worker.postMessage(input);
   return new Promise<T>((resolve, reject) => {
+    worker.postMessage(input);
     worker.once('message', (result: T) => resolve(result));
     worker.once('error', (error: Error) =>
       reject(isWorkerOutOfMemory(error) ? new WorkerMemoryLimitError(limits.memoryMb) : error),
