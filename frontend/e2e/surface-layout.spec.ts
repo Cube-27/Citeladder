@@ -294,8 +294,7 @@ test('password and Agent text entry paint one focus boundary', async ({ page }) 
   await expect(prompt).toBeFocused();
   await expect(box).toHaveCSS('outline-style', lit.outline);
   await expect(box).toHaveCSS('border-color', lit.edge);
-  await expect(box).toHaveCSS('box-shadow', /\/ 0\.16\) 0px 0px 0px 3px$/);
-  expect(lit.glow).not.toMatch(/\/ 0\.16\)/);
+  await expect(box).toHaveCSS('box-shadow', lit.glow);
   expect(await prompt.evaluate((node) => getComputedStyle(node).borderColor)).toBe(inputEdge);
   expect(await prompt.evaluate((node) => getComputedStyle(node).boxShadow)).toBe('none');
   expect(await prompt.evaluate((node) => getComputedStyle(node).outlineStyle)).toBe('none');
