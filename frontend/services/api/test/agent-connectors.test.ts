@@ -352,13 +352,11 @@ describe('Agent connectors on PostgreSQL', () => {
 
   it('lands a code-only return from a vendor install page on Settings → Connectors, and refuses a bare return', async () => {
     const app = createApp(testConfig(), db);
-    const callback = (query: string) =>
-      app.request(`/api/v1/agent/connectors/oauth/callback?${query}`).then((response) => ({
-        status: response.status,
-        location:
-          new URL(response.headers.get('location') ?? '').pathname +
-          new URL(response.headers.get('location') ?? '').search,
-      }));
+    const callback = async (query: string) => {
+      const response = await app.request(`/api/v1/agent/connectors/oauth/callback?${query}`);
+      const location = new URL(response.headers.get('location') ?? '');
+      return { status: response.status, location: location.pathname + location.search };
+    };
     expect(await callback('code=slack-install-code')).toEqual({
       status: 302,
       location: '/settings?tab=connectors',
