@@ -146,8 +146,8 @@ export function runRequest(
   };
 }
 
-export type PlannedCoverage = 'on_target' | 'short' | 'empty' | 'not_planned';
-export type CoverageRow = {
+type PlannedCoverage = 'on_target' | 'short' | 'empty' | 'not_planned';
+type CoverageRow = {
   key: string;
   label: string;
   target: number;
