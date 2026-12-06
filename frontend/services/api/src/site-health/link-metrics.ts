@@ -117,7 +117,7 @@ function batches<T>(rows: T[], size: (row: T) => number) {
   if (current.length) result.push(current);
   return result;
 }
-export async function persistLinkMetrics(db: Database, crawl: Crawl, metrics: LinkMetric[]) {
+async function persistLinkMetrics(db: Database, crawl: Crawl, metrics: LinkMetric[]) {
   const rows = metrics.map((metric) => ({
     ...metric,
     id: randomUUID(),
