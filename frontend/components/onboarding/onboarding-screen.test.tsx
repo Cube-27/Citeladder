@@ -455,6 +455,24 @@ describe('OnboardingScreen', () => {
     expect(screen.getByLabelText(/brand name/i)).toHaveValue('');
   });
 
+  it('warns about missing details only when the review lacks them', async () => {
+    const missing = 'Some details could not be found. Add them in the next step.';
+    mswServer.use(catalogHandler());
+    discoveryState = {
+      ...discovery('ready', 'preparing_review'),
+      warnings: ['external_research_no_results', 'competitor_search_failed', 'research_degraded'],
+    };
+    const complete = renderOnboarding();
+    await enterBrand();
+    expect(await screen.findByText('Prepared your review')).toBeInTheDocument();
+    expect(screen.queryByText(missing)).not.toBeInTheDocument();
+    complete.unmount();
+    discoveryState = { ...discoveryState, competitors: [], warnings: ['competitors_not_found'] };
+    renderOnboarding();
+    await enterBrand();
+    expect(await screen.findByText(missing)).toBeInTheDocument();
+  });
+
   it('renders persisted discovery facts in human language without raw diagnostics', async () => {
     discoveryState = discovery('running', 'finding_competitors');
     mswServer.use(catalogHandler());

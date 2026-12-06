@@ -29,6 +29,7 @@ import type { Admission, FundingIdentity } from './store.ts';
 import type { Funding } from './model-calls.ts';
 import type { GatewaySettings } from '../models/gateway.ts';
 import { requireOffered } from './model-choice.ts';
+import { isDevelopmentAccount } from '../auth/development-account.ts';
 
 type Settings = ReturnType<typeof agentSettings>;
 
@@ -48,17 +49,8 @@ async function capability(db: Database, workspaceId: string) {
   return id;
 }
 async function development(db: Database, userId: string | null, settings: Settings) {
-  if (!userId || !settings.devEmail || !settings.devPasswordConfigured) return false;
-  const user = await db
-    .selectFrom('users')
-    .select(['email', 'role', 'is_active'])
-    .where('id', '=', userId)
-    .executeTakeFirst();
-  return (
-    !!user?.is_active &&
-    user.role === 'admin' &&
-    user.email.trim().toLowerCase() === settings.devEmail
-  );
+  if (!userId || !settings.devPasswordConfigured) return false;
+  return isDevelopmentAccount(db, { userId, email: settings.devEmail });
 }
 function configured(platform: GatewaySettings) {
   return [platform.apiKey, platform.baseUrl].every((value) => value.trim());

@@ -49,7 +49,14 @@ export function GenerateErrorAlert({
 }: Readonly<{ error: unknown; action?: string }>) {
   const status = httpErrorStatus(error);
   if (status === 429) {
-    const retryAfter = humanizeApiError(error).retryAfterSeconds;
+    const { code, retryAfterSeconds: retryAfter } = humanizeApiError(error);
+    if (code === 'workspace_usage_limit_exceeded')
+      return (
+        <Notice tone="warning">
+          The daily AI limit for this workspace is used up.
+          {retryAfter ? ` It resets at ${resetTime(retryAfter)}.` : ''}
+        </Notice>
+      );
     return (
       <Notice tone="warning">
         The AI provider is rate limited. Try again
@@ -69,4 +76,11 @@ export function GenerateErrorAlert({
       </Notice>
     );
   return <Notice kind="mutation" error={error} act={action} />;
+}
+
+function resetTime(seconds: number) {
+  return new Date(Date.now() + seconds * 1000).toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
 }
