@@ -636,8 +636,9 @@ label {
     .menu-panel,
     [data-auth-form]
   ) {
-  --control-face: var(--color-field);
-  --control-face-hover: var(--color-state-fill);
+  --control-face: var(--color-state-fill);
+  --control-face-hover: var(--color-state-fill-hover);
+  --control-face-shadow: none;
 }
 :root:not([data-public-surface]) kbd {
   height: var(--kbd-height);

@@ -79,14 +79,17 @@ function card(blocks: Blocks) {
   return `${item[1]}. ${head} — ${price[1]}: ${details.join(' ')}`.trimEnd();
 }
 
-const ENTITY = /<Entity\b[^>]*\bvalue="([^"]*)"[^>]*\/>/g;
+const ENTITY = /<Entity\s[^>]*\/>/g;
+const ENTITY_VALUE = /\svalue="([^"]*)"/;
 const TEXT_TAG = /^<text\b[^>]*>(.*)<\/text>$/;
-const WIDGET_LINE = /^<\/?[A-Za-z][^>]*>$|\{turn\d+\w*\.[\w\\]+\}/;
+const WIDGET_LINE = /^<\/?[A-Za-z][^>]*>$|\{turn\w*\.[\w\\]+\}/;
 const GLUED_LINKS = /(\]\([^)\s]+\))(?=\[)/g;
 const FENCE_SPLIT = /(^\s*(?:```|~~~)[\s\S]*?^\s*(?:```|~~~).*$)/m;
 
 function unwrapWidgetLine(line: string) {
-  const text = TEXT_TAG.exec(line.replaceAll(ENTITY, '$1').trim());
+  const text = TEXT_TAG.exec(
+    line.replaceAll(ENTITY, (tag) => ENTITY_VALUE.exec(tag)?.[1] ?? '').trim(),
+  );
   if (text) return WIDGET_LINE.test(text[1] ?? '') ? null : `\n**${text[1]}**`;
   return WIDGET_LINE.test(line.trim()) ? null : line;
 }
