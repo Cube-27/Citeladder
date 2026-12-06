@@ -7,5 +7,7 @@ export const customerVoiceKinds = {
     run: customerVoiceRun(),
     compensate: compensateCustomerVoiceRun,
     leaseTtlSeconds: policy.customer_voice.lease_ttl_seconds,
+    maxRuntimeSeconds: policy.customer_voice.max_runtime_seconds,
+    fetchesWeb: true,
   },
 } as const satisfies AnalyticsKinds;

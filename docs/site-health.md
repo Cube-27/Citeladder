@@ -208,7 +208,7 @@ slot as a task settles, until the runner stops admitting or
 `claim_window_seconds` ends. An idle drain waits for work that becomes due
 within its budget; when deferred work is due after the budget ends, the exiting
 runner job starts a successor execution (`CLOUD_RUN_RUNNER_JOB`) instead of
-leaving it for the 20-minute scheduled tick. The `DRAIN_LOCK` advisory lock serializes drains.
+leaving it for the 5-minute scheduled tick. The `DRAIN_LOCK` advisory lock serializes drains.
 The runner's Site Health transactions (claims, heartbeats, `commitTask`,
 transaction-kind runs, thrown-failure settles and dependency deferrals) commit
 with `synchronous_commit = off` (`SET LOCAL`, owner decision

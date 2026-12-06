@@ -6,7 +6,8 @@ import type { Database } from '../db/database.ts';
 import { ApiError } from '../errors.ts';
 import { getLogger } from '../logging.ts';
 import { startSuccessor } from './execution-process.ts';
-import { runnerOwners, runPeriodic } from './runner.ts';
+import { runPeriodic } from './runner.ts';
+import { runnerOwners } from './runner-owners.ts';
 
 const SCHEDULED_TICK_PATH = '/internal/tick';
 

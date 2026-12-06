@@ -357,7 +357,11 @@ describe('referral chain', () => {
     await drain();
 
     const [task] = await tasks('ingest_referrals');
-    expect(task).toMatchObject({ status: 'retry_wait', error_code: 'unknown', attempt_count: 1 });
+    expect(task).toMatchObject({
+      status: 'failed',
+      error_code: 'import_artifact_missing',
+      attempt_count: 1,
+    });
     const events = await db
       .selectFrom('referral_events')
       .select('id')
@@ -524,6 +528,80 @@ describe('finalize', () => {
       error_code: policy.analytics.executor_not_wired_error,
     });
   });
+
+  it.each([
+    {
+      name: 'a statement timeout',
+      settings,
+      executor: (async () => {
+        throw Object.assign(new Error('canceling statement due to statement timeout'), {
+          code: '57014',
+        });
+      }) satisfies Executor,
+      code: 'query_timeout',
+    },
+    {
+      name: 'a run past its time limit',
+      settings: { ...settings, taskMaxRuntimeSeconds: 0 },
+      executor: (async (_task, context) => {
+        await context.checkCancelled('batch');
+      }) satisfies Executor,
+      code: 'runtime_exceeded',
+    },
+  ])('retries $name once, then fails it without spending the rest of the budget', async (row) => {
+    const id = await enqueue(db, { workspaceId, projectId, kind: 'ingest_referrals', payload: {} });
+    const run = () => scoped([id], { ingest_referrals: row.executor }, row.settings).runOnce();
+    await run();
+    expect(await read(id)).toMatchObject({ status: 'retry_wait', attempt_count: 1 });
+    await db
+      .updateTable('analytics_tasks')
+      .set({ available_at: new Date(0) })
+      .where('id', '=', id)
+      .execute();
+    await run();
+    expect(await read(id)).toMatchObject({
+      status: 'failed',
+      attempt_count: 2,
+      error_code: row.code,
+    });
+  });
+
+  it.each([
+    { before: '', after: 'runner_stopped' },
+    { before: 'lease_expired', after: 'lease_expired' },
+  ])(
+    'returns a task stopped with its runner to the queue without charging an attempt, keeping a crash-suspect mark ($before)',
+    async ({ before, after }) => {
+      const id = await enqueue(db, {
+        workspaceId,
+        projectId,
+        kind: 'ingest_referrals',
+        payload: {},
+      });
+      await db
+        .updateTable('analytics_tasks')
+        .set({ error_code: before })
+        .where('id', '=', id)
+        .execute();
+      const stop = new AbortController();
+      const stopping: Executor = async (_task, context) => {
+        stop.abort();
+        await context.checkCancelled('batch');
+      };
+      await new AnalyticsWorker(db, settings, {
+        owner: 'worker-test',
+        executors: { ingest_referrals: stopping },
+        taskScope: { workspaceId, taskIds: [id] },
+        signal: stop.signal,
+      }).runOnce();
+      expect(await read(id)).toMatchObject({
+        status: 'retry_wait',
+        attempt_count: 0,
+        error_code: after,
+        lease_owner: null,
+      });
+    },
+  );
 
   it('writes nothing for a row cancelled mid-run', async () => {
     const cancelling: Executor = async (task, context) => {

@@ -47,7 +47,8 @@ terminal `succeeded`, `failed`, `cancelled`. Implicit state lives in
 | claimable → claim status | `TaskQueue.claim` | `task-queue.ts:395-437` | status claimable, `available_at <= now`, lane `ready`, SKIP LOCKED; turn cursor in the same tx |
 | `leased` → `running` | `markRunning` | `task-queue.ts:441-453` | owner, `leased`, unexpired, attempt when passed |
 | held → held (renew) | `heartbeat` | `task-queue.ts:456-486` | owner, held, unexpired, attempt when passed; a miss aborts via `maintainLease` `queue/heartbeat.ts` |
-| held, expired → `retry_wait` / `failed` | `reclaimExpiredLeases` | `recovery.ts:47-91` | expired, SKIP LOCKED; `failed` when `attempt + charge >= max` |
+| held, expired → `retry_wait` / `failed` | `reclaimExpiredLeases` | `recovery.ts` | expired, SKIP LOCKED; `retry_wait` + `lease_expired` after a backoff; `failed` when `attempt + charge >= max` or the previous attempt also expired |
+| held → `retry_wait` (runner stop) | `releaseOwnedLeases` | `recovery.ts` | lease owner, SKIP LOCKED; refunds the claim's attempt charge |
 | `failed` → `failed` + `payload.terminal_compensated_at` | `compensateTerminalTasks` | `workers/terminal-compensation.ts:26-67` | `status = failed`, not compensated; abandoned after `terminal_compensation_max_failures` |
 
 Each audit claim leases its rows to `<worker owner>:<8-hex nonce>`, so a stale

@@ -79,7 +79,7 @@ async function enqueueFailedProjections(trx: Database, run: Run) {
 
 export class IntegrationWorker {
   readonly #db: Database;
-  readonly #owner = `integration-worker-ts-${randomUUID()}`;
+  readonly owner = `integration-worker-ts-${randomUUID()}`;
   readonly #client: Pick<IntegrationClient, 'page'>;
   readonly #settings: ReturnType<typeof integrationSettings>;
   readonly #tokenResolver: typeof freshAccessToken;
@@ -115,7 +115,7 @@ export class IntegrationWorker {
     const run = await this.#claim();
     if (!run) return false;
     const heartbeat = maintainLease(
-      () => this.#queue.heartbeat(run.id, this.#owner, run.workspace_id, run.attempt_count),
+      () => this.#queue.heartbeat(run.id, this.owner, run.workspace_id, run.attempt_count),
       this.#settings.heartbeat_interval_seconds * 1000,
       (error) => logger.exception('integration_heartbeat_failed', error, { sync_run_id: run.id }),
     );
@@ -141,7 +141,7 @@ export class IntegrationWorker {
     const scope = this.#scope;
     let window: Pick<Run, 'window_start' | 'window_end' | 'provider'> | undefined;
     const [row] = await this.#queue.claim({
-      owner: this.#owner,
+      owner: this.owner,
       where:
         scope &&
         ((column) =>
@@ -175,7 +175,7 @@ export class IntegrationWorker {
   }
 
   #held(db: Database, run: Run, strength: FenceStrength = 'update') {
-    return this.#queue.fence(db, run, this.#owner, [statuses.running], strength);
+    return this.#queue.fence(db, run, this.owner, [statuses.running], strength);
   }
 
   async #execute(run: Run, signal: AbortSignal): Promise<void> {
@@ -568,6 +568,8 @@ export class IntegrationWorker {
         attempt_count: run.attempt_count - refund,
         lease_owner: null,
         lease_expires_at: null,
+        error_code: '',
+        error_detail: '',
         updated_at: now,
       })
       .where('id', '=', run.id)

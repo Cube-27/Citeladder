@@ -197,6 +197,6 @@ variable "runner_budget_seconds" {
 
 variable "tick_schedule" {
   type        = string
-  default     = "*/20 * * * *"
+  default     = "*/5 * * * *"
   description = "Cron schedule (UTC) for the API's periodic tick; API writes wake the runner directly."
 }

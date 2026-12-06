@@ -485,6 +485,25 @@ starts capped workers. A nested loop over a
 crawl's pages, or a lookup led by the growing side instead of the batch. A new entitlement
 ceiling without a matching `SITE_HEALTH_SCALE_PAGES` run.
 
+### A task that crashes its runner charges only itself
+
+**Rule:** Queue work assumes any task can kill the process. Lease recovery
+backs a reclaimed task off and marks it a crash suspect, a second expiry in a
+row fails it, suspects run alone, and every lane stops at the runner deadline
+and hands its leases back instead of waiting for Cloud Run to kill the job. A
+lane survives transient database errors; only a persistent or unknown error
+fails the execution.
+**Why:** 2026-12-03, 12-05 and 12-06: one `traffic_snapshot_refresh` or
+`link_metrics` task ran the runner out of memory, was reclaimed at once with
+every task that shared the execution, and crashed the next execution too,
+three to four times, each one an alert; a lock timeout or pool timeout in one
+lane failed the job although every task had settled; an analytics task ran ten
+minutes past the budget until Cloud Run killed the job.
+**Check:** A lane descriptor, worker or executor that bypasses
+`reclaimExpiredLeases`, ignores the runner signal, or turns a transient
+database error into a lane failure. A long-running analytics kind without a
+`checkCancelled` boundary or a `maxRuntimeSeconds` that fits it.
+
 ### The default view is built by the refresh, never by its first read
 
 **Rule:** Whatever a screen shows by default is a target of the refresh that

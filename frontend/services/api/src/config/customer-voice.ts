@@ -59,6 +59,7 @@ const schema = z.strictObject({
   research_concurrency: positive,
   task_max_attempts: positive,
   lease_ttl_seconds: positive,
+  max_runtime_seconds: positive,
   history_runs: positive,
   trend_threshold_points: positive,
   max_quotes_per_group: positive,

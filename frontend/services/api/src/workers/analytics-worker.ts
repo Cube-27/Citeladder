@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto';
+import { sql } from 'kysely';
 
 import { ConfigError } from '../config/config-error.ts';
 import { policy } from '../config.ts';
@@ -7,19 +8,29 @@ import type { Database } from '../db/database.ts';
 import { cachedWorkspaceAccess } from '../entitlements/access.ts';
 import { getLogger } from '../logging.ts';
 import { recoverAnalyticsLeases } from '../queue/analytics-recovery.ts';
+import { isQueryTimeout } from '../db/errors.ts';
 import {
   TaskCancelledError,
+  TaskRuntimeExceededError,
   TerminalExecutorError,
   type Executor,
   type TaskSettlement,
 } from '../queue/executor.ts';
 import { maintainLease } from '../queue/heartbeat.ts';
 import { logLaneFailure } from '../queue/lane-log.ts';
-import { ANALYTICS_LANE, TaskQueue, type ClaimScope, type QueueTask } from '../queue/task-queue.ts';
+import {
+  ANALYTICS_LANE,
+  suspectFilter,
+  TaskQueue,
+  type ClaimScope,
+  type QueueTask,
+  type Suspects,
+} from '../queue/task-queue.ts';
 import {
   ANALYTICS_KIND_NAMES,
   ANALYTICS_KINDS,
   ANALYTICS_LEASE_TTL_SECONDS,
+  ANALYTICS_MAX_RUNTIME_SECONDS,
 } from './analytics-kinds.ts';
 import { errorOf } from '../errors.ts';
 import { compensateTerminalTasks } from './terminal-compensation.ts';
@@ -46,6 +57,12 @@ export function retryDelayMs(
   return Math.round(capped * 1000 * (0.5 + random() / 2));
 }
 
+function slowFailureCode(error: Error) {
+  if (isQueryTimeout(error)) return policy.analytics.query_timeout_error;
+  if (error instanceof TaskRuntimeExceededError) return policy.analytics.runtime_exceeded_error;
+  return null;
+}
+
 function taskOutcome(
   error: Error | null,
   attempt: number,
@@ -63,6 +80,14 @@ function taskOutcome(
         error instanceof TerminalExecutorError
           ? error.code
           : policy.analytics.executor_not_wired_error,
+      error_detail: detail(error),
+    };
+  const repeatedCode = attempt >= 2 ? slowFailureCode(error) : null;
+  if (repeatedCode !== null)
+    return {
+      status: statuses.failed,
+      completed_at: now,
+      error_code: repeatedCode,
       error_detail: detail(error),
     };
   if (attempt < maxAttempts)
@@ -88,6 +113,8 @@ export class AnalyticsWorker {
   readonly #executors: Readonly<Record<string, Executor>>;
   readonly #scope?: ClaimScope;
   readonly #signal?: AbortSignal;
+  readonly #kindNames: readonly string[];
+  readonly #suspects?: Suspects;
   readonly #access: (workspaceId: string) => Promise<unknown>;
 
   constructor(
@@ -98,6 +125,9 @@ export class AnalyticsWorker {
       executors?: Readonly<Record<string, Executor>>;
       taskScope?: ClaimScope;
       signal?: AbortSignal;
+      kinds?: readonly string[];
+      suspects?: Suspects;
+      leaseDb?: Database;
     } = {},
   ) {
     if (
@@ -112,7 +142,10 @@ export class AnalyticsWorker {
     this.#queue = new TaskQueue(db, ANALYTICS_LANE, {
       leaseTtlSeconds: settings.leaseTtlSeconds,
       leaseTtlSecondsByKind: ANALYTICS_LEASE_TTL_SECONDS,
+      leaseDb: options.leaseDb,
     });
+    this.#kindNames = options.kinds ?? ANALYTICS_KIND_NAMES;
+    this.#suspects = options.suspects;
     this.#executors = options.executors ?? EXECUTORS;
     this.#scope = options.taskScope;
     this.#signal = options.signal;
@@ -131,17 +164,30 @@ export class AnalyticsWorker {
       owner: this.owner,
       kinds: this.#kinds(),
       scope: this.#scope,
+      suspects: this.#suspects,
     });
     for (const row of rows) await this.#execute(row); // NOSONAR
     return rows.length;
   }
 
   nextDue(): Promise<Date | null> {
-    return this.#queue.nextDue(this.#kinds());
+    const suspects = this.#suspects;
+    return this.#queue.nextDue(
+      this.#kinds(),
+      suspects ? suspectFilter(suspects)(sql.ref) : undefined,
+    );
   }
 
   #kinds(): readonly string[] {
-    return this.#scope ? Object.keys(this.#executors) : ANALYTICS_KIND_NAMES;
+    return this.#scope ? Object.keys(this.#executors) : this.#kindNames;
+  }
+
+  #stopped(error: Error | null): error is Error {
+    return (
+      error !== null &&
+      this.#signal?.aborted === true &&
+      (error instanceof TaskCancelledError || error.name === 'AbortError')
+    );
   }
 
   async runUntilIdle(maxBatches = 1000, signal?: AbortSignal): Promise<number> {
@@ -191,11 +237,22 @@ export class AnalyticsWorker {
       }
       await this.#access(claimed.workspace_id);
       this.#signal?.throwIfAborted();
+      const started = performance.now();
+      const limitSeconds =
+        ANALYTICS_MAX_RUNTIME_SECONDS[claimed.task_kind] ?? this.#settings.taskMaxRuntimeSeconds;
       const settlement = await executor(claimed, {
         db: this.#db,
         maxAttempts: this.#settings.taskMaxAttempts,
         checkCancelled: async (boundary) => {
           await this.#access(claimed.workspace_id);
+          if (this.#signal?.aborted)
+            throw new TaskCancelledError(
+              `analytics task ${claimed.id} stopped with the runner at the ${boundary} boundary`,
+            );
+          if (performance.now() - started > limitSeconds * 1000)
+            throw new TaskRuntimeExceededError(
+              `analytics task ${claimed.task_kind} ran past ${limitSeconds}s at the ${boundary} boundary`,
+            );
           if (
             heartbeat.signal.aborted ||
             (await this.#queue.isTerminal(claimed.id, claimed.workspace_id))
@@ -226,8 +283,19 @@ export class AnalyticsWorker {
       const now = new Date();
       const error = result === null || result instanceof Error ? result : result.error;
       if (result !== null && !(result instanceof Error)) await result.persist(trx);
-      const attempt = row.attempt_count + 1;
-      const outcome = taskOutcome(error, attempt, row.max_attempts, now, this.#settings);
+      const stopped = this.#stopped(error);
+      const attempt = stopped ? row.attempt_count : row.attempt_count + 1;
+      const outcome = stopped
+        ? {
+            status: statuses.retry_wait,
+            available_at: now,
+            error_code:
+              row.error_code === policy.task_queue.lease_expired_error
+                ? row.error_code
+                : policy.task_queue.runner_stopped_error,
+            error_detail: detail(error),
+          }
+        : taskOutcome(error, attempt, row.max_attempts, now, this.#settings);
       await trx
         .updateTable('analytics_tasks')
         .set({

@@ -83,15 +83,35 @@ window instead of yielding. Its time budget
 stops new admission; claimed work finishes before the pool closes, except
 integration syncs, which yield at the deadline and resume from their committed
 pages. A randomized starting lane avoids systematically favouring the same
-owner across executions. A failed lane is skipped for the rest of the drain while independent
-owners continue; the job still fails, and the error is logged with the lane.
+owner across executions. A transient database error (lock, statement or pool
+timeout, serialization failure, lost connection; `isTransientDatabaseError` in
+`src/db/errors.ts`) idles the lane with backoff and retries it; any other error,
+or a third transient error in a row, skips the lane for the rest of the drain while
+independent owners continue, and the job fails with the error logged with the lane.
+Lanes get the runner's stop signal `laneGraceMs` after the budget
+(`config/execution.ts` `runnerStop`): analytics and Site Health tasks stop at
+their next boundary and go back to `retry_wait` (`runner_stopped`) without an
+attempt. At `hardStopMs` after the budget, or shortly after SIGTERM, the
+execution releases every lease it still holds the same way and exits 0 before
+Cloud Run's task timeout would kill it. Analytics kinds that fetch web pages
+(`fetchesWeb`) share the `web-fetch` group with Site Health and discovery;
+every other analytics kind runs in its own ungrouped lane. An analytics task
+reaching a cancellation boundary after its `maxRuntimeSeconds` (default
+`task_max_runtime_seconds`) fails the attempt; that, or a query timeout, on a
+second attempt fails the task.
 
 Every lane reclaims its own expired leases on each run, including idle ones,
 and reports when its next task is due: the earliest claimable row or lease
 expiry (Agent: when an unclaimed turn passes its grace). Billing has no probe;
 its retries wait for tick. Analytics, discovery, integrations and Site Health
 reclaim through `reclaimExpiredLeases` (`src/queue/recovery.ts`), which takes
-the lane's attempt charge; audit recovery locks the parent audit first and holds
+the lane's attempt charge, marks the row `lease_expired` and makes it claimable
+only after `lease_expired_retry_seconds` (a scoped recovery, which asks for one
+named task, makes it claimable at once); a second expiry in a row fails it.
+A `lease_expired` row is a crash suspect: ordinary lanes skip it, and the
+runner's solo lanes (analytics and Site Health) run suspects one at a time at
+the start of a drain, before any other lane, so a task that kills the process
+again charges only itself; audit recovery locks the parent audit first and holds
 uncertain submissions and returns a paid provider task to polling without an
 attempt, so it stays in `AuditMaintenance`. Every queue claims
 the least recently served workspace first (`queue_workspace_turns`).
