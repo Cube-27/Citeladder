@@ -65,6 +65,8 @@ const TEXT_ON = {
   'on-primary': { surfaces: [color('primary-from'), color('primary-to')] },
   'accent-text': { surfaces: [color('ground'), color('panel'), color('accent-wash')] },
   'site-chip-ink': { surfaces: [color('site-chip')], only: 'marketing' },
+  'site-footer-ink': { surfaces: [color('site-footer')], only: 'marketing' },
+  'site-footer-ink-2': { surfaces: [color('site-footer')], only: 'marketing' },
   'site-band-ink-2': {
     surfaces: ['site-band-from', 'site-band-mid', 'site-band-to'].map(color),
     only: 'marketing',

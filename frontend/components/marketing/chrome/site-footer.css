@@ -3,8 +3,13 @@
 }
 
 .cl-footer {
-  padding: 0 0 var(--site-space-10);
-  background: var(--site-page);
+  --text-color-ink: var(--text-color-site-footer-ink);
+  --text-color-ink-2: var(--text-color-site-footer-ink-2);
+  --color-rule: var(--color-site-footer-rule);
+  --color-state-hover: var(--color-site-footer-hover);
+
+  padding: var(--site-space-20) 0 var(--site-space-10);
+  background: var(--color-site-footer);
   color: var(--text-color-ink-2);
 }
 
@@ -12,19 +17,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--site-space-12);
-  padding-top: var(--site-space-16);
-  border-top: var(--site-rule) solid var(--color-rule);
-}
-
-.cl-site-main:has(section:last-child .cl-cta) ~ .cl-footer .cl-footer-top {
-  padding-top: 0;
-  border-top: 0;
-}
-
-.cl-site-main:has(main > section:last-child :is(.cl-cpage-index, .cl-related):last-child)
-  ~ .cl-footer
-  .cl-footer-top {
-  border-top: 0;
 }
 
 .cl-footer-brand {
@@ -66,15 +58,6 @@
   overflow: hidden;
   object-fit: contain;
   color: transparent;
-  filter: grayscale(1);
-}
-
-:root[data-theme='dark'] .cl-footer-badges > a {
-  padding: var(--site-space-1);
-  background: var(--color-site-chip);
-}
-
-:root[data-theme='dark'] .cl-footer-badge {
   filter: grayscale(1) invert(1);
   mix-blend-mode: screen;
 }

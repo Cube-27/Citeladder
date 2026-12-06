@@ -4,7 +4,6 @@ import { NAV_DROPS, PLATFORM_GROUPS, platformLabel } from '@/lib/marketing-conte
 import { PLATFORM_PAGES } from '@/lib/marketing-content/platform-pages';
 
 import { appPage } from '../art/art-app-pages';
-import { AnnouncementPill } from '../chrome/announcement-pill';
 import { SiteActions } from '../primitives/button';
 import { EngineStrip } from '../sections/cards';
 import { FeatureCard, FeatureSplit } from '../sections/features';
@@ -24,11 +23,6 @@ import './integrations.css';
 function Hero() {
   return (
     <LandingHero
-      announcement={
-        <AnnouncementPill href="/platform/mcp" tag="New">
-          Connect CiteLadder to Claude, ChatGPT and more
-        </AnnouncementPill>
-      }
       title="Get your business recommended by AI"
       lead="CiteLadder helps marketing and SEO teams grow their AI visibility, traffic and revenue."
       actions={<SiteActions />}

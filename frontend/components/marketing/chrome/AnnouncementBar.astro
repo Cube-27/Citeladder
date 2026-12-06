@@ -1,0 +1,38 @@
+---
+import { ArrowRight, X } from '@/lib/icons';
+
+import { ANNOUNCEMENT, ANNOUNCEMENT_CLOSE_ATTRIBUTE } from './announcement-bar';
+import './announcement-bar.css';
+
+const close = { [ANNOUNCEMENT_CLOSE_ATTRIBUTE]: '' };
+---
+
+<div class="cl-topbar print:hidden" data-announcement={ANNOUNCEMENT.id}>
+  <div class="cl-container cl-topbar-inner">
+    <a
+      href={ANNOUNCEMENT.href}
+      class="cl-topbar-link focus-ring"
+      target="_blank"
+      rel="noopener noreferrer"
+    >
+      <span class="cl-topbar-tag">New</span>
+      <span class="cl-topbar-text">{ANNOUNCEMENT.text}</span>
+      <ArrowRight aria-hidden="true" class="cl-topbar-arrow" />
+    </a>
+    <button
+      type="button"
+      class="cl-topbar-close focus-ring"
+      aria-label="Dismiss announcement"
+      {...close}
+    >
+      <X aria-hidden="true" />
+    </button>
+  </div>
+</div>
+
+<script>
+  import { mountAnnouncementBar } from './announcement-bar';
+
+  const bar = document.querySelector<HTMLElement>('[data-announcement]');
+  if (bar) mountAnnouncementBar(bar);
+</script>

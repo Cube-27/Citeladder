@@ -54,8 +54,8 @@
 }
 
 .cl-lhero .cl-lhero-lead {
-  font-size: var(--text-body);
-  line-height: var(--text-body--line-height);
+  font-size: var(--text-body-lg);
+  line-height: var(--text-body-lg--line-height);
 }
 
 @media (min-width: 960px) {

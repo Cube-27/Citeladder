@@ -1,0 +1,106 @@
+.cl-topbar {
+  --text-color-ink: var(--text-color-site-footer-ink);
+  --text-color-ink-2: var(--text-color-site-footer-ink-2);
+  --color-state-hover: var(--color-site-footer-hover);
+
+  background: var(--color-site-footer);
+  color: var(--text-color-ink);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+}
+
+:root[data-announcement-dismissed='chatgpt-app'] .cl-topbar {
+  display: none;
+}
+
+.cl-topbar-inner {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--site-space-10);
+  padding-right: calc(var(--site-gutter) + var(--site-space-8));
+}
+
+.cl-topbar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--site-space-2);
+  min-width: 0;
+  border-radius: var(--radius-inner);
+  color: inherit;
+  text-decoration: none;
+}
+
+.cl-topbar-tag {
+  flex: none;
+  padding: 0 var(--site-space-2);
+  border-radius: var(--radius-control);
+  background: var(--color-primary-from);
+  color: var(--text-color-on-primary);
+  font-weight: var(--weight-medium);
+}
+
+.cl-topbar-text {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cl-topbar-arrow {
+  flex: none;
+  width: var(--site-space-4);
+  height: var(--site-space-4);
+  transition: translate var(--transition-duration-fast) var(--ease-standard);
+}
+
+.cl-topbar-close {
+  position: absolute;
+  top: 50%;
+  right: var(--site-gutter);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--site-space-8);
+  height: var(--site-space-8);
+  translate: 0 -50%;
+  border-radius: var(--radius-control);
+  color: var(--text-color-ink-2);
+}
+
+.cl-topbar-close > svg {
+  width: var(--site-space-4);
+  height: var(--site-space-4);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cl-topbar-link:hover .cl-topbar-text {
+    text-decoration: underline;
+    text-underline-offset: var(--site-underline-offset);
+  }
+
+  .cl-topbar-link:hover .cl-topbar-arrow {
+    translate: var(--site-space-0_5) 0;
+  }
+
+  .cl-topbar-close:hover {
+    background: var(--color-state-hover);
+    color: var(--text-color-ink);
+  }
+}
+
+@media (max-width: 767px) {
+  .cl-topbar {
+    font-size: var(--text-caption);
+    line-height: var(--text-caption--line-height);
+  }
+
+  .cl-topbar-inner {
+    justify-content: flex-start;
+  }
+
+  .cl-topbar-arrow {
+    display: none;
+  }
+}

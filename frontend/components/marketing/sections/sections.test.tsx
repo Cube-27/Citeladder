@@ -1,11 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vite-plus/test';
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 
-import { AnnouncementPill } from '../chrome/announcement-pill';
 import { Breadcrumbs } from '../chrome/breadcrumbs';
 import { EngineStrip, LogoTile, QuestionCards, RelatedCards } from './cards';
 import { Bento, FeatureCard, FeatureSplit } from './features';
-import { LandingHero, PageHero } from './heroes';
+import { PageHero } from './heroes';
 import { PageForm } from './page-form';
 import { PageHighlight } from './page-highlight';
 import { PageSection, SectionHeader } from './page-section';
@@ -31,18 +30,6 @@ describe('chrome parts', () => {
     );
     expect(within(trail).queryByRole('link', { name: 'Site Health' })).toBeNull();
     expect(within(trail).getByText('Site Health')).toHaveAttribute('aria-current', 'page');
-  });
-
-  it('makes the whole announcement the link', () => {
-    render(
-      <AnnouncementPill href="/platform/mcp" tag="New">
-        Connect CiteLadder to Claude
-      </AnnouncementPill>,
-    );
-    expect(screen.getByRole('link', { name: 'New Connect CiteLadder to Claude' })).toHaveAttribute(
-      'href',
-      '/platform/mcp',
-    );
   });
 });
 
@@ -104,20 +91,6 @@ describe('section headings', () => {
     );
     expect(screen.getByText('MCP')).toHaveAttribute('aria-current', 'page');
     expect(screen.getByRole('figure')).toHaveTextContent('Shot');
-  });
-
-  it('puts the announcement above the landing H1', () => {
-    render(
-      <LandingHero
-        announcement={<AnnouncementPill href="/new">News</AnnouncementPill>}
-        title="See what AI answers say"
-        note="7-day free trial"
-      />,
-    );
-    const link = screen.getByRole('link', { name: 'News' });
-    const heading = screen.getByRole('heading', { level: 1, name: 'See what AI answers say' });
-    expect(link.compareDocumentPosition(heading) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(screen.getByText('7-day free trial')).toBeInTheDocument();
   });
 });
 

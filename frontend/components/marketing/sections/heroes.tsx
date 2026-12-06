@@ -59,14 +59,12 @@ export function PageHero({
 }
 
 export function LandingHero({
-  announcement,
   title,
   lead,
   actions,
   note,
   frame,
 }: Readonly<{
-  announcement?: ReactNode;
   title: ReactNode;
   lead?: ReactNode;
   actions?: ReactNode;
@@ -78,7 +76,6 @@ export function LandingHero({
       <div className="cl-container">
         <div className="cl-lhero-copy mk-hero-in">
           <div className="cl-lhero-head">
-            {announcement}
             <h1 className="cl-lhero-title">{title}</h1>
             {actions && <div className="cl-lhero-actions">{actions}</div>}
           </div>

@@ -99,15 +99,15 @@
   --text-stat--line-height: calc(var(--text-stat) + 4 * var(--type-step));
   --text-display-md: calc(var(--type-base) + 4 * var(--type-step));
   --text-display-md--line-height: calc(var(--text-display-md) + 3 * var(--type-step));
-  --text-heading-lg: calc(var(--type-base) + 2 * var(--type-step));
-  --text-heading-lg--line-height: calc(var(--text-heading-lg) + 2 * var(--type-step));
+  --text-heading-lg: calc(var(--type-base) + 3 * var(--type-step));
+  --text-heading-lg--line-height: calc(var(--text-heading-lg) + 3 * var(--type-step));
   --text-site-home: calc(var(--type-base) + 22 * var(--type-step));
   --text-site-home--line-height: calc(var(--text-site-home) + 2 * var(--type-step));
   --text-site-title: calc(var(--type-base) + 16 * var(--type-step));
   --text-site-title--line-height: calc(var(--text-site-title) + 2 * var(--type-step));
   --text-site-title--font-weight: var(--weight-regular);
-  --text-site-section: calc(var(--type-base) + 8 * var(--type-step));
-  --text-site-section--line-height: calc(var(--text-site-section) + 2 * var(--type-step));
+  --text-site-section: calc(var(--type-base) + 14 * var(--type-step));
+  --text-site-section--line-height: calc(var(--text-site-section) + 4 * var(--type-step));
   --text-site-section--font-weight: var(--weight-regular);
   --text-site-feature: calc(var(--type-base) + 4 * var(--type-step));
   --text-site-feature--line-height: calc(var(--text-site-feature) + 3 * var(--type-step));
@@ -119,7 +119,7 @@
     --text-site-home--line-height: calc(var(--text-site-home) + 4 * var(--type-step));
     --text-site-title: calc(var(--type-base) + 8 * var(--type-step));
     --text-site-title--line-height: calc(var(--text-site-title) + 4 * var(--type-step));
-    --text-site-section: calc(var(--type-base) + 4 * var(--type-step));
+    --text-site-section: calc(var(--type-base) + 6 * var(--type-step));
     --text-site-section--line-height: calc(var(--text-site-section) + 4 * var(--type-step));
     --text-site-feature: calc(var(--type-base) + 2 * var(--type-step));
     --text-site-feature--line-height: calc(var(--text-site-feature) + 4 * var(--type-step));
@@ -146,6 +146,6 @@
 }
 
 :root[data-marketing-surface] {
-  --text-site-title--letter-spacing: -0.01em;
-  --text-site-section--letter-spacing: -0.01em;
+  --text-site-title--letter-spacing: -0.02em;
+  --text-site-section--letter-spacing: -0.02em;
 }
