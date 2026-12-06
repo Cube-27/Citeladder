@@ -14,8 +14,10 @@ import type { PromptFormLimits, SeedQueries, Topic } from '@citeladder/contracts
 import { Search, Users } from '@/lib/icons';
 import { PROMPT_BUILDER } from '@/lib/config/prompts';
 import { formatCount } from '@/lib/format';
+import { ConnectSearchConsole } from './connect-search-console';
 import {
   INTENT_KEYS,
+  personasOf,
   seedSourceOf,
   type GenerationMode,
   type RunSettings,
@@ -183,6 +185,27 @@ function SeedList({
   );
 }
 
+function SeedSourceChoice({
+  seeds,
+  settings,
+  onChange,
+}: Readonly<{
+  seeds: SeedQueries;
+  settings: RunSettings;
+  onChange: (settings: RunSettings) => void;
+}>) {
+  if (!seeds.sources.length) return <ConnectSearchConsole />;
+  const sources: SeedChoice[] = [...seeds.sources.map((item) => item.source), 'none'];
+  return (
+    <SegmentedControl<SeedChoice>
+      ariaLabel="Search data source"
+      value={seedSourceOf(settings, seeds)}
+      options={sources.map((source) => ({ value: source, label: SOURCE_LABELS[source] }))}
+      onChange={(seedSource) => onChange({ ...settings, seedSource, unticked: new Set() })}
+    />
+  );
+}
+
 type Limits = Pick<
   PromptFormLimits,
   | 'generation_count_max'
@@ -274,7 +297,10 @@ function MarketSettings({
   seeds: { data?: SeedQueries; status: ReactNode };
   topics: readonly Topic[];
 }>) {
-  const sources: SeedChoice[] = [...(seeds.data?.sources.map((item) => item.source) ?? []), 'none'];
+  const personas = personasOf(settings, {
+    choices: personaChoices,
+    max: limits.distribution_personas_max,
+  });
   const intent = INTENT_SEGMENTS.map((segment) => share(settings.intent[segment.key]));
   const mix = PROMPT_BUILDER.defaultIntentMix;
   const resetIntent = () =>
@@ -325,11 +351,11 @@ function MarketSettings({
       <SettingRow
         label="Personas"
         width="wide"
-        description={`${formatCount(settings.personas.length)} of ${formatCount(limits.distribution_personas_max)}`}
+        description={`${formatCount(personas.length)} of ${formatCount(limits.distribution_personas_max)}`}
         control={
           <PersonaChoices
             choices={personaChoices}
-            selected={settings.personas}
+            selected={personas}
             max={limits.distribution_personas_max}
             onChange={(personas) => onChange({ ...settings, personas })}
           />
@@ -339,12 +365,7 @@ function MarketSettings({
         label="Search data"
         action={
           seeds.data ? (
-            <SegmentedControl<SeedChoice>
-              ariaLabel="Search data source"
-              value={seedSourceOf(settings, seeds.data)}
-              options={sources.map((source) => ({ value: source, label: SOURCE_LABELS[source] }))}
-              onChange={(seedSource) => onChange({ ...settings, seedSource, unticked: new Set() })}
-            />
+            <SeedSourceChoice seeds={seeds.data} settings={settings} onChange={onChange} />
           ) : undefined
         }
       >

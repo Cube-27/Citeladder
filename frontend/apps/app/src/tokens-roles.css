@@ -142,7 +142,7 @@
   --default-transition-duration: var(--transition-duration-fast);
   --default-transition-timing-function: var(--ease-standard);
   --animate-live-rung: live-rung 1200ms linear infinite;
-  --animate-busy-sweep: busy-sweep 1400ms var(--ease-fluid) infinite;
+  --animate-busy-ring: busy-ring 800ms linear infinite;
 
   --opacity-disabled: 50%;
   --opacity-muted: 80%;
