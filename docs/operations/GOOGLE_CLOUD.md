@@ -10,7 +10,7 @@ This document is the hosting design and security contract. Accepted
 Marketing Worker (citeladder.com)   ─┐
 Product Worker (app.citeladder.com) ─┴─ origin token ─► Cloud Run API (us-central1, min 0 / max 2)
 Docs Worker (static, no origin)                            │ starts runner after committed work
-                         Cloud Scheduler (OIDC) ──► API /internal/tick (every 20 min)
+                         Cloud Scheduler (OIDC) ──► API /internal/tick (every 5 min)
                                                            ▼ Direct VPC egress (API and jobs)
                                                  e2-micro PostgreSQL 16 VM (no public IP)
 ```

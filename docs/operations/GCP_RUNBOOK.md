@@ -35,7 +35,7 @@ Browser ─► Cloudflare Workers (marketing citeladder.com, app app.citeladder.
               ▼
          Cloud Run us-central1: citeladder-api (min 0, max 2)
               │ commits work, then starts ─► job citeladder-runner (drain, exit)
-              │ Cloud Scheduler every 20 min ─► API POST /internal/tick (OIDC)
+              │ Cloud Scheduler every 5 min ──► API POST /internal/tick (OIDC)
               │ deploy only ─► job citeladder-migrate (SQL baseline + catalog bootstrap, API image)
               │ operator only ─► job citeladder-billing (billing CLIs, API image)
               ▼ Direct VPC egress (private IP 10.28.0.10)
@@ -124,7 +124,7 @@ owner as required reviewer.
 | `DEV_LOGIN_COUNTER_ALLOWANCE` | optional | defaults to `200`; demo and local development only |
 | `OAUTH_GOOGLE_ENABLED` | **new**, optional | `false` (default); `true` turns on Google sign-in |
 | `PUBLIC_SIGNUP_ENABLED` | **new**, optional | `false` (default); `true` opens self-serve sign-up |
-| `TICK_SCHEDULE` | **new**, optional | cron in UTC; default `*/20 * * * *` |
+| `TICK_SCHEDULE` | **new**, optional | cron in UTC; default `*/5 * * * *` |
 | `BILLING_CHECKOUT_ENABLED` | optional | `false` (default); `true` admits new checkout for the audience below. Webhooks and reconciliation run either way |
 | `BILLING_CHECKOUT_AUDIENCE` | optional | `allow_list` (default) sells only to workspaces holding the `billing_checkout` grant; `everyone` opens checkout (test-mode keys still serve allow-listed workspaces only) |
 | `BILLING_RAZORPAY_MODE` | optional | `disabled` (default), `test` or `live`; any other mode needs `BILLING_RAZORPAY_KEY_ID` plus the key and webhook secrets, or the deploy fails |
@@ -268,8 +268,8 @@ Billing → Reports grouped by SKU and remove anything unexpectedly non-zero.
   burst starts several executions, and all but one exit after a short wait for
   the single drain lock. A runner drains for up to 50 minutes and starts its
   successor about three minutes before that ends while work remains due.
-  Every 20 minutes the `citeladder-tick` scheduler calls
-  the API's `/internal/tick`, which runs maintenance, due schedules and dispatch
+  Every 5 minutes the `citeladder-tick` scheduler calls
+  the API's `/internal/tick`, which reclaims expired leases, runs maintenance, due schedules and dispatch
   inside the request (`SCHEDULER_TICK_BUDGET_SECONDS`, 20 s) and starts the
   runner only when a lane has work due. A job per tick paid a cold start each
   time and outran the Cloud Run free tier. Cloud Run takes one to three
