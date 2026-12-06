@@ -84,7 +84,12 @@
   --ramp-grey-26_9: #262626;
   --ramp-grey-28_5: #2a2a2a;
   --ramp-grey-30_1: #2e2e2e;
+  --ramp-grey-19_6: #151515;
+  --ramp-grey-38_7: #444444;
+  --ramp-grey-48_2: #5e5e5e;
+  --ramp-grey-52_8: #6b6b6b;
   --ramp-grey-56_6: #767676;
+  --ramp-grey-60: #808080;
   --ramp-grey-63_3: #8a8a8a;
   --ramp-grey-68_6: #9a9a9a;
   --ramp-grey-78_6: #b9b9b9;
@@ -174,8 +179,6 @@
   --ramp-bd-success-50: #208831;
   --ramp-bd-success-60: #146622;
   --ramp-amber-44: #995200;
-  --ramp-bd-secondary-55: #7a8099;
-  --ramp-bd-secondary-65: #474b5d;
   --ramp-bd-secondary-70-a20: rgb(49 52 64 / 20%);
   --ramp-bd-secondary-70-a50: rgb(49 52 64 / 50%);
   --ramp-bd-primary-40-a20: rgb(60 100 244 / 20%);
@@ -188,7 +191,6 @@
 
   color-scheme: light;
 
-  --weight-light: 300;
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;

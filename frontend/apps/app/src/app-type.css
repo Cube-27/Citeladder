@@ -1,7 +1,7 @@
 @theme {
   --font-figure: var(--font-sans);
-  --text-caption: 0.875rem;
-  --text-caption--line-height: 1.25rem;
+  --text-caption: 0.75rem;
+  --text-caption--line-height: 1rem;
   --text-caption--font-weight: var(--weight-regular);
   --text-caption--letter-spacing: 0;
   --text-caption-strong: var(--text-caption);
@@ -31,44 +31,44 @@
   --text-subheading--line-height: var(--text-body--line-height);
   --text-subheading--font-weight: var(--weight-semibold);
   --text-subheading--letter-spacing: 0;
-  --text-body-lg: var(--text-body);
-  --text-body-lg--line-height: var(--text-body--line-height);
+  --text-body-lg: var(--text-heading);
+  --text-body-lg--line-height: var(--text-heading--line-height);
   --text-body-lg--font-weight: var(--weight-regular);
-  --text-heading: 1.5rem;
-  --text-heading--line-height: 2rem;
-  --text-heading--font-weight: var(--weight-regular);
-  --text-heading--letter-spacing: 0;
-  --text-prose: var(--text-body);
-  --text-prose--line-height: var(--text-body--line-height);
+  --text-heading: calc(var(--type-base) + var(--type-step));
+  --text-heading--line-height: calc(var(--text-heading) + 3.5 * var(--type-step));
+  --text-heading--font-weight: var(--weight-medium);
+  --text-heading--letter-spacing: -0.01em;
+  --text-prose: var(--text-heading);
+  --text-prose--line-height: calc(var(--text-prose) + 5 * var(--type-step));
   --text-prose--font-weight: var(--weight-regular);
-  --text-title: 1.25rem;
-  --text-title--line-height: 1.75rem;
+  --text-title: calc(var(--type-base) + 3.5 * var(--type-step));
+  --text-title--line-height: calc(var(--text-title) + 4 * var(--type-step));
   --text-title--font-weight: var(--weight-regular);
-  --text-page-title: 2rem;
-  --text-page-title--line-height: 2.5rem;
-  --text-page-title--font-weight: var(--weight-light);
-  --text-page-title--letter-spacing: 0;
-  --text-figure: var(--text-heading);
-  --text-figure--line-height: var(--text-heading--line-height);
-  --text-figure--font-weight: var(--weight-regular);
+  --text-page-title: var(--text-title);
+  --text-page-title--line-height: var(--text-title--line-height);
+  --text-page-title--font-weight: var(--weight-medium);
+  --text-page-title--letter-spacing: -0.01em;
+  --text-figure: var(--text-title);
+  --text-figure--line-height: var(--text-title--line-height);
+  --text-figure--font-weight: var(--weight-medium);
   --text-figure--letter-spacing: 0;
-  --text-display: 3rem;
-  --text-display--line-height: 3rem;
-  --text-display--font-weight: var(--weight-light);
-  --text-display--letter-spacing: 0;
+  --text-display: calc(var(--type-base) + 5 * var(--type-step));
+  --text-display--line-height: calc(var(--text-display) + 4 * var(--type-step));
+  --text-display--font-weight: var(--weight-medium);
+  --text-display--letter-spacing: -0.01em;
 }
 
 :root {
   --type-base: 0.875rem;
   --type-step: 0.125rem;
-  --markdown-source-h1: var(--text-page-title);
-  --markdown-source-h1--line-height: var(--text-page-title--line-height);
-  --markdown-source-h2: var(--text-heading);
-  --markdown-source-h2--line-height: var(--text-heading--line-height);
-  --markdown-source-h3: var(--text-title);
-  --markdown-source-h3--line-height: var(--text-title--line-height);
-  --markdown-prose-h2: var(--text-title);
-  --markdown-prose-h2--line-height: var(--text-title--line-height);
+  --markdown-source-h1: var(--text-display);
+  --markdown-source-h1--line-height: var(--text-display--line-height);
+  --markdown-source-h2: var(--text-title);
+  --markdown-source-h2--line-height: var(--text-title--line-height);
+  --markdown-source-h3: var(--text-heading);
+  --markdown-source-h3--line-height: var(--text-heading--line-height);
+  --markdown-prose-h2: var(--text-heading);
+  --markdown-prose-h2--line-height: var(--text-heading--line-height);
   --markdown-prose-h3: var(--text-subheading);
   --markdown-prose-h3--line-height: var(--text-subheading--line-height);
 }
@@ -80,12 +80,6 @@
   text-transform: uppercase;
 }
 
-:root:not([data-public-surface]) {
-  --markdown-prose-h2: var(--text-heading);
-  --markdown-prose-h2--line-height: var(--text-heading--line-height);
-  --markdown-prose-h3: var(--text-title);
-  --markdown-prose-h3--line-height: var(--text-title--line-height);
-}
 :root:not([data-public-surface]) .prose-content :where(h2, h3, h4, h5, h6) {
   font-weight: var(--weight-regular);
   margin-bottom: var(--spacing-loose);

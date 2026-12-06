@@ -148,7 +148,7 @@ export function SidebarNavGroup({
 const CURRENT_FILL = 'bg-nav-current shadow-card';
 const CURRENT_TILE = 'shadow-nav-bar text-ink';
 const AT_REST = 'text-ink-2 hover:overlay-hover hover:text-ink';
-const NAV_AT_REST = 'text-link hover:bg-nav-hover active:bg-nav-pressed';
+const NAV_AT_REST = 'text-ink-2 hover:text-ink hover:bg-nav-hover active:bg-nav-pressed';
 
 export function sidebarNavRowClasses(active: boolean, className?: string) {
   return cn(

@@ -218,7 +218,7 @@
       > [data-panel='flat']:first-child
       > [data-bleed]:first-child
   ) {
-  margin-top: calc(-1 * var(--spacing-card));
+  margin-top: calc(-1 * var(--spacing-loose));
   border-top-width: 0;
 }
 
