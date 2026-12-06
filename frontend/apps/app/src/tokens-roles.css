@@ -112,6 +112,12 @@
   --color-brand-meta: var(--ramp-brand-meta);
   --color-nav-current: transparent;
   --color-table-head: transparent;
+  --color-nav-hover: var(--ramp-bd-primary-10);
+  --color-nav-pressed: var(--ramp-bd-primary-20);
+  --color-nav-bar: var(--ramp-bd-primary-40);
+  --color-pill-selected: var(--ramp-bd-primary-20);
+  --color-step-next: var(--ramp-bd-secondary-50);
+  --color-progress-track: var(--ramp-bd-secondary-20);
 
   --text-*: initial;
   --font-weight-*: initial;
@@ -135,8 +141,11 @@
   --radius-track: var(--radius-control);
   --radius-tray-item: calc(var(--radius-track) - var(--spacing-tray-inset));
   --radius-popup-item: var(--radius-mark);
+  --radius-nav: 0px;
 
   --shadow-*: initial;
+  --shadow-nav-bar: inset var(--spacing-nav-bar) 0 0 var(--color-nav-bar);
+  --shadow-nav-bar-under: inset 0 calc(-1 * var(--spacing-nav-bar)) 0 var(--color-nav-bar);
 
   --container-app: 1440px;
   --container-page: 1040px;
@@ -185,6 +194,7 @@
   --spacing-check: 16px;
   --spacing-target: 24px;
   --spacing-nav-row: 32px;
+  --spacing-nav-bar: 4px;
   --spacing-rail-button: 40px;
   --spacing-masthead: 48px;
   --spacing-page-tabs: var(--spacing-control-md);

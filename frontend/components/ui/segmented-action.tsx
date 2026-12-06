@@ -21,7 +21,8 @@ export function SegmentedAction({
     <button
       {...props}
       type="button"
-      data-tab-face=""
+      data-tab-face="pill"
+      data-current={selected || undefined}
       className={tabFace({ kind: 'segment', selected, className })}
     >
       <span className="inline-grid justify-items-center">

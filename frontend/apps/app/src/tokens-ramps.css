@@ -83,7 +83,6 @@
   --ramp-grey-25_6: #232323;
   --ramp-grey-26: #242424;
   --ramp-grey-26_9: #262626;
-  --ramp-grey-27_7: #282828;
   --ramp-grey-28_5: #2a2a2a;
   --ramp-grey-30_1: #2e2e2e;
   --ramp-grey-56_6: #767676;
@@ -182,6 +181,7 @@
   --ramp-bd-secondary-70-a50: rgb(49 52 64 / 50%);
   --ramp-bd-primary-40-a20: rgb(60 100 244 / 20%);
   --ramp-bd-secondary-50-a20: rgb(140 147 173 / 20%);
+  --ramp-bd-secondary-50: #8c93ad;
 
   color-scheme: light;
 

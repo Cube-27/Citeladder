@@ -167,14 +167,12 @@ export function TabRow<T extends string>({ items, ariaLabel, onIntent }: TabRowP
   return <TabStrip kind="page" items={items} ariaLabel={ariaLabel} onIntent={onIntent} />;
 }
 
-const railRow = (current: boolean, onPage: boolean) =>
-  sidebarNavRowClasses(current, cn('w-full', !onPage && current && 'bg-state-fill shadow-none'));
+const railRow = (current: boolean) => sidebarNavRowClasses(current, 'w-full');
 
 const RAIL_LIST = 'flex min-w-0 flex-col gap-0.5';
 
 export function TabRail<T extends string>({ items, ariaLabel, onIntent }: TabRowProps<T>) {
   const active = useContext(ActiveTabContext);
-  const onPage = useOnPage();
   if (!useMediaQuery(MEDIA.desktop))
     return <TabRow items={items} ariaLabel={ariaLabel} onIntent={onIntent} />;
   return (
@@ -187,7 +185,7 @@ export function TabRail<T extends string>({ items, ariaLabel, onIntent }: TabRow
           onMouseEnter={() => onIntent?.(item.value)}
           onFocus={() => onIntent?.(item.value)}
           onKeyDown={pageKeyScrollsPage}
-          className={railRow(item.value === active, onPage)}
+          className={railRow(item.value === active)}
         >
           <span className="truncate">{item.label}</span>
           {item.count === undefined ? null : <ControlCount count={item.count} />}
@@ -202,7 +200,6 @@ export function HeldTabRail({
   selected,
 }: Readonly<{ labels: readonly string[]; selected?: string }>) {
   const current = selected !== undefined && labels.includes(selected) ? selected : labels[0];
-  const onPage = useOnPage();
   if (!useMediaQuery(MEDIA.desktop)) return <HeldTabRow labels={labels} selected={selected} />;
   return (
     <div aria-hidden data-held-tabs="" className={cn('pointer-events-none', RAIL_LIST)}>
@@ -210,7 +207,7 @@ export function HeldTabRail({
         <span
           key={label}
           data-selected={label === current || undefined}
-          className={railRow(label === current, onPage)}
+          className={railRow(label === current)}
         >
           <span className="truncate">{label}</span>
         </span>
@@ -234,7 +231,7 @@ export function HeldTabRow({
         <span
           key={label}
           data-selected={label === current || undefined}
-          data-tab-face=""
+          data-tab-face="line"
           className={tabFace({ kind: 'tab', selected: label === current })}
         >
           {label}
@@ -282,6 +279,7 @@ function TabStrip<T extends string>({
             strip.current = node;
           }}
           aria-label={ariaLabel}
+          data-segmented-track={kind === 'section' ? '' : undefined}
           className={cn(TAB_STRIP, STRIP_ROW[kind])}
         >
           {items.map((item) => (
@@ -295,7 +293,7 @@ function TabStrip<T extends string>({
                 onIntent?.(item.value);
                 event.currentTarget.scrollIntoView?.({ block: 'nearest', inline: 'nearest' });
               }}
-              data-tab-face=""
+              data-tab-face={kind === 'page' ? 'line' : 'pill'}
               className={tabFace({
                 kind: kind === 'page' ? 'tab' : 'segment',
                 selected: item.value === active,
@@ -477,7 +475,7 @@ export function SegmentedControl<T extends string>({
                     if (edge) select(edge === 'first' ? 0 : options.length - 1);
                     else if (delta !== undefined) move(index, delta);
                   }}
-                  data-tab-face=""
+                  data-tab-face="pill"
                   className={tabFace({ kind: 'segment', selected })}
                 >
                   {option.label}
