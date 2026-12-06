@@ -127,10 +127,13 @@
 }
 
 :root:not([data-public-surface]) :is([data-panel='card'], [data-panel-frame]) {
-  --card-edge: var(--color-edge-card);
+  --card-edge: transparent;
   --card-frame: 0px;
   position: relative;
-  box-shadow: none;
+  box-shadow: var(--shadow-card);
+}
+:root:not([data-public-surface]) :is([data-panel], [data-slot-host]) {
+  gap: var(--spacing-loose);
 }
 :root:not([data-public-surface]) :is([data-panel='card'], [data-panel-frame])::after {
   content: '';
@@ -215,7 +218,7 @@
       > [data-panel='flat']:first-child
       > [data-bleed]:first-child
   ) {
-  margin-top: calc(-1 * var(--spacing-card));
+  margin-top: calc(-1 * var(--spacing-loose));
   border-top-width: 0;
 }
 

@@ -119,7 +119,7 @@ export function OverviewChannels({
 }: Readonly<{ brand: string; rows: readonly ChannelRow[] }>) {
   const shown = columns(brand);
   return (
-    <DataTable title={`Where buyers find ${brand}`} columns={shown} columnLines={false}>
+    <DataTable title={`Where buyers find ${brand}`} columns={shown}>
       {rows.flatMap((row, index) => [
         rows[index - 1]?.group === row.group ? null : (
           <TableGroupRow key={`group-${row.group}`} span={shown.length}>

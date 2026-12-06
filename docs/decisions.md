@@ -365,15 +365,17 @@ how to add or change an entry.
 
 [Design](design.md) holds the values; these are the rules behind them.
 
-- **AR-1 Look:** HeroUI's tokens, surfaces and controls (light neutrals, dark per AR-33, shadows,
-  control sizes, focus), keeping CiteLadder's corner radii, in the flat panel
-  look: Switzer as the sans face, the content column flush beside the sidebar,
-  cards drawn by a hairline with no shadow (2026-11-28, #1304, replacing Inter
-  and the inset panel). The HeroUI move changes layout and styling only, never
-  behaviour (2026-11-26). **AR-2 Text:** body
-  and labels 14px, captions 13px and the page header 56px (2026-11-28, #1304); the
-  Agent chat's conversation is the one exception at 15px (2026-11-28); phone
-  fields stay 14px, accepting the iOS focus zoom (2026-11-27).
+- **AR-1 Look:** [BigDesign](https://bigcommerce.github.io/big-design)'s tokens and
+  control looks across the whole signed-in app, login and onboarding included,
+  with its primary blue as the default accent; Switzer stays the sans face, and
+  screens, layout and behaviour do not change (2026-12-06, replacing HeroUI and
+  the flat panel look). Text is neutral grey, never blue; segmented controls keep
+  a grey track with a white thumb; status marks stay tinted with their shape
+  icon and tags keep their earlier face; the current nav row has the blue bar and a light fill (2026-12-06).
+  **AR-2 Text:** body and labels 14px, captions 12px, headings at their earlier
+  sizes and no app text heavier than 500 (2026-12-06); the Agent chat's
+  conversation is the one exception at 15px (2026-11-28); phone fields stay
+  14px, accepting the iOS focus zoom (2026-11-27).
 - **AR-3 Metrics** sit in one strip with hairline dividers, never cards, with no
   meters, rings or bars in a cell. A strip is always one row, never wrapped into
   two (2026-11-25). A table may hold bars, all of one meter-column kind
@@ -466,7 +468,7 @@ how to add or change an entry.
   stretching to a neighbour.
 - **AR-30 Phone header** (2026-11-27, C18): below 900 the header shows the page
   title and the h1 stays for screen readers only.
-- **AR-31 Control height 32** (2026-11-27): every control is 32 high with 12
+- **AR-31 Control height 36** (2026-11-27; BigDesign medium 36, 2026-12-06): every control is 36 high with 12
   side padding, page tabs included; an icon inside another control (close ×,
   chip or tag remove, field end, date trigger, info hint) is 24
   (2026-11-29); large 40 only on flow pages; 44 on phones and coarse pointers
@@ -498,8 +500,8 @@ how to add or change an entry.
   padding around it (2026-11-28, D7 amending B6).
 - **AR-38 Tables** (2026-11-28): every paged table shows range, total, arrows
   and Rows per page, the total omitted only where the API cannot count (D8);
-  every table and grid head is 12px at 500 in `ink-2`, a sorted head `ink`
-  (2026-12-05, replacing D9's 13px); a table is as tall as
+  every table and grid head is 14px at 500 in `ink-2`, a sorted head `ink`
+  (2026-12-06, BigDesign table head); a table is as tall as
   its rows, and fill space goes after a page's last card, never inside a table
   card (B9).
 - **AR-39 Shared looks** (2026-11-28): dialog footers match drawers' (hairline
@@ -523,7 +525,7 @@ how to add or change an entry.
   captions, units, metadata and descriptive table cells. In a table a row's
   name and its values are `ink` and every descriptive column is exactly the
   head's `ink-2`; `ink-soft` colours no cell; `faint` for the absence dash and `·`. A
-  cell's second line is the 13px caption everywhere. No screen picks an ink or
+  cell's second line is the 12px caption everywhere. No screen picks an ink or
   weight; components carry the role ([design](design.md#type)).
 
 ## Audit remediation (owner 2026-11-12)

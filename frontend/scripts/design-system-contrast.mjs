@@ -63,6 +63,7 @@ const GROUNDS = { website: WEBSITE_GROUNDS, marketing: MARKETING_GROUNDS, app: A
 const TEXT_ON = {
   'on-ink': { surfaces: [color('mark-ink')] },
   'on-primary': { surfaces: [color('primary-from'), color('primary-to')] },
+  'on-tooltip': { surfaces: [color('tooltip')], only: 'app' },
   'accent-text': { surfaces: [color('ground'), color('panel'), color('accent-wash')] },
   'site-chip-ink': { surfaces: [color('site-chip')], only: 'marketing' },
   'site-footer-ink': { surfaces: [color('site-footer')], only: 'marketing' },

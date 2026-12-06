@@ -16,7 +16,7 @@ export const LINK_LOOK = {
   'list-row':
     'focus-ring rounded-mark min-w-0 flex-1 truncate before:absolute before:inset-x-0 before:inset-y-0',
   crumb:
-    'hover:text-ink focus-ring rounded-mark font-emphasis block min-h-6 max-w-68 min-w-6 truncate px-1 py-0.5 hover:underline',
+    'hover:text-ink focus-ring rounded-mark font-emphasis block min-h-6 max-w-68 min-w-6 truncate px-1 py-0.5 hover:underline app:font-plain',
   tag: cn(TAG_FACE, 'hover:overlay-hover focus-ring align-middle no-underline'),
   'source-chip': cn(
     CHIP_FACE,

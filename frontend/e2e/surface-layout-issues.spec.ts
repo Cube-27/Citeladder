@@ -225,11 +225,11 @@ test('at phone width the search takes a line and the other controls share the ne
   const table = page.getByRole('region', { name: 'Issues', exact: true });
   await expect(table.locator('tbody tr').nth(1)).toContainText('technical issue 1');
   const bar = table.locator('[data-section-search-row]');
-  const filters = bar.getByRole('button', { name: /^Severity/ });
-  await filters.click();
+  await bar.getByRole('button', { name: /^Severity/ }).click();
   await page.getByRole('menuitemradio', { name: 'High' }).click();
   await expect(page.getByRole('menu')).toHaveCount(0);
   const clear = bar.getByRole('button', { name: 'Clear' });
+  const filters = bar.getByRole('button', { name: /^(Severity|All filters)/ }).first();
   await expect(clear).toBeVisible();
   const box = async (part: Locator) => (await part.boundingBox())!;
   const [search, filtersBox, clearBox, barBox] = await Promise.all([

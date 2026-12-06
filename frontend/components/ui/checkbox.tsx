@@ -4,6 +4,7 @@ import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
 import { Minus } from '@/lib/icons';
 import { textRoleClass } from '@/components/ui/text-role';
 import { cn } from '@/lib/utils';
+import './check.css';
 
 type VisibleCheckboxLabel = Exclude<ReactNode, null | undefined | boolean>;
 
@@ -142,7 +143,7 @@ export function Checkbox({
   return (
     <label
       className={cn(
-        'text-ink inline-flex cursor-pointer items-start gap-2 app:gap-3',
+        'text-ink inline-flex cursor-pointer items-start gap-2',
         disabled && 'cursor-not-allowed opacity-disabled',
         nested && 'ms-6',
         className,

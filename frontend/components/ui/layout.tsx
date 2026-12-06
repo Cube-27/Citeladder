@@ -9,7 +9,7 @@ const STACK_GAP = {
   compact: 'gap-compact',
   group: 'gap-group',
   loose: 'gap-loose',
-  choices: 'gap-x-loose gap-y-item',
+  choices: 'gap-x-8 gap-y-item',
   'page-top': 'gap-page-top',
   item: 'gap-item',
   tight: 'gap-tight',

@@ -2,11 +2,11 @@
 
 The signed-in app's visual reference: tokens, layouts and one entry per
 component family. The app follows the look the owner approved
-([AR](decisions.md#app-design-ar-owner-2026-11-20-unless-dated)): HeroUI's
-tokens, surfaces and controls on CiteLadder's corner radii, in the flat panel
-look (owner, 2026-11-28, #1304): the content column flush beside the sidebar on
-white paper, cards drawn by a hairline with no shadow, and a card with a head
-drawn as a tray.
+([AR-1](decisions.md#app-design-ar-owner-2026-11-20-unless-dated)):
+[BigDesign](https://bigcommerce.github.io/big-design)'s tokens and control looks
+(owner, 2026-12-06), with its primary blue as the accent, Switzer as the face,
+cards lifted by a soft shadow and a card with a head drawn as a tray. The
+BigDesign values live in the token sheets as `--ramp-bd-*` steps.
 
 **Scope.** Tokens live in two layers. A `--ramp-*` block holds every literal
 colour once, named by hue and lightness; only the token files read a ramp step.
@@ -17,7 +17,7 @@ shared and app sheets, each under the source size limit:
 base), [`tokens-roles.css`](../frontend/apps/app/src/tokens-roles.css) (the
 `@theme` roles), [`tokens-modes.css`](../frontend/apps/app/src/tokens-modes.css)
 (the dark twin and the app's `:root:not([data-public-surface])` re-points,
-the flat panel look included), `app-utilities.css` and `app-rules.css`. A rule
+the card look included), `app-utilities.css` and `app-rules.css`. A rule
 for one primitive's element lives in a sheet that primitive imports, so it
 loads with it. [`public-surface.css`](../frontend/apps/app/src/public-surface.css)
 holds the website and docs blocks (`[data-public-surface]`,
@@ -135,8 +135,9 @@ once in `site-base.css`; a block's own class carries only what differs.
 
 ## Tokens
 
-Values live in [`tokens-ramps.css`](../frontend/apps/app/src/tokens-ramps.css) and [`tokens-roles.css`](../frontend/apps/app/src/tokens-roles.css): HeroUI's
-zinc neutrals and shadows in the app's light theme and on the website (AR-1).
+Values live in [`tokens-ramps.css`](../frontend/apps/app/src/tokens-ramps.css) and [`tokens-roles.css`](../frontend/apps/app/src/tokens-roles.css): BigDesign's
+secondary greys, status colours and card shadow in the app's light theme (AR-1),
+with neutral greys for text; the website keeps its own (AR-7).
 The app's dark theme is neutral grey, matched to the Claude Console's dark
 (AR-33, owner, 2026-11-27):
 window and sidebar `ground` #121212, the content `page` #191919, cards,
@@ -212,21 +213,23 @@ it changes. Each ladder file sets its own `--type-base` and `--type-step` in
 `:root`; entry stylesheets never do.
 A role name means the same job on both ladders: `body` is UI text at 14 on both,
 and the website's 16px reading copy is `site-body`. Weights come only from
-`--weight-regular` and `--weight-medium`; the app's dark theme re-points those
+`--weight-regular` and `--weight-medium` (the app points `--weight-semibold`
+at medium, so nothing is heavier than 500); the app's dark theme re-points those
 two. `font-emphasis` and `font-plain` are the only weight utilities. Tailwind's
 default weight, leading and tracking scales are switched off.
 
 | App role          | Size / line | Weight              |
 | ----------------- | ----------- | ------------------- |
-| body, label       | 14 / 21     | 400, label 500      |
-| caption, code     | 13 / 17     | 400                 |
-| caption-strong    | 13 / 17     | 500                 |
-| eyebrow           | 12 / 15     | 500, uppercase      |
+| body, label       | 14 / 20     | 400                 |
+| subheading        | 14 / 20     | 500                 |
+| caption, code     | 12 / 16     | 400                 |
+| caption-strong    | 12 / 16     | 500                 |
+| eyebrow           | 12 / 20     | 500, uppercase      |
 | heading           | 16 / 23     | 500                 |
 | prose             | 16 / 26     | 400                 |
 | title, page title | 21 / 29     | 400, page title 500 |
 | figure (metric)   | 21 / 29     | 500, tabular        |
-| table head        | 12 / 15     | 500                 |
+| table head        | 14 / 20     | 500                 |
 
 **The text ladder** (owner, 2026-12-05): four inks, darkest first, and every
 screen follows it. `ink` at 500 for values and numbers, a row's main label
@@ -283,8 +286,8 @@ marketing).
   reveal, pulse, sweep and the stagger steps), `ease-<role>`, `z-<role>` (base, raised, sticky, float, overlay,
   modal, toast) and `opacity-<role>` (disabled 50, muted 80, dim 70, ghost, hover).
   `cn` knows every role, so a caller can still override one.
-- **Controls** (owner, 2026-11-27: "control height 32 for all"): every
-  control reads `control-md`, 32 high (buttons, fields, selects, chips, menu
+- **Controls** (owner, 2026-11-27; BigDesign medium, owner 2026-12-06): every
+  control reads `control-md`, 36 high (buttons, fields, selects, chips, menu
   items, page tabs and the pills sized from them), with 12 side padding; large
   40 (`control-lg`) only on flow pages (sign-in, account and setup); 44 below
   900px or under a coarse pointer. Button heights by placement are under
@@ -293,14 +296,11 @@ marketing).
   (owner, 2026-11-28, B8). Icons 14 in `ink-2` (Tabler, the `Icon` atom), centred on and no taller than
   the 14px text beside them; empty-state tiles and website wells draw larger.
   Every target is at least 24×24.
-- **Radii** stay CiteLadder's, not HeroUI's (AR-1), and are deliberately low
-  (owner, 2026-12-05): tag 4 (`rounded-mark`),
-  control and menu 6 (`rounded-control`), card 8 (`rounded-card`), overlay 10
-  (`rounded-overlay`), tray 10 (`radius-tray`, its body the tray radius minus
-  the 5 frame), badge 7, and 4 for a part inside a frame (`rounded-inner`). A
+- **Radii** follow BigDesign's 4px (AR-1): tag, control, menu, card, overlay
+  and tray are all 4, nav rows and menu items square. A
   tray item is the control radius minus the tray inset (`rounded-tray-item`,
-  `p-tray-inset`), a menu item the card radius minus the menu inset
-  (`rounded-popup-item`, `p-popup-inset`), so both sit concentric;
+  `p-tray-inset`), menu items are square
+  (`rounded-popup-item`);
   `full` only for avatars, dots and switch tracks. On the website and docs
   mark, inner, control, card and overlay are 2, 4, 6, 8 and 12. CSS reads these
   roles, never the `xs`–`lg` scale; marketing blocks add the
@@ -429,8 +429,8 @@ Pages are placed into these layouts, never arranged by hand (AR-10).
   a surface) whose rows bleed to the card's edges; a table card with a head is a tray
   like any headed card (D1), and there is no inner card.
   Head band 40 on `panel` with a hairline under it; every table and grid head
-  reads 12px at 500 in `ink-2` (`table-head`), smaller and lighter than the
-  body; a sorted head is `ink` (owner, 2026-12-05).
+  reads 14px at 500 in `ink-2` (`table-head`), lighter than the
+  body; a sorted head is `ink` (owner, 2026-12-06).
   A column's `kind` names its cells' role in `data-table-columns.tsx`:
   `identity` (the row's main label) and `number` are `value`, `date` is
   `description`, the rest `body`; a cell never picks its own ink.

@@ -15,6 +15,8 @@ import { isPlanLimit, PLANS_HREF } from '@/lib/billing/plan-limit';
 import { CircleAlert, CircleCheck, Info, TriangleAlert, type IconGlyph } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
+import './notice.css';
+
 export type NoticeTone = 'info' | 'positive' | 'warning' | 'negative';
 
 export const NOTICE_TONE = {
@@ -108,7 +110,7 @@ function MessageNoticeView({
       role={urgent ? 'alert' : undefined}
       data-notice-tone={tone}
       className={cn(
-        'text-body text-ink',
+        'text-caption text-ink',
         'flex flex-wrap gap-2',
         noticeAlign(action, title),
         measure && 'max-w-lg',
@@ -118,9 +120,10 @@ function MessageNoticeView({
       <div className="flex min-w-0 flex-1 basis-60 items-start gap-2">
         <span
           aria-hidden
+          data-notice-glyph=""
           className={cn('inline-flex h-5 shrink-0 items-center', TEXT_TONE_CLASS[style.tone])}
         >
-          <style.glyph className="size-4" />
+          <style.glyph className="size-5" />
         </span>
         <div className="flex min-w-0 flex-col gap-1">
           {title != null ? (
@@ -142,7 +145,7 @@ function MessageNoticeView({
 function NoticeAction({ children }: Readonly<{ children: ReactNode }>) {
   if (!children) return null;
   return (
-    <div className="phone:ms-6 phone:basis-[calc(100%_-_1.5rem)] phone:justify-start [&_[data-button-variant=quiet]]:text-ink ms-2 flex max-w-full shrink-0 flex-wrap items-center gap-2 self-center">
+    <div className="phone:ms-7 phone:basis-[calc(100%_-_1.75rem)] phone:justify-start [&_[data-button-variant=quiet]]:text-ink ms-2 flex max-w-full shrink-0 flex-wrap items-center gap-2 self-center">
       {children}
     </div>
   );

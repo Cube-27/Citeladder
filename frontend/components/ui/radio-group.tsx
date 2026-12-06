@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import * as RadioGroupPrimitive from '@radix-ui/react-radio-group';
 
 import { cn } from '@/lib/utils';
+import './check.css';
 
 type RadioOption<T extends string> = {
   value: T;
@@ -11,7 +12,7 @@ type RadioOption<T extends string> = {
 };
 
 const RADIO =
-  'press press-mark focus-ring bg-panel border-control-edge data-[state=checked]:bg-primary data-[state=checked]:border-primary data-[state=checked]:ring-panel hit-area target-hit-fine size-check shrink-0 rounded-full border ring-inset data-[state=checked]:ring-4 disabled:cursor-not-allowed';
+  'press press-mark focus-ring bg-panel border-control-edge data-[state=checked]:bg-primary data-[state=checked]:border-primary data-[state=checked]:ring-panel hit-area target-hit-fine size-check shrink-0 rounded-full border ring-inset data-[state=checked]:ring-4 app:data-[state=checked]:ring-3 disabled:cursor-not-allowed';
 
 const LIST_LAYOUT = {
   list: 'flex flex-col gap-3',
@@ -53,6 +54,7 @@ export function RadioGroup<T extends string>({
           <RadioGroupPrimitive.Item
             value={option.value}
             disabled={option.disabled}
+            data-radio-item=""
             className={cn(RADIO, 'mt-0.5')}
           />
           {radioText(option)}

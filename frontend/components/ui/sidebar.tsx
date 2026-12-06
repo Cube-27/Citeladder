@@ -145,14 +145,18 @@ export function SidebarNavGroup({
   );
 }
 
+export const SEGMENT_TRACK = 'rounded-track bg-segment-track border border-rule p-0.5';
+export const SEGMENT_FACE = 'border border-transparent h-control-sm';
+export const SEGMENT_CURRENT = 'bg-panel border-rule text-ink';
+
 const CURRENT_FILL = 'bg-nav-current shadow-card';
-const CURRENT_TILE = cn(CURRENT_FILL, 'text-ink');
+const CURRENT_TILE = 'shadow-nav-bar bg-nav-active text-ink';
 const AT_REST = 'text-ink-2 hover:overlay-hover hover:text-ink';
-const NAV_AT_REST = 'text-nav-ink hover:overlay-hover hover:shadow-card';
+const NAV_AT_REST = 'text-ink-2 hover:text-ink hover:bg-nav-hover active:bg-nav-pressed';
 
 export function sidebarNavRowClasses(active: boolean, className?: string) {
   return cn(
-    'focus-ring text-body text-ink rounded-control relative flex h-nav-row w-full min-w-0 shrink-0 items-center gap-2 px-2 text-left transition-colors',
+    'focus-ring text-body text-ink rounded-nav relative flex h-nav-row w-full min-w-0 shrink-0 items-center gap-2 px-2 text-left transition-colors',
     active ? CURRENT_TILE : NAV_AT_REST,
     className,
   );
@@ -204,7 +208,12 @@ export function SidebarRailFace({
   ...props
 }: FaceProps & Readonly<{ current: boolean }>) {
   const Root = asChild ? Slot : 'span';
-  return <Root {...props} className={cn(RAIL_BUTTON, current ? CURRENT_TILE : NAV_AT_REST)} />;
+  return (
+    <Root
+      {...props}
+      className={cn(RAIL_BUTTON, 'rounded-nav', current ? CURRENT_TILE : NAV_AT_REST)}
+    />
+  );
 }
 
 export function SidebarModeTrack({
@@ -216,9 +225,7 @@ export function SidebarModeTrack({
     <Root
       {...props}
       className={
-        rail
-          ? 'flex flex-col items-center'
-          : 'rounded-track h-tray bg-state-hover border-rule flex w-full min-w-0 shrink-0 border p-0.5'
+        rail ? 'flex flex-col items-center' : cn(SEGMENT_TRACK, 'flex w-full min-w-0 shrink-0')
       }
     />
   );
@@ -233,17 +240,12 @@ export function SidebarModeSegment({
   const Root = asChild ? Slot : 'span';
   const shape = rail
     ? RAIL_BUTTON
-    : 'focus-ring text-label text-ink rounded-tray-item relative flex h-full min-w-0 flex-1 basis-0 items-center justify-center border px-2 transition-colors';
+    : cn(
+        SEGMENT_FACE,
+        'focus-ring text-label text-ink rounded-tray-item relative flex min-w-0 flex-1 basis-0 items-center justify-center px-2 transition-colors',
+      );
   if (rail) return <Root {...props} className={cn(shape, current ? CURRENT_TILE : AT_REST)} />;
-  return (
-    <Root
-      {...props}
-      className={cn(
-        shape,
-        current ? 'bg-panel border-rule text-ink' : cn('border-transparent', AT_REST),
-      )}
-    />
-  );
+  return <Root {...props} className={cn(shape, current ? SEGMENT_CURRENT : AT_REST)} />;
 }
 
 export function SidebarFootList({

@@ -227,7 +227,7 @@ export function ChoiceOptions({ filter }: Readonly<{ filter: ChoiceFilter }>) {
   return (
     <>
       {isSearchable(filter) ? (
-        <div className="bg-raised z-raised sticky top-0 pb-1">
+        <div className="bg-raised z-raised app:px-(--spacing-list-item-x) app:pb-2 sticky top-0 pb-1">
           <SearchField
             value={query}
             onValueChange={setQuery}
@@ -264,7 +264,9 @@ export function ChoiceOptions({ filter }: Readonly<{ filter: ChoiceFilter }>) {
           </Fragment>
         ))}
       </MenuRadioGroup>
-      {groups.length === 0 ? <p className="text-body text-ink-2 px-2 py-2">No matches</p> : null}
+      {groups.length === 0 ? (
+        <p className="text-body text-ink-2 app:px-(--spacing-list-item-x) px-2 py-2">No matches</p>
+      ) : null}
       {filter.pages ? <PageSteps pages={filter.pages} /> : null}
     </>
   );

@@ -103,7 +103,7 @@ function FormRow({
   label,
   width = 'narrow',
   children,
-}: Readonly<{ label: string; width?: 'narrow' | 'wide'; children: ReactNode }>) {
+}: Readonly<{ label: string; width?: 'narrow' | 'wide' | 'choices'; children: ReactNode }>) {
   return <SettingRow label={label} width={width} control={children} />;
 }
 
@@ -160,7 +160,7 @@ export function ScheduleFields({
           />
         </FormRow>
       ) : null}
-      <FormRow label="Engines" width="wide">
+      <FormRow label="Engines" width="choices">
         <Columns as="fieldset" aria-label="Engines" template="choices" gap="choices">
           {catalog.order.map((engine) => (
             <Checkbox
