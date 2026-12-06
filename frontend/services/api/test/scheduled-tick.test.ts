@@ -63,6 +63,7 @@ describe('scheduled tick', () => {
       setLogSink(restore);
     }
     expect(phases).toEqual([
+      'lease-recovery',
       'database-size',
       'mcp-protocol-cleanup',
       'api-idempotency-cleanup',

@@ -1,4 +1,4 @@
-import { setTimeout as sleep } from 'node:timers/promises';
+import { setImmediate as turn } from 'node:timers/promises';
 import { describe, expect, it, vi } from 'vitest';
 import { createDatabase } from '../src/db/database.ts';
 import { setLogSink } from '../src/logging.ts';
@@ -18,16 +18,23 @@ describe('runner resilience', () => {
   it('runs a crash suspect lane alone before any other lane starts', async () => {
     const order: string[] = [];
     let suspects = 2;
-    let running = 0;
+    let soloRunning = false;
+    let others = 0;
     const lane = (name: string, solo?: true) => ({
       name,
       ...(solo ? { solo } : {}),
       run: async () => {
-        running++;
-        order.push(running > 1 ? `${name} overlapped` : name);
-        await sleep(5);
-        running--;
-        if (name === 'suspects') return suspects ? (suspects--, 1) : 0;
+        if (solo) {
+          order.push(others ? `${name} overlapped` : name);
+          soloRunning = true;
+          await turn();
+          soloRunning = false;
+          return suspects ? (suspects--, 1) : 0;
+        }
+        others++;
+        order.push(soloRunning ? `${name} overlapped` : name);
+        await turn();
+        others--;
         return 0;
       },
     });
@@ -118,7 +125,8 @@ describe('runner resilience', () => {
     const tick = () =>
       runPeriodic(phases, {
         signal: new AbortController().signal,
-        deadline: performance.now() + 20,
+        deadline: 1,
+        now: () => 0,
       });
     expect(await tick()).toEqual([]);
     expect(later).not.toHaveBeenCalled();
@@ -126,7 +134,7 @@ describe('runner resilience', () => {
     expect(later).toHaveBeenCalledTimes(1);
     slow.resolve();
     await slow.promise;
-    await sleep(0);
+    await turn();
     expect(await tick()).toEqual([]);
     expect(later).toHaveBeenCalledTimes(2);
   });

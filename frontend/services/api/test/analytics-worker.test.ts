@@ -566,26 +566,42 @@ describe('finalize', () => {
     });
   });
 
-  it('returns a task stopped with its runner to the queue without charging an attempt', async () => {
-    const id = await enqueue(db, { workspaceId, projectId, kind: 'ingest_referrals', payload: {} });
-    const stop = new AbortController();
-    const stopping: Executor = async (_task, context) => {
-      stop.abort();
-      await context.checkCancelled('batch');
-    };
-    await new AnalyticsWorker(db, settings, {
-      owner: 'worker-test',
-      executors: { ingest_referrals: stopping },
-      taskScope: { workspaceId, taskIds: [id] },
-      signal: stop.signal,
-    }).runOnce();
-    expect(await read(id)).toMatchObject({
-      status: 'retry_wait',
-      attempt_count: 0,
-      error_code: 'runner_stopped',
-      lease_owner: null,
-    });
-  });
+  it.each([
+    { before: '', after: 'runner_stopped' },
+    { before: 'lease_expired', after: 'lease_expired' },
+  ])(
+    'returns a task stopped with its runner to the queue without charging an attempt, keeping a crash-suspect mark ($before)',
+    async ({ before, after }) => {
+      const id = await enqueue(db, {
+        workspaceId,
+        projectId,
+        kind: 'ingest_referrals',
+        payload: {},
+      });
+      await db
+        .updateTable('analytics_tasks')
+        .set({ error_code: before })
+        .where('id', '=', id)
+        .execute();
+      const stop = new AbortController();
+      const stopping: Executor = async (_task, context) => {
+        stop.abort();
+        await context.checkCancelled('batch');
+      };
+      await new AnalyticsWorker(db, settings, {
+        owner: 'worker-test',
+        executors: { ingest_referrals: stopping },
+        taskScope: { workspaceId, taskIds: [id] },
+        signal: stop.signal,
+      }).runOnce();
+      expect(await read(id)).toMatchObject({
+        status: 'retry_wait',
+        attempt_count: 0,
+        error_code: after,
+        lease_owner: null,
+      });
+    },
+  );
 
   it('writes nothing for a row cancelled mid-run', async () => {
     const cancelling: Executor = async (task, context) => {

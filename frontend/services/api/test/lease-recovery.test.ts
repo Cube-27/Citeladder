@@ -25,7 +25,7 @@ const backoff = new Date('2026-10-11T08:05:00Z');
 const crawlScope =
   (seed: SiteSeed): ClaimFilter =>
   (column) =>
-    sql<boolean>`${column('crawl_id')} = ${seed.crawlId}`;
+    sql<boolean>`${column('workspace_id')} = ${seed.workspaceId} and ${column('crawl_id')} = ${seed.crawlId}`;
 const scope = (seed: SiteSeed) =>
   sql<boolean>`workspace_id = ${seed.workspaceId} and crawl_id = ${seed.crawlId}`;
 const reclaim = (seed: SiteSeed, charge: 0 | 1, database: Database = db) =>
@@ -251,7 +251,8 @@ describe('expired lease reclaim', () => {
 
   it('returns only its own owner’s held tasks to the queue without charging an attempt', async () => {
     const seed = await fixtures.crawl('running');
-    const [mine, other, done] = [
+    const [mine, suspect, other, done] = [
+      await fixtures.task(seed),
       await fixtures.task(seed),
       await fixtures.task(seed),
       await fixtures.task(seed),
@@ -268,9 +269,16 @@ describe('expired lease reclaim', () => {
         .where('id', '=', id)
         .execute();
     await hold(mine, 'stopping', 'running');
+    await hold(suspect, 'stopping', 'running');
+    await db
+      .updateTable('site_crawl_tasks')
+      .set({ error_code: 'lease_expired' })
+      .where('id', '=', suspect)
+      .execute();
     await hold(other, 'live', 'running');
     await hold(done, 'stopping', 'succeeded');
-    expect(await releaseOwnedLeases(db, SITE_HEALTH_LANE, { owner: 'stopping' })).toBe(1);
+    expect(await releaseOwnedLeases(db, SITE_HEALTH_LANE, { owner: 'stopping' })).toBe(2);
+    expect(await row(suspect)).toMatchObject({ status: 'retry_wait', error_code: 'lease_expired' });
     expect(await row(mine)).toMatchObject({
       status: 'retry_wait',
       attempt_count: 1,

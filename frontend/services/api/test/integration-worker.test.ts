@@ -107,7 +107,7 @@ describe('integration worker paging and resume', () => {
       };
       const run = await db
         .updateTable('integration_sync_runs')
-        .set({ attempt_count: 3 })
+        .set({ attempt_count: 3, error_code: 'lease_expired' })
         .where('id', '=', runId)
         .returning('max_attempts')
         .executeTakeFirstOrThrow();
@@ -116,10 +116,10 @@ describe('integration worker paging and resume', () => {
       expect(
         await db
           .selectFrom('integration_sync_runs')
-          .select(['status', 'attempt_count'])
+          .select(['status', 'attempt_count', 'error_code'])
           .where('id', '=', runId)
           .executeTakeFirstOrThrow(),
-      ).toEqual({ status: 'queued', attempt_count: 3 });
+      ).toEqual({ status: 'queued', attempt_count: 3, error_code: '' });
       const worker = new IntegrationWorker(db, client, settings, async () => 'recorded-token');
       expect(await worker.nextDue()).not.toBeNull();
     } finally {
@@ -727,6 +727,15 @@ describe('integration worker paging and resume', () => {
     });
     expect(terminal.completed_at).not.toBeNull();
     const client = { page: vi.fn(async () => ({ payload: { rows: [] }, rawRowCount: 0 })) };
+    expect(await runWorker(retry, client).runOnce()).toBe(false);
+    const backedOff = await db
+      .updateTable('integration_sync_runs')
+      .set({ available_at: new Date(0) })
+      .where('id', '=', retry.runId)
+      .where('available_at', '>', new Date())
+      .returning(['status', 'error_code'])
+      .executeTakeFirstOrThrow();
+    expect(backedOff).toEqual({ status: 'retry_wait', error_code: 'lease_expired' });
     expect(await runWorker(retry, client).runOnce()).toBe(true);
     expect(
       await db

@@ -249,9 +249,9 @@ export async function runnerOwners(
       { name: 'billing-recovery', run: billing },
     ] satisfies RunnerLane[],
     release: async () =>
-      (await releaseOwnedLeases(db, ANALYTICS_LANE, { owner: analyticsOwner })) +
-      (await releaseOwnedLeases(db, SITE_HEALTH_LANE, { owner: siteOwner })) +
-      (await releaseOwnedLeases(db, DISCOVERY_LANE, { owner })),
+      (await releaseOwnedLeases(leaseDb ?? db, ANALYTICS_LANE, { owner: analyticsOwner })) +
+      (await releaseOwnedLeases(leaseDb ?? db, SITE_HEALTH_LANE, { owner: siteOwner })) +
+      (await releaseOwnedLeases(leaseDb ?? db, DISCOVERY_LANE, { owner })),
   };
 }
 

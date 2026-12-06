@@ -289,7 +289,10 @@ export class AnalyticsWorker {
         ? {
             status: statuses.retry_wait,
             available_at: now,
-            error_code: policy.task_queue.runner_stopped_error,
+            error_code:
+              row.error_code === policy.task_queue.lease_expired_error
+                ? row.error_code
+                : policy.task_queue.runner_stopped_error,
             error_detail: detail(error),
           }
         : taskOutcome(error, attempt, row.max_attempts, now, this.#settings);

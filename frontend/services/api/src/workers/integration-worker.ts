@@ -568,6 +568,8 @@ export class IntegrationWorker {
         attempt_count: run.attempt_count - refund,
         lease_owner: null,
         lease_expires_at: null,
+        error_code: '',
+        error_detail: '',
         updated_at: now,
       })
       .where('id', '=', run.id)

@@ -12,6 +12,7 @@ export type LeaseRecovery = {
   lane: Pick<LaneDescriptor, 'table' | 'recoveryCharge'>;
   batchSize: number;
   scope?: RawBuilder<boolean>;
+  retryNow?: boolean;
   at?: Date;
 };
 
@@ -51,7 +52,9 @@ async function reclaim(db: Database, recovery: LeaseRecovery): Promise<Reclaimed
   const exhausted = sql<boolean>`attempt_count + ${charge} >= max_attempts`;
   const repeated = sql<boolean>`error_code = ${leaseExpired}`;
   const failed = sql<boolean>`(${exhausted} or ${repeated})`;
-  const backoff = sql<Date>`${at} + ${policy.task_queue.lease_expired_retry_seconds} * interval '1 second'`;
+  const backoff = recovery.retryNow
+    ? at
+    : sql<Date>`${at} + ${policy.task_queue.lease_expired_retry_seconds} * interval '1 second'`;
   return db
     .updateTable(table)
     .set({
@@ -116,8 +119,8 @@ export async function releaseOwnedLeases(
         heartbeat_at: null,
         updated_at: at,
         available_at: at,
-        error_code: policy.task_queue.runner_stopped_error,
-        error_detail: 'runner stopped before the task settled',
+        error_code: sql<string>`case when error_code = ${leaseExpired} then error_code else ${policy.task_queue.runner_stopped_error} end`,
+        error_detail: sql<string>`case when error_code = ${leaseExpired} then error_detail else 'runner stopped before the task settled' end`,
       })
       .where(
         'id',
@@ -197,6 +200,7 @@ export async function recoverIntegrationLeases(
   const tasks = await reclaimExpiredLeases(db, {
     lane: INTEGRATION_LANE,
     batchSize,
+    retryNow: scope !== undefined,
     scope: scope && sql<boolean>`workspace_id = ${scope.workspaceId} and id = ${scope.runId}`,
   });
   logExhausted('integration_sync_runs', tasks);

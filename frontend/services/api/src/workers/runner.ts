@@ -133,8 +133,8 @@ class LaneTurns {
   retryDelay() {
     const now = this.#now();
     const waits = this.#states
-      .filter((state) => state.phase === 'idle' && state.retryAt > now)
-      .map((state) => state.retryAt - now);
+      .filter((state) => state.phase === 'idle' && state.failures > 0)
+      .map((state) => Math.max(0, state.retryAt - now));
     return waits.length ? Math.min(...waits) : null;
   }
   waiting() {

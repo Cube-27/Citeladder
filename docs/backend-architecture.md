@@ -106,7 +106,8 @@ expiry (Agent: when an unclaimed turn passes its grace). Billing has no probe;
 its retries wait for tick. Analytics, discovery, integrations and Site Health
 reclaim through `reclaimExpiredLeases` (`src/queue/recovery.ts`), which takes
 the lane's attempt charge, marks the row `lease_expired` and makes it claimable
-only after `lease_expired_retry_seconds`; a second expiry in a row fails it.
+only after `lease_expired_retry_seconds` (a scoped recovery, which asks for one
+named task, makes it claimable at once); a second expiry in a row fails it.
 A `lease_expired` row is a crash suspect: ordinary lanes skip it, and the
 runner's solo lanes (analytics and Site Health) run suspects one at a time at
 the start of a drain, before any other lane, so a task that kills the process
