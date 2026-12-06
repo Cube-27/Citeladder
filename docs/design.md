@@ -325,12 +325,13 @@ with `aria-current` or `aria-selected`), the live rung, and where keyboard
 and input focus is (AR-13). Never an action, status, link or decoration. One
 exception: a `HeatTable`'s heat scale stays the accent for every brand
 (owner, 2026-11-27). Second exception: bar and meter fills that were ink are
-the accent, and every progress or busy mark (spinner, rung trail, busy rung)
-is accent dots, never ink bars (owner, 2026-11-29). Chart series keep their
+the accent, and every progress mark (rung trail, busy rung) is accent dots,
+never ink bars (owner, 2026-11-29). The spinner is a spinning ring, and a busy
+button shows it with its busy label in place of its content (owner, 2026-12-06). Chart series keep their
 palette, since "you" is the accent there.
 
 **Nothing moves on interaction.** Pagination, tabs, filters, sorting, loading
-and empty states keep their footprint; a pending button keeps its width.
+and empty states keep their footprint; a pending button never narrows.
 
 **One loading state per page load.** `FirstFrame` (and `index.html`'s boot
 frame) owns what is drawn first: a shell route draws the shell and its

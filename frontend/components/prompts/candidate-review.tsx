@@ -19,19 +19,30 @@ import { pluralCount } from '@/lib/format';
 import { PROMPT_BUILDER_REVIEW_HREF } from '@/lib/prompts/routes';
 import { Text } from '@/components/ui/typography';
 
+import { TopicShortfallRows, type TopicShortfall } from './builder-review-step';
+
 const COLUMNS: readonly DataTableColumn[] = [
   { key: 'suggestion', kind: 'identity', label: 'Suggestion' },
+  { key: 'topic', kind: 'text', label: 'Topic', width: 'name' },
 ];
 
 export function useCandidateSelection(candidates: readonly PromptCandidate[]) {
-  const [picked, setPicked] = useState<ReadonlySet<string>>(() => new Set());
+  const [unpicked, setUnpicked] = useState<ReadonlySet<string>>(() => new Set());
   const selected = useMemo(
-    () => candidates.filter((candidate) => picked.has(candidate.id)).map((c) => c.id),
-    [candidates, picked],
+    () => candidates.filter((candidate) => !unpicked.has(candidate.id)).map((c) => c.id),
+    [candidates, unpicked],
   );
-  return { picked, setPicked, selected };
+  const toggle = (id: string, checked: boolean) =>
+    setUnpicked((prev) => {
+      const next = new Set(prev);
+      if (checked) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  const setAll = (checked: boolean) =>
+    setUnpicked(checked ? new Set() : new Set(candidates.map((c) => c.id)));
+  return { isPicked: (id: string) => !unpicked.has(id), toggle, setAll, selected };
 }
-
 type CandidateSelection = ReturnType<typeof useCandidateSelection>;
 
 export function CandidateReview({
@@ -42,6 +53,7 @@ export function CandidateReview({
   isReviewing,
   error,
   notice,
+  shortfall,
 }: Readonly<{
   candidates: PromptCandidate[];
   topics: Topic[];
@@ -50,9 +62,10 @@ export function CandidateReview({
   isReviewing?: boolean;
   error?: string;
   notice?: string | null;
+  shortfall?: TopicShortfall;
 }>) {
   const descriptionId = useId();
-  const { picked, setPicked, selected } = selection;
+  const { isPicked, toggle, setAll, selected } = selection;
   const topicNames = useMemo(
     () => new Map(topics.map((topic) => [topic.id, topic.name])),
     [topics],
@@ -61,14 +74,6 @@ export function CandidateReview({
   let allState: boolean | 'indeterminate' = false;
   if (selected.length === candidates.length && candidates.length > 0) allState = true;
   else if (selected.length > 0) allState = 'indeterminate';
-
-  const toggle = (id: string, checked: boolean) =>
-    setPicked((prev) => {
-      const next = new Set(prev);
-      if (checked) next.add(id);
-      else next.delete(id);
-      return next;
-    });
 
   return (
     <>
@@ -95,8 +100,7 @@ export function CandidateReview({
         }}
         selection={{
           all: allState,
-          onAllChange: (checked) =>
-            setPicked(checked ? new Set(candidates.map((c) => c.id)) : new Set()),
+          onAllChange: setAll,
           noun: 'suggestions',
         }}
         columns={COLUMNS}
@@ -114,7 +118,7 @@ export function CandidateReview({
               <TableSelectCell
                 label={`Select “${candidate.text}”`}
                 describedBy={notes.length ? notesId : undefined}
-                checked={picked.has(candidate.id)}
+                checked={isPicked(candidate.id)}
                 onCheckedChange={(checked) => toggle(candidate.id, checked)}
                 disabled={isReviewing}
               />
@@ -122,24 +126,19 @@ export function CandidateReview({
                 <TableCellLines
                   primary={candidate.text}
                   secondary={
-                    topicName || notes.length ? (
-                      <Joined
-                        parts={[
-                          topicName,
-                          notes.length ? (
-                            <span key="notes" id={notesId}>
-                              <Joined parts={notes} />
-                            </span>
-                          ) : null,
-                        ]}
-                      />
+                    notes.length ? (
+                      <span id={notesId}>
+                        <Joined parts={notes} />
+                      </span>
                     ) : null
                   }
                 />
               </TableCell>
+              <TableCell>{topicName}</TableCell>
             </TableRow>
           );
         })}
+        {shortfall ? <TopicShortfallRows {...shortfall} /> : null}
       </DataTable>
     </>
   );
@@ -152,10 +151,12 @@ export function CandidateReviewPanel({
   setsLoading,
   setsError,
   retrySets,
+  shortfall,
 }: Readonly<{
   review: ReturnType<typeof usePromptCandidates>;
   topics: Topic[];
   selection: CandidateSelection;
+  shortfall?: TopicShortfall;
   setsLoading?: boolean;
   setsError?: boolean;
   retrySets?: () => void;
@@ -171,7 +172,7 @@ export function CandidateReviewPanel({
         </Button>
       </Notice>
     );
-  if (!review.candidates.length && !review.notice)
+  if (!review.candidates.length && !review.notice && !shortfall?.rows.length)
     return (
       <Notice tone="info">
         No pending suggestions remain. They may have expired or already been reviewed. Go Back to
@@ -187,6 +188,7 @@ export function CandidateReviewPanel({
       isReviewing={review.isReviewing}
       error={review.error}
       notice={review.notice}
+      shortfall={shortfall}
     />
   );
 }

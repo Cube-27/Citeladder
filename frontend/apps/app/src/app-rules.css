@@ -378,6 +378,12 @@ samp {
   font-synthesis: none;
 }
 
+@keyframes busy-ring {
+  to {
+    rotate: 360deg;
+  }
+}
+
 @keyframes live-rung {
   50% {
     opacity: 0.35;

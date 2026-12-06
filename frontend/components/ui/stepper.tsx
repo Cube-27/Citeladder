@@ -86,7 +86,7 @@ export function Stepper({
         disabled={disabled}
         onChange={(event) => onValueChange(event.target.value)}
         className={cn(
-          'border-rule text-body text-ink w-12 min-w-0 border-x bg-transparent text-center tabular-nums outline-none disabled:cursor-not-allowed',
+          'border-rule text-body text-ink w-12 min-w-0 grow border-x bg-transparent text-center tabular-nums outline-none disabled:cursor-not-allowed',
           NUMBER_FIELD,
         )}
       />

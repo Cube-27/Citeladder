@@ -320,6 +320,21 @@ function UnconnectedState({
   return <StateBlock kind="empty" icon={icon} heading={heading} action={action} />;
 }
 
+export function useStartConnect(): StartConnect | null {
+  const { activeProject, activeWorkspaceId } = useProjectContext();
+  const location = useLocation();
+  const params = useUrlSearch();
+  if (!activeProject || !activeWorkspaceId) return null;
+  return (provider) =>
+    hardNavigate(
+      integrationsApi.oauthStartUrl(
+        consentProvider(provider),
+        activeWorkspaceId,
+        projectDestination(location.pathname, params, activeProject.id),
+      ),
+    );
+}
+
 export function DataSourceSetup({
   required,
   optional = [],
@@ -335,24 +350,14 @@ export function DataSourceSetup({
 }>) {
   const { activeProject, activeWorkspaceId } = useProjectContext();
   const canManage = useWorkspaceCapability('manage_credentials');
-  const location = useLocation();
-  const params = useUrlSearch();
+  const startConnect = useStartConnect();
   const providers = [...required, ...optional];
   const sources = useDataSources(activeWorkspaceId, activeProject?.id ?? null, providers);
   const oauth = useOAuthReturn();
 
-  if (!activeProject || !activeWorkspaceId || sources.loading) return null;
+  if (!activeProject || !activeWorkspaceId || !startConnect || sources.loading) return null;
   const allReady = required.every((provider) => sources.steps.get(provider)?.kind === 'ready');
   if (!sources.error && allReady && !oauth.error) return whenReady;
-
-  const startConnect = (provider: IntegrationProvider) =>
-    hardNavigate(
-      integrationsApi.oauthStartUrl(
-        consentProvider(provider),
-        activeWorkspaceId,
-        projectDestination(location.pathname, params, activeProject.id),
-      ),
-    );
 
   const rows = setupRows(providers, sources.steps);
   const families = unconnectedFamilies({ sources, oauth, rows });
