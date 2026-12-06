@@ -27,7 +27,7 @@ export const COMPARISON_DISCLOSURE =
 
 export const CITELADDER_POSITION = {
   focus:
-    'Records AI answers to your prompts, analyses the sources they cite and checks your own pages in Site Health, in one project.',
+    'Records AI answers to your prompts, analyses the sources they cite, tracks your Google positions and AI Overview citations, and checks your own pages in Site Health, in one project. The Agent can file tickets, write reports and save CMS drafts in the tools you connect; each write stops at an approval card unless you always allow that tool.',
   when: 'You want to open a recorded answer, follow the sources it cites and check the matching findings on your own site.',
   openSource:
     'The source, including the visibility scoring, is public under AGPL-3.0; run it yourself or use the hosted version.',
@@ -63,11 +63,11 @@ export const COMPARISON_CHECKLIST = [
 export const COMPETITORS: readonly Competitor[] = [
   {
     slug: 'profound',
-    updated: '2026-11-05',
+    updated: '2026-12-06',
     name: 'Profound',
     tagline:
-      'A broad AI marketing platform: answer-engine insights, prompt intelligence, agent analytics and marketing agents.',
-    lead: 'Profound presents a broad AI marketing platform with answer-engine insights, prompt intelligence, agent analytics and marketing agents. CiteLadder records AI answers to your prompts, analyses the sources they cite and checks your own site.',
+      'A broad AI marketing platform whose AI Marketer drafts and rewrites pages and stages them in your CMS for approval.',
+    lead: 'Profound presents a broad AI marketing platform built around its AI Marketer, which picks the work, drafts and rewrites pages and stages them as drafts in your CMS for approval. CiteLadder records AI answers to your prompts, analyses the sources they cite and checks your own site.',
     context:
       'Start from the work your team has to do. That might be monitoring a fixed set of questions, investigating the sources behind the answers, or running a wider set of marketing workflows.',
     metaTitle: 'CiteLadder vs Profound for AI visibility | CiteLadder',
@@ -77,7 +77,7 @@ export const COMPETITORS: readonly Competitor[] = [
       {
         label: "Profound's official product overview",
         url: 'https://www.tryprofound.com/',
-        reviewedDate: SOURCES_REVIEWED,
+        reviewedDate: '2026-12-06',
       },
     ],
     whenBody:
@@ -144,11 +144,11 @@ export const COMPETITORS: readonly Competitor[] = [
   },
   {
     slug: 'peec-ai',
-    updated: '2026-11-05',
+    updated: '2026-12-06',
     name: 'Peec AI',
     tagline:
-      'AI search analytics for marketing teams, with visibility reporting and reporting/export integrations.',
-    lead: 'Peec AI presents AI search analytics for marketing teams, with visibility reporting and reporting/export integrations. CiteLadder keeps tracked AI answers, the sources they cite and Site Health findings in one shared project.',
+      'AI search analytics for marketing teams, with visibility reporting, reporting integrations and Peec Agent, which works with connected tools.',
+    lead: 'Peec AI presents AI search analytics for marketing teams, with visibility reporting, reporting integrations and Peec Agent, which investigates changes, drafts fixes and hands work to connected tools. CiteLadder keeps tracked AI answers, the sources they cite and Site Health findings in one shared project.',
     context:
       'List the reporting questions your team has to answer. Then check how quickly each product takes you from a summary number to the answers behind it.',
     metaTitle: 'CiteLadder vs Peec AI for AI search analytics | CiteLadder',
@@ -158,11 +158,11 @@ export const COMPETITORS: readonly Competitor[] = [
       {
         label: "Peec AI's official product overview",
         url: 'https://peec.ai/',
-        reviewedDate: SOURCES_REVIEWED,
+        reviewedDate: '2026-12-06',
       },
     ],
     whenBody:
-      'Include Peec AI in your evaluation when AI search analytics and recurring reporting are central requirements. Confirm the collection sources, metric definitions and reporting integrations available in your selected plan.',
+      'Include Peec AI in your evaluation when AI search analytics and recurring reporting are central requirements. Confirm the collection sources, metric definitions, reporting integrations and Agent connections available in your selected plan.',
     openSource:
       'Hosted service with plans sized by prompts and models. Its official site lists no public source code or self-hosted edition (reviewed 20 October 2026).',
     conclusionHeading: 'Compare definitions before percentages',

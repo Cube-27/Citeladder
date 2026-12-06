@@ -3,7 +3,7 @@ import { TRIAL_NOTE, type PlatformPage } from './platform-page-types';
 export const MEASURE_PAGES: readonly PlatformPage[] = [
   {
     path: '/platform/ai-visibility',
-    updated: '2026-11-29',
+    updated: '2026-12-06',
     title: 'AI Visibility Tracking & Brand Monitoring | CiteLadder',
     description:
       'Track brand mentions, position, sentiment and competitors across ChatGPT, Gemini, Claude, Perplexity, Grok, Bing AI Mode, Meta AI, Google AI Overviews and Google AI Mode, with every result tied to its recorded answer.',
@@ -43,7 +43,7 @@ export const MEASURE_PAGES: readonly PlatformPage[] = [
         points: [
           'Consumer answers and model APIs, labeled by surface',
           'Repetitions per prompt to measure consistency',
-          'One-off, hourly, daily or weekly schedules',
+          'One-off, hourly, daily, weekly or monthly schedules',
         ],
         media: { kind: 'split', screen: 'engines' },
       },
@@ -54,6 +54,7 @@ export const MEASURE_PAGES: readonly PlatformPage[] = [
           'Mention, position and citation per answer',
           'Query fan-out where the engine returns it',
           'Missing data shown as missing, never zero',
+          'Filter by persona, and mark launches with dated notes on every trend chart',
         ],
         media: { kind: 'split', screen: 'answer' },
       },
@@ -84,6 +85,16 @@ export const MEASURE_PAGES: readonly PlatformPage[] = [
           'Ad presence across your tracked prompts',
           'Advertisers, appearances and share',
           'Your own ad share, or “Not advertising”',
+        ],
+        media: { kind: 'card' },
+      },
+      {
+        title: 'Hear about a drop the day it happens',
+        body: 'Alerts send an email or Slack message when visibility or share of voice drops, a new competitor appears, negative sentiment rises, an answer contradicts a brand fact or a run fails. Each project sets its own rules, thresholds and recipients.',
+        points: [
+          'Checked from saved results when work finishes',
+          'Never starts a run or spends credits',
+          'Nothing sent until you pick recipients',
         ],
         media: { kind: 'card' },
       },

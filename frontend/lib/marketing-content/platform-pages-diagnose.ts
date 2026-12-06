@@ -3,7 +3,7 @@ import { type PlatformPage } from './platform-page-types';
 export const DIAGNOSE_PAGES: readonly PlatformPage[] = [
   {
     path: '/platform/site-health',
-    updated: '2026-11-18',
+    updated: '2026-12-06',
     title: 'AEO Website Audit & Technical SEO Checks | CiteLadder',
     description:
       'Crawl your site for technical SEO, answer-readiness and AI crawler access issues, with page-level evidence for every finding and a recrawl to verify fixes.',
@@ -46,6 +46,7 @@ export const DIAGNOSE_PAGES: readonly PlatformPage[] = [
           'Broken internal links, sitemap and hreflang defects',
           'Site-wide duplicate titles, missing H1s, dead-end pages and HTTP that never redirects to HTTPS',
           'Internal links: inbound links, depth from home and anchor text',
+          'Suggested titles and meta descriptions for every affected page, up to 50 per click',
         ],
         media: { kind: 'card' },
       },
@@ -132,6 +133,10 @@ export const DIAGNOSE_PAGES: readonly PlatformPage[] = [
       {
         q: 'Does it measure Core Web Vitals?',
         a: 'No. Site Health reports server response time as a diagnostic, but it does not produce field Core Web Vitals.',
+      },
+      {
+        q: 'Can it write my missing titles and meta descriptions?',
+        a: 'It drafts them. Issues for a missing, too short or too long title or meta description suggest a replacement for each affected page, with its character count, Copy and Regenerate, and the CSV export includes saved suggestions. Each draft spends AI credits, and nothing is published.',
       },
     ],
     closing: 'Hand your developers a fix list with the evidence attached',
@@ -263,7 +268,7 @@ export const DIAGNOSE_PAGES: readonly PlatformPage[] = [
   },
   {
     path: '/platform/keyword-research',
-    updated: '2026-11-06',
+    updated: '2026-12-06',
     title: 'Keyword, Competitor & Backlink Research | CiteLadder',
     description:
       'Research keywords, competing domains, top pages and backlinks with optional DataForSEO datasets, priced and confirmed before collection.',
@@ -307,6 +312,17 @@ export const DIAGNOSE_PAGES: readonly PlatformPage[] = [
         ],
         media: { kind: 'split', screen: 'actions' },
       },
+      {
+        title: 'Track your Google positions and AI Overview citations',
+        body: 'Rank tracking checks the Google results for the keywords you choose, per market and on desktop or mobile: your best position and page, your tracked competitors’ positions, and whether an AI Overview showed and cited you. A keyword that leaves the top 10, or whose AI Overview stops citing you, opens an Action.',
+        points: [
+          'Add keywords by hand or from a CSV',
+          'Check now, or daily, weekly or monthly',
+          'One prompt run per keyword checked',
+          'Not run yet and not ranked kept apart from zero',
+        ],
+        media: { kind: 'card' },
+      },
     ],
     steps: [
       {
@@ -331,6 +347,7 @@ export const DIAGNOSE_PAGES: readonly PlatformPage[] = [
       'Which competitor pages earn the most organic traffic?',
       'Which domains link to the sources AI answers cite?',
       'How has our backlink profile changed over time?',
+      'Did the AI Overview for our main keyword stop citing us?',
     ],
     faqs: [
       {
@@ -352,6 +369,10 @@ export const DIAGNOSE_PAGES: readonly PlatformPage[] = [
       {
         q: 'What is a keyword-gap Action?',
         a: 'A keyword with a search volume of 50 or more where a competitor ranks in the top ten and you do not. Navigational keywords are left out, and up to 25 are raised per refresh.',
+      },
+      {
+        q: 'How is rank tracking different from ranking keyword datasets?',
+        a: 'Rank tracking records the positions Google showed at each check for the keywords you choose. Ranking keyword datasets are estimates from DataForSEO for a whole domain. Rank tracking runs through the DataForSEO connection that measures Google AI Overviews.',
       },
     ],
     closing: 'Research the questions your own data cannot answer',
