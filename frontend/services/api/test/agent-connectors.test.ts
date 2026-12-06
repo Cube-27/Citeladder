@@ -16,6 +16,7 @@ import { chatTranscripts } from '../src/agent/transcript.ts';
 import { decideCard } from '../src/agent/proposal-outcomes.ts';
 import { AgentQueue } from '../src/agent/queue.ts';
 import { testConfig } from './support.ts';
+import { createApp } from '../src/app.ts';
 import { integrationSecrets } from '../src/integrations/config.ts';
 import type { Scope } from '../src/agent/contracts.ts';
 
@@ -347,5 +348,24 @@ describe('Agent connectors on PostgreSQL', () => {
     await expect(
       disconnectConnector(db, { ...scope, connectorId: 'notion', io: server.fetch }),
     ).rejects.toMatchObject({ status: 404 });
+  });
+
+  it('lands a code-only return from a vendor install page on Settings → Connectors, and refuses a bare return', async () => {
+    const app = createApp(testConfig(), db);
+    const callback = (query: string) =>
+      app.request(`/api/v1/agent/connectors/oauth/callback?${query}`).then((response) => ({
+        status: response.status,
+        location:
+          new URL(response.headers.get('location') ?? '').pathname +
+          new URL(response.headers.get('location') ?? '').search,
+      }));
+    expect(await callback('code=slack-install-code')).toEqual({
+      status: 302,
+      location: '/settings?tab=connectors',
+    });
+    expect(await callback('')).toEqual({
+      status: 302,
+      location: '/settings?tab=connectors&error=connector_state_invalid',
+    });
   });
 });
