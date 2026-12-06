@@ -314,7 +314,7 @@ export const POST_CONTENT_OPTIMIZATION: BlogPost = {
     },
     {
       type: 'paragraph',
-      text: 'Review it like any draft. Edit sections yourself or ask the Agent to change one part. Every edit, yours or the Agent’s, is saved as a new revision, so you can compare versions and bring an earlier one back. When it is ready, copy it or export it as Markdown into your CMS. With WordPress.com or Webflow connected, the Agent can save it there as a draft, once you approve the card it shows.',
+      text: 'Review it like any draft. Edit sections yourself or ask the Agent to change one part. Every edit, yours or the Agent’s, is saved as a new revision, so you can compare versions and bring an earlier one back. When it is ready, copy it or export it as Markdown into your CMS. With WordPress.com or Webflow connected, the Agent can save it there as a draft once you approve its card, or straight away for a tool you always allow.',
     },
     {
       type: 'paragraph',

@@ -164,7 +164,7 @@ For a feature and technology comparison of OpenSEO, Elmo, CiteLadder and Ansviso
 - **It does not remove provider costs.** Each audit calls your model and data providers on your keys. Site Health crawls are free because they run locally.
 - **It does not add single sign-on, roles or an audit log.** The self-hosted build has one workspace and no login. Put identity in the reverse proxy, or use the hosted version. Teams with a formal security review should read the [enterprise AEO](/enterprise) page, which describes how the hosted service handles credentials and workspace boundaries.
 - **It does not prove why an answer changed.** CiteLadder reports observed change between comparable runs. Attributing that change to a page edit needs a study design, not a dashboard.
-- **It does not publish to your site.** Nothing in CiteLadder publishes to your website. Its Agent can save a draft in WordPress.com or Webflow, and only after you approve it. Nothing trains on your data.[\[1\]](#source-1)
+- **It does not publish to your site.** Nothing in CiteLadder publishes to your website. Its Agent can save a draft in WordPress.com or Webflow, and only after you approve it or choose to always allow that tool. Nothing trains on your data.[\[1\]](#source-1)
 
 ## Frequently asked questions
 
