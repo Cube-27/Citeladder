@@ -93,7 +93,7 @@ export const PLATFORM_GROUPS: readonly {
       },
       {
         title: 'Integrations',
-        desc: 'Connect search, analytics and provider accounts.',
+        desc: 'Connect your data sources and your team’s tools.',
         href: '/platform/integrations',
       },
     ],

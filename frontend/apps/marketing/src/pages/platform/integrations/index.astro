@@ -1,0 +1,19 @@
+---
+import { IntegrationsPageContent } from '@/components/marketing/pages/integrations';
+import { INTEGRATIONS_PAGE } from '@/lib/marketing-content/integrations';
+import { breadcrumbJsonLd, faqPageJsonLd, platformWebPageJsonLd } from '@/lib/seo/json-ld';
+import MarketingLayout from '../../../layouts/MarketingLayout.astro';
+
+const page = INTEGRATIONS_PAGE;
+const breadcrumb = breadcrumbJsonLd([
+  { name: 'Home', path: '/' },
+  { name: 'Integrations', path: page.path },
+]);
+const webPage = platformWebPageJsonLd(page);
+const faq = faqPageJsonLd(page.faqs);
+---
+<MarketingLayout title={page.title} description={page.description} canonical={page.path} jsonLd={[...(breadcrumb ? [breadcrumb] : []), ...(webPage ? [webPage] : []), faq]}>
+  <main id="main">
+    <IntegrationsPageContent />
+  </main>
+</MarketingLayout>

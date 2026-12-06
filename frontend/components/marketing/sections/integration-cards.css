@@ -1,0 +1,59 @@
+.cl-integ-cards {
+  --cl-list-gap: var(--site-space-4);
+}
+
+.cl-integ-card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--site-space-4);
+  width: 100%;
+  color: var(--text-color-ink);
+  text-decoration: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.cl-integ-card:hover .cl-heading {
+    text-decoration: underline;
+    text-underline-offset: var(--site-underline-offset);
+  }
+}
+
+.cl-integ-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--site-space-3);
+}
+
+.cl-integ-logos {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--site-space-2);
+  height: var(--site-space-10);
+  min-width: var(--site-space-10);
+  padding-inline: var(--site-space-2);
+  border-radius: var(--site-radius-inner);
+  background: var(--color-well);
+  color: var(--text-color-ink);
+}
+
+.cl-integ-logos :is(img, svg) {
+  width: var(--site-space-6);
+  height: var(--site-space-6);
+}
+
+.cl-integ-arrow {
+  width: var(--site-space-4);
+  height: var(--site-space-4);
+  color: var(--text-color-ink-2);
+}
+
+.cl-integ-copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--site-space-1);
+}
+
+.cl-integ-text {
+  color: var(--text-color-ink-2);
+}

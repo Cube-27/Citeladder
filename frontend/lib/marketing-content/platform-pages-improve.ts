@@ -134,12 +134,12 @@ export const IMPROVE_PAGES: readonly PlatformPage[] = [
   },
   {
     path: '/platform/agents',
-    updated: '2026-11-18',
-    title: 'AI SEO Assistant Grounded in Your Evidence | CiteLadder',
+    updated: '2026-12-06',
+    title: 'AI SEO Agent Grounded in Your Evidence and Connected to Your Tools | CiteLadder',
     description:
-      'An AI assistant that reads your saved CiteLadder evidence and produces briefs, edits and plans you review. It never publishes on its own.',
-    heading: 'An assistant that starts from your evidence',
-    lead: 'Ask about your AI visibility and get clear answers and drafts based on your own data.',
+      'An AI agent that reads your saved CiteLadder evidence, drafts briefs, edits and plans, and sends the work to Slack, Notion, Linear, Jira, Confluence, WordPress.com and Webflow after you approve it.',
+    heading: 'An Agent that starts from your evidence and works in your tools',
+    lead: 'Ask about your AI visibility, get drafts based on your own data, and send the work to the tools your team already uses.',
     cta: 'demo',
     screen: 'actions',
     note: AGENT_NOTE,
@@ -153,8 +153,12 @@ export const IMPROVE_PAGES: readonly PlatformPage[] = [
         body: 'Diagnosis, content, technical fixes, internal links, earned media, growth plans and prompt portfolios.',
       },
       {
-        title: 'Changes only when you confirm',
-        body: 'It reads your project and changes it only when you confirm a proposed change. It cannot publish, contact anyone or change your site.',
+        title: 'Connected to your tools',
+        body: 'Slack, Notion, Linear, Jira and Confluence, WordPress.com and Webflow, each signed in with your own account.',
+      },
+      {
+        title: 'Writes wait for you',
+        body: 'A change to your project or a write to a connected tool stops at a card until you approve it or allow that tool.',
       },
     ],
     features: [
@@ -169,6 +173,26 @@ export const IMPROVE_PAGES: readonly PlatformPage[] = [
         media: { kind: 'split', screen: 'agent-chat' },
       },
       {
+        title: 'Connect the tools your team works in',
+        body: 'Sign in to Slack, Notion, Linear, Jira and Confluence, WordPress.com or Webflow through each vendor’s official MCP server. The Agent reads what your account can read there and brings it into the conversation.',
+        points: [
+          'Each person connects their own account',
+          'Owners and Admins choose which connectors the workspace offers',
+          'Switch a connector off for one chat',
+        ],
+        media: { kind: 'connectors' },
+      },
+      {
+        title: 'Send the work where it gets done',
+        body: 'Skills hand the result to the right tool, so a finding becomes a ticket, a report or a draft without copying it across.',
+        points: [
+          'File an Action as a Linear issue or a Jira ticket',
+          'Save a report to Notion or Confluence, or post it to Slack',
+          'Draft a WordPress.com post or a Webflow CMS item',
+        ],
+        media: { kind: 'card' },
+      },
+      {
         title: 'One skill per job',
         body: 'Each skill tells the Agent which evidence to read and what to hand back, such as a growth plan, a fix brief or a comparison page.',
         points: [
@@ -181,12 +205,12 @@ export const IMPROVE_PAGES: readonly PlatformPage[] = [
         media: { kind: 'card' },
       },
       {
-        title: 'What the Agent cannot do',
-        body: 'The Agent uses the same read tools as the CiteLadder MCP server, inside limits set for each run. It cannot publish or contact anyone, and its web searches are limited on every run. It starts a crawl, buys data or changes prompts only when you confirm its proposal, and it never declares that a change worked without new evidence.',
+        title: 'Every write stops at your approval',
+        body: 'The Agent reads on its own, inside limits set for each run. A crawl, a data purchase, a prompt change or a write to a connected tool is staged as a card showing what will run, and nothing happens until you approve it. It never declares that a change worked without new evidence.',
         points: [
-          'Reads only the project you are in',
+          'Only the person whose account a write uses can approve it',
+          'Tick always allow to let one connected tool run without a card',
           'Step and size limits on every run',
-          'Outputs are reviewable drafts with revisions',
         ],
         media: { kind: 'split', screen: 'agent-brief' },
       },
@@ -197,16 +221,16 @@ export const IMPROVE_PAGES: readonly PlatformPage[] = [
         body: 'Switch from Dashboard to Agent, or ask from any finding.',
       },
       {
+        title: 'Connect your tools',
+        body: 'In Settings → Connectors, click Connect and sign in with your own account.',
+      },
+      {
         title: 'Choose a skill',
         body: 'Pick the job, or describe it and let the Agent suggest one.',
       },
       {
-        title: 'Watch it read',
-        body: 'The Agent reads the evidence it needs and explains what it found.',
-      },
-      {
-        title: 'Review the output',
-        body: 'Revise the deliverable, then take it into your own workflow.',
+        title: 'Approve what it sends',
+        body: 'Review the draft, then approve the ticket, page, message or CMS draft it prepared.',
       },
     ],
     questions: [
@@ -223,7 +247,11 @@ export const IMPROVE_PAGES: readonly PlatformPage[] = [
       },
       {
         q: 'What can the Agent see?',
-        a: 'The saved evidence in the project you are working in: visibility results, sources, Site Health, Search Console, GA4, AI traffic, saved research and Actions. It does not browse the open web.',
+        a: 'The saved evidence in the project you are working in: visibility results, sources, Site Health, Search Console, GA4, AI traffic, saved research and Actions. When you connect a tool, it can also read what your own account can read there.',
+      },
+      {
+        q: 'Which tools can the Agent connect to?',
+        a: 'Slack, Notion, Linear, Jira and Confluence, WordPress.com and Webflow, each through the vendor’s official MCP server. An Owner or Admin turns a connector on in Settings → Connectors, then each person signs in with their own account.',
       },
       {
         q: 'Which model does it use?',
@@ -231,15 +259,20 @@ export const IMPROVE_PAGES: readonly PlatformPage[] = [
       },
       {
         q: 'Can it take actions on my behalf?',
-        a: 'Only when you confirm. It proposes changes to your project, such as activating prompts, starting a crawl or buying data, and nothing happens until you confirm. It cannot publish, send messages or change your site.',
+        a: 'Only when you approve. It proposes changes to your project, such as activating prompts, starting a crawl or buying data, and writes to connected tools, such as a Linear issue or a Slack message. Each one waits on a card until you approve it, unless you ticked always allow for that tool.',
       },
       {
         q: 'Is the Agent in the free trial?',
         a: 'No. Book a demo to try it with your own project.',
       },
     ],
-    closing: 'Ask about your project and get a draft you can review',
-    related: ['/platform/content-optimization', '/platform/site-health', '/platform/mcp'],
+    closing: 'Ask about your project and send the work to your team’s tools',
+    related: [
+      '/platform/integrations',
+      '/platform/content-optimization',
+      '/platform/site-health',
+      '/platform/mcp',
+    ],
   },
   {
     path: '/platform/mcp',
@@ -348,108 +381,5 @@ export const IMPROVE_PAGES: readonly PlatformPage[] = [
     ],
     closing: 'Ask your assistant about your AI visibility',
     related: ['/platform/integrations', '/platform/agents'],
-  },
-  {
-    path: '/platform/integrations',
-    updated: '2026-11-11',
-    title: 'Search, Analytics, Log & AI Integrations | CiteLadder',
-    description:
-      'Connect Google Search Console, GA4, Bing Webmaster Tools, Cloudflare, Amazon CloudFront and Google Cloud logs, model providers, DataForSEO, cloro and MCP clients to CiteLadder.',
-    heading: 'Connect your search, analytics and research data',
-    lead: 'Connect the search and analytics tools you already use for a fuller picture.',
-    cta: 'setup',
-    screen: 'integrations',
-    highlights: [
-      {
-        title: 'Search and analytics',
-        body: 'Google Search Console, GA4 and Bing Webmaster Tools, each with its own consent.',
-      },
-      {
-        title: 'Server logs',
-        body: 'Cloudflare Worker, Cloudflare Logpush, Amazon CloudFront, Google Cloud, a webhook or a file upload for AI crawler logs.',
-      },
-      {
-        title: 'Models, research and assistants',
-        body: 'Model providers for the Agent, DataForSEO for optional research, cloro for Bing AI Mode, Meta AI and app answers, and read-only MCP access.',
-      },
-    ],
-    features: [
-      {
-        title: 'Know what is connected and what is missing',
-        body: 'Property mapping, imported windows, freshness and quality notes sit with every connection, so you can tell missing data from a real zero.',
-        points: [
-          'Search Console queries and pages',
-          'GA4 sessions, AI referrals and key events',
-          'Bing search data through its own consent',
-        ],
-        media: { kind: 'card' },
-      },
-      {
-        title: 'Send AI crawler logs from your CDN or server',
-        body: 'On paid plans, connect the edge you already run. Use a Cloudflare Worker or Logpush job, stream Amazon CloudFront logs, route Google Cloud load balancer and Cloud Run logs through Pub/Sub, post batches to a webhook, or upload a file. CiteLadder shows log coverage per day, so you can see the days with no logs.',
-        points: [
-          'Cloudflare Worker and Cloudflare Logpush',
-          'Amazon CloudFront log streams',
-          'Google Cloud load balancer and Cloud Run logs through Pub/Sub',
-          'Webhook and file upload for any other server',
-          'IP addresses used for verification only, never stored',
-        ],
-        media: { kind: 'split', screen: 'crawler-access' },
-      },
-    ],
-    steps: [
-      {
-        title: 'Start with visibility',
-        body: 'AI visibility and Site Health work without any integration.',
-      },
-      {
-        title: 'Add first-party data',
-        body: 'Connect Search Console, GA4 or Bing when you want demand and referral evidence.',
-      },
-      {
-        title: 'Add logs and research',
-        body: 'Send crawler logs or connect DataForSEO when your questions need them.',
-      },
-      {
-        title: 'Connect assistants',
-        body: 'Give Claude, ChatGPT and other MCP clients read access.',
-      },
-    ],
-    questions: [
-      'Which Search Console property and GA4 stream feed this project?',
-      'How fresh is the data behind this report?',
-      'Are our server logs complete for the last month?',
-      'Which assistants can read our workspace?',
-    ],
-    faqs: [
-      {
-        q: 'Do I need to connect everything?',
-        a: 'No. Start with what your workflow needs and add the rest later. AI visibility and Site Health need no integration.',
-      },
-      {
-        q: 'Which integrations are available?',
-        a: 'Google Search Console, GA4, Bing Webmaster Tools, AI crawler log sources (Cloudflare Worker, Cloudflare Logpush, Amazon CloudFront, Google Cloud, webhook and upload), DataForSEO, cloro, model providers and MCP clients.',
-      },
-      {
-        q: 'Is there a native Shopify sync?',
-        a: 'No. Commerce imports a public Shopify storefront by its URL, a Merchant Center feed file or a CSV, and can find products on your site. There is no Shopify app or automatic sync.',
-      },
-      {
-        q: 'Which servers can send crawler logs?',
-        a: 'Cloudflare, Amazon CloudFront and Google Cloud load balancers and Cloud Run connect directly. Any other server or CDN can post logs to a webhook or upload a file.',
-      },
-      {
-        q: 'Can I use my own model provider?',
-        a: 'For answer-engine and research providers, yes: connect your own keys and those calls bill to your provider account. The Agent always runs on models CiteLadder hosts.',
-      },
-    ],
-    closing: 'Start with AI visibility and add data sources as you need them',
-    related: [
-      '/platform/search-demand',
-      '/platform/keyword-research',
-      '/platform/ai-referral-analytics',
-      '/platform/ai-visibility',
-      '/platform/mcp',
-    ],
   },
 ];

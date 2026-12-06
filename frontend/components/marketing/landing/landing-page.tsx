@@ -1,4 +1,3 @@
-import { EngineMark } from '@/components/ui/engine-mark';
 import { PUBLIC_TRIAL } from '@/lib/config/public-trial';
 import { selfServeSignupOpen } from '@/lib/config/self-serve-signup';
 import { NAV_DROPS, PLATFORM_GROUPS, platformLabel } from '@/lib/marketing-content/nav';
@@ -9,6 +8,7 @@ import { AnnouncementPill } from '../chrome/announcement-pill';
 import { SiteActions } from '../primitives/button';
 import { EngineStrip } from '../sections/cards';
 import { FeatureCard, FeatureSplit } from '../sections/features';
+import { IntegrationLogo } from '../sections/integration-logo';
 import { CardRail, RailCard } from '../sections/rail-cards';
 import { LandingHero } from '../sections/heroes';
 import { PageSection, SectionHeader } from '../sections/page-section';
@@ -18,10 +18,8 @@ import { ProductFrame } from '../screens/product-frame';
 import { CatalogFrame, SCREEN_CATALOG, moduleScreen } from '../screens/screen-catalog';
 
 import { HeroVideo } from './hero-video';
-import { McpMark } from './mcp-mark';
-import { FAQS, INTEGRATIONS, type IntegrationMark } from './landing-data';
+import { FAQS, INTEGRATIONS } from './landing-data';
 import './integrations.css';
-import { Icon } from '@/components/ui/icon';
 
 function Hero() {
   return (
@@ -126,33 +124,6 @@ function Evidence() {
       />
     </PageSection>
   );
-}
-
-function IntegrationLogo({ mark }: Readonly<{ mark: IntegrationMark }>) {
-  switch (mark.kind) {
-    case 'engine':
-      return <EngineMark engine={mark.engine} placement="feature" />;
-    case 'image':
-      return (
-        <img
-          src={mark.src}
-          alt=""
-          width={36}
-          height={36}
-          loading="lazy"
-          decoding="async"
-          className="cl-integration-logo-image"
-        />
-      );
-    case 'icon':
-      return <Icon icon={mark.icon} size="feature" />;
-    case 'mcp':
-      return <McpMark />;
-    default: {
-      const exhaustive: never = mark;
-      return exhaustive;
-    }
-  }
 }
 
 function Integrations() {

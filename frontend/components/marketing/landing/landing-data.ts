@@ -1,13 +1,8 @@
-import type { EngineKey } from '@/components/ui/engine-mark';
-import { Cloud, type IconGlyph } from '@/lib/icons';
+import { Cloud } from '@/lib/icons';
 import { PUBLIC_TRIAL } from '@/lib/config/public-trial';
 import { countWordCapitalized, projectCount } from '@/lib/marketing-content/count-words';
 
-export type IntegrationMark =
-  | { readonly kind: 'engine'; readonly engine: EngineKey }
-  | { readonly kind: 'image'; readonly src: string }
-  | { readonly kind: 'icon'; readonly icon: IconGlyph }
-  | { readonly kind: 'mcp' };
+import type { IntegrationMark } from '../sections/integration-logo';
 
 export type Integration = {
   readonly title: string;
@@ -24,16 +19,30 @@ export const INTEGRATIONS: readonly Integration[] = [
     mark: { kind: 'image', src: '/brand/integrations/googleanalytics.png' },
   },
   { title: 'Bing Webmaster Tools', mark: { kind: 'image', src: '/brand/integrations/bing.png' } },
-  { title: 'OpenAI', mark: { kind: 'engine', engine: 'chatgpt' } },
-  { title: 'Google Gemini', mark: { kind: 'engine', engine: 'gemini' } },
+  { title: 'Slack', mark: { kind: 'image', src: '/brand/integrations/slack.svg' } },
+  {
+    title: 'Linear',
+    mark: {
+      kind: 'themed',
+      light: '/brand/integrations/linear.svg',
+      dark: '/brand/integrations/linear-white.svg',
+    },
+  },
   {
     title: 'Google Merchant Center',
     mark: { kind: 'image', src: '/brand/integrations/google.png' },
   },
   { title: 'DataForSEO', mark: { kind: 'image', src: '/brand/integrations/dataforseo.png' } },
-  { title: 'MCP clients', mark: { kind: 'mcp' } },
+  {
+    title: 'WordPress',
+    mark: {
+      kind: 'themed',
+      light: '/brand/integrations/wordpress.png',
+      dark: '/brand/integrations/wordpress-white.png',
+    },
+  },
   { title: 'Shopify', mark: { kind: 'image', src: '/brand/integrations/shopify.png' } },
-  { title: 'Anthropic', mark: { kind: 'engine', engine: 'claude' } },
+  { title: 'Webflow', mark: { kind: 'image', src: '/brand/integrations/webflow.svg' } },
   { title: 'Cloudflare', mark: { kind: 'image', src: '/brand/integrations/cloudflare.png' } },
   { title: 'Amazon CloudFront', mark: { kind: 'icon', icon: Cloud } },
   { title: 'Google Cloud', mark: { kind: 'image', src: '/brand/integrations/googlecloud.png' } },

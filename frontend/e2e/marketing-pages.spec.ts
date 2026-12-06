@@ -1,5 +1,6 @@
 import { expect, test, type APIRequestContext } from '@playwright/test';
 import { SHARE_OF_VOICE_PAGE } from '@/lib/marketing-content/commercial-pages';
+import { INTEGRATIONS_PAGE } from '@/lib/marketing-content/integrations';
 import { PLATFORM_PAGES } from '@/lib/marketing-content/platform-pages';
 import { PUBLISHED_PLATFORM } from '@/lib/marketing-content/nav';
 import { DEMO_HREF } from '@/lib/marketing-content/nav';
@@ -28,7 +29,9 @@ test.describe('marketing routes', () => {
     const page = await context.newPage();
     const sitemap = await (await request.get('/sitemap.xml')).text();
     for (const item of PUBLISHED_PLATFORM) {
-      const copy = PLATFORM_PAGES.find((entry) => entry.path === item.href)!;
+      const copy = [...PLATFORM_PAGES, INTEGRATIONS_PAGE].find(
+        (entry) => entry.path === item.href,
+      )!;
       const response = await page.goto(item.href);
       expect(response?.status()).toBe(200);
       await expect(page).toHaveTitle(copy.title);

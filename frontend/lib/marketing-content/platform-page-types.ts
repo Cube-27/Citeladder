@@ -22,7 +22,10 @@ export type PlatformScreen =
   | 'mcp-brief'
   | 'integrations';
 
-type PlatformFeatureMedia = { kind: 'split'; screen: PlatformScreen } | { kind: 'card' };
+type PlatformFeatureMedia =
+  | { kind: 'split'; screen: PlatformScreen }
+  | { kind: 'connectors' }
+  | { kind: 'card' };
 
 export type PlatformCta = 'trial' | 'demo' | 'mcp' | 'setup';
 

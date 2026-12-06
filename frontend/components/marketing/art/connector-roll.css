@@ -1,0 +1,154 @@
+:root {
+  --croll-row: var(--site-space-14);
+  --croll-window-rows: 5;
+  --croll-glint: 2.4s;
+  --croll-step: 2.4s;
+}
+
+.cl-croll {
+  container-type: inline-size;
+  margin: 0;
+  padding: var(--site-space-1_5);
+  border-radius: var(--site-radius-frame);
+  background: var(--color-site-frame-strip);
+  box-shadow: inset 0 0 0 var(--site-rule) var(--color-site-frame-edge);
+}
+
+.cl-croll-stage {
+  display: grid;
+  grid-template-columns: auto minmax(var(--site-space-4), 1fr) max-content;
+  align-items: center;
+  gap: var(--site-space-3);
+  padding: var(--site-space-6);
+  border-radius: var(--site-radius-frame-inner);
+  background: var(--color-site-frame-card);
+  box-shadow: inset 0 0 0 var(--site-rule) var(--color-site-frame-edge);
+}
+
+.cl-croll-agent {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--site-space-2);
+  color: var(--text-color-ink);
+  font-size: var(--text-heading);
+  font-weight: var(--weight-medium);
+  line-height: var(--text-heading--line-height);
+  white-space: nowrap;
+}
+
+.cl-croll-link {
+  position: relative;
+  height: var(--site-rule);
+  overflow: hidden;
+  background: linear-gradient(90deg, transparent, var(--color-rule-strong), transparent);
+}
+
+.cl-croll-link::after {
+  position: absolute;
+  inset: 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, var(--color-accent), transparent);
+  content: '';
+  transform: translateX(-100%);
+}
+
+.cl-croll-window {
+  position: relative;
+  height: calc(var(--croll-row) * var(--croll-window-rows));
+  overflow: hidden;
+  mask-image: linear-gradient(transparent, black 30%, black 70%, transparent);
+}
+
+.cl-croll-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cl-croll-row {
+  display: flex;
+  align-items: center;
+  height: var(--croll-row);
+}
+
+.cl-croll-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--site-space-2);
+  height: var(--site-space-10);
+  padding: 0 var(--site-space-4) 0 var(--site-space-3);
+  border-radius: var(--site-space-10);
+  background: var(--tint-neutral);
+  color: var(--text-color-ink-2);
+  font-size: var(--text-label);
+  font-weight: var(--weight-medium);
+  line-height: var(--text-label--line-height);
+  white-space: nowrap;
+}
+
+.cl-croll-marks {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--site-space-1);
+  opacity: 0.6;
+}
+
+.cl-croll-marks :is(img, svg) {
+  width: var(--site-space-5);
+  height: var(--site-space-5);
+}
+
+.cl-croll-focus {
+  position: absolute;
+  inset: 0;
+  clip-path: inset(
+    calc(var(--croll-row) * 2) 0 calc(var(--croll-row) * (var(--croll-window-rows) - 3)) 0
+  );
+}
+
+.cl-croll-focus .cl-croll-chip {
+  background: var(--color-site-frame-card);
+  box-shadow: inset 0 0 0 var(--site-rule) var(--color-rule-strong);
+  color: var(--text-color-ink);
+}
+
+.cl-croll-focus .cl-croll-marks {
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .cl-croll-list {
+    animation-name: cl-croll-roll;
+    animation-duration: calc(var(--croll-count) * var(--croll-step));
+    animation-timing-function: linear;
+    animation-iteration-count: infinite;
+  }
+
+  .cl-croll-link::after {
+    animation: cl-croll-glint var(--croll-glint) var(--ease-standard) infinite;
+  }
+}
+
+@keyframes cl-croll-roll {
+  to {
+    transform: translateY(-50%);
+  }
+}
+
+@keyframes cl-croll-glint {
+  to {
+    transform: translateX(250%);
+  }
+}
+
+@container (max-width: 520px) {
+  .cl-croll-stage {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    padding: var(--site-space-6) var(--site-space-4);
+  }
+
+  .cl-croll-link {
+    display: none;
+  }
+}

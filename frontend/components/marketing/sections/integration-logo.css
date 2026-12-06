@@ -1,0 +1,15 @@
+.cl-mcp-mark {
+  width: calc(var(--spacing) * 9);
+  height: calc(var(--spacing) * 9);
+}
+
+.cl-integration-logo-image {
+  width: var(--site-space-9);
+  height: var(--site-space-9);
+  object-fit: contain;
+}
+
+:root[data-theme='dark'] .cl-integration-logo-image[data-theme-mark='light'],
+:root:not([data-theme='dark']) .cl-integration-logo-image[data-theme-mark='dark'] {
+  display: none;
+}
