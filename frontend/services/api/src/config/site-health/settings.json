@@ -274,10 +274,10 @@
     "default": 192,
     "minimum": 64
   },
-  "link_metrics_off_thread_min_pages": {
-    "env": ["SITE_HEALTH_LINK_METRICS_OFF_THREAD_MIN_PAGES"],
+  "link_metrics_off_thread_min_anchors": {
+    "env": ["SITE_HEALTH_LINK_METRICS_OFF_THREAD_MIN_ANCHORS"],
     "type": "int",
-    "default": 500,
+    "default": 25000,
     "minimum": 0
   },
   "interpretation_job_timeout_seconds": {

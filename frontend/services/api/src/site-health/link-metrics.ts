@@ -6,7 +6,7 @@ import { policy } from '../config.ts';
 import type { SiteTask } from '../queue/task-queue.ts';
 import { computeOffThread } from '../workers/compute-thread.ts';
 import { enqueueCrawlTasks } from './admission-writes.ts';
-import { buildLinkMetrics, type LinkPage } from './link-graph.ts';
+import { buildLinkMetrics, pageAnchors, type LinkPage } from './link-graph.ts';
 import {
   heldBySlot,
   loadScope,
@@ -155,9 +155,10 @@ export async function runLinkMetrics(ctx: SiteTaskContext, claimed: SiteTask) {
   if (!scope || !heldBySlot(scope.task, claimed, ctx.owner)) return;
   const pages = await linkPages(ctx.db, scope.crawl);
   const homeUrl = scope.crawl.root_url;
-  const { memoryMb, offThreadPages } = ctx.settings.linkMetrics;
+  const { memoryMb, offThreadAnchors } = ctx.settings.linkMetrics;
+  const anchors = pages.reduce((sum, page) => sum + pageAnchors(page.facts).length, 0);
   const metrics =
-    pages.length < offThreadPages
+    anchors < offThreadAnchors
       ? buildLinkMetrics(pages, homeUrl)
       : await computeOffThread<LinkMetric[]>(
           new URL('./link-metrics-thread.ts', import.meta.url),

@@ -12,7 +12,7 @@ import { getLogger } from '../logging.ts';
 import { TaskCancelledError } from '../queue/executor.ts';
 import { leaseSignal, maintainLease } from '../queue/heartbeat.ts';
 import { logLaneFailure } from '../queue/lane-log.ts';
-import { WorkerMemoryLimitError } from '../workers/compute-thread.ts';
+import { isWorkerOutOfMemory, WorkerMemoryLimitError } from '../workers/compute-thread.ts';
 import {
   asyncCommit,
   SITE_HEALTH_LANE,
@@ -395,12 +395,13 @@ export async function runInTransaction(
 
 async function settleThrown(ctx: SiteTaskContext, claimed: SiteTask, error: unknown) {
   const detail = failureDetail(error);
+  const memoryLimit = error instanceof WorkerMemoryLimitError || isWorkerOutOfMemory(error);
   const outcome: SiteTaskOutcome = isRetryableContention(error)
     ? { kind: 'conflict', errorDetail: detail, cause: error }
     : {
         kind: 'failed',
-        retryable: !(error instanceof WorkerMemoryLimitError),
-        errorCode: error instanceof WorkerMemoryLimitError ? 'memory_limit' : 'task_failed',
+        retryable: !memoryLimit,
+        errorCode: memoryLimit ? 'memory_limit' : 'task_failed',
         errorDetail: detail,
         cause: error,
       };

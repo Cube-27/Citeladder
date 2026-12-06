@@ -33,7 +33,7 @@ export function siteWorkerSettings(env: SettingSource = process.env) {
     drainBudget: number('drain_budget_seconds'),
     linkMetrics: {
       memoryMb: number('link_metrics_worker_max_old_generation_mb'),
-      offThreadPages: number('link_metrics_off_thread_min_pages'),
+      offThreadAnchors: number('link_metrics_off_thread_min_anchors'),
     },
     lifecycle: {
       stalledSeconds: number('stalled_crawl_reconcile_seconds'),

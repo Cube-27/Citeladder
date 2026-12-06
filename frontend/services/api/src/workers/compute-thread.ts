@@ -10,11 +10,17 @@ export class WorkerMemoryLimitError extends Error {
 export const isWorkerOutOfMemory = (error: unknown) =>
   error instanceof Error && 'code' in error && error.code === 'ERR_WORKER_OUT_OF_MEMORY';
 
-export function computeOffThread<T>(
-  entry: URL,
-  input: unknown,
-  limits: { memoryMb: number; signal: AbortSignal },
-): Promise<T> {
+type Limits = { memoryMb: number; signal: AbortSignal };
+
+let running: Promise<unknown> = Promise.resolve();
+
+export function computeOffThread<T>(entry: URL, input: unknown, limits: Limits): Promise<T> {
+  const next = running.then(() => computeAlone<T>(entry, input, limits));
+  running = next.catch(() => undefined);
+  return next;
+}
+
+function computeAlone<T>(entry: URL, input: unknown, limits: Limits): Promise<T> {
   limits.signal.throwIfAborted();
   const worker = new Worker(entry, {
     execArgv: [],

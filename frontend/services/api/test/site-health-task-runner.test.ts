@@ -103,23 +103,36 @@ it.each([
   },
 );
 
-it('fails a task whose computation outgrew its memory limit on the first attempt, without a retry', async () => {
-  const seed = await runningCrawl();
-  const id = await fixtures.task(seed, 'link_metrics');
-  const worker = new SiteHealthWorker(db, {
-    owner: 'runner-test',
-    settings,
-    fetcher,
-    executors: {
-      link_metrics: async () => {
-        throw new WorkerMemoryLimitError(192);
+it.each([
+  ['a capped computation', new WorkerMemoryLimitError(192)],
+  [
+    'page interpretation',
+    Object.assign(new Error('worker OOM'), { code: 'ERR_WORKER_OUT_OF_MEMORY' }),
+  ],
+])(
+  'fails a task whose %s outgrew its memory limit on the first attempt, without a retry',
+  async (_, error) => {
+    const seed = await runningCrawl();
+    const id = await fixtures.task(seed, 'link_metrics');
+    const worker = new SiteHealthWorker(db, {
+      owner: 'runner-test',
+      settings,
+      fetcher,
+      executors: {
+        link_metrics: async () => {
+          throw error;
+        },
       },
-    },
-  });
-  await worker.execute(await lease(id, worker.owner, 0));
-  const task = await row(id);
-  expect([task.status, task.attempt_count, task.error_code]).toEqual(['failed', 1, 'memory_limit']);
-});
+    });
+    await worker.execute(await lease(id, worker.owner, 0));
+    const task = await row(id);
+    expect([task.status, task.attempt_count, task.error_code]).toEqual([
+      'failed',
+      1,
+      'memory_limit',
+    ]);
+  },
+);
 
 it('fences a task whose lease was reclaimed while it ran: the old owner settles nothing', async () => {
   const seed = await runningCrawl();
