@@ -10,7 +10,8 @@ import { isNonEmpty } from '../lists.ts';
 import * as bulk from '../prompts/bulk.ts';
 import * as candidates from '../prompts/candidates.ts';
 import type { GenerationInput } from '../prompts/generation-input.ts';
-import { generatePrompts } from '../prompts/generation.ts';
+import { generatePrompts, generationDefaults } from '../prompts/generation.ts';
+import { developmentEmail, isDevelopmentAccount } from '../auth/development-account.ts';
 import { scopedPromptSet } from '../prompts/prompt-sets.ts';
 import * as prompts from '../prompts/prompts.ts';
 import * as topicPreview from '../prompts/topic-preview.ts';
@@ -154,8 +155,14 @@ export function confirmTopics(
   return topics.confirmTopics(db, actor.workspaceId, projectId, input);
 }
 
-export function previewTopics(db: Database, actor: Runner, projectId: string) {
-  return topicPreview.previewTopics(db, actor.workspaceId, projectId);
+const unlimited = (db: Database, actor: Runner) =>
+  isDevelopmentAccount(db, { userId: actor.userId, email: developmentEmail() });
+
+export async function previewTopics(db: Database, actor: Runner, projectId: string) {
+  return topicPreview.previewTopics(db, actor.workspaceId, projectId, {
+    ...topicPreview.topicPreviewDefaults,
+    unlimited: await unlimited(db, actor),
+  });
 }
 
 export async function startGeneration(
@@ -170,7 +177,14 @@ export async function startGeneration(
   if (key.length > policy.prompts.generation.idempotency_key_max_chars)
     throw new ApiError(422, 'Idempotency-Key is too long', { code: 'generation_invalid' });
   await scopedPromptSet(db, actor.workspaceId, promptSetId, projectId);
-  return generatePrompts(db, actor.workspaceId, promptSetId, input, undefined, key || null);
+  return generatePrompts(
+    db,
+    actor.workspaceId,
+    promptSetId,
+    input,
+    { ...generationDefaults, unlimited: await unlimited(db, actor) },
+    key || null,
+  );
 }
 
 export function reviewCandidates(

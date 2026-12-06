@@ -77,8 +77,12 @@ suggestions) degrade to a reviewable result with warnings. Onboarding makes no
 prompt-generation request. Failures log their class, code, phase and elapsed
 time, and a model deadline is logged as `timeout`, not a connection failure.
 
-A failed discovery, or a review warning `research_degraded` or
-`competitors_not_found`, offers **Run discovery again**. It posts to
+A review warns that details are missing only for `competitors_not_found` or
+`insufficient_evidence`; process warnings (`research_degraded`, external
+research, the competitor search) alone show nothing, because the review still
+holds what it needs. A failed discovery, or that missing-details warning when
+`research_degraded` or `competitors_not_found` is among the warnings, offers
+**Run discovery again**. It posts to
 `/brand-discoveries/{id}/rerun`, which creates a new discovery from the finished
 one's saved input under a fresh idempotency key; the new discovery spends a
 daily admission like any other, and the finished discovery and its task are
