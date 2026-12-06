@@ -61,11 +61,13 @@ export const AI_INSTRUCTIONS: readonly ReferenceSection[] = [
     title: 'Product capabilities',
     bullets: [
       'AI Visibility tracks brand mentions, cited sources, and competitor presence in observed AI answers, with access to the underlying responses.',
-      'Site Health crawls owned pages, on demand or on an optional weekly or monthly schedule, identifies their structural purpose, and records checks, issues, and later recrawl evidence.',
-      'Product Visibility matches a catalog in tracked AI answers, including ChatGPT shopping carousel cards, and reports each product’s visibility, win rate, position, quoted price and merchants.',
+      'Site Health crawls owned pages, on demand or on an optional weekly or monthly schedule, identifies their structural purpose, and records checks, issues, and later recrawl evidence. Title and meta description issues come with a drafted replacement for each page, for review.',
+      'Rank tracking checks Google positions for chosen keywords per market and device, beside tracked competitors, and records whether an AI Overview showed and cited the site.',
+      'Alerts send email or Slack messages per project when visibility, share of voice or sentiment moves past a threshold, a new competitor or objection appears, AI crawlers hit errors, or a run or crawl fails. They are checked from saved results and never start a run.',
+      'Product Visibility matches a catalog in tracked AI answers, including ChatGPT shopping carousel cards, and reports each product’s visibility, win rate, position, quoted price and merchants, beside its feed quality, Merchant Center item issues and GA4 revenue from AI-referral visits. Catalogs come from the site, a Shopify storefront URL, a Google Merchant Center account or feed, a BigCommerce store or a CSV.',
       'Content Optimization groups the titles of competitor and publisher pages cited in AI answers into content angles, and lists each angle the brand’s site has no cited page for as an Action: improve a matching owned content page or write a new one. The Agent drafts that work for review. Agent access is not included in the public trial.',
       'Search Demand connects Google Search Console and Google Analytics 4 evidence to owned pages and search opportunities.',
-      'The Agent helps explain evidence, plan work, and produce reviewable deliverables. It uses the same project evidence and read tools as the MCP server.',
+      'The Agent helps explain evidence, plan work, and produce reviewable deliverables. It uses the same project evidence and read tools as the MCP server. Each person can connect Notion, Linear, Jira, Confluence, WordPress.com, Webflow and Slack; anything the Agent would create or change there stops at an approval card unless that person always allows the tool, and CMS work is saved as drafts, never published.',
       'The MCP server lets authorized assistants read project evidence through scoped tools and, when the user allows changes, make changes the user confirms.',
     ],
     sources: [

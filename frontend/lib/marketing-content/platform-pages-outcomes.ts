@@ -3,7 +3,7 @@ import { type PlatformPage } from './platform-page-types';
 export const OUTCOME_PAGES: readonly PlatformPage[] = [
   {
     path: '/platform/ai-referral-analytics',
-    updated: '2026-11-29',
+    updated: '2026-12-06',
     title: 'AI Referral Analytics, AI Crawler Logs & ChatGPT Traffic | CiteLadder',
     description:
       'See the visits ChatGPT, Gemini and other AI assistants send to your site from GA4, and the AI crawlers that fetch your pages from your own server logs.',
@@ -22,7 +22,7 @@ export const OUTCOME_PAGES: readonly PlatformPage[] = [
       },
       {
         title: 'Outcomes as reported',
-        body: "Engaged sessions, key events and purchase revenue in your property's own currency.",
+        body: "Engaged sessions, key events, purchase revenue and attributed revenue in your property's own currency.",
       },
     ],
     features: [
@@ -33,6 +33,7 @@ export const OUTCOME_PAGES: readonly PlatformPage[] = [
           'Sessions and engaged sessions per assistant',
           'Landing pages ranked by AI sessions',
           'Key events and revenue as your property reports them',
+          'Attributed revenue that counts AI visits that converted later through another channel',
           'CSV export for your own reporting',
         ],
         media: { kind: 'split', screen: 'cited-url' },
@@ -97,7 +98,7 @@ export const OUTCOME_PAGES: readonly PlatformPage[] = [
     faqs: [
       {
         q: 'Which AI assistants are recognized as referrers?',
-        a: 'ChatGPT, Gemini, Claude, Perplexity and Microsoft Copilot from referral data, and Google AI Overviews when the link carries a recognizable campaign tag.',
+        a: 'ChatGPT, Gemini, Claude, Perplexity and Microsoft Copilot from referral data, Google AI Overviews when the link carries a recognizable campaign tag, and any visit GA4 labels with its ai-assistant medium.',
       },
       {
         q: 'Can this find all traffic influenced by AI?',
@@ -106,6 +107,10 @@ export const OUTCOME_PAGES: readonly PlatformPage[] = [
       {
         q: 'Are key events the same as leads?',
         a: 'Only if your GA4 property counts leads as key events. CiteLadder shows key events exactly as GA4 reports them and does not convert the counts into conversion rates.',
+      },
+      {
+        q: 'How is attributed revenue different from purchase revenue?',
+        a: 'Revenue and purchase revenue count the sessions an AI assistant referred. Attributed revenue and attributed key events follow your GA4 property’s attribution model, so an AI visit that converted later through another channel still counts. Revenue reads unavailable, not zero, until the data can answer.',
       },
       {
         q: 'How do AI crawler logs reach CiteLadder?',
@@ -135,7 +140,7 @@ export const OUTCOME_PAGES: readonly PlatformPage[] = [
   },
   {
     path: '/platform/product-visibility',
-    updated: '2026-12-05',
+    updated: '2026-12-06',
     title: 'AI Product Visibility & Share of Shelf | CiteLadder',
     description:
       'Track how AI answers recommend your products: visibility, win rate, position, quoted price and merchants per product, including ChatGPT shopping carousels.',
@@ -183,12 +188,25 @@ export const OUTCOME_PAGES: readonly PlatformPage[] = [
       },
       {
         title: 'Bring your catalog in, then check it',
-        body: 'Import from a Shopify storefront URL, a Merchant Center feed or a CSV, and see which rows were added, updated or rejected.',
+        body: 'Connect a Google Merchant Center account or a BigCommerce store, or import a Shopify storefront URL, a Merchant Center feed or a CSV, and see which rows were added, updated or rejected.',
         points: [
+          'Merchant Center account, with each product’s status and item issues by country',
+          'BigCommerce store with products, variants, brands and categories, and Re-sync',
           'Shopify storefront by URL, with no app to install',
           'Merchant Center feed as CSV, TSV, XML or JSON',
           'Products found on your site, for catalog businesses',
           'Edits win over later crawls of the same field',
+        ],
+        media: { kind: 'card' },
+      },
+      {
+        title: 'Feed quality and revenue beside visibility',
+        body: 'Each catalog product shows its GTIN, catalog brand, description length, category depth and image count next to its AI visibility, so you can find weakly described products before rewriting the feed. With GA4 ecommerce tracking, a Purchase revenue column adds the item revenue from AI-referral visits, matched to the product by SKU.',
+        points: [
+          'Five feed-quality figures per product, in the export too',
+          'Merchant Center issues column and filter',
+          'Revenue reads unavailable, not zero, until GA4 can answer',
+          'Competitor products read not applicable',
         ],
         media: { kind: 'card' },
       },
@@ -207,7 +225,7 @@ export const OUTCOME_PAGES: readonly PlatformPage[] = [
     steps: [
       {
         title: 'Bring your catalog',
-        body: 'Use products found on your site, or import a Shopify storefront, a Merchant Center feed or the CSV template.',
+        body: 'Use products found on your site, connect Merchant Center or BigCommerce, or import a Shopify storefront, a Merchant Center feed or the CSV template.',
       },
       {
         title: 'Approve prompts and rivals',
@@ -261,7 +279,7 @@ export const OUTCOME_PAGES: readonly PlatformPage[] = [
       },
       {
         q: 'Does it report sales or revenue from AI answers?',
-        a: 'No. Product Visibility measures how products appear in answers. For visits and revenue, use AI Referral Analytics with GA4.',
+        a: 'Partly. With GA4 ecommerce tracking, each product shows the GA4 item revenue from visits that AI assistants referred, matched by SKU. It does not count sales that happen inside an AI app or that GA4 cannot attribute.',
       },
     ],
     closing: 'See where your products rank in AI answers',

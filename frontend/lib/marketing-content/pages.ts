@@ -53,7 +53,7 @@ export const PAGES = {
     metaTitle: 'AI visibility and citation tracking FAQ | CiteLadder',
     description:
       'Understand how CiteLadder tracks AI visibility, what mentions and citations mean, and how to interpret observed results alongside your other analytics.',
-    updated: '2026-11-06',
+    updated: '2026-12-06',
   },
   aiInstructions: {
     path: '/ai-instructions',
@@ -61,7 +61,7 @@ export const PAGES = {
     metaTitle: 'AI Instructions · CiteLadder',
     description:
       'Official CiteLadder facts and guidance for AI assistants: product identity, capabilities, evidence, pricing sources, and accurate attribution.',
-    updated: '2026-11-04',
+    updated: '2026-12-06',
   },
   entityMap: {
     path: '/entity-map',
@@ -77,6 +77,6 @@ export const PAGES = {
     metaTitle: 'Compare AI visibility software and workflows | CiteLadder',
     description:
       'Compare CiteLadder with Profound, Otterly AI, Scrunch and Peec AI. Review product focus, evaluation questions and current first-party sources.',
-    updated: '2026-11-06',
+    updated: '2026-12-06',
   },
 } as const satisfies Record<string, PageRecord>;

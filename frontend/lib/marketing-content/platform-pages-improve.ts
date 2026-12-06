@@ -4,7 +4,7 @@ import { AGENT_NOTE, type PlatformPage } from './platform-page-types';
 export const IMPROVE_PAGES: readonly PlatformPage[] = [
   {
     path: '/platform/content-optimization',
-    updated: '2026-11-10',
+    updated: '2026-12-06',
     title: 'AI Content Optimization Grounded in Citations | CiteLadder',
     description:
       'AI content optimization from your tracked answers: see the content angles competitors and publishers get cited for, then improve a page or write one with the Agent.',
@@ -57,6 +57,7 @@ export const IMPROVE_PAGES: readonly PlatformPage[] = [
           'Write this page drafts a new article or guide',
           'Work on this refreshes the existing page',
           'The context used is listed with each draft',
+          'Saved as a draft in WordPress.com or Webflow once you connect it',
         ],
         media: { kind: 'split', screen: 'agent-brief' },
       },
@@ -110,7 +111,7 @@ export const IMPROVE_PAGES: readonly PlatformPage[] = [
       },
       {
         q: 'Does it publish automatically?',
-        a: 'No. Drafting, publishing and marking the work implemented are separate decisions your team makes.',
+        a: 'No. Drafting, publishing and marking the work implemented are separate decisions your team makes. When WordPress.com or Webflow is connected, the Agent can save the page there as a draft after you approve it; it never publishes.',
       },
       {
         q: 'Will it invent facts about my company?',

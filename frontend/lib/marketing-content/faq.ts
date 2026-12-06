@@ -50,7 +50,20 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
       ),
       faqItem(
         'How is the product organized?',
-        'Each project holds AI Visibility, source analysis, Site Health and your connected accounts. Every number opens the observation behind it, so you can decide what to look into next.',
+        'Each project holds AI Visibility, source analysis, Site Health, Google rank tracking, Commerce and your connected accounts. Every number opens the observation behind it, so you can decide what to look into next. Dated project notes, such as a launch or a migration, appear on every trend chart.',
+      ),
+      faqItem(
+        'Can CiteLadder alert me when something changes?',
+        'Yes. Alerts send email or Slack messages when visibility or share of voice drops, a new competitor appears, negative sentiment rises, an answer is flagged as contradicting a brand fact, a new objection is found, AI crawlers hit errors, a log source stalls, or a run or crawl fails. Each project picks its rules, thresholds and recipients. Alerts are checked from saved results when work finishes and never start a run or spend credits.',
+      ),
+      faqItem(
+        'Does CiteLadder track Google rankings?',
+        'Yes. Rank tracking checks the Google results for the keywords you choose, per market and device: your best position and page, your tracked competitors’ positions, and whether an AI Overview showed and cited you. Run a check now or on a daily, weekly or monthly schedule; each keyword checked counts as one prompt run.',
+      ),
+      faqItem(
+        'Can the Agent work in my other tools?',
+        'Yes. A workspace owner or admin turns on connectors for Notion, Linear, Jira, Confluence, WordPress.com, Webflow and Slack, and each person signs in with their own account. The Agent reads from them when a task needs it. Anything that creates or changes something stops at a card that only that person can approve, unless they always allow that tool. CMS work is saved as a draft and never published.',
+        [{ label: 'Integrations', href: '/platform/integrations' }],
       ),
       faqItem(
         'What does a typical cycle look like?',
@@ -67,7 +80,7 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
       ),
       faqItem(
         'Which analytics sources can I connect?',
-        'Google Search Console, GA4 and Bing. Search Demand works on your own search queries and pages. AI Referral Analytics works on the GA4 visits it can attribute to AI assistants and the outcomes GA4 reports for them. Each source has to be connected and mapped to your project first.',
+        'Google Search Console, GA4 and Bing. Search Demand works on your own search queries and pages. AI Referral Analytics works on the GA4 visits it can attribute to AI assistants and the outcomes GA4 reports for them, including attributed revenue. Commerce can also read a Google Merchant Center account or a BigCommerce store. Each source has to be connected and mapped to your project first.',
         [{ label: 'Integrations', href: '/platform/integrations' }],
       ),
       faqItem(
@@ -114,7 +127,7 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
       ),
       faqItem(
         'Does anything publish or change automatically?',
-        'No. Saving content and running or scheduling an audit are your decisions, and the API enforces both, so a script cannot skip them either. Crawling, classification, gap detection and prioritization run on their own, and each result shows the evidence behind it.',
+        'No. Saving content and running or scheduling an audit are your decisions, and the API enforces both, so a script cannot skip them either. Crawling, classification, gap detection and prioritization run on their own, and each result shows the evidence behind it. When the Agent would create or change something in a connected tool, it stops for your approval first.',
       ),
       faqItem(
         'Do I need my own API keys?',
