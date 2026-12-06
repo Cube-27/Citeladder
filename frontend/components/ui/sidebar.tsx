@@ -243,8 +243,6 @@ export function SidebarModeSegment({
   return (
     <Root
       {...props}
-      data-tab-face="pill"
-      data-current={current || undefined}
       className={cn(
         shape,
         current ? 'bg-panel border-rule text-ink' : cn('border-transparent', AT_REST),
