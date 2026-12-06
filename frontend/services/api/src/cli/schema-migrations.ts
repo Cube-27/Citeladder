@@ -131,7 +131,8 @@ export async function ensureEvidencePartitions(client: pg.ClientBase): Promise<s
     if (outcome === 'created') created.add(table);
     else if (outcome !== 'exists') skipped.push(`${table} ${month.slice(0, 7)}: ${outcome}`);
   }
-  for (const table of created) await client.query(`analyze ${client.escapeIdentifier(table)}`); // NOSONAR
+  for (const table of created)
+    await client.query(`analyze public.${client.escapeIdentifier(table)}`); // NOSONAR
   return skipped;
 }
 
