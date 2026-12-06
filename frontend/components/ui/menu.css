@@ -1,6 +1,5 @@
 :root:not([data-public-surface]) .menu-panel:is([role='menu'], [role='listbox']) {
   min-width: max(
-    var(--spacing-list-min),
     var(--radix-dropdown-menu-trigger-width, 0px),
     var(--radix-select-trigger-width, 0px)
   );
@@ -23,10 +22,7 @@
   :is([role='menuitem'], [role='menuitemradio'], [role='menuitemcheckbox']):not(
     [data-menu-danger]
   ):is([data-highlighted], [data-state='open']) {
-  color: var(--color-accent);
-  & [data-menu-lead] {
-    color: var(--color-accent);
-  }
+  color: var(--text-color-ink);
 }
 
 :root:not([data-public-surface]) .menu-panel [role='menuitemradio'] [data-menu-lead] {

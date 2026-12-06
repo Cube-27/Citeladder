@@ -28,13 +28,13 @@
 }
 :root:not([data-public-surface]) [data-button-variant='secondary'] {
   background-color: transparent;
-  border-color: var(--color-accent);
-  color: var(--text-color-accent-text);
+  border-color: var(--color-edge-control);
+  color: var(--text-color-ink);
 }
 :root:not([data-public-surface]) [data-button-variant='quiet'] {
   background-color: transparent;
   border-color: transparent;
-  color: var(--text-color-accent-text);
+  color: var(--text-color-ink);
 }
 :root:not([data-public-surface]) [data-button-variant='quiet'][data-button-shape] {
   color: var(--text-color-ink-2);
@@ -64,7 +64,7 @@
   }
   :root:not([data-public-surface])
     [data-button-variant='quiet'][data-button-shape]:hover:not(:disabled, :active) {
-    color: var(--color-primary-hover);
+    color: var(--text-color-ink);
   }
   :root:not([data-public-surface]) [data-button-variant='danger']:hover:not(:disabled, :active) {
     background-color: var(--color-negative-wash);
