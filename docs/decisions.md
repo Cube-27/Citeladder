@@ -371,7 +371,7 @@ how to add or change an entry.
   screens, layout and behaviour do not change (2026-12-06, replacing HeroUI and
   the flat panel look). Text is neutral grey, never blue; segmented controls keep
   a grey track with a white thumb; status marks stay tinted with their shape
-  icon; the current nav row has the blue bar and a light fill (2026-12-06).
+  icon and tags keep their earlier face; the current nav row has the blue bar and a light fill (2026-12-06).
   **AR-2 Text:** body and labels 14px, captions 12px, headings at their earlier
   sizes and no app text heavier than 500 (2026-12-06); the Agent chat's
   conversation is the one exception at 15px (2026-11-28); phone fields stay
