@@ -313,6 +313,29 @@ it('blocks expired product content and leaves support, switching and account rec
   expect(screen.getByRole('button', { name: 'Sign out' })).toBeInTheDocument();
 });
 
+it('keeps an ended trial on its notice when a product read is denied again, without rechecking access', async () => {
+  access.mockResolvedValue({
+    status: 'trial_expired',
+    expires_at: new Date(Date.now() - 1000).toISOString(),
+  });
+  const { queryClient } = renderWithProviders(gatedTree());
+  expect(await screen.findByRole('heading', { name: 'Your trial has ended' })).toBeInTheDocument();
+  const checks = access.mock.calls.length;
+  await act(async () => {
+    await queryClient
+      .fetchQuery({
+        queryKey: ['projects', 'summaries', 'workspace-a'],
+        queryFn: () =>
+          Promise.reject(
+            new ApiError('Access ended', 403, '', undefined, { code: 'trial_expired' }),
+          ),
+      })
+      .catch(() => undefined);
+  });
+  expect(access.mock.calls.length).toBe(checks);
+  expect(screen.getByRole('heading', { name: 'Your trial has ended' })).toBeInTheDocument();
+});
+
 it('offers an ended trial a plan to continue, and tells a member who may buy it', async () => {
   access.mockResolvedValue({
     status: 'trial_expired',
