@@ -31,6 +31,10 @@ export function siteWorkerSettings(env: SettingSource = process.env) {
     dependencyMaxWait: number('analysis_dependency_max_wait_seconds'),
     reclaimBatch: number('lease_reclaim_batch_size'),
     drainBudget: number('drain_budget_seconds'),
+    linkMetrics: {
+      memoryMb: number('link_metrics_worker_max_old_generation_mb'),
+      offThreadAnchors: number('link_metrics_off_thread_min_anchors'),
+    },
     lifecycle: {
       stalledSeconds: number('stalled_crawl_reconcile_seconds'),
       overdueSeconds: number('overdue_crawl_seconds'),

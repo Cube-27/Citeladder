@@ -461,13 +461,20 @@ row id, and ran the 1 GiB runner out of heap on a large Search Console property;
 its keyset ordered by columns no index covered, so each batch re-sorted the whole
 range and hit the statement timeout. Projections now hold output-sized state
 (per-key aggregates, provenance capped at the id limit), build one window at a
-time and read one indexed partition-day at a time.
+time and read one indexed partition-day at a time. 2026-12-06: `link_metrics`
+copied every artifact id of the crawl onto every page row and sent the crawl as
+one insert sized by parameter count, and four runner executions in a row hit the
+container limit. Large graphs now build in a worker thread with its own heap cap
+(`src/workers/compute-thread.ts`); a process-wide `--max-old-space-size`
+silently overrides every worker's `resourceLimits`, so the runner sets none.
 **Check:** A query without `LIMIT` or a keyset inside a locked transaction or
 a per-task hook. A per-row select of a per-run column (`audit.configuration`)
 instead of one read per run. A whole-row read used only for its ids. A per-task step that rereads a whole crawl. An array or map
 filled from every page, evaluation or issue of a crawl, or a projection whose
 retained state grows with metric rows instead of output keys. A keyset whose
-`ORDER BY` no index serves. A nested loop over a
+`ORDER BY` no index serves. A crawl-wide list copied onto each row. An insert batched by
+parameter count but not bytes. A `--max-old-space-size` on a process that
+starts capped workers. A nested loop over a
 crawl's pages, or a lookup led by the growing side instead of the batch. A new entitlement
 ceiling without a matching `SITE_HEALTH_SCALE_PAGES` run.
 
