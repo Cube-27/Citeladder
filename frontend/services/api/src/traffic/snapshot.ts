@@ -201,8 +201,6 @@ function executor(displayOnly: boolean): Executor {
             )
           : 0,
     };
-    if (lastSynced)
-      await dropGenerations(db, run, { earliest: lastSynced.earliest, end: lastSynced.window[1] });
     const mapped = await mappedProviders(db, owner);
     const datasets = p.TRAFFIC_PROJECTED_DATASETS.filter((dataset) =>
       mapped.has(datasetProvider(dataset)),
@@ -220,6 +218,8 @@ function executor(displayOnly: boolean): Executor {
       base: { projectOrigin: origin?.root_url, allowedHosts, referrals },
       checkCancelled,
     });
+    if (lastSynced)
+      await dropGenerations(db, run, { earliest: lastSynced.earliest, end: lastSynced.window[1] });
     if (!displayOnly)
       await projectPageDays(
         db,

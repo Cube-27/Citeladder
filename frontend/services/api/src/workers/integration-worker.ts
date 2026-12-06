@@ -127,9 +127,10 @@ export class IntegrationWorker {
     } finally {
       await heartbeat.stop();
     }
-    await pruneSupersededMetricRows(this.#db, run, signal).catch((error: unknown) =>
-      logger.exception('integration_prune_failed', error, { sync_run_id: run.id }),
-    );
+    if (!signal?.aborted)
+      await pruneSupersededMetricRows(this.#db, run, signal).catch((error: unknown) =>
+        logger.exception('integration_prune_failed', error, { sync_run_id: run.id }),
+      );
     return true;
   }
 
