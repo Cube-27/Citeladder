@@ -146,13 +146,13 @@ export function SidebarNavGroup({
 }
 
 const CURRENT_FILL = 'bg-nav-current shadow-card';
-const CURRENT_TILE = cn(CURRENT_FILL, 'text-ink');
+const CURRENT_TILE = 'shadow-nav-bar text-ink';
 const AT_REST = 'text-ink-2 hover:overlay-hover hover:text-ink';
-const NAV_AT_REST = 'text-nav-ink hover:overlay-hover hover:shadow-card';
+const NAV_AT_REST = 'text-link hover:bg-nav-hover active:bg-nav-pressed';
 
 export function sidebarNavRowClasses(active: boolean, className?: string) {
   return cn(
-    'focus-ring text-body text-ink rounded-control relative flex h-nav-row w-full min-w-0 shrink-0 items-center gap-2 px-2 text-left transition-colors',
+    'focus-ring text-body text-ink rounded-nav relative flex h-nav-row w-full min-w-0 shrink-0 items-center gap-2 px-2 text-left transition-colors',
     active ? CURRENT_TILE : NAV_AT_REST,
     className,
   );
@@ -204,7 +204,12 @@ export function SidebarRailFace({
   ...props
 }: FaceProps & Readonly<{ current: boolean }>) {
   const Root = asChild ? Slot : 'span';
-  return <Root {...props} className={cn(RAIL_BUTTON, current ? CURRENT_TILE : NAV_AT_REST)} />;
+  return (
+    <Root
+      {...props}
+      className={cn(RAIL_BUTTON, 'rounded-nav', current ? CURRENT_TILE : NAV_AT_REST)}
+    />
+  );
 }
 
 export function SidebarModeTrack({
@@ -238,6 +243,8 @@ export function SidebarModeSegment({
   return (
     <Root
       {...props}
+      data-tab-face="pill"
+      data-current={current || undefined}
       className={cn(
         shape,
         current ? 'bg-panel border-rule text-ink' : cn('border-transparent', AT_REST),

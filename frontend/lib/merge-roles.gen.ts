@@ -10,6 +10,7 @@ export const MERGE_ROLES = {
     'track',
     'tray-item',
     'popup-item',
+    'nav',
   ],
   spacing: [
     'control-sm',
@@ -21,6 +22,7 @@ export const MERGE_ROLES = {
     'check',
     'target',
     'nav-row',
+    'nav-bar',
     'rail-button',
     'masthead',
     'page-tabs',

@@ -1,4 +1,47 @@
+:root:not([data-public-surface]) [data-tab-face='line'] {
+  color: var(--color-link);
+  transition-property: var(--transition-property-tint);
+}
+:root:not([data-public-surface]) [data-tab-face='line']:not(:disabled, .tab-line):hover {
+  color: var(--color-link);
+  background-color: var(--color-nav-hover);
+}
+:root:not([data-public-surface]) [data-tab-face='line']:not(:disabled, .tab-line):active {
+  background-color: var(--color-nav-pressed);
+}
+:root:not([data-public-surface]) [data-tab-face='line'].tab-line {
+  color: var(--text-color-ink);
+  box-shadow: var(--shadow-nav-bar-under);
+}
 :root:not([data-public-surface]) [data-segmented-track] {
-  background-color: var(--color-well);
-  box-shadow: var(--shadow-well);
+  gap: var(--spacing-item);
+  padding: 0;
+  border-color: transparent;
+  border-radius: 0;
+  background-color: transparent;
+  box-shadow: none;
+}
+:root:not([data-public-surface]) [data-segmented-track] > [role='radiogroup'] {
+  gap: var(--spacing-item);
+}
+:root:not([data-public-surface]) [data-tab-face='pill'] {
+  height: var(--spacing-control-md);
+  border-color: transparent;
+  border-radius: var(--radius-control);
+  color: var(--color-link);
+  background-color: transparent;
+  box-shadow: none;
+  transition-property: var(--transition-property-tint);
+}
+:root:not([data-public-surface]) [data-tab-face='pill']:not(:disabled):hover {
+  color: var(--color-link);
+  background-color: var(--color-nav-hover);
+}
+:root:not([data-public-surface]) [data-tab-face='pill']:not(:disabled):active {
+  background-color: var(--color-nav-pressed);
+}
+:root:not([data-public-surface])
+  [data-tab-face='pill']:is([aria-selected='true'], [aria-checked='true'], [data-current]) {
+  color: var(--color-link);
+  background-color: var(--color-pill-selected);
 }

@@ -27,7 +27,7 @@ const TRACK_SHAPE = {
   cell: 'rounded-mark h-2 w-30',
   bar: 'rounded-mark h-2',
   score: 'rounded-mark h-2 min-w-24',
-  progress: 'rounded-full h-1.5',
+  progress: 'rounded-full h-1.5 app:h-1 app:rounded-none app:bg-progress-track',
 } as const;
 
 type TrackSemantics =
