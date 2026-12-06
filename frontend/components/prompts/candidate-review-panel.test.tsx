@@ -18,7 +18,7 @@ const review: ComponentProps<typeof CandidateReviewPanel>['review'] = {
   clearNotice: vi.fn(),
 };
 
-const selection = { picked: new Set<string>(), setPicked: vi.fn(), selected: [] };
+const selection = { isPicked: () => false, toggle: vi.fn(), setAll: vi.fn(), selected: [] };
 
 it('says it is loading, then explains an empty or expired batch', async () => {
   const view = (loading: boolean) => (
