@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 
 import { EngineMark, type EngineKey } from '@/components/ui/engine-mark';
-import { ArrowRight } from '@/lib/icons';
+import { ArrowRight, ArrowUp } from '@/lib/icons';
 import { cn } from '@/lib/utils';
 
 import './cards.css';
@@ -58,8 +58,11 @@ export function QuestionCards({ questions }: Readonly<{ questions: readonly stri
   return (
     <ul className="cl-qlist" data-cols={cols}>
       {questions.map((question) => (
-        <li key={question}>
+        <li key={question} className="cl-qcard">
           <p className="cl-qcard-q">{question}</p>
+          <span className="cl-qcard-send" aria-hidden>
+            <ArrowUp />
+          </span>
         </li>
       ))}
     </ul>
