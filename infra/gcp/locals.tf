@@ -33,6 +33,8 @@ locals {
     TAVILY_API_KEY                           = "citeladder-tavily-api-key"
     INTEGRATION_MICROSOFT_CLIENT_ID          = "citeladder-bing-oauth-client-id"
     INTEGRATION_MICROSOFT_CLIENT_SECRET      = "citeladder-bing-oauth-client-secret"
+    SLACK_CLIENT_ID                          = "citeladder-slack-client-id"
+    SLACK_CLIENT_SECRET                      = "citeladder-slack-client-secret"
     DATAFORSEO_API_LOGIN                     = "citeladder-dataforseo-login"
     DATAFORSEO_API_PASSWORD                  = "citeladder-dataforseo-password"
     BILLING_RAZORPAY_KEY_SECRET              = "citeladder-razorpay-key-secret"
