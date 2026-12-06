@@ -33,6 +33,7 @@ export async function persistedSearchPageQuality(
     .where('granularity', '=', p.TRAFFIC_DEFAULT_GRANULARITY)
     .where('window_start', '<=', sql<Date>`${window.start}::date`)
     .where('window_end', '>=', sql<Date>`${window.start}::date`)
+    .orderBy('window_end', 'desc')
     .orderBy('created_at', 'desc')
     .orderBy('id', 'desc')
     .executeTakeFirst();

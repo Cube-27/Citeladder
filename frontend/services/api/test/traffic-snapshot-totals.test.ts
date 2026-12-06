@@ -4,6 +4,8 @@ import { policy } from '../src/config.ts';
 import { GscAccum, sourceFields } from '../src/traffic/accumulators.ts';
 import { refreshTrafficSnapshot } from '../src/traffic/snapshot.ts';
 import { TaskCancelledError } from '../src/queue/executor.ts';
+import { persistedSearchPageQuality } from '../src/traffic/search-quality.ts';
+import { addDays, inclusiveDays } from '../src/calendar-days.ts';
 import { Fixtures, testDatabase } from './support.ts';
 import { importSeed, metric, task, tenant, WINDOW, type Tenant } from './traffic-fixtures.ts';
 
@@ -171,6 +173,46 @@ describe('traffic snapshot totals', () => {
       .where('granularity', '=', 'day')
       .executeTakeFirstOrThrow();
     expect((week.metrics as { totals: { clicks: number } }).totals.clicks).toBe(5);
+  });
+
+  it('reads Search Console page quality from the day snapshot reaching furthest, not the newest narrow one', async () => {
+    const snapshot = async (start: string, end: string, createdAt: string) => {
+      const days = Array.from({ length: inclusiveDays(start, end) }, (_, i) => ({
+        day: addDays(start, i),
+        revision: 1,
+        flags: [],
+        not_yet_reported: false,
+      }));
+      await db
+        .insertInto('traffic_snapshots')
+        .values({
+          id: crypto.randomUUID(),
+          workspace_id: t.workspaceId,
+          project_id: t.projectId,
+          window_start: start,
+          window_end: end,
+          granularity: 'day',
+          coverage: JSON.stringify({ analytics_quality: { gsc_page_daily: days } }),
+          formula_version: 'test',
+          normalization_version: 'test',
+          created_at: new Date(createdAt),
+        })
+        .execute();
+    };
+    await snapshot('2026-07-01', '2026-07-23', '2026-07-24T00:00:00Z');
+    await snapshot('2026-07-15', '2026-07-21', '2026-07-25T00:00:00Z');
+    const quality = await persistedSearchPageQuality(db, t, {
+      start: '2026-07-20',
+      end: '2026-07-25',
+    });
+    expect(quality.map((q) => [q.day, q.revision, q.not_yet_reported])).toEqual([
+      ['2026-07-20', 1, false],
+      ['2026-07-21', 1, false],
+      ['2026-07-22', 1, false],
+      ['2026-07-23', 1, false],
+      ['2026-07-24', null, true],
+      ['2026-07-25', null, true],
+    ]);
   });
 
   it('retains at most twice the provenance limit of row ids however many rows fold into one key', () => {
