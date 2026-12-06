@@ -52,6 +52,7 @@
   --color-tray: var(--ramp-grey-23_9);
   --text-color-ink-soft: var(--ramp-grey-78_6);
   --text-color-faint: var(--ramp-grey-56_6);
+  --shadow-list: var(--shadow-pop);
 }
 
 :root:not([data-public-surface]) {
@@ -165,6 +166,15 @@
   --spacing-check: 20px;
   --focus-width: 2px;
   --focus-offset: 0px;
+  --table-head-height: var(--spacing-table-head);
+  --spacing-table-head: 44px;
+  --spacing-table-cell-y: 12px;
+  --color-row-hover: var(--color-state-fill);
+  --shadow-list: 0 1px 6px var(--ramp-bd-secondary-70-a20);
+  --spacing-list-block: 8px;
+  --spacing-list-item-x: 16px;
+  --spacing-list-min: 256px;
+  --spacing-list-group-gap: 16px;
 }
 
 @media (min-width: 768px) {

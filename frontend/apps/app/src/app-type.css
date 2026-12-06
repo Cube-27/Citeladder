@@ -14,7 +14,7 @@
   --text-eyebrow--letter-spacing: 0;
   --text-table-head: var(--text-body);
   --text-table-head--line-height: var(--text-body--line-height);
-  --text-table-head--font-weight: var(--weight-regular);
+  --text-table-head--font-weight: var(--weight-semibold);
   --text-table-head--letter-spacing: 0;
   --text-code: var(--text-caption);
   --text-code--line-height: var(--text-caption--line-height);
