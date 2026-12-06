@@ -217,14 +217,12 @@ describe('authenticated interaction primitives', () => {
     ).toThrow('Checkbox requires a visible label or aria-label.');
   });
 
-  it('moves and selects card radios with the arrow keys', async () => {
+  it('moves and selects radios with the arrow keys', async () => {
     const user = userEvent.setup();
     function Harness() {
       const [value, setValue] = useState<'one' | 'two'>('one');
       return (
         <RadioGroup
-          variant="cards"
-          columns={2}
           value={value}
           onValueChange={setValue}
           ariaLabel="Choice"

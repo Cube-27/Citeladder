@@ -160,7 +160,7 @@ describe('OnboardingScreen', () => {
         competitors: [],
         warnings: ['research_degraded', 'competitors_not_found'],
       },
-      message: 'No competitors were confirmed.',
+      message: 'Some details could not be found. Add them in the next step.',
     },
     {
       label: 'failed research',

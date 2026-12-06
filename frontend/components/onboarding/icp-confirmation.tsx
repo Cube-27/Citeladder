@@ -4,6 +4,7 @@ import { FieldGroup } from '@/components/ui/checklist-field';
 import { Input } from '@/components/ui/input';
 import { Stack } from '@/components/ui/layout';
 import { RadioGroup } from '@/components/ui/radio-group';
+import { SegmentedControl } from '@/components/ui/tabs';
 import type { DiscoveryProfile } from '@/lib/api/brand-discoveries';
 import { BUYER_TYPE_CHOICES, MARKET_SCOPE_CHOICES } from '@/lib/project/identity-facets';
 import { sentenceCaseStatus } from '@/lib/utils';
@@ -76,26 +77,22 @@ export function IcpAudience({ profile, onChange }: IcpPart) {
   return (
     <>
       <FieldGroup label="Who buys it">
-        <RadioGroup
-          variant="cards"
-          columns={3}
+        <SegmentedControl
           ariaLabel="Who buys it"
           value={profile.business_type ?? ''}
           options={BUYER_TYPE_CHOICES}
-          onValueChange={(value) => {
+          onChange={(value) => {
             if (value) update('business_type', value);
           }}
         />
       </FieldGroup>
 
       <FieldGroup label="Where they buy it">
-        <RadioGroup
-          variant="cards"
-          columns={2}
+        <SegmentedControl
           ariaLabel="Where they buy it"
           value={profile.market_scope ?? ''}
           options={MARKET_SCOPE_CHOICES}
-          onValueChange={(value) => {
+          onChange={(value) => {
             if (value) update('market_scope', value);
           }}
         />
