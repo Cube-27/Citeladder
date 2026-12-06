@@ -96,8 +96,10 @@ export async function releaseOwnedLeases(
       .select(['id', 'workspace_id'])
       .where('lease_owner', '=', owner)
       .where('status', 'in', leasedStatuses)
-      .$if(task !== undefined, (query) =>
-        query.where('id', '=', task!.id).where('workspace_id', '=', task!.workspace_id),
+      .$call((query) =>
+        task
+          ? query.where('id', '=', task.id).where('workspace_id', '=', task.workspace_id)
+          : query,
       )
       .forUpdate()
       .skipLocked()

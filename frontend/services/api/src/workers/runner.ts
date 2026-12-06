@@ -425,7 +425,7 @@ async function within<T>(work: Promise<T>, ms: number): Promise<T | typeof OVERR
 export async function tickAndDrain(
   owners: { lanes: RunnerLane[]; periodic: RunnerLane[] },
   options: DrainOptions,
-  exclusive: Exclusive = (drain) => drain(),
+  exclusive: Exclusive = (drain) => drain(options.signal),
 ) {
   const failures = await runPeriodic(owners.periodic, options);
   let tasks = 0;
