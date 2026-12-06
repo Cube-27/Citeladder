@@ -12,6 +12,7 @@ export const POST_CONTENT_OPTIMIZATION: BlogPost = {
     'The pages AI engines already cite for your buyers’ questions show which content to improve and which to create. Here is the sourced practice and the CiteLadder workflow, step by step.',
   image: '/blog/editorial/article-content-optimization.png',
   date: '2026-11-10',
+  dateModified: '2026-12-06',
   readTime: '12 min read',
   author: PRODUCT_HEAD.name,
   authorRole: PRODUCT_HEAD.role,
@@ -313,7 +314,7 @@ export const POST_CONTENT_OPTIMIZATION: BlogPost = {
     },
     {
       type: 'paragraph',
-      text: 'Review it like any draft. Edit sections yourself or ask the Agent to change one part. Every edit, yours or the Agent’s, is saved as a new revision, so you can compare versions and bring an earlier one back. When it is ready, copy it or export it as Markdown into your CMS.',
+      text: 'Review it like any draft. Edit sections yourself or ask the Agent to change one part. Every edit, yours or the Agent’s, is saved as a new revision, so you can compare versions and bring an earlier one back. When it is ready, copy it or export it as Markdown into your CMS. With WordPress.com or Webflow connected, the Agent can save it there as a draft once you approve its card, or straight away for a tool you always allow.',
     },
     {
       type: 'paragraph',
@@ -396,7 +397,7 @@ export const POST_CONTENT_OPTIMIZATION: BlogPost = {
     { type: 'subheading', text: 'Does CiteLadder edit or publish my pages?' },
     {
       type: 'paragraph',
-      text: 'No. CiteLadder finds the gaps, and the Agent drafts new pages and edits for your review. Your team publishes through its own process and marks the work implemented.',
+      text: 'No. CiteLadder finds the gaps, and the Agent drafts new pages and edits for your review. With WordPress.com or Webflow connected, it can save a draft there after you approve it, but it never publishes. Your team publishes through its own process and marks the work implemented.',
     },
     { type: 'subheading', text: 'Which AI engines does CiteLadder measure?' },
     {

@@ -164,7 +164,7 @@ Practical points:
 - **Allow time for changes.** OpenAI notes that its search systems need time to adjust after a robots.txt update. Its crawler page gives the current estimate.
 - **Verify, then decide on IP rules.** OpenAI publishes a separate IP list for each of its crawlers, linked from its crawler page. Anthropic links its list from its help page. Anthropic warns that blocking its IP addresses may not work correctly, because it stops Anthropic from reading your robots.txt file.
 
-CiteLadder can check which of these crawlers your robots.txt allows. It can also show how your brand appears in ChatGPT, Claude and Gemini answers.
+CiteLadder can check which of these crawlers your robots.txt allows. It can also show how your brand appears in ChatGPT, Claude, Gemini, Perplexity, Grok, Bing AI Mode, Meta AI, Google AI Overviews and Google AI Mode answers.
 
 ## Frequently asked questions
 

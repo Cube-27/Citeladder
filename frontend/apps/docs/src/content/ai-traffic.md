@@ -3,7 +3,7 @@ title: 'AI Traffic'
 description: 'Read crawler requests, AI referral sessions and coverage, and configure customer-operated crawl logs.'
 group: 'Measure and understand'
 order: 145
-updated: '2026-11-29'
+updated: '2026-12-06'
 ---
 
 AI Traffic separates crawler **requests**, GA4 referral **sessions** and citations
@@ -18,7 +18,13 @@ Overview shows each signal's units and freshness. Crawlers breaks recognized bot
 down by purpose, verification, response status, folder and resource. Referrals
 keeps the saved GA4 source/medium report's range and interval controls, with
 Overview, Sources and Landing pages views. Sources show key events as configured
-in your GA4, engagement rate, transactions and revenue in the property's currency.
+in your GA4, engagement rate, transactions and revenue in the property's currency,
+then **Attributed revenue** and **Attributed key events**, which follow your
+property's attribution model, so an AI visit that converted later through another
+channel still counts. Landing pages add **Purchase revenue**; days imported before
+it was collected read as unavailable, not zero. Visits GA4 files under its
+`ai-assistant` medium count as AI referrals; a recognized source keeps its own
+name, such as ChatGPT, and an unknown one counts as other.
 Overview compares AI referrals, Organic Search and all other sessions across the
 whole property. Landing pages include only project-owned hosts and disclose
 unattributed sessions and excluded hosts. Activity shows sanitized requests
@@ -26,11 +32,13 @@ within retention and exports the selected filters.
 
 **Website → Page explorer** lists every page with its Search Console clicks,
 impressions and position, GA4 organic sessions, AI referral sessions and key
-events, tracked citations, open Site Health issues and crawler requests. Each
+events, purchase revenue, tracked citations, open Site Health issues and crawler
+requests. Each
 measure shows its own coverage and availability. Narrow it by range, signal (for
 example **Has search clicks** or **Cited in AI answers**), folder, resource class
 and verification, sort by any column, page through saved results or export
-matching rows as CSV.
+matching rows as CSV. [Commerce](/commerce/#read-the-products-table) shows
+the same GA4 revenue per product.
 Open a path from Page explorer, referral landing pages, crawler drill-downs or Site Health
 to see its first and last crawl, first referral, citation dates and links to each
 owning view. Query strings and fragments are excluded from path identity.

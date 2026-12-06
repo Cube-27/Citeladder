@@ -12,7 +12,7 @@ export const POST_CHATGPT_SHOPPING: BlogPost = {
     'ChatGPT answers shopping questions with product carousels. Here is what each card carries, why fields go missing, and how CiteLadder turns cards and answer text into per-product metrics.',
   image: '/blog/editorial/article-citations.png',
   date: '2026-11-11',
-  dateModified: '2026-12-05',
+  dateModified: '2026-12-06',
   readTime: '9 min read',
   author: PRODUCT_HEAD.name,
   authorRole: PRODUCT_HEAD.role,
@@ -108,7 +108,7 @@ export const POST_CHATGPT_SHOPPING: BlogPost = {
           {
             step: '01',
             title: 'Catalog',
-            desc: 'Import a Shopify storefront, a Merchant Center feed or a CSV, or use products found on your site.',
+            desc: 'Import a Shopify storefront, a BigCommerce store, a Merchant Center account or feed, or a CSV, or use products found on your site.',
           },
           {
             step: '02',
@@ -244,9 +244,9 @@ export const POST_CHATGPT_SHOPPING: BlogPost = {
       items: [
         'Product ratings, because the cards we tested carried none.',
         'Shopping carousels on Google’s AI surfaces. Carousels are read from ChatGPT; other engines are read from the answer text.',
-        'Sales, orders or revenue. For visits from AI assistants, use GA4 referral data.',
+        'Sales outside GA4. Product revenue counts the GA4 item purchases from AI-referral visits, matched to a product by its SKU, and reads unavailable without GA4 ecommerce data.',
         'Charts over time. Figures cover the window you choose; the Shopping overview adds each brand’s and product’s visibility change against the previous period of the same length, when both periods have answers measured with the same settings.',
-        'A live connection to Shopify or Merchant Center. Imports are files or a public storefront URL, run again when your catalog changes.',
+        'A live connection to Shopify. A Shopify import reads the public storefront and runs again when you import; a Merchant Center account or a BigCommerce store connects once and syncs again.',
       ],
     },
     { type: 'heading', text: 'Frequently asked questions' },
@@ -268,7 +268,7 @@ export const POST_CHATGPT_SHOPPING: BlogPost = {
     { type: 'subheading', text: 'Do I need a Shopify app?' },
     {
       type: 'paragraph',
-      text: 'No. CiteLadder imports a public Shopify storefront by its URL, a Merchant Center feed file or a CSV, and can use products found on your site. There is no app to install.',
+      text: 'No. CiteLadder imports a public Shopify storefront by its URL, a Merchant Center feed file or a CSV, and can use products found on your site. There is no app to install. A BigCommerce store connects with an API token, and a Merchant Center account through Google sign-in.',
     },
     {
       type: 'richParagraph',

@@ -3,7 +3,7 @@ title: 'Commerce and AI Shelf'
 description: 'See how AI answers recommend your products: the Shopping overview, the Products table, each product page, catalog import and shopping prompts.'
 group: 'Measure and understand'
 order: 170
-updated: '2026-12-05'
+updated: '2026-12-06'
 ---
 
 Commerce shows how AI answers recommend your products and your competitors' products. Open **Commerce** in the sidebar: **Overview** is the Shopping overview, and **Products** is the table of every product with its own page.
@@ -16,6 +16,8 @@ Site Health crawls fill the catalog for businesses that sell a product catalog. 
 
 - **Shopify store:** enter your store's domain (your own site or its `myshopify.com` address). CiteLadder reads the store's public product list; no app install or sign-in is needed. Variants become a price range, the first image is the product image, and the product type and tags become categories. The public list carries no currency, so set it afterwards if you need it.
 - **Merchant Center feed:** upload a feed file (CSV, TSV, XML or JSON) with Google's field names. Items that share an `item_group_id` become one product with a price range, `product_type` becomes the category path, and prices such as `59.00 EUR` are read with their currency. Ambiguous prices, such as `$59` or `1,299.00`, are rejected rather than guessed.
+- **BigCommerce store:** an owner or admin first connects the store in **Settings → Integrations** with its store hash and an API account token. The token is tested against the store, stored encrypted and never shown again. The BigCommerce tab then reads the whole visible catalog: products, variants, images, brands and the category tree. Applying the import links the store to this project; a store belongs to one project. The tab then shows the last sync's added, updated, unchanged and rejected counts and **Re-sync**, which imports the store again and keeps out the categories you cleared.
+- **Merchant Center account:** choose **Connect Merchant Center** in the Google card in **Settings → Integrations** and map an account to the project. Each sync imports the account's products into the catalog and reads each product's status and item issues by country. Connecting asks Google for Merchant Center access only; Search Console and Google Analytics access are unchanged.
 - **CSV:** download the sample, fill it in and upload it. `title` and `brand` are required; `description`, `price`, `currency`, `link`, `image_link`, `category`, `sku` and `gtin` are optional. Write a category as a path, `Shoes > Running`, and separate several with `|`.
 
 The feed and CSV options each offer a **Download sample CSV** in the format they read. Files must be UTF-8: a file saved in another encoding is refused before anything is imported, so save it as CSV UTF-8 and upload it again.
@@ -55,8 +57,12 @@ Choose **Edit product** on a product's page or row to change its name, brand, de
 | Description length | Characters in the catalog description                                                        |
 | Category depth     | Levels in the product's deepest catalog category path                                        |
 | Images             | Images the catalog source lists; unknown when the source doesn't say                         |
+| Purchase revenue   | Revenue GA4 recorded for the product's SKUs from AI-referral visits in the window            |
+| Issues             | Merchant Center item issues from the latest sync                                             |
 
-A product counts once per answer, at its best place. Win rate only counts answers the product appears in, so a product named in 3% of answers can still win a third of those. A recommendation in prose or an unordered list has no place, so position and win rate can be unavailable even when a product appears. With no answer in scope, visibility is unavailable rather than zero. Branded comparison prompts stay out of these numbers, because they name your brand by design.
+A product counts once per answer, at its best place. Win rate only counts answers the product appears in, so a product named in 3% of answers can still win a third of those. A recommendation in prose or an unordered list has no place, so position and win rate can be unavailable even when a product appears. With no answer in scope, visibility is unavailable rather than zero.
+
+**Purchase revenue** counts GA4 item purchases from sessions that AI Referrals classes as AI visits, matched to a product by its SKU or a variant SKU, in your GA4 property's currency. It reads unavailable, not zero, when GA4 is not connected, a day in the window is incomplete, the currency is mixed, or the product has no SKU of its own; a SKU two products share counts for neither. A product measured with no sales shows 0. **Issues** is empty until Merchant Center has synced and for products the latest sync didn't list; filter to products with issues from the strip. Branded comparison prompts stay out of these numbers, because they name your brand by design.
 
 ## ChatGPT shopping carousels
 
@@ -69,7 +75,8 @@ Choose a row to open the product's page: its brand, image, description and link,
 - **Competing products:** products named in the same answers, with how often each ranked above this one;
 - **Merchants**, **Sources** (the pages those answers cited) and **Query fan-outs** (the searches those answers ran);
 - **Prompts:** visibility, win rate and position per prompt;
-- **Answers:** each answer it appeared in, marked won, lost or unranked, opening the full answer.
+- **Answers:** each answer it appeared in, marked won, lost or unranked, opening the full answer;
+- **Merchant Center:** for your own products, each offer's approved, pending and disapproved destinations and its item issues with severity, attribute and countries, from the latest sync.
 
 For your own products, the page also holds setup: the product's open Actions with **Work with agent**, competitor discovery and review, and hero-product prompts. Discovered competitors do not enter measurement until you approve them. A category's page holds its competitors and its shopping prompts. **Back to Products** returns to the table with your filters.
 

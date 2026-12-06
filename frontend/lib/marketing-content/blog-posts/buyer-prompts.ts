@@ -13,7 +13,7 @@ export const POST_BUYER_PROMPTS: BlogPost = {
   image: '/blog/editorial/article-prompts.png',
   cardImage: '/blog/editorial/article-prompts.svg',
   date: '2026-09-28',
-  dateModified: '2026-11-30',
+  dateModified: '2026-12-06',
   readTime: '9 min read',
   author: PRODUCT_HEAD.name,
   authorRole: PRODUCT_HEAD.role,
@@ -140,7 +140,8 @@ export const POST_BUYER_PROMPTS: BlogPost = {
         },
         {
           title: 'Personas',
-          description: 'Which buyer roles from step 1 the questions are balanced across.',
+          description:
+            'Which buyer roles from step 1 the questions are balanced across. Insights can then narrow its results to one persona’s questions.',
         },
         {
           title: 'Search data',
