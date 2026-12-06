@@ -54,7 +54,7 @@ export function GenerateErrorAlert({
       return (
         <Notice tone="warning">
           The daily AI limit for this workspace is used up.
-          {retryAfter ? ` It resets at ${resetTime(retryAfter)}.` : ''}
+          {retryAfter ? ` It resets at ${resetTime(error, retryAfter)}.` : ''}
         </Notice>
       );
     return (
@@ -78,8 +78,13 @@ export function GenerateErrorAlert({
   return <Notice kind="mutation" error={error} act={action} />;
 }
 
-function resetTime(seconds: number) {
-  return new Date(Date.now() + seconds * 1000).toLocaleTimeString([], {
+const resets = new WeakMap<object, number>();
+
+function resetTime(error: unknown, seconds: number) {
+  const key = typeof error === 'object' && error !== null ? error : null;
+  const at = (key && resets.get(key)) ?? Date.now() + seconds * 1000;
+  if (key) resets.set(key, at);
+  return new Date(at).toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
   });
