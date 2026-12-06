@@ -252,6 +252,7 @@ const API_ERROR_CODES = [
   'workspace_member_not_found',
   'workspace_owner_required',
   'workspace_role_forbidden',
+  'workspace_usage_limit_exceeded',
 ] as const;
 
 export type ApiErrorCode = (typeof API_ERROR_CODES)[number];

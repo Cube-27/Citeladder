@@ -138,6 +138,7 @@ export function DiscoveryStage({
   const failed = discovery.discovery?.status === 'failed';
   const errorCode = discovery.discovery?.error_code ?? '';
   const canRerun = warnings.some((code) => RERUN_WARNINGS.has(code));
+  const missing = warnings.some((code) => MISSING_WARNINGS.has(code));
   const rerun = (
     <Button variant="secondary" onClick={onRerun} disabled={discovery.isRunning}>
       Run discovery again
@@ -160,7 +161,7 @@ export function DiscoveryStage({
         </div>
         {found.length > 0 ? <StepFindings title="Found so far" items={found} /> : null}
       </StepColumns>
-      {!failed && warnings.length > 0 ? (
+      {!failed && missing ? (
         <Notice tone="warning" action={canRerun ? rerun : undefined}>
           Some details could not be found. Add them in the next step.
         </Notice>
@@ -374,6 +375,7 @@ function CompletionStateAlert({ failed }: Readonly<{ failed: boolean }>) {
 }
 
 const RERUN_WARNINGS = new Set(['research_degraded', 'competitors_not_found']);
+const MISSING_WARNINGS = new Set(['competitors_not_found', 'insufficient_evidence']);
 const SITE_FAILURES = new Set(['invalid_url', 'site_not_found', 'ssrf_blocked', 'out_of_scope']);
 
 function FailureRecovery({

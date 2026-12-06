@@ -2,6 +2,7 @@ import { budget } from '../abuse/usage.ts';
 import { resolveSkillsDirectory } from '../config/skill-inputs.ts';
 import { policy } from '../config.ts';
 import { resolveSettingSpec, type SettingSource } from '../config/settings.ts';
+import { developmentEmail } from '../auth/development-account.ts';
 
 export function agentSettings(env: SettingSource = process.env) {
   const specs = policy.models.gateway;
@@ -11,7 +12,7 @@ export function agentSettings(env: SettingSource = process.env) {
     executionTimeoutSeconds: Number(setting('execution_timeout_seconds')),
     leaseSeconds: Number(setting('lease_seconds')),
     leaseMarginSeconds: Number(setting('lease_margin_seconds')),
-    devEmail: String(resolveSettingSpec(policy.settings.dev_login_email, env)).trim().toLowerCase(),
+    devEmail: developmentEmail(env),
     devPasswordConfigured:
       policy.development_env_names.includes(
         String(resolveSettingSpec(policy.settings.app_env, env)).trim().toLowerCase(),

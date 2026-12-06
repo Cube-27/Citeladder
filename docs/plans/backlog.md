@@ -227,6 +227,13 @@ Build these before enabling them:
   Review the amounts, the 30-day window and whether they become plan
   entitlements after the billing launch.
 
+- Daily AI-call limits as workspace grants (owner, 2026-12-06): the per-workspace
+  `agent_call_limit` and `prompt_judge_calls_per_workspace_daily` budgets in
+  [abuse.ts](../../frontend/services/api/src/config/abuse.ts) become
+  entitlement-owned and issued through the workspace billing script like other
+  grants. Until then only the dev account is exempt
+  ([development-account.ts](../../frontend/services/api/src/auth/development-account.ts)).
+
 Owners: [Billing and entitlements](../billing-entitlements.md),
 [billing provider readiness](../billing-provider-readiness.md) and the
 [billing decision log](../billing-decisions.md).
