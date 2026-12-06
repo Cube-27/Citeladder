@@ -133,7 +133,9 @@ export function DiscoveryStage({
   actions: StageActions;
 }>) {
   const found = discoveryResults(discovery.discovery);
-  const warnings = discovery.discovery?.warnings ?? [];
+  const warnings = (discovery.discovery?.warnings ?? []).filter(
+    (code) => !SILENT_WARNINGS.has(code),
+  );
   const failed = discovery.discovery?.status === 'failed';
   const errorCode = discovery.discovery?.error_code ?? '';
   const rerunWarning = failed ? undefined : warnings.find((code) => RERUN_WARNINGS.has(code));
@@ -367,6 +369,7 @@ function CompletionStateAlert({ failed }: Readonly<{ failed: boolean }>) {
   return null;
 }
 
+const SILENT_WARNINGS = new Set(['conflicting_evidence']);
 const RERUN_WARNINGS = new Set(['research_degraded', 'competitors_not_found']);
 const SITE_FAILURES = new Set(['invalid_url', 'site_not_found', 'ssrf_blocked', 'out_of_scope']);
 
@@ -407,7 +410,6 @@ function warningMessage(code: string): string {
     competitors_not_found: 'No competitors were confirmed.',
     external_research_unavailable: PARTIAL_RESEARCH,
     external_research_no_results: PARTIAL_RESEARCH,
-    conflicting_evidence: 'Sources disagreed about this business.',
     insufficient_evidence: 'Too little evidence to confirm this business.',
     site_health_deferred: 'The Website review was not started.',
   };

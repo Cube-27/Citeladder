@@ -617,7 +617,6 @@ describe('OnboardingScreen', () => {
     const createProject = await screen.findByRole('button', { name: 'Create project' });
     expect(createProject).toBeDisabled();
 
-    await user.click(screen.getByRole('radio', { name: 'Other' }));
     await user.type(screen.getByLabelText(/describe what you sell/i), 'mattress brand');
     expect(createProject).toBeEnabled();
   });

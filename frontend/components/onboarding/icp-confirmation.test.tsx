@@ -80,7 +80,6 @@ describe('IcpConfirmation', () => {
       expect(screen.getByRole('radio', { name })).toBeVisible();
     }
     expect(screen.queryByRole('radio', { name: 'Three' })).toBeNull();
-    expect(screen.getByRole('radio', { name: 'None of these' })).toBeVisible();
   });
 
   it('never shows a discovered category as the raw stored token', () => {
@@ -121,17 +120,6 @@ describe('IcpConfirmation', () => {
     );
   });
 
-  it('names the way out for what it is when there is nothing to reject', () => {
-    render(
-      <IcpConfirmation
-        profile={profile({ category: '', category_aliases: [] })}
-        onChange={vi.fn()}
-      />,
-    );
-
-    expect(screen.getByRole('radio', { name: 'Other' })).toBeVisible();
-  });
-
   it('offers one regional choice and keeps every choice on screen after selection', async () => {
     const onChange = vi.fn();
     const { rerender } = render(<IcpConfirmation profile={profile()} onChange={onChange} />);
@@ -149,31 +137,20 @@ describe('IcpConfirmation', () => {
     expect(screen.getByText('What you sell')).toBeVisible();
   });
 
-  it('reveals a text field only when the suggestions are rejected', async () => {
-    render(<IcpConfirmation profile={profile()} onChange={vi.fn()} />);
-
-    expect(screen.queryByLabelText(/describe what you sell/i)).toBeNull();
-    await userEvent.click(screen.getByRole('radio', { name: 'None of these' }));
-    expect(screen.getByLabelText(/describe what you sell/i)).toBeVisible();
-  });
-
-  it('drops the rejected suggestion so it cannot be submitted silently', async () => {
+  it('stores a typed category in place of the suggestion', async () => {
     const onChange = vi.fn();
     const { rerender } = render(<IcpConfirmation profile={profile()} onChange={onChange} />);
-    expect(hasConfirmedIcp(profile())).toBe(true);
-
-    await userEvent.click(screen.getByRole('radio', { name: 'None of these' }));
-
-    expect(onChange).toHaveBeenCalledWith(expect.objectContaining({ category: '' }));
-    const rejected = profile({ category: '' });
-    rerender(<IcpConfirmation profile={rejected} onChange={onChange} />);
-    expect(hasConfirmedIcp(rejected)).toBe(false);
 
     const field = screen.getByLabelText(/describe what you sell/i);
     expect(field).toHaveValue('');
     await userEvent.type(field, 'x');
     expect(onChange).toHaveBeenLastCalledWith(expect.objectContaining({ category: 'x' }));
-    expect(hasConfirmedIcp(profile({ category: 'x' }))).toBe(true);
+
+    rerender(<IcpConfirmation profile={profile({ category: 'x' })} onChange={onChange} />);
+    expect(screen.getByLabelText(/describe what you sell/i)).toHaveValue('x');
+    expect(
+      screen.getByRole('radio', { name: 'Product feed management platform' }),
+    ).not.toBeChecked();
   });
 
   it('switches category with one click', async () => {

@@ -13,7 +13,6 @@ export function hasConfirmedIcp(profile: DiscoveryProfile | null): profile is Di
 }
 
 const MAX_CATEGORY_CHOICES = 3;
-const OTHER_CATEGORY = '__other__';
 
 function categoryChoices(profile: DiscoveryProfile): string[] {
   const seen = new Set<string>();
@@ -39,48 +38,32 @@ type IcpPart = Readonly<{
 }>;
 
 export function IcpCategory({ profile, onChange, note }: IcpPart & Readonly<{ note?: string }>) {
-  const update = <K extends keyof DiscoveryProfile>(key: K, value: DiscoveryProfile[K]) =>
-    onChange({ ...profile, [key]: value });
-
   const [choices] = useState(() => categoryChoices(profile));
-  const [isOther, setIsOther] = useState(() => !choices.includes(profile.category));
+  const setCategory = (category: string) => onChange({ ...profile, category });
+  const isChoice = choices.includes(profile.category);
 
   return (
     <FieldGroup label="What you sell" note={note}>
       <Stack gap="compact">
-        <RadioGroup
-          ariaLabel="What you sell"
-          value={isOther ? OTHER_CATEGORY : profile.category}
-          options={[
-            ...choices.map((option) => ({
+        {choices.length > 0 ? (
+          <RadioGroup
+            ariaLabel="What you sell"
+            value={isChoice ? profile.category : ''}
+            options={choices.map((option) => ({
               value: option,
               label: sentenceCaseStatus(option),
-            })),
-            {
-              value: OTHER_CATEGORY,
-              label: choices.length > 0 ? 'None of these' : 'Other',
-            },
-          ]}
-          onValueChange={(value) => {
-            if (value === OTHER_CATEGORY) {
-              setIsOther(true);
-              if (choices.includes(profile.category)) update('category', '');
-            } else {
-              setIsOther(false);
-              update('category', value);
-            }
-          }}
-        />
-        {isOther ? (
-          <Input
-            // oxlint-disable-next-line jsx-a11y/no-autofocus
-            autoFocus
-            aria-label="Describe what you sell"
-            value={choices.includes(profile.category) ? '' : profile.category}
-            onChange={(event) => update('category', event.target.value)}
-            placeholder="e.g. ecommerce implementation agency"
+            }))}
+            onValueChange={(value) => {
+              if (value) setCategory(value);
+            }}
           />
         ) : null}
+        <Input
+          aria-label="Describe what you sell"
+          value={isChoice ? '' : profile.category}
+          onChange={(event) => setCategory(event.target.value)}
+          placeholder="Or describe it, e.g. ecommerce implementation agency"
+        />
       </Stack>
     </FieldGroup>
   );
