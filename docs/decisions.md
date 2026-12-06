@@ -365,15 +365,17 @@ how to add or change an entry.
 
 [Design](design.md) holds the values; these are the rules behind them.
 
-- **AR-1 Look:** HeroUI's tokens, surfaces and controls (light neutrals, dark per AR-33, shadows,
-  control sizes, focus), keeping CiteLadder's corner radii, in the flat panel
-  look: Switzer as the sans face, the content column flush beside the sidebar,
-  cards drawn by a hairline with no shadow (2026-11-28, #1304, replacing Inter
-  and the inset panel). The HeroUI move changes layout and styling only, never
-  behaviour (2026-11-26). **AR-2 Text:** body
-  and labels 14px, captions 13px and the page header 56px (2026-11-28, #1304); the
-  Agent chat's conversation is the one exception at 15px (2026-11-28); phone
-  fields stay 14px, accepting the iOS focus zoom (2026-11-27).
+- **AR-1 Look:** [BigDesign](https://bigcommerce.github.io/big-design)'s tokens and
+  control looks across the whole signed-in app, login and onboarding included,
+  with its primary blue as the default accent; Switzer stays the sans face, and
+  screens, layout and behaviour do not change (2026-12-06, replacing HeroUI and
+  the flat panel look). Text is neutral grey, never blue; segmented controls keep
+  a grey track with a white thumb; status marks stay tinted with their shape
+  icon; the current nav row has the blue bar and a light fill (2026-12-06).
+  **AR-2 Text:** body and labels 14px, captions 12px, headings at their earlier
+  sizes and no app text heavier than 500 (2026-12-06); the Agent chat's
+  conversation is the one exception at 15px (2026-11-28); phone fields stay
+  14px, accepting the iOS focus zoom (2026-11-27).
 - **AR-3 Metrics** sit in one strip with hairline dividers, never cards, with no
   meters, rings or bars in a cell. A strip is always one row, never wrapped into
   two (2026-11-25). A table may hold bars, all of one meter-column kind
