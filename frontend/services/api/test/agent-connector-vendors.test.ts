@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { testDatabase } from './support.ts';
 import { AgentFixtures } from './agent-support.ts';
 import { RecordedServer } from './connector-fixtures.ts';
@@ -6,6 +6,7 @@ import linear from './fixtures/connectors/linear-mcp.json' with { type: 'json' }
 import atlassian from './fixtures/connectors/atlassian-mcp.json' with { type: 'json' };
 import wordpress from './fixtures/connectors/wordpress-mcp.json' with { type: 'json' };
 import webflow from './fixtures/connectors/webflow-mcp.json' with { type: 'json' };
+import slack from './fixtures/connectors/slack-mcp.json' with { type: 'json' };
 import { TurnConnectors } from '../src/agent/connector-tools.ts';
 import {
   disconnectConnector,
@@ -13,6 +14,7 @@ import {
   setConnectorEnabled,
 } from '../src/connectors/grants.ts';
 import { completeSignIn, startSignIn } from '../src/connectors/sign-in.ts';
+import { grantToken } from '../src/connectors/tokens.ts';
 
 const atlassianScope =
   'read:me read:account offline_access read:jira:agent-interface search:jira:agent-interface write:jira:agent-interface read:confluence:agent-interface search:confluence:agent-interface write:confluence:agent-interface';
@@ -69,7 +71,10 @@ const vendors = [
 describe('Agent connector vendors against recorded servers', () => {
   const db = testDatabase();
   const fixtures = new AgentFixtures(db);
-  const clientIds = vendors.map((vendor) => vendor.recorded.registration.client_id);
+  const clientIds = [
+    ...vendors.map((vendor) => vendor.recorded.registration.client_id),
+    slack.registration.client_id,
+  ];
   const dropClients = async () => {
     const recorded = db
       .selectFrom('agent_connector_clients')
@@ -128,4 +133,62 @@ describe('Agent connector vendors against recorded servers', () => {
       expect(server.revoked).toEqual(['refresh-1', 'access-1']);
     },
   );
+
+  it("signs a member in to Slack with the app's own client and a user token, and refreshes with a rotated secret", async () => {
+    const member = await fixtures.scope();
+    const server = new RecordedServer(slack);
+    await setConnectorEnabled(db, { ...member, connectorId: 'slack', enabled: true });
+    const signIn = () =>
+      startSignIn(db, { ...member, connectorId: 'slack', returnTo: null, io: server.fetch });
+    vi.stubEnv('SLACK_CLIENT_ID', '');
+    await expect(signIn()).rejects.toMatchObject({ code: 'connector_sign_in_failed' });
+    vi.stubEnv('SLACK_CLIENT_ID', slack.registration.client_id);
+    vi.stubEnv('SLACK_CLIENT_SECRET', slack.registration.client_secret);
+    try {
+      const started = await signIn();
+      expect(new URL(started.url).searchParams.get('client_id')).toBe('slack-app-client');
+      await completeSignIn(db, {
+        ...server.authorize(started.url),
+        nonce: started.nonce,
+        io: server.fetch,
+      });
+      expect(server.registrations).toEqual([]);
+      expect(
+        (await listConnectors(db, member)).find((entry) => entry.id === 'slack')?.connection,
+      ).toMatchObject({ status: 'connected', read_tools: 1, write_tools: 1 });
+      const turn = await TurnConnectors.open(db, { scope: member, io: server.fetch });
+      const outcome = await turn.call(
+        'slack__slack_search_public',
+        { query: 'pricing' },
+        { signal: AbortSignal.timeout(5000), maxChars: 4000 },
+      );
+      await turn.close();
+      expect(outcome).toMatchObject({
+        status: 'completed',
+        text: '#seo: Pricing page FAQ ships Friday',
+      });
+      const row = await db
+        .selectFrom('agent_connector_grants')
+        .select(['id', 'token_revision'])
+        .where('workspace_id', '=', member.workspaceId)
+        .where('user_id', '=', member.userId)
+        .executeTakeFirstOrThrow();
+      await db
+        .updateTable('agent_connector_grants')
+        .set({ token_expires_at: new Date(Date.now() - 1000) })
+        .where('id', '=', row.id)
+        .execute();
+      server.clientSecret = 'rotated-secret';
+      vi.stubEnv('SLACK_CLIENT_SECRET', 'rotated-secret');
+      expect(
+        await grantToken(db, {
+          grantId: row.id,
+          workspaceId: member.workspaceId,
+          io: server.fetch,
+        }),
+      ).toEqual({ token: 'access-2', revision: row.token_revision + 1 });
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
 });

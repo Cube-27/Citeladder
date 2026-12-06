@@ -13,10 +13,12 @@ export type Recorded = Readonly<{
   authorization_server: {
     issuer: string;
     token_endpoint: string;
-    registration_endpoint: string;
+    registration_endpoint?: string;
     revocation_endpoint?: string;
   };
-  registration: { client_id: string };
+  registration: { client_id: string; client_secret?: string };
+  token_type?: string;
+  mcp_url?: string;
   initialize: unknown;
   tools: unknown[];
   results: Record<string, unknown>;
@@ -34,6 +36,7 @@ export class RecordedServer {
   readonly challenges = new Map<string, string>();
   readonly valid = new Set<string>();
   refreshes = 0;
+  clientSecret: string | null;
   refuseRefresh = false;
   issued = 0;
   rejectNext = false;
@@ -42,6 +45,7 @@ export class RecordedServer {
   readonly toolCalls: { name: string; arguments: unknown }[] = [];
   constructor(recorded: Recorded) {
     this.recorded = recorded;
+    this.clientSecret = recorded.registration.client_secret ?? null;
   }
   readonly fetch: ConnectorFetch = async (url, init) => {
     const { origin, pathname } = new URL(url);
@@ -58,7 +62,8 @@ export class RecordedServer {
     }
     if (at === server.token_endpoint || at === server.revocation_endpoint)
       return this.token(new URLSearchParams(body));
-    if (at === resource.resource) return this.mcp(method, body, new Headers(init.headers));
+    if (at === (this.recorded.mcp_url ?? resource.resource))
+      return this.mcp(method, body, new Headers(init.headers));
     return json({ error: 'not_found' }, 404);
   };
   authorize(authorizeUrl: string) {
@@ -73,7 +78,7 @@ export class RecordedServer {
     return {
       access_token: access,
       refresh_token: `refresh-${this.issued}`,
-      token_type: 'bearer',
+      token_type: this.recorded.token_type ?? 'bearer',
       expires_in: 3600,
     };
   }
@@ -82,6 +87,8 @@ export class RecordedServer {
       this.revoked.push(form.get('token') ?? '');
       return json({});
     }
+    if (form.get('client_secret') !== this.clientSecret)
+      return json({ error: 'invalid_client' }, 401);
     if (form.get('grant_type') === 'refresh_token') {
       this.refreshes++;
       if (this.refuseRefresh) return json({ error: 'invalid_grant' }, 400);

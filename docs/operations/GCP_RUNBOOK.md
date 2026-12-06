@@ -166,6 +166,7 @@ leaves checkout closed. The deploy refuses a name ending in `SECRET`,
 | `TAVILY_API_KEY` | keep | commerce research |
 | `JEV_API_KEY` | keep | prompt and internal-link quality judgments |
 | `BING_OAUTH_CLIENT_ID` / `BING_OAUTH_CLIENT_SECRET` | optional pair | Bing Webmaster Tools → Settings → API Access |
+| `SLACK_CLIENT_ID` / `SLACK_CLIENT_SECRET` | **new**, optional pair | Slack app → Basic Information; the Agent's Slack connector signs members in with it |
 | `DATAFORSEO_API_LOGIN` / `DATAFORSEO_API_PASSWORD` | **new**, optional pair | DataForSEO platform credentials; set both or neither |
 | `BILLING_RAZORPAY_KEY_SECRET` | **new**, optional | Razorpay API key secret for `BILLING_RAZORPAY_MODE`; required when the mode is not `disabled` |
 | `BILLING_RAZORPAY_WEBHOOK_SECRET` | **new**, optional | Razorpay webhook signing secret, never the API key secret; required when the mode is not `disabled` |
@@ -194,6 +195,7 @@ recovery runs in the runner.
 | Search Console | `https://app.citeladder.com/api/v1/integrations/oauth/gsc/callback` |
 | Analytics | `https://app.citeladder.com/api/v1/integrations/oauth/ga4/callback` |
 | Bing | `https://app.citeladder.com/api/v1/integrations/oauth/bing/callback` |
+| Slack (Agent connector) | `https://app.citeladder.com/api/v1/agent/connectors/oauth/callback` |
 
 The Google consent screen must be **published**, not in Testing, for public
 users. `webmasters.readonly` and `analytics.readonly` need Google's

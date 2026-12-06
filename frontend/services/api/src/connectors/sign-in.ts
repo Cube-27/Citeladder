@@ -11,7 +11,7 @@ import { integrationSecrets } from '../integrations/config.ts';
 import { discoverAuthorization, type Authorization } from './discovery.ts';
 import { connectorEnabled } from './grants.ts';
 import { connectorJson, ConnectorError, type ConnectorFetch } from './http.ts';
-import { encryptToken, requestTokens, saveGrant } from './tokens.ts';
+import { encryptToken, requestTokens, saveGrant, staticCredentials } from './tokens.ts';
 import { fetchToolList } from './tools.ts';
 
 const registration = z.object({
@@ -27,25 +27,16 @@ function callbackUrl() {
   return `${integrationSecrets().frontendUrl}${agentConnectors.callback_path}`;
 }
 
-async function registeredClient(
-  db: Database,
+type Credentials = Readonly<{ id: string; secret: string | null }>;
+
+async function registerDynamic(
   io: ConnectorFetch,
-  { connector, auth }: { connector: ConnectorConfig; auth: Authorization },
-) {
-  const redirectUri = callbackUrl();
-  const existing = await db
-    .selectFrom('agent_connector_clients')
-    .selectAll()
-    .where('connector_id', '=', connector.id)
-    .where('issuer', '=', auth.issuer)
-    .where('redirect_uri', '=', redirectUri)
-    .where('resource', '=', auth.resource)
-    .where('authorization_endpoint', '=', auth.authorizationEndpoint)
-    .where('token_endpoint', '=', auth.tokenEndpoint)
-    .orderBy('created_at', 'desc')
-    .limit(1)
-    .executeTakeFirst();
-  if (existing) return existing;
+  {
+    connector,
+    auth,
+    redirectUri,
+  }: { connector: ConnectorConfig; auth: Authorization; redirectUri: string },
+): Promise<Credentials> {
   if (!auth.registrationEndpoint)
     throw new ConnectorError('connector_sign_in_failed', 'The connector offers no registration');
   const { status, body } = await connectorJson(io, {
@@ -65,6 +56,34 @@ async function registeredClient(
   const parsed = registration.safeParse(body);
   if (status !== 201 && status !== 200) throw new ConnectorError('connector_sign_in_failed');
   if (!parsed.success) throw new ConnectorError('connector_protocol', 'Invalid registration');
+  return { id: parsed.data.client_id, secret: parsed.data.client_secret ?? null };
+}
+
+async function registeredClient(
+  db: Database,
+  io: ConnectorFetch,
+  { connector, auth }: { connector: ConnectorConfig; auth: Authorization },
+) {
+  const redirectUri = callbackUrl();
+  const fixed =
+    connector.registration.kind === 'static'
+      ? { id: staticCredentials(connector.registration).id, secret: null }
+      : null;
+  const existing = await db
+    .selectFrom('agent_connector_clients')
+    .selectAll()
+    .where('connector_id', '=', connector.id)
+    .where('issuer', '=', auth.issuer)
+    .where('redirect_uri', '=', redirectUri)
+    .where('resource', '=', auth.resource)
+    .where('authorization_endpoint', '=', auth.authorizationEndpoint)
+    .where('token_endpoint', '=', auth.tokenEndpoint)
+    .$if(fixed !== null, (query) => query.where('client_id', '=', fixed?.id ?? ''))
+    .orderBy('created_at', 'desc')
+    .limit(1)
+    .executeTakeFirst();
+  if (existing) return existing;
+  const credentials = fixed ?? (await registerDynamic(io, { connector, auth, redirectUri }));
   return db
     .insertInto('agent_connector_clients')
     .values({
@@ -76,14 +95,19 @@ async function registeredClient(
       token_endpoint: auth.tokenEndpoint,
       revocation_endpoint: auth.revocationEndpoint,
       redirect_uri: redirectUri,
-      client_id: parsed.data.client_id,
-      client_secret_encrypted: parsed.data.client_secret
-        ? encryptToken(parsed.data.client_secret)
-        : '',
+      client_id: credentials.id,
+      client_secret_encrypted: credentials.secret ? encryptToken(credentials.secret) : '',
       created_at: new Date(),
     })
     .returningAll()
     .executeTakeFirstOrThrow();
+}
+
+function authorizeUrl(endpoint: string, params: Record<string, string | undefined>) {
+  const url = new URL(endpoint);
+  for (const [key, value] of Object.entries(params))
+    if (value !== undefined) url.searchParams.set(key, value);
+  return url.href;
 }
 
 export type SignInStart = Readonly<{
@@ -125,8 +149,7 @@ export async function startSignIn(db: Database, input: SignInStart) {
       created_at: now,
     })
     .execute();
-  const url = new URL(client.authorization_endpoint);
-  for (const [key, value] of Object.entries({
+  const url = authorizeUrl(client.authorization_endpoint, {
     response_type: 'code',
     client_id: client.client_id,
     redirect_uri: client.redirect_uri,
@@ -135,9 +158,8 @@ export async function startSignIn(db: Database, input: SignInStart) {
     state,
     resource: client.resource,
     ...scopeParam(connector),
-  }))
-    url.searchParams.set(key, value);
-  return { url: url.href, nonce, maxAge: agentConnectors.state_ttl_seconds };
+  });
+  return { url, nonce, maxAge: agentConnectors.state_ttl_seconds };
 }
 
 async function consumeState(db: Database, state: string, nonce: string) {

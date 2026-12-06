@@ -1,14 +1,27 @@
 import { z } from 'zod';
 import value from './agent-connectors.json' with { type: 'json' };
 import { ConfigError } from './config-error.ts';
+import { settingSpecSchema } from './settings.ts';
 
 const positive = z.int().positive();
+const registration = z.discriminatedUnion('kind', [
+  z.strictObject({ kind: z.literal('dynamic') }),
+  z.strictObject({
+    kind: z.literal('static'),
+    client_id: settingSpecSchema,
+    client_secret: settingSpecSchema,
+  }),
+]);
 const connector = z.strictObject({
   id: z.string().regex(/^[a-z][a-z0-9]{1,15}$/u),
   name: z.string().trim().min(1).max(40),
   server_url: z.url({ protocol: /^https$/u }),
   hosts: z.array(z.string().regex(/^[a-z0-9.-]+$/u)).min(1),
-  registration: z.enum(['dynamic']),
+  registration,
+  token_types: z
+    .array(z.string().regex(/^[a-z]+$/u))
+    .min(1)
+    .default(['bearer']),
   scopes: z
     .array(z.string().regex(/^[\x21\x23-\x5b\x5d-\x7e]+$/u))
     .min(1)

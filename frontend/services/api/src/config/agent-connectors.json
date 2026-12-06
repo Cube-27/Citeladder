@@ -23,14 +23,14 @@
       "name": "Notion",
       "server_url": "https://mcp.notion.com/mcp",
       "hosts": ["mcp.notion.com"],
-      "registration": "dynamic"
+      "registration": { "kind": "dynamic" }
     },
     {
       "id": "linear",
       "name": "Linear",
       "server_url": "https://mcp.linear.app/mcp",
       "hosts": ["mcp.linear.app"],
-      "registration": "dynamic",
+      "registration": { "kind": "dynamic" },
       "scopes": ["read", "write"]
     },
     {
@@ -38,7 +38,7 @@
       "name": "Jira and Confluence",
       "server_url": "https://mcp.atlassian.com/v2/mcp",
       "hosts": ["mcp.atlassian.com", "auth.atlassian.com"],
-      "registration": "dynamic",
+      "registration": { "kind": "dynamic" },
       "scopes": [
         "read:me",
         "read:account",
@@ -56,7 +56,7 @@
       "name": "WordPress.com",
       "server_url": "https://public-api.wordpress.com/wpcom/v2/mcp/v1",
       "hosts": ["public-api.wordpress.com"],
-      "registration": "dynamic",
+      "registration": { "kind": "dynamic" },
       "scopes": ["auth"],
       "only_tools": [
         "wpcom-user-sites",
@@ -73,7 +73,38 @@
       "name": "Webflow",
       "server_url": "https://mcp.webflow.com/mcp",
       "hosts": ["mcp.webflow.com"],
-      "registration": "dynamic"
+      "registration": { "kind": "dynamic" }
+    },
+    {
+      "id": "slack",
+      "name": "Slack",
+      "server_url": "https://mcp.slack.com/mcp",
+      "hosts": ["mcp.slack.com", "slack.com"],
+      "registration": {
+        "kind": "static",
+        "client_id": { "env": ["SLACK_CLIENT_ID"], "type": "str", "default": "" },
+        "client_secret": { "env": ["SLACK_CLIENT_SECRET"], "type": "str", "default": "" }
+      },
+      "token_types": ["user", "bearer"],
+      "scopes": [
+        "search:read.public",
+        "search:read.private",
+        "search:read.im",
+        "search:read.mpim",
+        "search:read.files",
+        "search:read.users",
+        "channels:history",
+        "channels:read",
+        "groups:history",
+        "groups:read",
+        "im:history",
+        "mpim:history",
+        "users:read",
+        "users:read.email",
+        "chat:write",
+        "canvases:read",
+        "canvases:write"
+      ]
     }
   ]
 }
