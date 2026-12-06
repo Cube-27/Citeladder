@@ -61,8 +61,9 @@ export async function requestTokens(
   client: ConnectorClient,
   grant: Record<string, string>,
 ): Promise<TokenBundle> {
+  const connector = clientConnector(client);
   const { status, body } = await connectorJson(io, {
-    connector: clientConnector(client),
+    connector,
     url: client.token_endpoint,
     method: 'POST',
     headers: { 'content-type': 'application/x-www-form-urlencoded' },
@@ -74,7 +75,7 @@ export async function requestTokens(
   });
   const parsed = tokenResponse.safeParse(body);
   if (status === 200 && parsed.success) {
-    if (parsed.data.token_type && parsed.data.token_type.toLowerCase() !== 'bearer')
+    if (parsed.data.token_type && parsed.data.token_type.toLowerCase() !== connector.token_type)
       throw new ConnectorError('connector_protocol', 'Unsupported token type');
     return {
       accessToken: parsed.data.access_token,
