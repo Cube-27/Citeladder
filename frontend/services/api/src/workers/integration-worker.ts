@@ -42,7 +42,11 @@ import {
   startedEvents,
   templateRange,
 } from './integration-worker-support.ts';
-import { adoptGa4Metadata, insertMetricRows } from './integration-metric-rows.ts';
+import {
+  adoptGa4Metadata,
+  insertMetricRows,
+  pruneSupersededMetricRows,
+} from './integration-metric-rows.ts';
 import { syncBigCommerceCatalog } from '../commerce/bigcommerce-sync.ts';
 
 const logger = getLogger('workers.integrations');
@@ -126,6 +130,10 @@ export class IntegrationWorker {
     } finally {
       await heartbeat.stop();
     }
+    if (!signal?.aborted)
+      await pruneSupersededMetricRows(this.#db, run, signal).catch((error: unknown) =>
+        logger.exception('integration_prune_failed', error, { sync_run_id: run.id }),
+      );
     return true;
   }
 

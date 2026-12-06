@@ -56,15 +56,24 @@ export async function* metricRowBatches(
     (
       await new WorkspaceScope(scope.workspaceId)
         .selectFrom(db, 'integration_metric_rows')
-        .selectAll()
-        .select(isoDateText(sql.ref('date')).as('day'))
+        .select([
+          'id',
+          'property_ref',
+          'provider',
+          'dataset',
+          'dimension_key',
+          'metrics',
+          'source_artifact_id',
+          'resync_seq',
+          isoDateText(sql.ref('date')).as('day'),
+        ])
         .where('project_id', '=', scope.projectId)
         .where(inPartition(partition, after))
         .orderBy('dimension_key')
         .orderBy('id')
         .limit(size)
         .execute()
-    ).map((r): MetricRow => ({ ...r, date: r.day, metrics: record(r.metrics) }));
+    ).map(({ day, ...r }): MetricRow => ({ ...r, date: day, metrics: record(r.metrics) }));
   yield* partitionBatches(partitions, fetch, size);
 }
 

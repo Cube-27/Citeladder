@@ -618,6 +618,8 @@
     "24mo": 730
   },
   "importer_version": "integrations-importer-1",
+  "superseded_row_delete_batch": 5000,
+  "superseded_partition_chunk": 200,
   "history_window_values": ["unset", "90d", "12mo", "24mo"],
   "history_window_capability_key": "history_window"
 }

@@ -30,6 +30,7 @@ import {
   type PageOptions,
 } from './pages-data.ts';
 import { observesZero, partitionQuality } from '../integrations/partitions.ts';
+import { persistedSearchPageQuality } from '../traffic/search-quality.ts';
 import { strings, record } from '../db/json.ts';
 import { aiTraffic } from '../config/ai-traffic.ts';
 import {
@@ -99,7 +100,7 @@ export async function pageContext(db: Database, scope: CrawlScope, input: CrawlR
         .orderBy('created_at', 'desc')
         .orderBy('id', 'desc')
         .executeTakeFirst(),
-      partitionQuality(db, { ...scope, ...w }, 'gsc_page_daily'),
+      persistedSearchPageQuality(db, scope, w),
       providerMapped(db, scope, 'gsc'),
       db
         .selectFrom('ai_referral_landing_daily')

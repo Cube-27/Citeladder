@@ -197,7 +197,10 @@ commits before OAuth I/O, concurrent callers wait within a bound, and a rotated
 token is saved only while the claim and credential revision still match.
 
 resync_seq increases across overlapping windows, with a target-identity floor
-so a remapped property remains comparable across connections. Readers select the
+so a remapped property remains comparable across connections. After each run the
+integration lane deletes, in bounded batches, metric rows older than the selected
+revision of each partition day in the run window; the import artifacts keep the
+raw payload ([pruning](../frontend/services/api/src/workers/integration-metric-rows.ts)). Readers select the
 latest complete, untruncated revision of each project/property/provider/dataset/day
 partition, including empty successful extracts, and never sum revisions. A row
 missing from a replacement is removed; a successful run whose extract is
@@ -278,15 +281,22 @@ decided per day: a total, series bucket or table row keeps its zeros when any
 of its days has a partition that can observe one, and only a range with no
 such day reads null. Unreported, missing or flagged days otherwise leave the
 range partial, as its per-day quality records, without nulling it.
-Refresh writes under a per-project advisory lock. It also builds the
+Refresh scans outside any transaction and commits each window on its own under
+a per-project advisory lock, re-checking the partition epoch, so a cancelled or
+failed refresh leaves finished windows whole. Page, query and dimension stats
+are stored once per window, on its day-granularity snapshot; week and month
+snapshots carry totals and series and the table reads the day sibling. Only the
+Demand window keeps per-stat metric row ids; other windows keep artifact ids and
+a row count. Reads never aggregate raw metric rows: the last-synced extent and
+the custom-range clamp come from the newest snapshot's coverage. It also builds the
 last-synced window (the default range: earliest imported day, capped at the
 maximum window, to the latest), replacing that window's earlier generations,
 and re-projects every other persisted non-preset window (earlier sync windows,
 Demand windows and custom ranges) overlapping its trigger window, so a revised
 day never leaves a custom range stale. The last-synced read renders the newest
 built generation, so new imports show after their refresh and never start a
-display build. A separate performance_range_projection task creates a custom/comparison
-display snapshot from stored evidence only; it does not sync providers, refresh
+display build. A separate performance_range_projection task, run by the runner (never inside
+the request), creates a custom/comparison display snapshot from stored evidence only; it does not sync providers, refresh
 Demand or enqueue verification. Exact windows cannot fall back to an unrelated
 snapshot. A custom end after the latest imported date is clamped to it, a range
 that starts after it is rejected, and a failed range can be requested again.

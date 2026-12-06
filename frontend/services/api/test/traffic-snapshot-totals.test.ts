@@ -3,6 +3,9 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { policy } from '../src/config.ts';
 import { GscAccum, sourceFields } from '../src/traffic/accumulators.ts';
 import { refreshTrafficSnapshot } from '../src/traffic/snapshot.ts';
+import { TaskCancelledError } from '../src/queue/executor.ts';
+import { persistedSearchPageQuality } from '../src/traffic/search-quality.ts';
+import { addDays, inclusiveDays } from '../src/calendar-days.ts';
 import { Fixtures, testDatabase } from './support.ts';
 import { importSeed, metric, task, tenant, WINDOW, type Tenant } from './traffic-fixtures.ts';
 
@@ -19,7 +22,7 @@ afterAll(async () => {
 });
 
 describe('traffic snapshot totals', () => {
-  it('projects literal totals, series and stats for shared windows, grains and page days', async () => {
+  it('projects literal totals and series per grain, and stats once per window on the day grain', async () => {
     const seed = await importSeed(db, t);
     for (const [date, clicks, impressions, position] of [
       ['2026-07-01', 4, 40, 2],
@@ -99,10 +102,12 @@ describe('traffic snapshot totals', () => {
     };
     const month = { clicks: 19, impressions: 200, position: 4.1, sessions: 11 };
     const stats = { pages: [['https://example.test/guide', 5]], queries: [['best shoes', 3]] };
-    expect(await view('2026-07-01', 'month', 28)).toEqual({ ...month, ...stats, series: [19] });
+    const shared = { pages: [], queries: [] };
+    expect(await view('2026-07-01', 'day', 28)).toMatchObject({ ...month, ...stats });
+    expect(await view('2026-07-01', 'month', 28)).toEqual({ ...month, ...shared, series: [19] });
     expect(await view('2026-07-01', 'week', 28)).toEqual({
       ...month,
-      ...stats,
+      ...shared,
       series: [4, 0, 9, 0, 6],
     });
     expect(await view('2026-07-22', 'day', 7)).toMatchObject({
@@ -121,6 +126,92 @@ describe('traffic snapshot totals', () => {
     ).toEqual([
       { day: '2026-07-14', canonical_url: 'https://example.test/guide', clicks: 3 },
       { day: '2026-07-28', canonical_url: 'https://example.test/guide', clicks: 2 },
+    ]);
+  });
+
+  it('commits each window whole, so a cancelled refresh keeps finished windows and the retry completes', async () => {
+    const seed = await importSeed(db, t);
+    await metric(db, seed, { metrics: { impressions: 50, clicks: 5 } });
+    const row = await task(db, t, 'traffic_snapshot_refresh');
+    let writes = 0;
+    await expect(
+      refreshTrafficSnapshot(row, {
+        ...context,
+        checkCancelled: async (boundary) => {
+          if (boundary === 'snapshot write' && ++writes === 2) throw new TaskCancelledError();
+        },
+      }),
+    ).rejects.toBeInstanceOf(TaskCancelledError);
+    const windows = async () =>
+      (
+        await db
+          .selectFrom('traffic_snapshots')
+          .select([sql<string>`window_start::text`.as('start'), 'granularity'])
+          .where('project_id', '=', t.projectId)
+          .execute()
+      )
+        .map((r) => `${r.start}/${r.granularity}`)
+        .sort();
+    expect(await windows()).toEqual(['2026-07-01/day', '2026-07-01/month', '2026-07-01/week']);
+    await refreshTrafficSnapshot(row, context);
+    expect(await windows()).toEqual([
+      '2026-07-01/day',
+      '2026-07-01/month',
+      '2026-07-01/week',
+      '2026-07-22/day',
+      '2026-07-22/month',
+      '2026-07-22/week',
+      '2026-07-28/day',
+      '2026-07-28/month',
+      '2026-07-28/week',
+    ]);
+    const week = await db
+      .selectFrom('traffic_snapshots')
+      .select('metrics')
+      .where('project_id', '=', t.projectId)
+      .where('preset_window_days', '=', 7)
+      .where('granularity', '=', 'day')
+      .executeTakeFirstOrThrow();
+    expect((week.metrics as { totals: { clicks: number } }).totals.clicks).toBe(5);
+  });
+
+  it('reads Search Console page quality from the day snapshot reaching furthest, not the newest narrow one', async () => {
+    const snapshot = async (start: string, end: string, createdAt: string) => {
+      const days = Array.from({ length: inclusiveDays(start, end) }, (_, i) => ({
+        day: addDays(start, i),
+        revision: 1,
+        flags: [],
+        not_yet_reported: false,
+      }));
+      await db
+        .insertInto('traffic_snapshots')
+        .values({
+          id: crypto.randomUUID(),
+          workspace_id: t.workspaceId,
+          project_id: t.projectId,
+          window_start: start,
+          window_end: end,
+          granularity: 'day',
+          coverage: JSON.stringify({ analytics_quality: { gsc_page_daily: days } }),
+          formula_version: 'test',
+          normalization_version: 'test',
+          created_at: new Date(createdAt),
+        })
+        .execute();
+    };
+    await snapshot('2026-07-01', '2026-07-23', '2026-07-24T00:00:00Z');
+    await snapshot('2026-07-15', '2026-07-21', '2026-07-25T00:00:00Z');
+    const quality = await persistedSearchPageQuality(db, t, {
+      start: '2026-07-20',
+      end: '2026-07-25',
+    });
+    expect(quality.map((q) => [q.day, q.revision, q.not_yet_reported])).toEqual([
+      ['2026-07-20', 1, false],
+      ['2026-07-21', 1, false],
+      ['2026-07-22', 1, false],
+      ['2026-07-23', 1, false],
+      ['2026-07-24', null, true],
+      ['2026-07-25', null, true],
     ]);
   });
 

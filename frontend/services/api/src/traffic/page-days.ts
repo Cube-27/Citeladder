@@ -7,6 +7,7 @@ import { canonicalPage, landingPage, pathIdentity } from '../page-identity.ts';
 import { dimensionValues, metricCount, numberOrNull, type MetricRow } from './accumulators.ts';
 import { selectedPartitions } from '../integrations/partitions.ts';
 import { metricRowBatches } from './scan.ts';
+import { groupBy } from '../lists.ts';
 
 const p = policy.traffic;
 const MAX_URL_LENGTH = 2048;
@@ -122,15 +123,17 @@ export class PageDays {
   }
 }
 
-async function clearPageDays(db: Database, scope: PageDayScope) {
+async function clearPageDays(db: Database, scope: PageDayScope, keep: readonly string[]) {
   const start = sql<Date>`${scope.start}::date`,
-    end = sql<Date>`${scope.end}::date`;
+    end = sql<Date>`${scope.end}::date`,
+    kept = sql<boolean>`not (reporting_date = any(${keep}::date[]))`;
   await db
     .deleteFrom('search_console_page_daily')
     .where('workspace_id', '=', scope.workspaceId)
     .where('project_id', '=', scope.projectId)
     .where('reporting_date', '>=', start)
     .where('reporting_date', '<=', end)
+    .where(kept)
     .execute();
   await db
     .deleteFrom('organic_landing_daily')
@@ -138,6 +141,7 @@ async function clearPageDays(db: Database, scope: PageDayScope) {
     .where('project_id', '=', scope.projectId)
     .where('reporting_date', '>=', start)
     .where('reporting_date', '<=', end)
+    .where(kept)
     .execute();
 }
 
@@ -172,22 +176,22 @@ export async function projectPageDays(
   scope: PageDayScope,
   input: Readonly<{ days: PageDays; checkCancelled: (boundary: string) => Promise<void> }>,
 ) {
-  await clearPageDays(db, scope);
   const partitions = await selectedPartitions(db, {
     ...scope,
     datasets: [p.DATASET_GSC_PAGE_DAILY, p.DATASET_GA4_LANDING_DAILY],
     dayFirst: true,
   });
-  let day: string | null = null;
-  for await (const batch of metricRowBatches(db, scope, partitions)) {
-    await input.checkCancelled('page-day batch');
-    if (day !== null && batch.partition.day !== day) {
-      await insertPageDays(db, scope, input.days);
-      input.days.clear();
+  const days = groupBy(partitions, (partition) => partition.day);
+  await clearPageDays(db, scope, [...days.keys()]);
+  for (const [day, group] of days) {
+    for await (/* NOSONAR */ const batch of metricRowBatches(db, scope, group)) {
+      await input.checkCancelled('page-day batch');
+      input.days.add(batch.rows);
     }
-    day = batch.partition.day;
-    input.days.add(batch.rows);
+    await /* NOSONAR */ db.transaction().execute(async (trx) => {
+      await clearPageDays(trx, { ...scope, start: day, end: day }, []);
+      await insertPageDays(trx, scope, input.days);
+    });
+    input.days.clear();
   }
-  await insertPageDays(db, scope, input.days);
-  input.days.clear();
 }

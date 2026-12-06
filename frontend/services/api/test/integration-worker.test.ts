@@ -881,7 +881,7 @@ describe('integration worker paging and resume', () => {
       .select('dimension_key')
       .where('project_id', '=', run.projectId)
       .where('dataset', '=', 'bing_query_daily')
-      .where(selectedPartition())
+      .where(selectedPartition({ workspaceId: run.workspaceId, projectId: run.projectId }))
       .orderBy('dimension_key')
       .execute();
     expect(selected.map((row) => row.dimension_key)).toEqual([

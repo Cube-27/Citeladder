@@ -268,7 +268,7 @@ async function firstUnreportedSearchConsoleDay(
     .where('project_id', '=', target.project_id)
     .where('property_ref', '=', target.property_ref)
     .where('dataset', '=', policy.traffic.DATASET_GSC_DAY_DAILY)
-    .where(selectedPartition())
+    .where(selectedPartition({ workspaceId, projectId: target.project_id }))
     .executeTakeFirst();
   return latest?.day ? addDays(latest.day, 1) : null;
 }
