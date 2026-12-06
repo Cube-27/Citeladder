@@ -11,7 +11,8 @@ type TextLinkVariant = 'internal' | 'external';
 export type TextLinkText = TextRole | 'inherit';
 
 const UNDERLINE = {
-  always: 'decoration-control-line hover:decoration-link focus-visible:decoration-link',
+  always:
+    'decoration-control-line hover:decoration-link focus-visible:decoration-link app:text-accent-text app:decoration-transparent app:hover:text-accent-hover',
   hover: 'decoration-transparent hover:decoration-link focus-visible:decoration-link',
 } as const;
 

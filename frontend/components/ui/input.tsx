@@ -8,7 +8,7 @@ export const FIELD_EDGE =
   'bg-panel border border-transparent site:bg-well app:shadow-[var(--shadow-field,0_0_transparent)] app:not-disabled:hover:bg-field-hover';
 
 const FIELD_SHAPE =
-  'text-body min-h-control-md w-full rounded-control px-3 text-ink transition-field duration-fast app:duration-fast';
+  'text-body min-h-control-md w-full rounded-control px-3 app:px-2 text-ink transition-field duration-fast app:duration-fast';
 
 export const FIELD_BOX = `${FIELD_EDGE} ${FIELD_SHAPE}`;
 

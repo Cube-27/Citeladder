@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 export const TAG_FACE = cn(
   textRoleClass('chip'),
-  'border border-transparent bg-state-selected inline-flex min-h-tag max-w-full min-w-0 shrink-0 items-center gap-0.5 rounded-mark px-1.5 normal-nums whitespace-nowrap site:px-2 site:text-caption',
+  'border border-transparent bg-state-selected app:bg-chip inline-flex min-h-tag max-w-full min-w-0 shrink-0 items-center gap-0.5 app:gap-1 rounded-mark px-1.5 app:ps-2 app:pe-1 app:text-body app:font-plain normal-nums whitespace-nowrap site:px-2 site:text-caption',
 );
 
 export const CHIP_FACE =
