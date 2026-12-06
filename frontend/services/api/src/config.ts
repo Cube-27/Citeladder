@@ -1,7 +1,7 @@
 import ipaddr from 'ipaddr.js';
 import { ConfigError } from './config/config-error.ts';
 import { APP_DATABASE_ROLE } from './db/database.ts';
-import { executionSettings, executionSpecs } from './config/execution.ts';
+import { executionSettings, executionSpecs, interactiveCapacity } from './config/execution.ts';
 export { ConfigError } from './config/config-error.ts';
 import { brandEvidence } from './config/brand-evidence.ts';
 import { abuse } from './config/abuse.ts';
@@ -210,7 +210,6 @@ export function databaseSettings(source: SettingSource) {
     poolRecycleSeconds: setting('db_pool_recycle_seconds'),
     poolTimeoutSeconds: setting('db_pool_timeout_seconds'),
     connectTimeoutSeconds: setting('db_connect_timeout_seconds'),
-    commandTimeoutSeconds: setting('db_command_timeout_seconds'),
     statementTimeoutMs: setting('db_statement_timeout_ms'),
     lockTimeoutMs: setting('db_lock_timeout_ms'),
     idleTransactionTimeoutMs: setting('db_idle_transaction_timeout_ms'),
@@ -250,7 +249,6 @@ export type ServiceConfig = {
     poolRecycleSeconds: number;
     poolTimeoutSeconds: number;
     connectTimeoutSeconds: number;
-    commandTimeoutSeconds: number;
     statementTimeoutMs: number;
     lockTimeoutMs: number;
     idleTransactionTimeoutMs: number;
@@ -434,6 +432,7 @@ export function assertDeployable(config: ServiceConfig, force = false): void {
   if (config.database.sslMode !== 'require') {
     issues.push('db_ssl_mode must be require in production');
   }
+  issues.push(...poolProblems(config.database));
   if (
     !config.auth.trustedProxies.length ||
     config.auth.trustedProxies.some(([, prefix]) => prefix === 0)
@@ -451,6 +450,12 @@ export function assertDeployable(config: ServiceConfig, force = false): void {
   if (!isDevelopmentEnv(config.appEnv) && !productionFrontendUrl(config.auth.frontendUrl))
     issues.push('frontend_url must be a non-loopback credential-free HTTPS origin in production');
   if (issues.length) throw new ConfigError(issues.join('; '));
+}
+
+function poolProblems(database: ServiceConfig['database']) {
+  return database.poolSize + database.maxOverflow > interactiveCapacity.slots
+    ? []
+    : ['The API database pool must exceed the interactive work slots'];
 }
 
 export function loadConfig(env: Env = process.env): ServiceConfig {

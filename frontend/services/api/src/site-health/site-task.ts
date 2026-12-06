@@ -128,6 +128,7 @@ export async function cancelTask(db: Database, task: SiteTask, owner: string) {
     .where('id', '=', task.id)
     .where('workspace_id', '=', task.workspace_id)
     .where('lease_owner', '=', owner)
+    .where('attempt_count', '=', task.attempt_count)
     .where('status', 'not in', [statuses.succeeded, statuses.failed, statuses.cancelled])
     .execute();
 }
@@ -236,7 +237,7 @@ export async function commitTask(
   ctx.signal.throwIfAborted();
   const committed = await asyncCommit(ctx.db, async (trx) => {
     await body(trx, async (crawl) => {
-      const held = await lockSiteTask(trx, ctx, claimed, { crawl });
+      const held = await lockSiteTask(trx, ctx, claimed, { crawl, task: 'keyShare' });
       if (!held) throw new Abandoned();
       if (!isActiveCrawl(held.crawl.status)) throw new CrawlStopped();
       return held;

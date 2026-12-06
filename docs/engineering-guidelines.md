@@ -20,11 +20,15 @@ November as new paths locked out of order: #764 (40P01 between crawl controls an
 #810 (foreign-key key-share against `FOR UPDATE`), `6b00efa22` and `a742f21b4`
 (Site Health task commits convoying, then a deadlock from dropping a lock)
 and #791 (a trial purge rechecked in lock order).
-CodeAnt raised the same thing on #931 and #981.
+CodeAnt raised the same thing on #931 and #981. Heartbeats then dropped leases
+twice because a long commit fenced its own task row `FOR UPDATE`: integration
+sync pages (#1374) and Site Health setup chunks (2026-12-06, a 54,000-row
+setup failed at the 5 s lock timeout).
 **Check:** The diff adds `FOR UPDATE`, `FOR NO KEY UPDATE`, `FOR SHARE`,
 `capacityLock`, `subjectXactLock` or an insert into a project- or crawl-owned
 table inside an existing transaction. Ask where it sits in the DAG and which
-test interleaves it.
+test interleaves it. A transaction that can outlive a heartbeat interval fences
+its task row `FOR KEY SHARE` while it works and locks the row only to settle.
 
 ### Change every reader of a rule, not the one in front of you
 
