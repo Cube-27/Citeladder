@@ -51,6 +51,20 @@ export const ANALYTICS_LEASE_TTL_SECONDS: Readonly<Record<string, number>> = Obj
   ),
 );
 
+export const ANALYTICS_MAX_RUNTIME_SECONDS: Readonly<Record<string, number>> = Object.fromEntries(
+  registered.flatMap(([kind, { maxRuntimeSeconds }]) =>
+    maxRuntimeSeconds === undefined ? [] : [[kind, maxRuntimeSeconds] as const],
+  ),
+);
+
+export const ANALYTICS_WEB_FETCH_KINDS: readonly string[] = ANALYTICS_KIND_NAMES.filter(
+  (kind) => ANALYTICS_KINDS[kind]?.fetchesWeb,
+);
+
+export const ANALYTICS_COMPUTE_KINDS: readonly string[] = ANALYTICS_KIND_NAMES.filter(
+  (kind) => !ANALYTICS_KINDS[kind]?.fetchesWeb,
+);
+
 export const ANALYTICS_COMPENSATORS: Readonly<
   Record<string, NonNullable<AnalyticsKind['compensate']>>
 > = Object.fromEntries(

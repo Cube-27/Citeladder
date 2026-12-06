@@ -40,6 +40,7 @@
   "research_concurrency": 4,
   "task_max_attempts": 1,
   "lease_ttl_seconds": 1800,
+  "max_runtime_seconds": 3600,
   "history_runs": 6,
   "trend_threshold_points": 5,
   "max_quotes_per_group": 5,

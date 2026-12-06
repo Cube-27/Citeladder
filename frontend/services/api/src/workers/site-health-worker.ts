@@ -6,9 +6,11 @@ import { cachedWorkspaceAccess } from '../entitlements/access.ts';
 import { getLogger } from '../logging.ts';
 import {
   SITE_HEALTH_LANE,
+  suspectFilter,
   TaskQueue,
   type ClaimFilter,
   type SiteTask,
+  type Suspects,
 } from '../queue/task-queue.ts';
 import { runLinkMetrics } from '../site-health/link-metrics.ts';
 import { persistArchitecture } from '../site-health/architecture.ts';
@@ -52,6 +54,7 @@ export class SiteHealthWorker {
   readonly taskScope?: { workspaceId: string; crawlId: string };
   readonly #where?: ClaimFilter;
   readonly signal?: AbortSignal;
+  readonly #suspects?: Suspects;
   readonly #cadence: CrawlCadences;
   readonly #access: (workspaceId: string) => Promise<unknown>;
   #upkeep: Promise<number> | null = null;
@@ -68,6 +71,8 @@ export class SiteHealthWorker {
       fetcher?: SitePageFetcher;
       taskScope?: { workspaceId: string; crawlId: string };
       signal?: AbortSignal;
+      suspects?: Suspects;
+      leaseDb?: Database;
     } = {},
   ) {
     this.db = db;
@@ -78,9 +83,13 @@ export class SiteHealthWorker {
         sql<boolean>`${column('workspace_id')} = ${workspaceId} and ${column('crawl_id')} = ${crawlId}`;
     }
     this.signal = options.signal;
+    this.#suspects = options.suspects;
     this.owner = options.owner ?? `site-worker-ts-${randomUUID().slice(0, 12)}`;
     this.settings = options.settings ?? siteWorkerSettings();
-    this.queue = new TaskQueue(db, SITE_HEALTH_LANE, { leaseTtlSeconds: this.settings.lease });
+    this.queue = new TaskQueue(db, SITE_HEALTH_LANE, {
+      leaseTtlSeconds: this.settings.lease,
+      leaseDb: options.leaseDb,
+    });
     this.#cadence = crawlCadences(this.settings.scoreRefresh);
     this.#access = cachedWorkspaceAccess(db, (this.settings.accessTtl || 0) * 1000);
     this.fetcher = options.fetcher ?? new SitePageFetcher(db);
@@ -127,6 +136,7 @@ export class SiteHealthWorker {
           kinds: policy.site_health.ts_owned_task_kinds,
           limit: limit - inFlight.size,
           where: this.#where,
+          suspects: this.#suspects,
         });
       } catch (error) {
         failures.push(error);
@@ -163,9 +173,15 @@ export class SiteHealthWorker {
   }
   nextDue(): Promise<Date | null> {
     const scope = this.taskScope;
+    const filters = [
+      ...(scope
+        ? [sql<boolean>`workspace_id = ${scope.workspaceId} and crawl_id = ${scope.crawlId}`]
+        : []),
+      ...(this.#suspects ? [suspectFilter(this.#suspects)(sql.ref)] : []),
+    ];
     return this.queue.nextDue(
       policy.site_health.ts_owned_task_kinds,
-      scope ? sql`workspace_id = ${scope.workspaceId} and crawl_id = ${scope.crawlId}` : undefined,
+      filters.length ? sql.join(filters, sql` and `) : undefined,
     );
   }
   async #withUpkeep(body: () => Promise<number>) {
@@ -201,11 +217,11 @@ export class SiteHealthWorker {
     return (await this.#upkeep) ?? 0;
   }
   async #runUpkeep() {
-    const reclaimed = Date.now() >= this.#nextRecovery ? await this.#recover() : 0;
+    const reclaimed = Date.now() >= this.#nextRecovery ? await this.recoverLeases() : 0;
     if (Date.now() >= this.#nextMaintenance) await this.#maintain();
     return reclaimed;
   }
-  async #recover() {
+  async recoverLeases() {
     const result = await recoverExpiredLeases(
       this.db,
       this.settings.reclaimBatch,

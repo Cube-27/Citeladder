@@ -5,7 +5,12 @@ import { sql } from 'kysely';
 import { policy } from '../config.ts';
 import type { Database } from '../db/database.ts';
 import { isoDateText } from '../db/timestamps.ts';
-import { payloadArtifactId, requireProject, type Executor } from '../queue/executor.ts';
+import {
+  payloadArtifactId,
+  requireProject,
+  TerminalExecutorError,
+  type Executor,
+} from '../queue/executor.ts';
 import { enqueueClassifyReferrals } from './enqueue.ts';
 import { referralEventFields } from './events.ts';
 import { compareText } from '../text-order.ts';
@@ -34,7 +39,10 @@ export async function ownedArtifact(
     .where('run.project_id', '=', projectId)
     .executeTakeFirst();
   if (artifact === undefined) {
-    throw new Error(`unknown import artifact: ${artifactId}`);
+    throw new TerminalExecutorError(
+      'import_artifact_missing',
+      `unknown import artifact: ${artifactId}`,
+    );
   }
   return artifact;
 }

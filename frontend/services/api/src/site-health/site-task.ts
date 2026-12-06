@@ -11,6 +11,7 @@ import type { SiteCrawls } from '../generated/db-schema.ts';
 import { getLogger } from '../logging.ts';
 import { TaskCancelledError } from '../queue/executor.ts';
 import { leaseSignal, maintainLease } from '../queue/heartbeat.ts';
+import { releaseOwnedLeases } from '../queue/recovery.ts';
 import { logLaneFailure } from '../queue/lane-log.ts';
 import { isWorkerOutOfMemory, WorkerMemoryLimitError } from '../workers/compute-thread.ts';
 import {
@@ -440,6 +441,13 @@ export async function runSiteTask(runner: SiteTaskRunner, claimed: SiteTask, wor
     if (work.kind === 'acquire') await work.run(ctx, claimed);
     else await runInTransaction(ctx, claimed, work.run);
   } catch (error) {
+    if (runner.signal?.aborted && !heartbeat.signal.aborted) {
+      await releaseOwnedLeases(runner.db, SITE_HEALTH_LANE, {
+        owner: runner.owner,
+        task: claimed,
+      });
+      return;
+    }
     if (heartbeat.signal.aborted || error instanceof TaskCancelledError) return;
     await settleThrown(ctx, claimed, error);
   } finally {
