@@ -17,7 +17,7 @@ const STAT_TABLES = [
 ] as const;
 type Owner = Readonly<{ workspaceId: string; projectId: string }>;
 
-export async function deleteStats(db: Database, owner: Owner, snapshotIds: readonly string[]) {
+async function deleteStats(db: Database, owner: Owner, snapshotIds: readonly string[]) {
   if (snapshotIds.length === 0) return;
   const size = p.TRAFFIC_DELETE_BATCH_SIZE;
   for (const table of STAT_TABLES)

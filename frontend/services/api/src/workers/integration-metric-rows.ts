@@ -96,7 +96,7 @@ export async function adoptGa4Metadata(
   }
 }
 
-export type PrunedRun = Readonly<{
+type PrunedRun = Readonly<{
   id: string;
   workspace_id: string;
   project_id: string;

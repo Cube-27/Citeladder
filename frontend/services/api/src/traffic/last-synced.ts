@@ -17,7 +17,7 @@ export function lastSyncedStart(earliest: string, end: string): string {
 }
 
 type Scope = Readonly<{ workspaceId: string; projectId: string }>;
-export type Extent = Readonly<{ start: string | null; end: string | null }>;
+type Extent = Readonly<{ start: string | null; end: string | null }>;
 
 export async function metricExtent(db: Database, scope: Scope): Promise<Extent> {
   const row = await new WorkspaceScope(scope.workspaceId)

@@ -11,7 +11,7 @@ export type TargetWindow = {
   preset: number | null;
   verifies: boolean;
 };
-export type PersistedWindow = { start: string; end: string; granularity: string };
+type PersistedWindow = { start: string; end: string; granularity: string };
 
 function presetTargets(anchor: string): TargetWindow[] {
   return p.PERFORMANCE_SNAPSHOT_WINDOW_DAYS.flatMap((days) =>
