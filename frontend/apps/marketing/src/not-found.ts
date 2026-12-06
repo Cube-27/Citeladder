@@ -21,7 +21,7 @@ function quality(accept: string, type: string): number | null {
   return null;
 }
 
-function prefersMarkdown(accept: string | null): boolean {
+export function prefersMarkdown(accept: string | null): boolean {
   if (!accept) return false;
   const markdown = quality(accept, 'text/markdown');
   if (!markdown) return false;

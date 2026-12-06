@@ -1,6 +1,7 @@
 import { CONTACT_EMAIL } from '@/lib/config/contact';
 import { docsHref } from '@/lib/config/docs';
 import { MCP_SERVER_URL } from '@/lib/config/mcp-clients';
+import { PUBLIC_API_BASE_URL, PUBLIC_OPENAPI_URL } from '@/lib/config/public-api';
 import { PARENT_COMPANY } from './legal';
 import { FOUNDER, PRODUCT_HEAD } from './people';
 import { CITELADDER_LINKEDIN, CITELADDER_X } from './social';
@@ -71,8 +72,8 @@ export function llmsTxt({ pages }: { pages: readonly LlmsPage[] }) {
     '',
     '## REST API (paid plans)',
     '',
-    '- Base URL: https://api.citeladder.com/v1. Authenticate with `Authorization: Bearer <API key>`; Owners and Admins create scoped keys in Settings → API keys.',
-    '- OpenAPI document: https://api.citeladder.com/v1/openapi.json',
+    `- Base URL: ${PUBLIC_API_BASE_URL}. Authenticate with \`Authorization: Bearer <API key>\`; Owners and Admins create scoped keys in Settings → API keys.`,
+    `- OpenAPI document: ${PUBLIC_OPENAPI_URL}`,
     `- Guide and reference: ${docsHref('/api/')} and ${docsHref('/api/endpoints/')}`,
     '',
     '## Engines measured',
