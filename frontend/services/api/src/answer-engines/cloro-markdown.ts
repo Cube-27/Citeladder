@@ -3,6 +3,8 @@ const PRICE = /^#{1,3}\s+([$€£¥₹]\s?\d[\d.,]*.*)$/;
 const LINK_ONLY = /^(\[[^\]]+\]\([^)]+\)\s*)+$/;
 const MAX_LABELS = 2;
 const MAX_DETAILS = 2;
+const MAX_TITLE = 80;
+const BULLETS = /^([-*]\s+\S.*)(\n[-*]\s+\S.*)*$/;
 
 const FENCE = /^\s*(```|~~~)/gm;
 
@@ -41,6 +43,26 @@ function takeWhile(blocks: Blocks, keep: (block: string) => boolean, max: number
   return taken;
 }
 
+const isTitle = (block: string) =>
+  isDetail(block) && block.length <= MAX_TITLE && !/[.:!?]$/.test(block) && !BULLETS.test(block);
+
+function namedCard(blocks: Blocks) {
+  const start = blocks.at;
+  const titles = takeWhile(blocks, isTitle, MAX_LABELS);
+  const price = PRICE.exec(blocks.current);
+  const name = titles.at(-1);
+  if (!name || !price) {
+    blocks.at = start;
+    return null;
+  }
+  blocks.take();
+  const meta = isDetail(blocks.current) && !BULLETS.test(blocks.current) ? [blocks.take()] : [];
+  const bullets = BULLETS.test(blocks.current) ? blocks.take().split('\n') : [];
+  const head = [`**${name}**`, ...titles.slice(0, -1)].join(' · ');
+  const line = [`- ${head} — ${price[1]}`, ...meta].join(' · ');
+  return [line, ...bullets.map((bullet) => `  ${bullet}`)].join('\n');
+}
+
 function card(blocks: Blocks) {
   const start = blocks.at;
   const item = ITEM.exec(blocks.take());
@@ -57,7 +79,35 @@ function card(blocks: Blocks) {
   return `${item[1]}. ${head} — ${price[1]}: ${details.join(' ')}`.trimEnd();
 }
 
-export function foldProductCards(markdown: string) {
+const ENTITY = /<Entity\b[^>]*\bvalue="([^"]*)"[^>]*\/>/g;
+const TEXT_TAG = /^<text\b[^>]*>(.*)<\/text>$/;
+const WIDGET_LINE = /^<\/?[A-Za-z][^>]*>$|\{turn\d+\w*\.[\w\\]+\}/;
+const GLUED_LINKS = /(\]\([^)\s]+\))(?=\[)/g;
+const FENCE_SPLIT = /(^\s*(?:```|~~~)[\s\S]*?^\s*(?:```|~~~).*$)/m;
+
+function unwrapWidgetLine(line: string) {
+  const text = TEXT_TAG.exec(line.replaceAll(ENTITY, '$1').trim());
+  if (text) return WIDGET_LINE.test(text[1] ?? '') ? null : `\n**${text[1]}**`;
+  return WIDGET_LINE.test(line.trim()) ? null : line;
+}
+
+function cleanProse(markdown: string) {
+  return markdown
+    .split('\n')
+    .flatMap((line) => unwrapWidgetLine(line) ?? [])
+    .join('\n')
+    .replaceAll(GLUED_LINKS, '$1 · ');
+}
+
+export function normalizeCloroMarkdown(markdown: string) {
+  const cleaned = markdown
+    .split(FENCE_SPLIT)
+    .map((part, index) => (index % 2 === 1 ? part : cleanProse(part)))
+    .join('');
+  return foldProductCards(cleaned);
+}
+
+function foldProductCards(markdown: string) {
   const blocks = new Blocks(markdown);
   const out: string[] = [];
   let list: string[] = [];
@@ -71,7 +121,7 @@ export function foldProductCards(markdown: string) {
       out.push(blocks.takeRaw());
       continue;
     }
-    const line = card(blocks);
+    const line = card(blocks) ?? namedCard(blocks);
     if (line) {
       folded = true;
       list.push(line);

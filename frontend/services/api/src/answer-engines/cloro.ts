@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { normalizeDomain as domain } from '../analysis/domains.ts';
 import { providerPolicy } from '../providers/config.ts';
-import { foldProductCards } from './cloro-markdown.ts';
+import { normalizeCloroMarkdown } from './cloro-markdown.ts';
 import { ProviderError } from '../providers/errors.ts';
 import type { Answer, AnswerRequest, Citation, RetrievedSource, SearchEvent } from './contracts.ts';
 
@@ -110,7 +110,7 @@ export function parseCloro(result: unknown, request: AnswerRequest, task: CloroT
     logical_engine: request.logical_engine,
     transport_provider: request.transport_provider,
     transport_model: request.transport_model,
-    answer_text: foldProductCards((answer.markdown?.trim() || answer.text?.trim()) ?? ''),
+    answer_text: normalizeCloroMarkdown((answer.markdown?.trim() || answer.text?.trim()) ?? ''),
     search_used: citations.length > 0 || Boolean(retrieved?.length) || searchEvents.length > 0,
     search_events: searchEvents,
     citations,

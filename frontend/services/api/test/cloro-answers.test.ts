@@ -206,6 +206,61 @@ describe('cloro consumer-app answers', () => {
         'Stores vary by state.',
       ].join('\n\n'),
     );
+    const named = [
+      '## Best cleansers',
+      'Best overall',
+      'CeraVe Hydrating Facial Cleanser',
+      '## $16.19',
+      'Target · ★ 4.6 (10,608 reviews)',
+      '- Ceramides and hyaluronic acid.\n- Great for dry skin.',
+      'Cetaphil Gentle Skin Cleanser',
+      '## $5.24',
+      'Ulta Beauty · ★ 4.5 (7,153 reviews)',
+      '- Affordable everyday option.',
+      'I picked these for mornings.',
+    ].join('\n\n');
+    expect(
+      (await run(request('chatgpt_search_cloro'), { result: { markdown: named } })).answer_text,
+    ).toBe(
+      [
+        '## Best cleansers',
+        [
+          '- **CeraVe Hydrating Facial Cleanser** · Best overall — $16.19 · Target · ★ 4.6 (10,608 reviews)',
+          '  - Ceramides and hyaluronic acid.',
+          '  - Great for dry skin.',
+          '- **Cetaphil Gentle Skin Cleanser** — $5.24 · Ulta Beauty · ★ 4.5 (7,153 reviews)',
+          '  - Affordable everyday option.',
+        ].join('\n'),
+        'I picked these for mornings.',
+      ].join('\n\n'),
+    );
+    const widget = [
+      '### Serums',
+      '<row align=start gap={3}>',
+      '<AsyncImage ref="turn1product0" maxWidth="108px"/>',
+      '<text weight="semibold"><Entity ref="turn1product0" value="Holy Hydration Serum"/></text>',
+      '<title size="lg">{turn1product0.displayed\\_price}</title>',
+      '- Plumps skin.',
+      '</row>',
+      '<divider color="subtle"/>',
+      '<text weight="semibold"><Entity ref="turn1product2" value="INKEY Serum"/></text>',
+      '- Fast-absorbing.',
+      'See [A](https://a.example)[B](https://b.example).',
+    ].join('\n');
+    expect(
+      (await run(request('chatgpt_search_cloro'), { result: { markdown: widget } })).answer_text,
+    ).toBe(
+      [
+        '### Serums',
+        '',
+        '**Holy Hydration Serum**',
+        '- Plumps skin.',
+        '',
+        '**INKEY Serum**',
+        '- Fast-absorbing.',
+        'See [A](https://a.example) · [B](https://b.example).',
+      ].join('\n'),
+    );
     const code = ['Example:', '    print("ok")', '```', '1. Buy milk', '', '### $5', '```'].join(
       '\n\n',
     );
