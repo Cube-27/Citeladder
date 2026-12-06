@@ -32,6 +32,11 @@
   --color-data-other: var(--ramp-neutral-65);
   --color-state-hover: var(--ramp-white-a4);
   --color-state-selected: var(--ramp-white-a7-srgb);
+  --color-nav-hover: var(--ramp-white-a4);
+  --color-nav-pressed: var(--ramp-white-a7-srgb);
+  --color-nav-active: var(--ramp-white-a7-srgb);
+  --color-pill-selected: var(--ramp-white-a7-srgb);
+  --color-mode-track: var(--ramp-white-a4);
   --color-state-pressed: var(--color-state-selected);
   --color-state-fill: var(--ramp-white-a7-srgb);
   --color-state-fill-hover: var(--ramp-white-a10);

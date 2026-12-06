@@ -146,7 +146,7 @@ export function SidebarNavGroup({
 }
 
 const CURRENT_FILL = 'bg-nav-current shadow-card';
-const CURRENT_TILE = 'shadow-nav-bar text-ink';
+const CURRENT_TILE = 'shadow-nav-bar bg-nav-active text-ink';
 const AT_REST = 'text-ink-2 hover:overlay-hover hover:text-ink';
 const NAV_AT_REST = 'text-ink-2 hover:text-ink hover:bg-nav-hover active:bg-nav-pressed';
 
@@ -223,7 +223,7 @@ export function SidebarModeTrack({
       className={
         rail
           ? 'flex flex-col items-center'
-          : 'rounded-track h-tray bg-state-hover border-rule flex w-full min-w-0 shrink-0 border p-0.5'
+          : 'rounded-track h-tray bg-mode-track border-rule flex w-full min-w-0 shrink-0 border p-0.5'
       }
     />
   );

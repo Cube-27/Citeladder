@@ -113,6 +113,8 @@
   --color-nav-current: transparent;
   --color-table-head: transparent;
   --color-nav-hover: var(--ramp-bd-primary-10);
+  --color-mode-track: var(--ramp-black-a4);
+  --color-nav-active: var(--ramp-bd-primary-20);
   --color-nav-pressed: var(--ramp-bd-primary-20);
   --color-nav-bar: var(--ramp-bd-primary-40);
   --color-pill-selected: var(--ramp-bd-primary-20);
