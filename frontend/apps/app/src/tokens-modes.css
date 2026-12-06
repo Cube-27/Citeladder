@@ -58,6 +58,7 @@
 }
 
 :root:not([data-public-surface]) {
+  --weight-semibold: var(--weight-medium);
   text-wrap: pretty;
   -webkit-tap-highlight-color: transparent;
   --color-table-head: var(--color-panel);
