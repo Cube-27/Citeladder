@@ -58,10 +58,10 @@ function restorable(access: z.infer<typeof accessSchema> | undefined, deadline: 
   );
 }
 
-function useAccessLoss(workspaceId: string | null) {
+function useAccessLoss(workspaceId: string | null, granted: boolean) {
   const client = useQueryClient();
   useEffect(() => {
-    if (!workspaceId) return;
+    if (!workspaceId || !granted) return;
     const denied = (error: unknown) => {
       if (
         !(error instanceof ApiError) ||
@@ -80,7 +80,7 @@ function useAccessLoss(workspaceId: string | null) {
       queries();
       mutations();
     };
-  }, [client, workspaceId]);
+  }, [client, workspaceId, granted]);
 }
 
 export function WorkspaceAccessGate({ children }: Readonly<{ children: ReactNode }>) {
@@ -95,7 +95,6 @@ export function WorkspaceAccessGate({ children }: Readonly<{ children: ReactNode
   const location = useLocation();
   const client = useQueryClient();
   const [, tick] = useReducer((count: number) => count + 1, 0);
-  useAccessLoss(activeWorkspaceId);
   const recovery =
     routePath(location.pathname) === '/invitations/accept' ||
     isWorkspaceFreeRoute(location.pathname, location.search) ||
@@ -127,6 +126,7 @@ export function WorkspaceAccessGate({ children }: Readonly<{ children: ReactNode
     return () => window.clearTimeout(timer);
   }, [deadline, refetch]);
   const allowed = accessAllowed(access.data, deadline);
+  useAccessLoss(activeWorkspaceId, allowed);
   const checking = activeWorkspaceId ? access.isPending : workspaceLoading;
   useEffect(() => {
     if (!access.data || allowed || recovery) return;
