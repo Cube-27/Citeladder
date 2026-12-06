@@ -256,7 +256,6 @@ a.focus-ring:active .text-caption.text-ink-2 {
 
 :root:not([data-public-surface])
   :is([data-quiet-focus]:focus-visible, .focus-frame:has([data-quiet-focus]:focus-visible)) {
-  border-color: transparent;
   outline: none;
   box-shadow: none;
 }
@@ -266,6 +265,9 @@ a.focus-ring:active .text-caption.text-ink-2 {
     .focus-frame:has([data-quiet-focus]:focus-visible)
   ) {
   box-shadow: var(--shadow-field, none);
+}
+:root:not([data-public-surface]) .focus-input[data-quiet-focus]:focus-visible {
+  border-color: transparent;
 }
 
 .focus-frame :is(input, textarea, select):focus-visible {
