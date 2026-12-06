@@ -21,6 +21,7 @@ import {
 import {
   ANALYTICS_LANE,
   DISCOVERY_LANE,
+  INTEGRATION_LANE,
   SITE_HEALTH_LANE,
   type Suspects,
 } from '../queue/task-queue.ts';
@@ -251,7 +252,8 @@ export async function runnerOwners(
     release: async () =>
       (await releaseOwnedLeases(leaseDb ?? db, ANALYTICS_LANE, { owner: analyticsOwner })) +
       (await releaseOwnedLeases(leaseDb ?? db, SITE_HEALTH_LANE, { owner: siteOwner })) +
-      (await releaseOwnedLeases(leaseDb ?? db, DISCOVERY_LANE, { owner })),
+      (await releaseOwnedLeases(leaseDb ?? db, DISCOVERY_LANE, { owner })) +
+      (await releaseOwnedLeases(leaseDb ?? db, INTEGRATION_LANE, { owner: integration.owner })),
   };
 }
 

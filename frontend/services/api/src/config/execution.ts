@@ -28,6 +28,7 @@ export const runnerStop = {
   laneGraceMs: 120_000,
   hardStopMs: runnerTailMs - 60_000,
   shutdownGraceMs: 5000,
+  releaseCapMs: 3000,
   leasePoolSize: 2,
 };
 

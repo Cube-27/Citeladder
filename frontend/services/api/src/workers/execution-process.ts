@@ -28,7 +28,12 @@ export async function runExecution(tick: boolean) {
   ]);
   const held: { owners: RunnerOwners | null } = { owners: null };
   const forceStop = async (reason: string) => {
-    const released = held.owners ? await held.owners.release().catch(() => 0) : 0;
+    const released = held.owners
+      ? await Promise.race([
+          held.owners.release().catch(() => 0),
+          sleep(runnerStop.releaseCapMs).then(() => 0),
+        ])
+      : 0;
     logger().warning('runner_forced_stop', { reason, released });
     process.exit(0);
   };
