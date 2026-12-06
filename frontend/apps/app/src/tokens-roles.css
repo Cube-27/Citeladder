@@ -113,11 +113,10 @@
   --color-nav-current: transparent;
   --color-table-head: transparent;
   --color-nav-hover: var(--ramp-bd-primary-10);
-  --color-mode-track: var(--ramp-black-a4);
+  --color-segment-track: var(--ramp-black-a4);
   --color-nav-active: var(--ramp-bd-primary-20);
   --color-nav-pressed: var(--ramp-bd-primary-20);
   --color-nav-bar: var(--ramp-bd-primary-40);
-  --color-pill-selected: var(--ramp-bd-primary-20);
   --color-step-next: var(--ramp-bd-secondary-50);
   --color-progress-track: var(--ramp-bd-secondary-20);
 
@@ -242,7 +241,6 @@
   --transition-property-tint: background-color, color;
   --transition-property-edge: border-color, box-shadow;
 
-  --container-dialog: 720px;
   --color-notice-positive: var(--ramp-bd-success-40);
   --color-notice-negative: var(--ramp-bd-danger-40);
   --color-notice-warning: var(--ramp-bd-warning-50);

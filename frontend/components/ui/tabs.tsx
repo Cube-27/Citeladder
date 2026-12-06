@@ -13,7 +13,12 @@ import { Inline } from '@/components/ui/layout';
 import { ScrollFrame } from '@/components/ui/scroll-edges';
 import { TabHeadSlotContext } from '@/components/ui/tab-head-slot';
 import { useOnPage } from '@/components/ui/section';
-import { sidebarNavRowClasses } from '@/components/ui/sidebar';
+import {
+  SEGMENT_CURRENT,
+  SEGMENT_FACE,
+  SEGMENT_TRACK,
+  sidebarNavRowClasses,
+} from '@/components/ui/sidebar';
 import { MEDIA } from '@/lib/breakpoints';
 import { useMediaQuery } from '@/lib/use-media-query';
 import { formatCount } from '@/lib/format';
@@ -54,8 +59,8 @@ const TAB_KIND = {
     current: 'tab-line',
   },
   segment: {
-    base: 'rounded-tray-item h-control-sm px-4',
-    current: 'bg-nav-current shadow-card',
+    base: cn(SEGMENT_FACE, 'rounded-tray-item h-control-sm px-4'),
+    current: SEGMENT_CURRENT,
   },
 } as const;
 
@@ -74,7 +79,7 @@ export function tabFace({
 
 export const TAB_BASELINE = 'shadow-[inset_0_-1px_0_var(--color-rule)]';
 
-const PILL_TRACK = 'rounded-track bg-state-fill p-tray-inset';
+const PILL_TRACK = SEGMENT_TRACK;
 
 const STRIP_ROW = {
   page: 'min-h-page-tabs',

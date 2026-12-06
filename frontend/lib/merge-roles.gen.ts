@@ -81,7 +81,6 @@ export const MERGE_ROLES = {
     'flow',
     'copy',
     'row-wide',
-    'dialog',
     'bubble',
   ],
   ease: ['standard', 'fluid', 'menu', 'sweep'],

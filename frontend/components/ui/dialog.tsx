@@ -157,9 +157,11 @@ export function OverlayFooter({ children }: Readonly<{ children: ReactNode }>) {
 function overlayWidth(width: 'narrow' | 'wide' | 'prose' | 'detail'): string {
   switch (width) {
     case 'narrow':
+      return 'max-w-flow';
     case 'wide':
+      return 'max-w-form';
     case 'prose':
-      return 'max-w-dialog';
+      return 'max-w-prose';
     case 'detail':
       return 'max-w-detail';
     default: {
