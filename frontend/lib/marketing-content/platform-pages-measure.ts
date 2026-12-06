@@ -89,7 +89,7 @@ export const MEASURE_PAGES: readonly PlatformPage[] = [
         media: { kind: 'card' },
       },
       {
-        title: 'Hear about a drop the day it happens',
+        title: 'Hear about a drop as soon as a run shows it',
         body: 'Alerts send an email or Slack message when visibility or share of voice drops, a new competitor appears, negative sentiment rises, an answer is flagged as contradicting a brand fact or a run fails. Each project sets its own rules, thresholds and recipients.',
         points: [
           'Checked from saved results when work finishes',
