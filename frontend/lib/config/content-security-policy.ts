@@ -51,7 +51,11 @@ type AstroDirective = NonNullable<
   Exclude<AstroContentSecurityPolicy, boolean | undefined>['directives']
 >[number];
 
-const LAUNCH_BADGE_IMAGE_ORIGINS = ['https://www.codehype.ai', 'https://tools.launchllama.co'];
+const BADGE_IMAGE_ORIGINS = [
+  'https://www.codehype.ai',
+  'https://tools.launchllama.co',
+  'https://platform.slack-edge.com',
+];
 
 type AstroScriptHash = `sha256-${string}`;
 
@@ -108,7 +112,7 @@ export function marketingContentSecurityPolicy({
         ? "connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum https://www.google-analytics.com https://region1.google-analytics.com"
         : "connect-src 'self' https://cloudflareinsights.com/cdn-cgi/rum",
     ],
-    imageSources: LAUNCH_BADGE_IMAGE_ORIGINS,
+    imageSources: BADGE_IMAGE_ORIGINS,
   });
 }
 

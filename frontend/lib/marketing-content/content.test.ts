@@ -11,6 +11,7 @@ import { COMPETITORS } from './compare';
 import { FAQ_GROUPS } from './faq';
 import { FOOTER_LEGAL_LINKS, LEGAL_DOCUMENTS } from './legal-documents';
 import { FOOTER_COLUMNS, NAV_DROPS, NAV_LINKS, PUBLISHED_PLATFORM, type NavDropItem } from './nav';
+import { INTEGRATIONS_PAGE } from './integrations';
 import { PLATFORM_PAGES } from './platform-pages';
 import { FOUNDER, PRODUCT_HEAD } from './people';
 import { PLAN_PRESENTATION, capabilityLabel } from './pricing';
@@ -64,7 +65,7 @@ function blockText(block: BlogBlock): string {
 
 function marketingRouteExists(href: string): boolean {
   if (PUBLISHED_PLATFORM.some((item) => item.href === href)) {
-    return PLATFORM_PAGES.some((page) => page.path === href);
+    return [...PLATFORM_PAGES, INTEGRATIONS_PAGE].some((page) => page.path === href);
   }
   const path = href.split('#', 1)[0]!;
   if (ALL_LEGAL.some((document) => document.path === path)) return true;

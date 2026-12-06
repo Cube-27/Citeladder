@@ -1,5 +1,6 @@
 import { POSTS } from '@/lib/marketing-content/blog';
 import { COMPETITORS } from '@/lib/marketing-content/compare';
+import { INTEGRATIONS_PAGE, SLACK_PAGE } from '@/lib/marketing-content/integrations';
 import { CONTACT_PAGE } from '@/lib/marketing-content/legal-billing';
 import { LEGAL_DOCUMENTS } from '@/lib/marketing-content/legal-documents';
 import { PUBLISHED_PLATFORM } from '@/lib/marketing-content/nav';
@@ -43,13 +44,14 @@ const researchUnder = (prefix: string) =>
   );
 const postUpdated = (post: (typeof POSTS)[number]) => post.dateModified ?? post.date;
 const platformUpdated = (path: string) =>
-  PLATFORM_PAGES.find((candidate) => candidate.path === path)?.updated;
+  [...PLATFORM_PAGES, INTEGRATIONS_PAGE].find((candidate) => candidate.path === path)?.updated;
 
 export const PUBLIC_ROUTES: readonly PublicRoute[] = [
   fromRecord(PAGES.home, 'weekly', 1),
   ...PUBLISHED_PLATFORM.map((item) =>
     page(item.href, item.title, 'monthly', 0.8, platformUpdated(item.href)),
   ),
+  page(SLACK_PAGE.path, 'Slack', 'monthly', 0.6, SLACK_PAGE.updated),
   fromRecord(PAGES.pricing, 'monthly', 0.9),
   fromRecord(PAGES.enterprise, 'monthly', 0.8),
   fromRecord(PAGES.solutions, 'monthly', 0.8),
