@@ -94,10 +94,35 @@
   list-style: none;
 }
 
-.cl-qlist > li {
+.cl-qlist > .cl-qcard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--site-space-6);
   min-width: 0;
-  padding-top: var(--site-space-6);
-  border-top: var(--site-rule) solid var(--color-rule);
+  padding: var(--site-space-5);
+  border-radius: var(--site-radius-frame);
+  background: var(--color-site-screen, var(--color-panel));
+  box-shadow:
+    inset 0 0 0 var(--site-rule) var(--color-site-well-edge),
+    var(--site-shadow-float);
+}
+
+.cl-qcard-send {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  align-self: flex-end;
+  width: var(--site-space-8);
+  height: var(--site-space-8);
+  border-radius: var(--radius-full);
+  background: var(--tint-neutral);
+  color: var(--text-color-ink);
+}
+
+.cl-qcard-send > svg {
+  width: var(--site-space-4);
+  height: var(--site-space-4);
 }
 
 .cl-qlist[data-cols='2'] {
