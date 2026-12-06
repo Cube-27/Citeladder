@@ -90,7 +90,7 @@ export const MEASURE_PAGES: readonly PlatformPage[] = [
       },
       {
         title: 'Hear about a drop the day it happens',
-        body: 'Alerts send an email or Slack message when visibility or share of voice drops, a new competitor appears, negative sentiment rises, an answer contradicts a brand fact or a run fails. Each project sets its own rules, thresholds and recipients.',
+        body: 'Alerts send an email or Slack message when visibility or share of voice drops, a new competitor appears, negative sentiment rises, an answer is flagged as contradicting a brand fact or a run fails. Each project sets its own rules, thresholds and recipients.',
         points: [
           'Checked from saved results when work finishes',
           'Never starts a run or spends credits',

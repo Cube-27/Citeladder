@@ -54,7 +54,7 @@ export const FAQ_GROUPS: readonly FaqGroup[] = [
       ),
       faqItem(
         'Can CiteLadder alert me when something changes?',
-        'Yes. Alerts send email or Slack messages when visibility or share of voice drops, a new competitor appears, negative sentiment rises, an answer contradicts a brand fact, a new objection is found, AI crawlers hit errors, a log source stalls, or a run or crawl fails. Each project picks its rules, thresholds and recipients. Alerts are checked from saved results when work finishes and never start a run or spend credits.',
+        'Yes. Alerts send email or Slack messages when visibility or share of voice drops, a new competitor appears, negative sentiment rises, an answer is flagged as contradicting a brand fact, a new objection is found, AI crawlers hit errors, a log source stalls, or a run or crawl fails. Each project picks its rules, thresholds and recipients. Alerts are checked from saved results when work finishes and never start a run or spend credits.',
       ),
       faqItem(
         'Does CiteLadder track Google rankings?',
