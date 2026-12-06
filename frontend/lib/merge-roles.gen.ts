@@ -89,7 +89,7 @@ export const MERGE_ROLES = {
   opacity: ['disabled', 'muted'],
   z: ['behind', 'base', 'raised', 'sticky', 'overlay', 'modal', 'toast'],
   gridCols: ['label-value', 'lead-body-end'],
-  fontWeight: ['plain', 'emphasis'],
+  fontWeight: ['plain', 'emphasis', 'badge'],
   fontFamily: ['sans', 'display', 'mono', 'figure'],
   fontSize: [
     'caption',

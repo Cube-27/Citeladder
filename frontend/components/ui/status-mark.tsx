@@ -262,7 +262,7 @@ export function StatusMark(props: Readonly<StatusMarkProps>) {
       data-status-tone={statusMark.tone}
       className={cn(
         textRoleClass('chip'),
-        'inline-flex h-5 shrink-0 items-center gap-1 rounded-full ps-1.5 pe-2 align-middle whitespace-nowrap app:text-eyebrow app:rounded-mark app:px-2 app:[&>svg]:hidden',
+        'inline-flex h-5 shrink-0 items-center gap-1 rounded-full ps-1.5 pe-2 align-middle whitespace-nowrap app:text-eyebrow app:font-badge app:rounded-mark app:px-2 app:[&>svg]:hidden',
         TONE_FILL[statusMark.tone],
         TONE_BADGE[statusMark.tone],
         full && 'max-w-full',

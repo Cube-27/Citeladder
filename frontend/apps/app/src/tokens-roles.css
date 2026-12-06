@@ -124,6 +124,7 @@
   --font-weight-*: initial;
   --font-weight-plain: var(--weight-regular);
   --font-weight-emphasis: var(--weight-semibold);
+  --font-weight-badge: var(--weight-medium);
   --leading-*: initial;
   --tracking-*: initial;
 
