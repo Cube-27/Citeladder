@@ -77,7 +77,7 @@ function renderStrip(props: Partial<Parameters<typeof StatusStrip>[0]> = {}) {
 }
 
 describe('StatusStrip — analysis activity', () => {
-  it('keeps the audit copy and live pulse while analysis is genuinely running', () => {
+  it('keeps the audit copy while analysis is genuinely running', () => {
     renderStrip({
       crawl: crawl({
         status: 'running',
@@ -87,7 +87,6 @@ describe('StatusStrip — analysis activity', () => {
     });
 
     expect(screen.getByText(/Auditing monitored pages/i)).toBeInTheDocument();
-    expect(screen.getByTestId('activity-pulse')).toBeInTheDocument();
   });
 
   it('names blocked and failed categories from persisted task evidence', () => {
@@ -139,7 +138,6 @@ describe('StatusStrip — analysis activity', () => {
     });
 
     expect(screen.getByText(/Cancelling/i)).toBeInTheDocument();
-    expect(screen.queryByTestId('activity-pulse')).not.toBeInTheDocument();
   });
 });
 

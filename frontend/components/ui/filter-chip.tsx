@@ -171,7 +171,7 @@ export function FilterChip({
 export function ValueChip({ filter }: Readonly<{ filter: FilterDefinition }>) {
   return (
     <Tooltip content={filter.label}>
-      <span className="rounded-control text-body text-ink bg-state-fill min-h-control-md pe-tray-inset inline-flex max-w-full min-w-0 shrink-0 items-center gap-1 border border-transparent ps-3">
+      <span className="rounded-control text-body text-ink bg-raised app:shadow-[var(--shadow-field,0_0_transparent)] min-h-control-md pe-tray-inset inline-flex max-w-full min-w-0 shrink-0 items-center gap-1 border border-transparent ps-3">
         <span className="min-w-0 truncate">{filter.valueLabel}</span>
         <IconButton
           icon={X}

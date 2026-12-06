@@ -12,6 +12,10 @@
   --color-page: var(--ramp-grey-20_9);
   --text-color-ink: var(--ramp-grey-94_6);
   --text-color-ink-2: var(--ramp-grey-68_6);
+  --text-color-nav-ink: var(--text-color-ink-2);
+  --text-color-nav-section-ink: var(--text-color-ink-2);
+  --text-color-nav-icon: var(--text-color-ink-2);
+  --text-color-nav-current-ink: var(--text-color-ink);
   --color-accent: var(--ramp-bd-primary-30);
   --text-color-ink-placeholder: var(--ramp-grey-63_3);
   --text-color-accent-text: var(--ramp-bd-primary-30);
@@ -79,7 +83,10 @@
   --color-control-edge: var(--ramp-bd-secondary-60);
   --color-control-edge-hover: var(--ramp-bd-secondary-40);
   --color-focus: var(--color-accent);
-  --text-color-nav-section-ink: var(--text-color-ink-2);
+  --text-color-nav-ink: var(--ramp-bd-secondary-70);
+  --text-color-nav-section-ink: var(--ramp-bd-secondary-60);
+  --text-color-nav-icon: var(--ramp-bd-secondary-60);
+  --text-color-nav-current-ink: var(--ramp-bd-primary-50);
   --text-color-accent-hover: var(--ramp-bd-primary-70);
   --text-color-ink: var(--ramp-grey-19_6);
   --text-color-ink-2: var(--ramp-grey-48_2);
@@ -161,7 +168,8 @@
   --color-primary-to: var(--ramp-bd-primary-40);
   --color-primary-hover: var(--ramp-bd-primary-50);
   --shadow-pop: 0 2px 12px var(--ramp-bd-secondary-70-a20);
-  --shadow-thumb: 0 1px 6px var(--ramp-bd-secondary-70-a20);
+  --shadow-thumb:
+    0 0 5px var(--ramp-black-a2), 0 2px 10px var(--ramp-black-a6), 0 0 1px var(--ramp-black-a30);
   --spacing-check: 20px;
   --focus-offset: 0px;
   --table-head-height: var(--spacing-table-head);

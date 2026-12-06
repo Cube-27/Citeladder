@@ -2,7 +2,6 @@ import type { ReactNode } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Inline, Stack } from '@/components/ui/layout';
-import { Spinner } from '@/components/ui/spinner';
 import { Absence } from '@/components/ui/absence';
 import type { SiteCrawl, SiteHealthEntitlement } from '@citeladder/contracts';
 import { useDisplayTimeZone } from '@/lib/display-timezone';
@@ -138,13 +137,11 @@ function ProgressRow({
   crawl,
   narration,
   counts,
-  active,
   children,
 }: Readonly<{
   crawl: SiteCrawl;
   narration: string;
   counts: readonly ProgressCount[];
-  active?: boolean;
   children?: ReactNode;
 }>) {
   return (
@@ -153,11 +150,6 @@ function ProgressRow({
         <Inline gap="meta" justify="between">
           <Inline gap="item">
             <CrawlStatusBadge crawl={crawl} />
-            {active ? (
-              <span data-testid="activity-pulse" className="inline-flex">
-                <Spinner />
-              </span>
-            ) : null}
             <Text variant="body" box="shrink" aria-live="polite">
               {narration}
             </Text>
@@ -209,7 +201,7 @@ function DiscoveryStrip({
   }
 
   return (
-    <ProgressRow crawl={crawl} narration={narration} counts={counts} active={!cancelPending}>
+    <ProgressRow crawl={crawl} narration={narration} counts={counts}>
       {sampleMode ? (
         <Text as="p" variant="description">
           {entitlement.sample_url_limit}-page sample. Choosing pages needs a monitored-URL
@@ -228,7 +220,6 @@ function AnalysisStrip({
     <ProgressRow
       crawl={crawl}
       narration={analysisNarration(crawl, cancelPending)}
-      active={!cancelPending && crawl.counters.activity.state !== 'stalled'}
       counts={analysisCounts(crawl)}
     />
   );
