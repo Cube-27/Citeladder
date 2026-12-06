@@ -59,7 +59,7 @@ const TAB_KIND = {
     current: 'tab-line',
   },
   segment: {
-    base: cn(SEGMENT_FACE, 'rounded-tray-item h-control-sm px-4'),
+    base: cn(SEGMENT_FACE, 'rounded-tray-item px-4'),
     current: SEGMENT_CURRENT,
   },
 } as const;

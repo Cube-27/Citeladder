@@ -8,7 +8,7 @@ export const FIELD_EDGE =
   'bg-panel border border-transparent site:bg-well app:shadow-[var(--shadow-field,0_0_transparent)] app:not-disabled:hover:bg-field-hover';
 
 const FIELD_SHAPE =
-  'text-body min-h-control-md w-full rounded-control px-3 app:px-2 text-ink transition-field duration-fast app:duration-fast';
+  'text-body min-h-control-md w-full rounded-control px-field-x text-ink transition-field duration-fast app:duration-fast';
 
 export const FIELD_BOX = `${FIELD_EDGE} ${FIELD_SHAPE}`;
 
@@ -34,8 +34,8 @@ function fieldKind(search: boolean, type: string | undefined) {
 
 const INPUT_ROOM = {
   none: undefined,
-  end: 'pe-9 app:pe-9',
-  both: 'pe-9 pl-10 app:pe-9 app:pl-10',
+  end: 'pe-9',
+  both: 'pe-9 pl-10',
 } as const;
 
 export function Input({

@@ -185,6 +185,7 @@
   --spacing-control-lg: 48px;
   --spacing-control-coarse: var(--spacing-control-md);
   --spacing-control-x: 12px;
+  --spacing-field-x: 12px;
   --spacing-tag: 24px;
   --spacing-check: 16px;
   --spacing-target: 24px;

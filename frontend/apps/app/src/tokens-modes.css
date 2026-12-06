@@ -74,6 +74,7 @@
   --color-field-hover: var(--ramp-bd-white);
   --color-well-hover: var(--ramp-bd-secondary-20);
   --spacing-control-x: 16px;
+  --spacing-field-x: 8px;
   --color-control-line: var(--ramp-bd-secondary-30);
   --color-control-edge: var(--ramp-bd-secondary-60);
   --color-control-edge-hover: var(--ramp-bd-secondary-40);

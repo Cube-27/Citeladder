@@ -18,6 +18,7 @@ export const MERGE_ROLES = {
     'control-lg',
     'control-coarse',
     'control-x',
+    'field-x',
     'tag',
     'check',
     'target',

@@ -146,7 +146,7 @@ export function SidebarNavGroup({
 }
 
 export const SEGMENT_TRACK = 'rounded-track bg-segment-track border border-rule p-0.5';
-export const SEGMENT_FACE = 'border border-transparent';
+export const SEGMENT_FACE = 'border border-transparent h-control-sm';
 export const SEGMENT_CURRENT = 'bg-panel border-rule text-ink';
 
 const CURRENT_FILL = 'bg-nav-current shadow-card';
@@ -225,9 +225,7 @@ export function SidebarModeTrack({
     <Root
       {...props}
       className={
-        rail
-          ? 'flex flex-col items-center'
-          : cn(SEGMENT_TRACK, 'h-tray flex w-full min-w-0 shrink-0')
+        rail ? 'flex flex-col items-center' : cn(SEGMENT_TRACK, 'flex w-full min-w-0 shrink-0')
       }
     />
   );
@@ -244,7 +242,7 @@ export function SidebarModeSegment({
     ? RAIL_BUTTON
     : cn(
         SEGMENT_FACE,
-        'focus-ring text-label text-ink rounded-tray-item relative flex h-full min-w-0 flex-1 basis-0 items-center justify-center px-2 transition-colors',
+        'focus-ring text-label text-ink rounded-tray-item relative flex min-w-0 flex-1 basis-0 items-center justify-center px-2 transition-colors',
       );
   if (rail) return <Root {...props} className={cn(shape, current ? CURRENT_TILE : AT_REST)} />;
   return <Root {...props} className={cn(shape, current ? SEGMENT_CURRENT : AT_REST)} />;

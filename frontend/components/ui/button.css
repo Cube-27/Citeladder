@@ -5,14 +5,6 @@
   box-shadow: none;
   transition-property: background-color, border-color, box-shadow, color;
 }
-:root:not([data-public-surface])
-  [data-button-variant]:not([data-button-shape]):has(> span > svg:first-child) {
-  padding-inline-start: calc(var(--spacing) * 2);
-}
-:root:not([data-public-surface])
-  [data-button-variant]:not([data-button-shape]):has(> span > svg:last-child:not(:first-child)) {
-  padding-inline-end: calc(var(--spacing) * 2);
-}
 
 :root:not([data-public-surface]) [data-button-variant='primary'] {
   background-color: var(--color-primary);
