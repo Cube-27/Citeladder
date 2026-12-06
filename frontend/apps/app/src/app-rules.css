@@ -259,6 +259,13 @@ a.focus-ring:active .text-caption.text-ink-2 {
 :root:not([data-public-surface])
   :is([data-quiet-focus]:focus-visible, .focus-frame:has([data-quiet-focus]:focus-visible)) {
   outline: none;
+  box-shadow: none;
+}
+:root:not([data-public-surface])
+  :is(
+    .focus-input[data-quiet-focus]:focus-visible,
+    .focus-frame:has([data-quiet-focus]:focus-visible)
+  ) {
   box-shadow: var(--shadow-field, none);
 }
 
