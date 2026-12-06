@@ -2,7 +2,7 @@ import { render as raw, screen, waitFor, within } from '@testing-library/react';
 import type { ReactElement, ReactNode } from 'react';
 import { MemoryRouter } from 'react-router-dom';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vite-plus/test';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vite-plus/test';
 const { project, downloadOverviewReport, queryResult, promptsResult, reads } = vi.hoisted(() => ({
   project: {
     id: '00000000-0000-4000-8000-000000000001',
@@ -254,15 +254,8 @@ function renderDashboard(ui: ReactElement, role: TestRole = 'owner') {
   return raw(ui, { wrapper: RouterTestWrapper });
 }
 
-async function openPageActions(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(screen.getByRole('button', { name: 'Page actions' }));
-  return screen.findByRole('menu');
-}
-
 async function exportPdf(user: ReturnType<typeof userEvent.setup>) {
-  await user.click(
-    within(await openPageActions(user)).getByRole('menuitem', { name: 'Export PDF' }),
-  );
+  await user.click(screen.getByRole('button', { name: 'Export PDF' }));
 }
 
 describe('DashboardScreen', () => {
@@ -386,24 +379,9 @@ describe('DashboardScreen', () => {
     );
   });
 
-  it('keeps Export PDF behind Page actions at desktop width', async () => {
-    Object.defineProperty(HTMLElement.prototype, 'checkVisibility', {
-      configurable: true,
-      value(this: HTMLElement) {
-        return !this.closest('[hidden]');
-      },
-    });
-    onTestFinished(() => {
-      Reflect.deleteProperty(HTMLElement.prototype, 'checkVisibility');
-    });
-    const user = userEvent.setup();
+  it('shows Export PDF as a masthead button beside Manage project', () => {
     renderOverview();
-    expect(screen.getByRole('button', { name: 'Launch run' })).toBeVisible();
-    expect(
-      within(await openPageActions(user))
-        .getAllByRole('menuitem')
-        .map((item) => item.textContent),
-    ).toEqual(['Export PDF']);
+    expect(screen.getByRole('button', { name: 'Export PDF' })).toBeVisible();
   });
   it('downloads the authenticated Overview PDF', async () => {
     const user = userEvent.setup();

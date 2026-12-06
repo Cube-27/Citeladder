@@ -23,9 +23,7 @@ export function DashboardActions({
   return (
     <>
       <ProjectControls activeProject={activeProject} onEditProject={onEditProject} />
-      <div data-in-more="" hidden>
-        <PdfButton downloading={downloading} onDownload={onDownload} />
-      </div>
+      <PdfButton downloading={downloading} onDownload={onDownload} />
       {launch ? (
         <MastheadPrimary>
           <LaunchAuditButton />

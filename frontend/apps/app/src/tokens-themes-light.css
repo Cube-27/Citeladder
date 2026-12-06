@@ -23,6 +23,9 @@
   --color-primary-pressed: var(--color-primary-to);
   --color-edge-control: var(--color-edge-field);
   --text-color-nav-section-ink: var(--text-color-ink-2);
+  --text-color-nav-ink: var(--text-color-ink-2);
+  --text-color-nav-icon: var(--text-color-ink-2);
+  --text-color-nav-current-ink: var(--text-color-ink);
   --color-state-hover: oklch(from var(--text-color-ink) l c h / 5%);
   --color-state-selected: oklch(from var(--text-color-ink) l c h / 7%);
   --color-state-fill: oklch(from var(--text-color-ink) l c h / 9%);

@@ -19,7 +19,7 @@
   font-weight: var(--weight-semibold);
 }
 :root:not([data-public-surface]) [data-button-variant='secondary'] {
-  background-color: transparent;
+  background-color: var(--color-field);
   border-color: var(--color-edge-control);
   color: var(--text-color-ink);
 }

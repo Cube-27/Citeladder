@@ -1,5 +1,4 @@
 import { cn } from '@/lib/utils';
-import './switch.css';
 
 export function Switch({
   id,
@@ -23,7 +22,6 @@ export function Switch({
       id={id}
       type="button"
       role="switch"
-      data-switch=""
       aria-checked={checked}
       aria-label={label}
       aria-describedby={describedBy}

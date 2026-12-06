@@ -52,7 +52,7 @@ function ActionControl({ action }: Readonly<{ action: ChannelAction }>) {
   if (action.kind === 'launch') return <LaunchAuditButton />;
   if (!canWrite) return null;
   return (
-    <Button asChild variant="primary">
+    <Button asChild variant="secondary">
       <ProjectLink href={action.href}>{action.label}</ProjectLink>
     </Button>
   );

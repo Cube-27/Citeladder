@@ -150,9 +150,10 @@ export const SEGMENT_FACE = 'border border-transparent h-control-sm';
 export const SEGMENT_CURRENT = 'bg-panel border-rule text-ink';
 
 const CURRENT_FILL = 'bg-nav-current shadow-card';
-const CURRENT_TILE = 'shadow-nav-bar bg-nav-active text-ink';
+const CURRENT_TILE =
+  'shadow-nav-bar bg-nav-active text-nav-current-ink [&_svg]:text-nav-current-ink';
 const AT_REST = 'text-ink-2 hover:overlay-hover hover:text-ink';
-const NAV_AT_REST = 'text-ink-2 hover:text-ink hover:bg-nav-hover active:bg-nav-pressed';
+const NAV_AT_REST = 'text-nav-ink [&_svg]:text-nav-icon hover:bg-nav-hover active:bg-nav-pressed';
 
 export function sidebarNavRowClasses(active: boolean, className?: string) {
   return cn(

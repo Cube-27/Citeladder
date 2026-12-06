@@ -18,10 +18,6 @@
   --color-state-fill-hover: oklch(from var(--color-mark-ink) l c h / 11%);
   --color-field-hover: var(--color-well);
   --color-field-disabled: var(--ramp-bd-secondary-20);
-  --color-switch-track: var(--ramp-bd-secondary-30);
-  --color-switch-track-on: var(--ramp-bd-primary-30);
-  --color-switch-halo: var(--ramp-bd-secondary-50-a20);
-  --color-switch-halo-on: var(--ramp-bd-primary-40-a20);
   --color-tooltip: var(--ramp-bd-secondary-70);
   --color-link: currentColor;
   --color-rule: var(--ramp-neutral-92_2);
@@ -83,6 +79,8 @@
   --color-data-rival-4: var(--ramp-teal-53_4);
   --text-color-nav-ink: color-mix(in oklch, var(--text-color-ink) 80%, var(--color-ground));
   --text-color-nav-section-ink: color-mix(in oklch, var(--text-color-ink) 58%, var(--color-ground));
+  --text-color-nav-icon: var(--text-color-ink-2);
+  --text-color-nav-current-ink: var(--text-color-ink);
   --color-mark-ink: var(--text-color-ink);
   --color-mark-ink-2: var(--text-color-ink-2);
   --color-thumb-checked: var(--text-color-on-primary);
