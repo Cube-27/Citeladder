@@ -241,13 +241,13 @@ test('at 390px an Action title keeps 180px, a goal keeps its title and count who
 
   const tick = aeoRows.getByRole('checkbox').first();
   expect(await hitArea(tick)).toEqual([44, 44]);
-  expect((await tick.boundingBox())?.width).toBe(16);
+  expect((await tick.boundingBox())?.width).toBe(20);
 });
 
 test.describe('under a coarse pointer at 1280px', () => {
   test.use({ hasTouch: true });
 
-  test('a tick keeps its 16px box and taps at 44', async ({ page }) => {
+  test('a tick keeps its 20px box and taps at 44', async ({ page }) => {
     accepted.clear();
     await page.setViewportSize({ width: 1280, height: 900 });
     await stubActions(page);
@@ -260,7 +260,7 @@ test.describe('under a coarse pointer at 1280px', () => {
     await expect(tick).toBeVisible();
     expect(await page.evaluate(() => matchMedia('(pointer: coarse)').matches)).toBe(true);
     expect(await hitArea(tick)).toEqual([44, 44]);
-    expect((await tick.boundingBox())?.width).toBe(16);
+    expect((await tick.boundingBox())?.width).toBe(20);
   });
 });
 

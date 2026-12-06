@@ -32,7 +32,7 @@
 :root:not([data-public-surface]) .menu-panel [data-menu-label] {
   display: flex;
   align-items: center;
-  min-height: var(--spacing-control-md);
+  min-height: var(--spacing-list-label);
   padding: 0 var(--spacing-list-item-x);
   font-size: var(--text-body);
   line-height: var(--text-body--line-height);
