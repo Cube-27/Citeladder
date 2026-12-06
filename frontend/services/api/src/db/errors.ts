@@ -19,6 +19,12 @@ export function isDataError(error: unknown): boolean {
   return /^2[23]/u.test(sqlState(error) ?? '');
 }
 
+const POOL_ACQUIRE_TIMEOUT = 'timeout exceeded when trying to connect';
+
+export function isPoolExhausted(error: unknown): boolean {
+  return error instanceof Error && error.message === POOL_ACQUIRE_TIMEOUT;
+}
+
 const CONTENTION_STATES: ReadonlySet<string> = new Set(['40001', '40P01', '55P03']);
 
 export function isRetryableContention(error: unknown): boolean {

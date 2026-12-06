@@ -297,6 +297,20 @@ describe('Site Health lock order', () => {
     expect(order).toEqual(['first:true', 'stop']);
   });
 
+  it('renews a lease while its task commit holds the crawl and task locks', async () => {
+    const seed = await fixtures.crawl('running');
+    const owner = 'commit-heartbeat';
+    const task = await leased(await fixtures.analyzable(seed, '/a'), owner);
+    const queue = new TaskQueue(db, SITE_HEALTH_LANE, { leaseTtlSeconds: 60 });
+    const ctx = { db, owner, queue, signal: new AbortController().signal };
+    const renewed: boolean[] = [];
+    const committed = await commitTask(ctx, task, async (_trx, lock) => {
+      await lock();
+      renewed.push(await queue.heartbeat(task.id, owner, task.workspace_id, task.attempt_count));
+    });
+    expect([committed, ...renewed]).toEqual([true, true]);
+  });
+
   it('assesses a crawl again under its lock when a crawl write lands after the reconcile read it', async () => {
     const seed = await fixtures.crawl('running');
     await db

@@ -236,7 +236,7 @@ export async function commitTask(
   ctx.signal.throwIfAborted();
   const committed = await asyncCommit(ctx.db, async (trx) => {
     await body(trx, async (crawl) => {
-      const held = await lockSiteTask(trx, ctx, claimed, { crawl });
+      const held = await lockSiteTask(trx, ctx, claimed, { crawl, task: 'keyShare' });
       if (!held) throw new Abandoned();
       if (!isActiveCrawl(held.crawl.status)) throw new CrawlStopped();
       return held;

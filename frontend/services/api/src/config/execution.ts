@@ -9,7 +9,7 @@ export const interactiveExecution = {
 };
 
 export const interactiveCapacity = {
-  slots: 6,
+  slots: 4,
   retryAfterSeconds: 15,
   shutdownGraceMs: 8000,
 };
