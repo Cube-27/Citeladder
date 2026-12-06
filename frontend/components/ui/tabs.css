@@ -13,7 +13,7 @@
   color: var(--text-color-ink);
   box-shadow: var(--shadow-nav-bar-under);
 }
-:root:not([data-public-surface]) [data-segmented-track] {
+:root:not([data-public-surface]) [data-segmented-track]:not([data-sidebar-frame] *) {
   gap: var(--spacing-item);
   padding: 0;
   border-color: transparent;
