@@ -1,0 +1,38 @@
+import { Worker } from 'node:worker_threads';
+
+export class WorkerMemoryLimitError extends Error {
+  constructor(memoryMb: number) {
+    super(`Computation exceeded its ${memoryMb} MB memory limit`);
+    this.name = 'WorkerMemoryLimitError';
+  }
+}
+
+export const isWorkerOutOfMemory = (error: unknown) =>
+  error instanceof Error && 'code' in error && error.code === 'ERR_WORKER_OUT_OF_MEMORY';
+
+export function computeOffThread<T>(
+  entry: URL,
+  input: unknown,
+  limits: { memoryMb: number; signal: AbortSignal },
+): Promise<T> {
+  limits.signal.throwIfAborted();
+  const worker = new Worker(entry, {
+    execArgv: [],
+    resourceLimits: { maxOldGenerationSizeMb: limits.memoryMb },
+  });
+  const stop = () => void worker.terminate();
+  limits.signal.addEventListener('abort', stop, { once: true });
+  worker.postMessage(input);
+  return new Promise<T>((resolve, reject) => {
+    worker.once('message', (result: T) => resolve(result));
+    worker.once('error', (error: Error) =>
+      reject(isWorkerOutOfMemory(error) ? new WorkerMemoryLimitError(limits.memoryMb) : error),
+    );
+    worker.once('exit', (code) =>
+      reject(limits.signal.reason ?? new Error(`Computation thread exited (${code})`)),
+    );
+  }).finally(() => {
+    limits.signal.removeEventListener('abort', stop);
+    stop();
+  });
+}

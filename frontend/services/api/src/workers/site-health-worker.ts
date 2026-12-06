@@ -10,7 +10,7 @@ import {
   type ClaimFilter,
   type SiteTask,
 } from '../queue/task-queue.ts';
-import { persistLinkMetrics } from '../site-health/link-metrics.ts';
+import { runLinkMetrics } from '../site-health/link-metrics.ts';
 import { persistArchitecture } from '../site-health/architecture.ts';
 import { runAnalyze } from '../site-health/analyze-task.ts';
 import { runDiscover } from '../site-health/discover-task.ts';
@@ -38,7 +38,7 @@ const WORK: Readonly<Record<string, SiteTaskWork>> = {
   site_setup: { kind: 'acquire', run: runSiteSetup },
   finalize: { kind: 'acquire', run: runFinalize },
   change_intel: { kind: 'transaction', run: runChangeIntel },
-  link_metrics: { kind: 'transaction', run: persistLinkMetrics },
+  link_metrics: { kind: 'acquire', run: runLinkMetrics },
   architecture: { kind: 'transaction', run: persistArchitecture },
 };
 const logger = getLogger('app.workers.site_health_worker');

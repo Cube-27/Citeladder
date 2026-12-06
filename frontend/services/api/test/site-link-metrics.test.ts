@@ -48,6 +48,11 @@ it('collapses repeated destinations, retains off-crawl links and only follows el
   expect(rows.get('category')!.depth_from_home).toBe(1);
   expect(rows.get('product')!.depth_from_home).toBeNull();
   expect(rows.get('product')!.nofollow_inbound_count).toBe(1);
+  expect(rows.get('product')!.source_artifact_ids).toEqual([
+    'artifact-category',
+    'artifact-product',
+  ]);
+  expect(rows.get('home')!.source_artifact_ids).toEqual(['artifact-category', 'artifact-home']);
 });
 it('links a page through an encoded tracking query, as discovery admitted it', () => {
   const rows = graph([

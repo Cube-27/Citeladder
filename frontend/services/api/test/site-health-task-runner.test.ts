@@ -6,6 +6,7 @@ import { SitePageFetcher, siteFetchSettings } from '../src/site-health/page-fetc
 import { siteWorkerSettings } from '../src/site-health/runtime.ts';
 import { loadScope, startCrawl } from '../src/site-health/site-task.ts';
 import { SiteHealthWorker } from '../src/workers/site-health-worker.ts';
+import { WorkerMemoryLimitError } from '../src/workers/compute-thread.ts';
 import { recordedSite, SiteFixtures, type SiteSeed } from './site-health-fixtures.ts';
 import { testDatabase } from './support.ts';
 
@@ -101,6 +102,24 @@ it.each([
     ]);
   },
 );
+
+it('fails a task whose computation outgrew its memory limit on the first attempt, without a retry', async () => {
+  const seed = await runningCrawl();
+  const id = await fixtures.task(seed, 'link_metrics');
+  const worker = new SiteHealthWorker(db, {
+    owner: 'runner-test',
+    settings,
+    fetcher,
+    executors: {
+      link_metrics: async () => {
+        throw new WorkerMemoryLimitError(192);
+      },
+    },
+  });
+  await worker.execute(await lease(id, worker.owner, 0));
+  const task = await row(id);
+  expect([task.status, task.attempt_count, task.error_code]).toEqual(['failed', 1, 'memory_limit']);
+});
 
 it('fences a task whose lease was reclaimed while it ran: the old owner settles nothing', async () => {
   const seed = await runningCrawl();

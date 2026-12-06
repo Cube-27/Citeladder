@@ -132,7 +132,7 @@
   "max_sitemap_decoded_bytes": {
     "env": ["SITE_HEALTH_MAX_SITEMAP_DECODED_BYTES"],
     "type": "int",
-    "default": 52428800
+    "default": 16777216
   },
   "sitemap_fetch_concurrency": {
     "env": ["SITE_HEALTH_SITEMAP_FETCH_CONCURRENCY"],
@@ -261,6 +261,24 @@
     "type": "int",
     "default": 1,
     "minimum": 1
+  },
+  "interpretation_worker_max_old_generation_mb": {
+    "env": ["SITE_HEALTH_INTERPRETATION_WORKER_MAX_OLD_GENERATION_MB"],
+    "type": "int",
+    "default": 192,
+    "minimum": 64
+  },
+  "link_metrics_worker_max_old_generation_mb": {
+    "env": ["SITE_HEALTH_LINK_METRICS_WORKER_MAX_OLD_GENERATION_MB"],
+    "type": "int",
+    "default": 192,
+    "minimum": 64
+  },
+  "link_metrics_off_thread_min_pages": {
+    "env": ["SITE_HEALTH_LINK_METRICS_OFF_THREAD_MIN_PAGES"],
+    "type": "int",
+    "default": 500,
+    "minimum": 0
   },
   "interpretation_job_timeout_seconds": {
     "env": ["SITE_HEALTH_INTERPRETATION_JOB_TIMEOUT_SECONDS"],
