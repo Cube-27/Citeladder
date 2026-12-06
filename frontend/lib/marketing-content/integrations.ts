@@ -50,7 +50,7 @@ export const INTEGRATIONS_PAGE: IntegrationPageRecord = {
 };
 
 export const SLACK_INSTALL_URL =
-  'https://slack.com/oauth/v2/authorize?client_id=11665744866883.12814901801348&scope=app_mentions:read,channels:history,groups:history,im:history&user_scope=canvases:read,canvases:write,channels:history,channels:read,chat:write,groups:history,groups:read,im:history,mpim:history,search:read.files,search:read.im,search:read.mpim,search:read.private,search:read.public,search:read.users,users:read,users:read.email';
+  'https://slack.com/oauth/v2/authorize?client_id=11665744866883.12814901801348&user_scope=canvases:read,canvases:write,channels:history,channels:read,chat:write,groups:history,groups:read,im:history,mpim:history,search:read.files,search:read.im,search:read.mpim,search:read.private,search:read.public,search:read.users,users:read,users:read.email';
 
 type TitledText = Readonly<{ title: string; body: string }>;
 
