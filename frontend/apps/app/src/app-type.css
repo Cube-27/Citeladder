@@ -79,3 +79,36 @@
   letter-spacing: var(--text-eyebrow--letter-spacing);
   text-transform: uppercase;
 }
+
+:root:not([data-public-surface]) {
+  --markdown-prose-h2: var(--text-heading);
+  --markdown-prose-h2--line-height: var(--text-heading--line-height);
+  --markdown-prose-h3: var(--text-title);
+  --markdown-prose-h3--line-height: var(--text-title--line-height);
+}
+:root:not([data-public-surface]) .prose-content :where(h2, h3, h4, h5, h6) {
+  font-weight: var(--weight-regular);
+  margin-bottom: var(--spacing-loose);
+}
+:root:not([data-public-surface]) .prose-content :where(h4, h5, h6),
+:root:not([data-public-surface]) .prose-compact :where(h3) {
+  font-weight: var(--weight-semibold);
+  margin-bottom: var(--spacing-item);
+}
+:root:not([data-public-surface]) .prose-content:not(.prose-compact) :where(h4, h5, h6) {
+  font-size: var(--text-subheading);
+  line-height: var(--text-subheading--line-height);
+}
+:root:not([data-public-surface]) .prose-content:not(.prose-compact) h3 {
+  margin-bottom: var(--spacing-rhythm);
+}
+:root:not([data-public-surface]) .prose-content :where(strong, th) {
+  font-weight: var(--weight-semibold);
+}
+:root:not([data-public-surface]) .prose-content a {
+  color: var(--color-link);
+  text-decoration: none;
+}
+:root:not([data-public-surface]) .prose-content a:hover {
+  color: var(--text-color-accent-hover);
+}
