@@ -35,15 +35,6 @@ const TONE_FILL: Record<StatusTone, string> = {
   you: 'bg-accent-wash',
 };
 
-const TONE_BADGE: Record<StatusTone, string> = {
-  neutral: 'app:bg-badge-neutral app:text-on-primary',
-  positive: 'app:bg-badge-positive app:text-on-primary',
-  negative: 'app:bg-badge-negative app:text-on-primary',
-  warning: 'app:bg-badge-warning app:text-on-badge-warning',
-  info: 'app:bg-badge-info app:text-on-primary',
-  you: 'app:bg-badge-info app:text-on-primary',
-};
-
 const TONE_SHAPE: Record<StatusTone, ReactNode> = {
   neutral: (
     <circle
@@ -262,9 +253,8 @@ export function StatusMark(props: Readonly<StatusMarkProps>) {
       data-status-tone={statusMark.tone}
       className={cn(
         textRoleClass('chip'),
-        'inline-flex h-5 shrink-0 items-center gap-1 rounded-full ps-1.5 pe-2 align-middle whitespace-nowrap app:text-eyebrow app:font-badge app:rounded-mark app:px-2 app:[&>svg]:hidden',
+        'inline-flex h-5 shrink-0 items-center gap-1 rounded-full ps-1.5 pe-2 align-middle whitespace-nowrap',
         TONE_FILL[statusMark.tone],
-        TONE_BADGE[statusMark.tone],
         full && 'max-w-full',
       )}
     >

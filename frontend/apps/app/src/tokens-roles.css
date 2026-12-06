@@ -24,12 +24,6 @@
   --color-switch-halo: var(--ramp-bd-secondary-50-a20);
   --color-switch-halo-on: var(--ramp-bd-primary-40-a20);
   --color-tooltip: var(--ramp-bd-secondary-70);
-  --color-badge-neutral: var(--ramp-bd-secondary-60);
-  --color-badge-positive: var(--ramp-bd-success-50);
-  --color-badge-negative: var(--ramp-bd-danger-40);
-  --color-badge-warning: var(--ramp-bd-warning-40);
-  --color-badge-info: var(--ramp-bd-primary-40);
-  --text-color-on-badge-warning: var(--ramp-bd-secondary-70);
   --color-link: currentColor;
   --color-rule: var(--ramp-neutral-92_2);
   --color-rule-strong: var(--ramp-neutral-87);
@@ -124,7 +118,6 @@
   --font-weight-*: initial;
   --font-weight-plain: var(--weight-regular);
   --font-weight-emphasis: var(--weight-semibold);
-  --font-weight-badge: var(--weight-medium);
   --leading-*: initial;
   --tracking-*: initial;
 
