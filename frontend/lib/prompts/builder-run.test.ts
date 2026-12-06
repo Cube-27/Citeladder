@@ -167,6 +167,11 @@ describe('runRequest', () => {
       limits: { ...context.limits, distribution_personas_max: 1 },
     });
     expect(capped.ok && capped.request.distribution?.personas).toEqual(['Parent']);
+    const overLimit = runRequest(
+      { ...defaultRunSettings(), personas: ['Club coach', 'Parent'] },
+      { ...context, limits: { ...context.limits, distribution_personas_max: 1 } },
+    );
+    expect(overLimit.ok && overLimit.request.distribution?.personas).toEqual(['Club coach']);
     const cleared = runRequest({ ...defaultRunSettings(), personas: [] }, context);
     expect(cleared.ok && cleared.request.distribution?.personas).toEqual([]);
   });

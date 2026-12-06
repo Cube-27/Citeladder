@@ -39,7 +39,8 @@ export function personasOf(
   settings: RunSettings,
   context: { choices: readonly string[]; max: number },
 ): string[] {
-  return settings.personas ?? context.choices.slice(0, context.max);
+  const picked = settings.personas ?? context.choices;
+  return picked.filter((persona) => context.choices.includes(persona)).slice(0, context.max);
 }
 
 export function defaultRunSettings(): RunSettings {
@@ -139,7 +140,7 @@ export function runRequest(
         personas: personasOf(settings, {
           choices: context.personaChoices,
           max: context.limits.distribution_personas_max,
-        }).filter((persona) => context.personaChoices.includes(persona)),
+        }),
       },
       ...seeds,
     },
