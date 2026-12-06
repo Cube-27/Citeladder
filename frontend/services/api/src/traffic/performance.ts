@@ -83,7 +83,7 @@ async function statsSnapshotId(db: Database, scope: Scope, snapshotId: string) {
     .where('day.granularity', '=', p.TRAFFIC_DEFAULT_GRANULARITY)
     .where('shown.id', '=', snapshotId)
     .executeTakeFirst();
-  return row?.id ?? null;
+  return row?.id ?? snapshotId;
 }
 function exactSnapshot(db: Database, scope: Scope, window: Window, granularity: string) {
   return snapshots(db, scope)
@@ -300,6 +300,33 @@ function afterKeyset(
   return sql<boolean>`(${expression} ${sql.raw(descending ? '<' : '>')} ${typed} or (${expression} = ${typed} and id > ${id}::uuid) or ${expression} is null)`;
 }
 
+function dimensionStats(
+  db: Database,
+  scope: Scope,
+  { snapshotId, dimension }: Readonly<{ snapshotId: string; dimension: string }>,
+) {
+  return new WorkspaceScope(scope.workspaceId)
+    .selectFrom(db, 'performance_dimension_stats')
+    .selectAll()
+    .where('project_id', '=', scope.projectId)
+    .where('snapshot_id', '=', snapshotId)
+    .where('dimension', '=', dimension);
+}
+
+async function peerMetrics(
+  db: Database,
+  scope: Scope,
+  input: Readonly<{ compareId?: string | null; dimension: string; keys: string[] }>,
+) {
+  if (!input.compareId || input.keys.length === 0)
+    return new Map<string, ReturnType<typeof tableMetrics>>();
+  const snapshotId = await statsSnapshotId(db, scope, input.compareId);
+  const rows = await dimensionStats(db, scope, { snapshotId, dimension: input.dimension })
+    .where('dimension_key', 'in', input.keys)
+    .execute();
+  return new Map(rows.map((r) => [r.dimension_key, tableMetrics(r.metrics)]));
+}
+
 export async function getPerformanceTable(
   db: Database,
   options: Scope & {
@@ -334,20 +361,11 @@ export async function getPerformanceTable(
   const empty = { dimension, items: [], next_cursor: null, total_count: 0, page_size: pageSize };
   if (!snapshot) return empty;
   const statsId = await statsSnapshotId(db, options, snapshot.id);
-  if (!statsId)
-    return { ...empty, total_count: integer(record(snapshot.dimension_counts)[dimension]) ?? 0 };
   const byDimensionKey = order.key === p.PERFORMANCE_SORT_KEY_DIMENSION;
   const expression = byDimensionKey
     ? sql<string>`dimension_key`
     : sql<number>`(metrics ->> ${order.key})::double precision`;
-  const stats = (snapshotId: string) =>
-    new WorkspaceScope(options.workspaceId)
-      .selectFrom(db, 'performance_dimension_stats')
-      .selectAll()
-      .where('project_id', '=', options.projectId)
-      .where('snapshot_id', '=', snapshotId)
-      .where('dimension', '=', dimension);
-  let query = stats(statsId);
+  let query = dimensionStats(db, options, { snapshotId: statsId, dimension });
   if (after) query = query.where(afterKeyset(expression, after, order));
   const fetched = await query
     .orderBy(sql`${expression} ${sql.raw(order.descending ? 'desc' : 'asc')} nulls last`)
@@ -355,20 +373,11 @@ export async function getPerformanceTable(
     .limit(pageSize + 1)
     .execute();
   const rows = fetched.slice(0, pageSize);
-  const compareId = options.compare_snapshot_id
-    ? await statsSnapshotId(db, options, options.compare_snapshot_id)
-    : null;
-  const comparisons =
-    compareId && rows.length
-      ? await stats(compareId)
-          .where(
-            'dimension_key',
-            'in',
-            rows.map((r) => r.dimension_key),
-          )
-          .execute()
-      : [];
-  const peers = new Map(comparisons.map((r) => [r.dimension_key, tableMetrics(r.metrics)]));
+  const peers = await peerMetrics(db, options, {
+    compareId: options.compare_snapshot_id,
+    dimension,
+    keys: rows.map((r) => r.dimension_key),
+  });
   const sortValue = (row: (typeof rows)[number]) =>
     byDimensionKey ? row.dimension_key : numberOrNull(record(row.metrics)[order.key]);
   const last = rows.at(-1);

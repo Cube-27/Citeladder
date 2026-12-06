@@ -3,6 +3,7 @@ import { afterAll, beforeEach, describe, expect, it } from 'vitest';
 import { policy } from '../src/config.ts';
 import { GscAccum, sourceFields } from '../src/traffic/accumulators.ts';
 import { refreshTrafficSnapshot } from '../src/traffic/snapshot.ts';
+import { TaskCancelledError } from '../src/queue/executor.ts';
 import { Fixtures, testDatabase } from './support.ts';
 import { importSeed, metric, task, tenant, WINDOW, type Tenant } from './traffic-fixtures.ts';
 
@@ -124,6 +125,52 @@ describe('traffic snapshot totals', () => {
       { day: '2026-07-14', canonical_url: 'https://example.test/guide', clicks: 3 },
       { day: '2026-07-28', canonical_url: 'https://example.test/guide', clicks: 2 },
     ]);
+  });
+
+  it('commits each window whole, so a cancelled refresh keeps finished windows and the retry completes', async () => {
+    const seed = await importSeed(db, t);
+    await metric(db, seed, { metrics: { impressions: 50, clicks: 5 } });
+    const row = await task(db, t, 'traffic_snapshot_refresh');
+    let writes = 0;
+    await expect(
+      refreshTrafficSnapshot(row, {
+        ...context,
+        checkCancelled: async (boundary) => {
+          if (boundary === 'snapshot write' && ++writes === 2) throw new TaskCancelledError();
+        },
+      }),
+    ).rejects.toBeInstanceOf(TaskCancelledError);
+    const windows = async () =>
+      (
+        await db
+          .selectFrom('traffic_snapshots')
+          .select([sql<string>`window_start::text`.as('start'), 'granularity'])
+          .where('project_id', '=', t.projectId)
+          .execute()
+      )
+        .map((r) => `${r.start}/${r.granularity}`)
+        .sort();
+    expect(await windows()).toEqual(['2026-07-01/day', '2026-07-01/month', '2026-07-01/week']);
+    await refreshTrafficSnapshot(row, context);
+    expect(await windows()).toEqual([
+      '2026-07-01/day',
+      '2026-07-01/month',
+      '2026-07-01/week',
+      '2026-07-22/day',
+      '2026-07-22/month',
+      '2026-07-22/week',
+      '2026-07-28/day',
+      '2026-07-28/month',
+      '2026-07-28/week',
+    ]);
+    const week = await db
+      .selectFrom('traffic_snapshots')
+      .select('metrics')
+      .where('project_id', '=', t.projectId)
+      .where('preset_window_days', '=', 7)
+      .where('granularity', '=', 'day')
+      .executeTakeFirstOrThrow();
+    expect((week.metrics as { totals: { clicks: number } }).totals.clicks).toBe(5);
   });
 
   it('retains at most twice the provenance limit of row ids however many rows fold into one key', () => {

@@ -2,7 +2,7 @@ import { randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import { afterAll, describe, expect, it } from 'vitest';
 
-import { pruneSupersededMetricRows } from '../src/integrations/metric-row-pruning.ts';
+import { pruneSupersededMetricRows } from '../src/workers/integration-metric-rows.ts';
 import { ingestReferrals } from '../src/referrals/ingest.ts';
 import { Fixtures, testDatabase } from './support.ts';
 import { importSeed, metric, task, tenant, WINDOW, type Tenant } from './traffic-fixtures.ts';

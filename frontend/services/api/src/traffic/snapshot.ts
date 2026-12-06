@@ -26,7 +26,7 @@ import { projectHosts } from '../integrations/host-scope.ts';
 import { readReferralClassifications } from '../referrals/persisted.ts';
 import { generationStart, lastSyncedFrom, metricExtent } from './last-synced.ts';
 import { planTargets, windowsOf, type TargetWindow } from './snapshot-plan.ts';
-import { deleteStats, persist } from './snapshot-store.ts';
+import { deleteSnapshots, persist } from './snapshot-store.ts';
 
 const p = policy.traffic;
 type Quality = Record<string, Awaited<ReturnType<typeof partitionQuality>>>;
@@ -62,14 +62,7 @@ async function dropGenerations(
     .execute();
   const ids = stale.map((row) => row.id);
   if (ids.length === 0) return;
-  await locked(db, run, async (trx) => {
-    await deleteStats(trx, run.owner, ids);
-    await trx
-      .deleteFrom('traffic_snapshots')
-      .where('workspace_id', '=', run.owner.workspaceId)
-      .where('id', 'in', ids)
-      .execute();
-  });
+  await locked(db, run, (trx) => deleteSnapshots(trx, run.owner, ids));
 }
 
 async function projectWindows(

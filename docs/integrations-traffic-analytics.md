@@ -200,7 +200,7 @@ resync_seq increases across overlapping windows, with a target-identity floor
 so a remapped property remains comparable across connections. After each run the
 integration lane deletes, in bounded batches, metric rows older than the selected
 revision of each partition day in the run window; the import artifacts keep the
-raw payload ([pruning](../frontend/services/api/src/integrations/metric-row-pruning.ts)). Readers select the
+raw payload ([pruning](../frontend/services/api/src/workers/integration-metric-rows.ts)). Readers select the
 latest complete, untruncated revision of each project/property/provider/dataset/day
 partition, including empty successful extracts, and never sum revisions. A row
 missing from a replacement is removed; a successful run whose extract is

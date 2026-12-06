@@ -250,7 +250,7 @@
       "src/billing/settlement.ts",
       "src/routes/billing.ts"
     ],
-    "performance_dimension_stats": ["src/traffic/snapshot.ts"],
+    "performance_dimension_stats": ["src/traffic/snapshot-store.ts"],
     "platform_calls": ["src/billing/metering.ts"],
     "policy_acceptances": ["src/workspaces/policies.ts"],
     "probe_answer_items": ["src/probes/objection-groups.ts"],
@@ -399,9 +399,9 @@
       "src/prompts/generation-context.ts",
       "src/prompts/topics.ts"
     ],
-    "traffic_page_stats": ["src/traffic/snapshot.ts"],
-    "traffic_query_stats": ["src/traffic/snapshot.ts"],
-    "traffic_snapshots": ["src/traffic/snapshot.ts"],
+    "traffic_page_stats": ["src/traffic/snapshot-store.ts"],
+    "traffic_query_stats": ["src/traffic/snapshot-store.ts"],
+    "traffic_snapshots": ["src/traffic/snapshot-store.ts"],
     "usage_windows": ["src/abuse/usage.ts"],
     "user_identities": ["src/auth/challenges.ts", "src/auth/oauth.ts"],
     "users": [
@@ -435,6 +435,6 @@
     "src/queue/audit-queue.ts",
     "src/queue/recovery.ts",
     "src/queue/task-queue.ts",
-    "src/traffic/snapshot.ts"
+    "src/traffic/snapshot-store.ts"
   ]
 }

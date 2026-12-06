@@ -38,6 +38,16 @@ export async function deleteStats(db: Database, owner: Owner, snapshotIds: reado
     }
 }
 
+export async function deleteSnapshots(db: Database, owner: Owner, snapshotIds: readonly string[]) {
+  if (snapshotIds.length === 0) return;
+  await deleteStats(db, owner, snapshotIds);
+  await db
+    .deleteFrom('traffic_snapshots')
+    .where('workspace_id', '=', owner.workspaceId)
+    .where('id', 'in', snapshotIds)
+    .execute();
+}
+
 export async function persist(
   db: Database,
   input: Readonly<{

@@ -42,8 +42,11 @@ import {
   startedEvents,
   templateRange,
 } from './integration-worker-support.ts';
-import { adoptGa4Metadata, insertMetricRows } from './integration-metric-rows.ts';
-import { pruneSupersededMetricRows } from '../integrations/metric-row-pruning.ts';
+import {
+  adoptGa4Metadata,
+  insertMetricRows,
+  pruneSupersededMetricRows,
+} from './integration-metric-rows.ts';
 import { syncBigCommerceCatalog } from '../commerce/bigcommerce-sync.ts';
 
 const logger = getLogger('workers.integrations');

@@ -687,45 +687,6 @@ describe('traffic projections and Performance', () => {
     );
   });
 
-  it('commits each window whole, so a cancelled refresh keeps finished windows and the retry completes', async () => {
-    const seed = await importSeed(db, t);
-    await metric(db, seed, { metrics: { impressions: 50, clicks: 5 } });
-    const row = await task(db, t, 'traffic_snapshot_refresh');
-    let writes = 0;
-    await expect(
-      refreshTrafficSnapshot(row, {
-        ...context,
-        checkCancelled: async (boundary) => {
-          if (boundary === 'snapshot write' && ++writes === 2) throw new TaskCancelledError();
-        },
-      }),
-    ).rejects.toBeInstanceOf(TaskCancelledError);
-    const windows = async () =>
-      (
-        await db
-          .selectFrom('traffic_snapshots')
-          .select([sql<string>`window_start::text`.as('start'), 'granularity'])
-          .where('project_id', '=', t.projectId)
-          .execute()
-      )
-        .map((r) => `${r.start}/${r.granularity}`)
-        .sort();
-    expect(await windows()).toEqual(['2026-07-01/day', '2026-07-01/month', '2026-07-01/week']);
-    await refreshTrafficSnapshot(row, context);
-    expect(await windows()).toEqual([
-      '2026-07-01/day',
-      '2026-07-01/month',
-      '2026-07-01/week',
-      '2026-07-22/day',
-      '2026-07-22/month',
-      '2026-07-22/week',
-      '2026-07-28/day',
-      '2026-07-28/month',
-      '2026-07-28/week',
-    ]);
-    expect((await request('performance?range=week')).body.selected.totals.clicks).toBe(5);
-  });
-
   it('samples provenance separately by source and keeps exact stat counts above the limit', () => {
     const limit = policy.traffic.TRAFFIC_PROVENANCE_ID_LIMIT;
     const rows = Array.from({ length: limit + 1 }, (_, i) => ({
