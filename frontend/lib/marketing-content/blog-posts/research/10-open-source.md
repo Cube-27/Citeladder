@@ -139,16 +139,16 @@ If you prefer not to think about any of this, run the unmodified release or use 
 
 CiteLadder is not the only open-source tracker, and the right choice depends on the engines you need, the licence your organisation accepts and whether you want a full platform or a script. The table lists projects that track AI answers, with licence and stars from the GitHub API on 20 October 2026.[\[8\]](#source-8)
 
-| Project                           | Licence                                    | Stars | What it is                                                                                                            |
-| --------------------------------- | ------------------------------------------ | ----- | --------------------------------------------------------------------------------------------------------------------- |
-| Elmo (elmohq/elmo)                | MIT                                        | 472   | AEO and GEO platform. Docker Compose with your own PostgreSQL. Also sold as a cloud service                           |
-| GEO/AEO Tracker (danishashko)     | MIT                                        | 299   | Local-first Next.js dashboard that stores data in the browser. Collects answers through Bright Data                   |
-| OneGlanse (oneglanse/oneglanse)   | MIT                                        | 222   | Captures answers through the real product interfaces in a browser rather than APIs. Docker, PostgreSQL and ClickHouse |
-| Limelit Open (limelit-co/open)    | Apache-2.0                                 | 218   | Single binary with SQLite, described by its README as pre-release. Open core of the Limelit service                   |
-| Canonry (Canonry/canonry)         | Reported as MIT by GitHub; verify the file | 187   | Agent-first, self-hosted AEO that ingests server logs and connects search and analytics accounts                      |
-| Ansvisor (ansvisor/ansvisor)      | MIT                                        | 148   | AI visibility platform that self-hosts on Supabase or runs on the vendor's cloud                                      |
-| Gego (AI2HU/gego)                 | GPL-3.0                                    | 106   | Go tracker with scheduled prompts, a dashboard, a CLI and a REST API                                                  |
-| CiteLadder (abhij1306/CiteLadder) | AGPL-3.0                                   | 4     | Full platform: audits, Site Health, rank tracking, Actions, Agent, alerts, crawl-log analytics, MCP server and public API                    |
+| Project                           | Licence                                    | Stars | What it is                                                                                                                |
+| --------------------------------- | ------------------------------------------ | ----- | ------------------------------------------------------------------------------------------------------------------------- |
+| Elmo (elmohq/elmo)                | MIT                                        | 472   | AEO and GEO platform. Docker Compose with your own PostgreSQL. Also sold as a cloud service                               |
+| GEO/AEO Tracker (danishashko)     | MIT                                        | 299   | Local-first Next.js dashboard that stores data in the browser. Collects answers through Bright Data                       |
+| OneGlanse (oneglanse/oneglanse)   | MIT                                        | 222   | Captures answers through the real product interfaces in a browser rather than APIs. Docker, PostgreSQL and ClickHouse     |
+| Limelit Open (limelit-co/open)    | Apache-2.0                                 | 218   | Single binary with SQLite, described by its README as pre-release. Open core of the Limelit service                       |
+| Canonry (Canonry/canonry)         | Reported as MIT by GitHub; verify the file | 187   | Agent-first, self-hosted AEO that ingests server logs and connects search and analytics accounts                          |
+| Ansvisor (ansvisor/ansvisor)      | MIT                                        | 148   | AI visibility platform that self-hosts on Supabase or runs on the vendor's cloud                                          |
+| Gego (AI2HU/gego)                 | GPL-3.0                                    | 106   | Go tracker with scheduled prompts, a dashboard, a CLI and a REST API                                                      |
+| CiteLadder (abhij1306/CiteLadder) | AGPL-3.0                                   | 4     | Full platform: audits, Site Health, rank tracking, Actions, Agent, alerts, crawl-log analytics, MCP server and public API |
 
 Some notes for choosing:
 

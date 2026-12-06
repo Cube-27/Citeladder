@@ -200,14 +200,14 @@ citations = [overview, ...answerElements].flatMap((e) => e.references).uniqueBy(
 
 CiteLadder submits each answer as a task to `POST /v1/async/task` with the engine's task type, then polls `GET /v1/async/task/{id}` until cloro marks it finished.[\[1\]](#source-1)
 
-| Surface            | Task type     | Settings CiteLadder sends                                                    |
-| ------------------ | ------------- | ---------------------------------------------------------------------------- |
+| Surface            | Task type     | Settings CiteLadder sends                                                          |
+| ------------------ | ------------- | ---------------------------------------------------------------------------------- |
 | ChatGPT            | `CHATGPT`     | `prompt`, `country`, `include.markdown` (plus `include.searchQueries` for fan-out) |
-| Google AI Overview | `GOOGLE`      | `query`, `country`, `include.aioverview.markdown`                            |
-| Google AI Mode     | `AIMODE`      | `prompt`, `country`, `include.markdown`                                      |
-| Gemini             | `GEMINI`      | `prompt`, `country`, `include.markdown`                                      |
-| Bing AI Mode       | `BING_AIMODE` | `prompt`, `country`, `include.markdown`                                      |
-| Meta AI            | `META_AI`     | `prompt`, `country`, `include.markdown`                                      |
+| Google AI Overview | `GOOGLE`      | `query`, `country`, `include.aioverview.markdown`                                  |
+| Google AI Mode     | `AIMODE`      | `prompt`, `country`, `include.markdown`                                            |
+| Gemini             | `GEMINI`      | `prompt`, `country`, `include.markdown`                                            |
+| Bing AI Mode       | `BING_AIMODE` | `prompt`, `country`, `include.markdown`                                            |
+| Meta AI            | `META_AI`     | `prompt`, `country`, `include.markdown`                                            |
 
 How it differs from DataForSEO:
 
