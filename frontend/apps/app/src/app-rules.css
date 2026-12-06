@@ -450,9 +450,9 @@ label {
 }
 
 :root:not([data-public-surface]) [data-state-frame] {
-  --state-title-gap: 8px;
-  --state-action-gap: 12px;
-  padding: calc(var(--spacing) * 4);
+  --state-title-gap: 16px;
+  --state-action-gap: 16px;
+  padding: calc(var(--spacing) * 5) calc(var(--spacing) * 4);
 }
 :root:not([data-public-surface]) [data-state-frame]:not(:first-child) {
   padding-block-start: 0;
@@ -526,14 +526,6 @@ label {
   [data-figure-cell] dt :is(a, button):hover {
     text-decoration-line: underline;
   }
-}
-[data-icon-tile] {
-  display: grid;
-  place-items: center;
-  width: var(--icon-tile-size);
-  height: var(--icon-tile-size);
-  border-radius: var(--radius-control);
-  background: var(--color-well);
 }
 
 @layer components {

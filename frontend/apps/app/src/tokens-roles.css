@@ -229,6 +229,16 @@
   --transition-property-field: background-color, border-color, outline-color;
   --transition-property-tint: background-color, color;
   --transition-property-edge: border-color, box-shadow;
+
+  --container-dialog: 720px;
+  --color-notice-positive: var(--ramp-bd-success-40);
+  --color-notice-negative: var(--ramp-bd-danger-40);
+  --color-notice-warning: var(--ramp-bd-warning-50);
+  --color-notice-info: var(--ramp-bd-primary-60);
+  --color-status-art-from: var(--ramp-bd-status-info-from);
+  --color-status-art-to: var(--ramp-bd-status-info-to);
+  --color-status-art-glyph: var(--ramp-bd-white);
+  --spacing-status-art: 120px;
 }
 
 @theme inline {

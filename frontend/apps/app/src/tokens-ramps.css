@@ -182,6 +182,10 @@
   --ramp-bd-secondary-70-a50: rgb(49 52 64 / 50%);
   --ramp-bd-primary-40-a20: rgb(60 100 244 / 20%);
   --ramp-bd-secondary-50-a20: rgb(140 147 173 / 20%);
+  --ramp-bd-success-40: #2aab3f;
+  --ramp-bd-warning-50: #ffae00;
+  --ramp-bd-status-info-from: #72d8db;
+  --ramp-bd-status-info-to: #d9f9fa;
 
   color-scheme: light;
 
@@ -204,7 +208,6 @@
   --scrollbar-size: 8px;
   --table-head-height: 40px;
   --figure-cell-min: 128px;
-  --icon-tile-size: 40px;
   --kbd-height: 24px;
   --focus-width: 2px;
   --focus-offset: 2px;
