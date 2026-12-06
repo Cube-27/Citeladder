@@ -145,6 +145,8 @@ export const agentConnectorRoutes: readonly ProductRoute[] = [
     params: { path: {}, query: { code: optional, state: optional, error: optional } },
     response: z.null(),
     async handle({ c, db }, { query }) {
+      if (query.code && !query.state && !query.error)
+        return landing({ params: {}, returnTo: null }, clearCookie());
       if (query.error || !query.code || !query.state)
         return landing(
           {
