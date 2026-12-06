@@ -1,7 +1,12 @@
 import { randomUUID } from 'node:crypto';
 import { sql } from 'kysely';
 import { z } from 'zod';
-import { agentConnectors, connectorById } from '../config/agent-connectors.ts';
+import {
+  agentConnectors,
+  connectorById,
+  type ConnectorConfig,
+} from '../config/agent-connectors.ts';
+import { resolveSettingSpec } from '../config/settings.ts';
 import type { Database } from '../db/database.ts';
 import { integrationSecrets } from '../integrations/config.ts';
 import { connectorJson, ConnectorError, type ConnectorFetch } from './http.ts';
@@ -15,6 +20,16 @@ const tokenResponse = z.object({
   scope: z.string().optional(),
 });
 const tokenError = z.object({ error: z.string() });
+const configured = z.string().min(1);
+type StaticRegistration = Extract<ConnectorConfig['registration'], { kind: 'static' }>;
+
+export function staticCredentials(registration: StaticRegistration) {
+  const id = configured.safeParse(resolveSettingSpec(registration.client_id, process.env));
+  const key = configured.safeParse(resolveSettingSpec(registration.client_secret, process.env));
+  if (!id.success || !key.success)
+    throw new ConnectorError('connector_sign_in_failed', 'Connector client is not configured');
+  return { id: id.data, secret: key.data };
+}
 
 export type ConnectorClient = Readonly<{
   connector_id: string;
@@ -48,6 +63,9 @@ function clientConnector(client: ConnectorClient) {
 }
 
 function clientFields(client: ConnectorClient) {
+  const { registration } = clientConnector(client);
+  if (registration.kind === 'static')
+    return { client_id: client.client_id, client_secret: staticCredentials(registration).secret };
   return {
     client_id: client.client_id,
     ...(client.client_secret_encrypted
@@ -75,7 +93,10 @@ export async function requestTokens(
   });
   const parsed = tokenResponse.safeParse(body);
   if (status === 200 && parsed.success) {
-    if (parsed.data.token_type && parsed.data.token_type.toLowerCase() !== connector.token_type)
+    if (
+      parsed.data.token_type &&
+      !connector.token_types.includes(parsed.data.token_type.toLowerCase())
+    )
       throw new ConnectorError('connector_protocol', 'Unsupported token type');
     return {
       accessToken: parsed.data.access_token,

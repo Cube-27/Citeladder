@@ -14,6 +14,7 @@ import {
   setConnectorEnabled,
 } from '../src/connectors/grants.ts';
 import { completeSignIn, startSignIn } from '../src/connectors/sign-in.ts';
+import { grantToken } from '../src/connectors/tokens.ts';
 
 const atlassianScope =
   'read:me read:account offline_access read:jira:agent-interface search:jira:agent-interface write:jira:agent-interface read:confluence:agent-interface search:confluence:agent-interface write:confluence:agent-interface';
@@ -133,7 +134,7 @@ describe('Agent connector vendors against recorded servers', () => {
     },
   );
 
-  it("signs a member in to Slack with the app's own client and a user token", async () => {
+  it("signs a member in to Slack with the app's own client and a user token, and refreshes with a rotated secret", async () => {
     const member = await fixtures.scope();
     const server = new RecordedServer(slack);
     await setConnectorEnabled(db, { ...member, connectorId: 'slack', enabled: true });
@@ -166,6 +167,26 @@ describe('Agent connector vendors against recorded servers', () => {
         status: 'completed',
         text: '#seo: Pricing page FAQ ships Friday',
       });
+      const row = await db
+        .selectFrom('agent_connector_grants')
+        .select(['id', 'token_revision'])
+        .where('workspace_id', '=', member.workspaceId)
+        .where('user_id', '=', member.userId)
+        .executeTakeFirstOrThrow();
+      await db
+        .updateTable('agent_connector_grants')
+        .set({ token_expires_at: new Date(Date.now() - 1000) })
+        .where('id', '=', row.id)
+        .execute();
+      server.clientSecret = 'rotated-secret';
+      vi.stubEnv('SLACK_CLIENT_SECRET', 'rotated-secret');
+      expect(
+        await grantToken(db, {
+          grantId: row.id,
+          workspaceId: member.workspaceId,
+          io: server.fetch,
+        }),
+      ).toEqual({ token: 'access-2', revision: row.token_revision + 1 });
     } finally {
       vi.unstubAllEnvs();
     }

@@ -7,19 +7,17 @@ import {
   type ConnectorConfig,
 } from '../config/agent-connectors.ts';
 import type { Database } from '../db/database.ts';
-import { resolveSettingSpec } from '../config/settings.ts';
 import { integrationSecrets } from '../integrations/config.ts';
 import { discoverAuthorization, type Authorization } from './discovery.ts';
 import { connectorEnabled } from './grants.ts';
 import { connectorJson, ConnectorError, type ConnectorFetch } from './http.ts';
-import { encryptToken, requestTokens, saveGrant } from './tokens.ts';
+import { encryptToken, requestTokens, saveGrant, staticCredentials } from './tokens.ts';
 import { fetchToolList } from './tools.ts';
 
 const registration = z.object({
   client_id: z.string().min(1),
   client_secret: z.string().optional(),
 });
-const configured = z.string().min(1);
 const digest = (value: string) => createHash('sha256').update(value).digest('hex');
 const secret = () => randomBytes(32).toString('base64url');
 
@@ -30,15 +28,6 @@ function callbackUrl() {
 }
 
 type Credentials = Readonly<{ id: string; secret: string | null }>;
-type StaticRegistration = Extract<ConnectorConfig['registration'], { kind: 'static' }>;
-
-function staticCredentials(registration: StaticRegistration): Credentials {
-  const id = configured.safeParse(resolveSettingSpec(registration.client_id, process.env));
-  const key = configured.safeParse(resolveSettingSpec(registration.client_secret, process.env));
-  if (!id.success || !key.success)
-    throw new ConnectorError('connector_sign_in_failed', 'Connector client is not configured');
-  return { id: id.data, secret: key.data };
-}
 
 async function registerDynamic(
   io: ConnectorFetch,
@@ -77,7 +66,9 @@ async function registeredClient(
 ) {
   const redirectUri = callbackUrl();
   const fixed =
-    connector.registration.kind === 'static' ? staticCredentials(connector.registration) : null;
+    connector.registration.kind === 'static'
+      ? { id: staticCredentials(connector.registration).id, secret: null }
+      : null;
   const existing = await db
     .selectFrom('agent_connector_clients')
     .selectAll()
@@ -91,13 +82,6 @@ async function registeredClient(
     .orderBy('created_at', 'desc')
     .limit(1)
     .executeTakeFirst();
-  if (existing && fixed?.secret)
-    return db
-      .updateTable('agent_connector_clients')
-      .set({ client_secret_encrypted: encryptToken(fixed.secret) })
-      .where('id', '=', existing.id)
-      .returningAll()
-      .executeTakeFirstOrThrow();
   if (existing) return existing;
   const credentials = fixed ?? (await registerDynamic(io, { connector, auth, redirectUri }));
   return db

@@ -85,7 +85,7 @@
         "client_id": { "env": ["SLACK_CLIENT_ID"], "type": "str", "default": "" },
         "client_secret": { "env": ["SLACK_CLIENT_SECRET"], "type": "str", "default": "" }
       },
-      "token_type": "user",
+      "token_types": ["user", "bearer"],
       "scopes": [
         "search:read.public",
         "search:read.private",

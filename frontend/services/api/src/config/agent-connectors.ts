@@ -18,10 +18,10 @@ const connector = z.strictObject({
   server_url: z.url({ protocol: /^https$/u }),
   hosts: z.array(z.string().regex(/^[a-z0-9.-]+$/u)).min(1),
   registration,
-  token_type: z
-    .string()
-    .regex(/^[a-z]+$/u)
-    .default('bearer'),
+  token_types: z
+    .array(z.string().regex(/^[a-z]+$/u))
+    .min(1)
+    .default(['bearer']),
   scopes: z
     .array(z.string().regex(/^[\x21\x23-\x5b\x5d-\x7e]+$/u))
     .min(1)
