@@ -1,4 +1,5 @@
 import * as contracts from '@citeladder/contracts';
+import { apiKeyScopeSchema } from '@citeladder/contracts/api-keys';
 import { z } from 'zod';
 
 import { policy } from '../config.ts';
@@ -76,6 +77,7 @@ export function publicApiDocument(routes: readonly RouteContract[]) {
                   }
                 : {}),
               responses,
+              security: [{ apiKey: [scope ?? 'read'] }],
               ...(scope ? { 'x-citeladder-scope': scope } : {}),
             },
           ];
@@ -93,7 +95,11 @@ export function publicApiDocument(routes: readonly RouteContract[]) {
     components: {
       schemas: components,
       securitySchemes: {
-        apiKey: { type: 'http', scheme: 'bearer', description: P.document.auth_description },
+        apiKey: {
+          type: 'http',
+          scheme: 'bearer',
+          description: `${P.document.auth_description} Scopes: ${apiKeyScopeSchema.options.join(', ')}; each operation lists the scope it needs.`,
+        },
       },
     },
     paths,

@@ -38,6 +38,7 @@ describe('marketing Worker edge', () => {
     ['/platform/content-intelligence', 'https://citeladder.com/platform/content-optimization'],
     ['/platform/content-briefs', 'https://citeladder.com/platform/content-optimization'],
     ['/mcp', 'https://api.citeladder.com/mcp'],
+    ['/openapi.json', 'https://api.citeladder.com/v1/openapi.json'],
     ['/docs/mcp', 'https://docs.citeladder.com/mcp/'],
     ['/docs/mcp/connect/', 'https://docs.citeladder.com/mcp/'],
   ])('permanently redirects %s before Astro', async (path, target) => {
@@ -88,5 +89,30 @@ describe('marketing Worker edge', () => {
     );
     expect(response.headers.get('content-type')).toBe('application/json');
     expect(await response.json()).toEqual({ error: 'missing' });
+  });
+
+  it('serves llms.txt as Markdown for the homepage when Accept prefers it, and HTML otherwise', async () => {
+    const render = vi.fn(async (request: Request) =>
+      new URL(request.url).pathname === '/llms.txt'
+        ? new Response('# CiteLadder\n', {
+            headers: { 'Content-Type': 'text/plain; charset=utf-8' },
+          })
+        : new Response('<!doctype html><title>CiteLadder</title>', {
+            headers: { 'Content-Type': 'text/html; charset=utf-8' },
+          }),
+    );
+    const markdown = await serveMarketingRequest(get('/', 'text/markdown'), env, render);
+    expect(markdown.status).toBe(200);
+    expect(markdown.headers.get('content-type')).toBe('text/markdown; charset=utf-8');
+    expect(markdown.headers.get('vary')).toBe('Accept');
+    expect(await markdown.text()).toBe('# CiteLadder\n');
+    const html = await serveMarketingRequest(
+      get('/', 'text/html,text/markdown;q=0.5'),
+      env,
+      render,
+    );
+    expect(html.headers.get('content-type')).toBe('text/html; charset=utf-8');
+    expect(html.headers.get('vary')).toBe('Accept');
+    expect(await html.text()).toBe('<!doctype html><title>CiteLadder</title>');
   });
 });
