@@ -110,6 +110,7 @@ export function Drawer({
               className={cn(
                 'flex min-h-0 flex-1 flex-col panel-inset-modal',
                 body === 'dock' ? 'overflow-hidden' : DRAWER_PANE,
+                body === 'scroll' && footer && 'pb-0',
               )}
             >
               <SurfaceContext value="surface">{children}</SurfaceContext>

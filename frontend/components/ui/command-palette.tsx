@@ -251,7 +251,7 @@ export function CommandPalette({
 
           <div
             ref={listRef}
-            className="max-h-100 min-h-0 flex-1 overflow-y-auto overscroll-contain p-[calc(var(--radius-overlay)_-_var(--radius-popup-item))]"
+            className="max-h-100 min-h-0 flex-1 overflow-y-auto overscroll-contain py-2"
           >
             {results.length === 0 ? (
               <p className="text-body text-ink-2 py-section px-4 text-center">
@@ -272,9 +272,12 @@ export function CommandPalette({
                     // oxlint-disable-next-line jsx-a11y/prefer-tag-over-role
                     role="group"
                     aria-labelledby={headingId}
-                    className="[&+&]:mt-2"
+                    className="[&+&]:mt-4"
                   >
-                    <p id={headingId} className="text-caption-strong text-ink-2 px-2 py-1">
+                    <p
+                      id={headingId}
+                      className="text-caption-strong text-ink-2 flex h-9 items-center px-4"
+                    >
                       {section.group}
                     </p>
                     {section.rows.map(({ command, index }) => {
@@ -293,12 +296,12 @@ export function CommandPalette({
                           onMouseMove={() => highlight(index)}
                           onClick={() => runCommand(command)}
                           className={cn(
-                            'press press-soft text-body text-ink flex min-h-control-md w-full items-center gap-2 rounded-popup-item px-2.5 text-left',
-                            isActive && 'overlay-hover',
+                            'text-body text-ink flex min-h-9 w-full items-center gap-2 rounded-popup-item px-4 py-1 text-left transition-[background-color,color]',
+                            isActive && 'bg-accent-wash text-accent-text',
                           )}
                         >
                           {Glyph ? (
-                            <Icon icon={Glyph} size="flush" tone="ink-2" />
+                            <Icon icon={Glyph} size="flush" tone={isActive ? undefined : 'ink-2'} />
                           ) : (
                             <BrandMark
                               name={command.label}

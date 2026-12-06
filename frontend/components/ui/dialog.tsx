@@ -1,14 +1,15 @@
 import * as DialogPrimitive from '@radix-ui/react-dialog';
 import type { ReactNode } from 'react';
 
-import { AlertTriangle, X } from '@/lib/icons';
+import { X } from '@/lib/icons';
 import { textRoleClass } from '@/components/ui/text-role';
 import { cn } from '@/lib/utils';
 import { Button, ButtonEmphasis, IconButton } from './button';
-import { Icon } from './icon';
 import { SurfaceContext } from '@/components/ui/section';
 import { SHEET_FACE } from '@/components/ui/slip';
 import { CONTROL, useReturnFocus } from '@/components/ui/return-focus';
+
+import './dialog.css';
 
 export const SCRIM = 'bg-scrim z-overlay fixed inset-0';
 
@@ -34,11 +35,6 @@ function DialogHeader({
 }>) {
   return (
     <header className={cn('flex items-start gap-3 p-modal', !danger && 'pe-14')}>
-      {danger ? (
-        <span className="text-negative inline-flex h-7 items-center">
-          <Icon icon={AlertTriangle} size="flush" />
-        </span>
-      ) : null}
       <div className="min-w-0 flex-1">
         <DialogPrimitive.Title className={cn(textRoleClass('heading'), 'text-balance')}>
           {title}
@@ -89,6 +85,7 @@ export function Dialog({
           <DialogPrimitive.Content
             role={danger ? 'alertdialog' : 'dialog'}
             data-overlay=""
+            data-dialog-place={answer ? 'answer' : 'center'}
             {...(description ? {} : { 'aria-describedby': undefined })}
             onOpenAutoFocus={(event) => {
               const target = leadingField(event.target);
@@ -102,7 +99,7 @@ export function Dialog({
               'dialog-panel z-modal fixed left-1/2 flex w-dialog-fit -translate-x-1/2 flex-col overflow-hidden',
               answer
                 ? 'max-w-270 top-16 h-full max-h-dialog-max'
-                : 'top-[12dvh] max-h-[calc(88dvh_-_1.5rem)]',
+                : 'top-1/2 max-h-[80vh] -translate-y-1/2',
               !answer && overlayWidth(danger || width === 'answer' ? 'narrow' : width),
             )}
           >
@@ -140,7 +137,10 @@ function DialogBody({ children, footer }: Readonly<{ children?: ReactNode; foote
       {hasBody ? (
         <div
           data-dialog-body=""
-          className="text-ink gap-panel-inset px-panel-inset pb-panel-inset panel-inset-modal flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain"
+          className={cn(
+            'text-ink gap-panel-inset px-panel-inset panel-inset-modal flex min-h-0 flex-1 flex-col overflow-auto overscroll-contain',
+            !footer && 'pb-panel-inset',
+          )}
         >
           <SurfaceContext value="surface">{children}</SurfaceContext>
         </div>
@@ -151,21 +151,15 @@ function DialogBody({ children, footer }: Readonly<{ children?: ReactNode; foote
 }
 
 export function OverlayFooter({ children }: Readonly<{ children: ReactNode }>) {
-  return (
-    <footer className="border-rule px-modal flex items-center justify-end gap-2 border-t py-3">
-      {children}
-    </footer>
-  );
+  return <footer className="p-modal flex items-center justify-end gap-2">{children}</footer>;
 }
 
 function overlayWidth(width: 'narrow' | 'wide' | 'prose' | 'detail'): string {
   switch (width) {
     case 'narrow':
-      return 'max-w-flow';
     case 'wide':
-      return 'max-w-form';
     case 'prose':
-      return 'max-w-prose';
+      return 'max-w-dialog';
     case 'detail':
       return 'max-w-detail';
     default: {
