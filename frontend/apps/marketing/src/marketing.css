@@ -13,6 +13,10 @@
 @source '../../../components/ui';
 @source '../../../lib';
 
+[data-public-surface] .face-primary:not(.cl-screen *) {
+  border-color: var(--color-primary-edge);
+}
+
 [data-public-surface] [data-button-look='cta'] {
   height: auto;
   min-height: var(--site-target);
@@ -33,10 +37,6 @@
 
 [data-public-surface] [data-button-look='cta'] .cl-cta-arrow {
   margin-right: calc(-1 * var(--site-space-1));
-}
-
-[data-public-surface] .face-primary:not(.cl-screen *) {
-  border-color: var(--color-primary-edge);
 }
 
 @media (max-width: 540px) {

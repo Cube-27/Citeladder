@@ -6,9 +6,8 @@ import { ChevronDown, Menu, X } from '@/lib/icons';
 import { appHref } from '@/lib/config/app-link';
 import { selfServeSignupOpen } from '@/lib/config/self-serve-signup';
 import { NAV_DROPS, NAV_LINKS } from '@/lib/marketing-content/nav';
-import { cn } from '@/lib/utils';
 
-import { DemoButtonLink } from '../primitives/button';
+import { ButtonLink, DemoButtonLink } from '../primitives/button';
 import { DesktopNav } from './desktop-nav';
 import './site-nav.css';
 import { NavIcon } from './nav-icons';
@@ -39,9 +38,7 @@ const register = appHref('/register');
           <a href={login} class={buttonClasses('quiet', 'cl-navbar-hide-sm')}>Log in</a>
           {
             signupOpen ? (
-              <a href={register} class={buttonClasses('primary')}>
-                Sign up
-              </a>
+              <ButtonLink href={register}>Sign up</ButtonLink>
             ) : (
               <DemoButtonLink box="hide-sm" />
             )
@@ -128,9 +125,9 @@ const register = appHref('/register');
           </a>
           {
             signupOpen ? (
-              <a href={register} class={cn(buttonClasses('primary'), 'cl-btn-lg')}>
+              <ButtonLink href={register} box="sheet">
                 Sign up
-              </a>
+              </ButtonLink>
             ) : (
               <DemoButtonLink box="sheet" />
             )
