@@ -96,6 +96,7 @@ export const MERGE_ROLES = {
     'code',
     'body',
     'label',
+    'subheading',
     'body-lg',
     'heading',
     'prose',

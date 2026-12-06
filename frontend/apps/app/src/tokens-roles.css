@@ -17,6 +17,19 @@
   --color-state-fill: oklch(from var(--color-mark-ink) l c h / 8%);
   --color-state-fill-hover: oklch(from var(--color-mark-ink) l c h / 11%);
   --color-field-hover: var(--color-well);
+  --color-field-disabled: var(--ramp-bd-secondary-20);
+  --color-chip: var(--ramp-bd-secondary-30);
+  --color-switch-track: var(--ramp-bd-secondary-30);
+  --color-switch-track-on: var(--ramp-bd-primary-30);
+  --color-switch-halo: var(--ramp-bd-secondary-50-a20);
+  --color-switch-halo-on: var(--ramp-bd-primary-40-a20);
+  --color-tooltip: var(--ramp-bd-secondary-70);
+  --color-badge-neutral: var(--ramp-bd-secondary-60);
+  --color-badge-positive: var(--ramp-bd-success-50);
+  --color-badge-negative: var(--ramp-bd-danger-40);
+  --color-badge-warning: var(--ramp-bd-warning-40);
+  --color-badge-info: var(--ramp-bd-primary-40);
+  --text-color-on-badge-warning: var(--ramp-bd-secondary-70);
   --color-link: currentColor;
   --color-rule: var(--ramp-neutral-92_2);
   --color-rule-strong: var(--ramp-neutral-87);
@@ -31,13 +44,19 @@
   --text-color-on-ink: var(--ramp-white);
   --color-accent: var(--ramp-orange-63_4-h38);
   --text-color-accent-text: var(--ramp-orange-52_3);
+  --text-color-accent-hover: var(--text-color-accent-text);
   --color-accent-wash: var(--ramp-orange-94_2);
+  --color-accent-wash-strong: var(--ramp-bd-primary-20);
   --color-focus: var(--color-mark-ink);
+  --color-focus-negative: var(--ramp-bd-danger-20);
+  --color-focus-halo: var(--ramp-bd-primary-20);
   --color-positive: var(--ramp-teal-48_7);
   --color-positive-wash: var(--ramp-teal-94);
   --color-negative: var(--ramp-red-52_4);
   --color-negative-wash: var(--ramp-red-93_8);
   --color-negative-hover: color-mix(in oklch, var(--color-negative), var(--ramp-black) 12%);
+  --color-negative-pressed: var(--ramp-bd-danger-60);
+  --color-negative-wash-strong: var(--ramp-bd-danger-20);
   --color-warning: var(--ramp-amber-48_8);
   --color-warning-wash: var(--ramp-amber-95_9-h85);
   --color-score-low: var(--ramp-red-62_6);
@@ -60,6 +79,8 @@
   --text-color-on-primary: var(--ramp-white);
   --color-primary: var(--color-primary-from);
   --color-primary-hover: var(--color-primary-to);
+  --color-primary-pressed: var(--ramp-bd-primary-60);
+  --color-disabled: var(--ramp-bd-secondary-30);
   --color-thumb: var(--color-panel);
   --color-data-you: var(--color-accent);
   --color-data-rival-1: var(--color-mark-ink);
@@ -95,7 +116,7 @@
   --text-*: initial;
   --font-weight-*: initial;
   --font-weight-plain: var(--weight-regular);
-  --font-weight-emphasis: var(--weight-medium);
+  --font-weight-emphasis: var(--weight-semibold);
   --leading-*: initial;
   --tracking-*: initial;
 
@@ -105,7 +126,7 @@
   --radius-sm: 4px;
   --radius-full: 9999px;
   --rule-width: 1px;
-  --heading-weight: var(--weight-medium);
+  --heading-weight: var(--weight-regular);
   --radius-mark: 2px;
   --radius-inner: var(--radius-sm);
   --radius-control: 6px;
@@ -150,10 +171,10 @@
   --z-index-behind: -1;
   --z-index-base: 1;
   --z-index-raised: 10;
-  --z-index-sticky: 20;
-  --z-index-overlay: 40;
-  --z-index-modal: 50;
-  --z-index-toast: 60;
+  --z-index-sticky: 1020;
+  --z-index-overlay: 1040;
+  --z-index-modal: 1050;
+  --z-index-toast: 1070;
 
   --spacing-control-sm: 28px;
   --spacing-control-md: 32px;

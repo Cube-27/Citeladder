@@ -30,7 +30,6 @@
 :root[data-color-theme]:not([data-public-surface]):not([data-theme='dark']) {
   --color-page: var(--color-panel);
   --color-field: var(--color-panel);
-  --color-control: var(--color-panel);
   --color-raised-2: var(--color-well);
   --color-rule-strong: var(--color-edge-field);
   --color-button-edge: var(--color-edge-field);

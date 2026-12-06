@@ -76,6 +76,7 @@ const TEXT_ON = {
     only: 'app',
   },
   'metric-ink-dark': { surfaces: [color('metric-position')], only: 'app' },
+  'on-badge-warning': { surfaces: [color('badge-warning')], only: 'app' },
   faint: { minimum: 3 },
 };
 
