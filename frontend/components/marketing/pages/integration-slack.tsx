@@ -9,7 +9,7 @@ import { columnsFor } from '../sections/site-parts';
 import { CtaBand, FaqList, Steps } from '../sections/steps-faq-cta';
 import { ProductFrame } from '../screens/product-frame';
 
-export function AddToSlackButton() {
+function AddToSlackButton() {
   return (
     <a href={SLACK_INSTALL_URL}>
       <img
