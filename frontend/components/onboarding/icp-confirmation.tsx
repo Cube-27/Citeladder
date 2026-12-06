@@ -40,8 +40,8 @@ type IcpPart = Readonly<{
 
 export function IcpCategory({ profile, onChange, note }: IcpPart & Readonly<{ note?: string }>) {
   const [choices] = useState(() => categoryChoices(profile));
+  const [isCustom, setIsCustom] = useState(() => !choices.includes(profile.category));
   const setCategory = (category: string) => onChange({ ...profile, category });
-  const isChoice = choices.includes(profile.category);
 
   return (
     <FieldGroup label="What you sell" note={note}>
@@ -49,20 +49,25 @@ export function IcpCategory({ profile, onChange, note }: IcpPart & Readonly<{ no
         {choices.length > 0 ? (
           <RadioGroup
             ariaLabel="What you sell"
-            value={isChoice ? profile.category : ''}
+            value={isCustom ? '' : profile.category}
             options={choices.map((option) => ({
               value: option,
               label: sentenceCaseStatus(option),
             }))}
             onValueChange={(value) => {
-              if (value) setCategory(value);
+              if (!value) return;
+              setIsCustom(false);
+              setCategory(value);
             }}
           />
         ) : null}
         <Input
           aria-label="Describe what you sell"
-          value={isChoice ? '' : profile.category}
-          onChange={(event) => setCategory(event.target.value)}
+          value={isCustom ? profile.category : ''}
+          onChange={(event) => {
+            setIsCustom(true);
+            setCategory(event.target.value);
+          }}
           placeholder="Or describe it, e.g. ecommerce implementation agency"
         />
       </Stack>

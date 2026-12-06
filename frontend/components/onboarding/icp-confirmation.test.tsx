@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vite-plus/test';
@@ -151,6 +152,25 @@ describe('IcpConfirmation', () => {
     expect(
       screen.getByRole('radio', { name: 'Product feed management platform' }),
     ).not.toBeChecked();
+  });
+
+  it('keeps a typed answer that passes through a suggestion', async () => {
+    function Harness() {
+      const [value, setValue] = useState(profile({ category_aliases: [] }));
+      return <IcpConfirmation profile={value} onChange={setValue} />;
+    }
+    render(<Harness />);
+
+    await userEvent.type(
+      screen.getByLabelText(/describe what you sell/i),
+      'product feed management platform for retailers',
+    );
+
+    expect(screen.getByLabelText(/describe what you sell/i)).toHaveValue(
+      'product feed management platform for retailers',
+    );
+    await userEvent.click(screen.getByRole('radio', { name: 'Product feed management platform' }));
+    expect(screen.getByLabelText(/describe what you sell/i)).toHaveValue('');
   });
 
   it('switches category with one click', async () => {
