@@ -4,6 +4,7 @@ import '@/apps/marketing/src/site-base.css';
 import '@/apps/marketing/src/site-backdrop.css';
 import '@/apps/marketing/src/site-grid.css';
 import GoogleAnalytics from '@/components/analytics/GoogleAnalytics.astro';
+import AnnouncementBar from '@/components/marketing/chrome/AnnouncementBar.astro';
 import CookieBanner from '@/components/marketing/chrome/CookieBanner.astro';
 import SocialMeta from '@/components/content/SocialMeta.astro';
 import SpeculationRules from '@/components/content/SpeculationRules.astro';
@@ -109,6 +110,7 @@ const sharedJsonLd = [organizationJsonLd(), websiteJsonLd(), softwareApplication
     {gaMeasurementId && <GoogleAnalytics />}
     <a href="#main" class="skip-link">Skip to main content</a>
     <CookieBanner />
+    <AnnouncementBar />
     <SiteNav path={Astro.url.pathname} />
     <div class="cl-site-main cl-wire relative overflow-x-clip">
       <div class="cl-site-backdrop" aria-hidden="true"><div></div></div>

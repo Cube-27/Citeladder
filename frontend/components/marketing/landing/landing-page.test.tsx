@@ -19,12 +19,6 @@ describe('LandingPage', () => {
     expect(screen.getAllByRole('link', { name: label })[0]).toHaveAttribute('href', href);
   });
 
-  it('opens on the MCP announcement above the headline', () => {
-    render(<LandingPage />);
-
-    const [announcement] = screen.getAllByRole('link');
-    expect(announcement).toHaveAttribute('href', '/platform/mcp');
-  });
   it('shows the app page as a picture without a second page heading', () => {
     render(<LandingPage />);
 
